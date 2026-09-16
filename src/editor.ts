@@ -16,11 +16,15 @@ interface SchemaField {
 const SCHEMA: SchemaField[] = [
   { name: "device_id", required: true, selector: { device: { filter: { integration: "kibble" } } } },
   { name: "name", selector: { text: {} } },
+  { name: "settings_hash", selector: { text: {} } },
+  { name: "schedule_hash", selector: { text: {} } },
 ];
 
 const FIELD_LABELS: Record<string, string> = {
   device_id: "Kibble device",
   name: "Name (optional)",
+  settings_hash: "Settings pop-up hash (optional)",
+  schedule_hash: "Schedule pop-up hash (optional)",
 };
 
 export class KibbleCardEditor extends LitElement {
@@ -78,6 +82,24 @@ export class KibbleCardEditor extends LitElement {
             @change=${(event: Event) => this._updateName((event.target as HTMLInputElement).value)}
           />
         </label>
+        <label>
+          <span>Settings pop-up hash (optional)</span>
+          <input
+            type="text"
+            placeholder="#settings"
+            .value=${this._config?.settings_hash ?? ""}
+            @change=${(event: Event) => this._updateSettingsHash((event.target as HTMLInputElement).value)}
+          />
+        </label>
+        <label>
+          <span>Schedule pop-up hash (optional)</span>
+          <input
+            type="text"
+            placeholder="#schedule"
+            .value=${this._config?.schedule_hash ?? ""}
+            @change=${(event: Event) => this._updateScheduleHash((event.target as HTMLInputElement).value)}
+          />
+        </label>
       </div>
     `;
   }
@@ -96,6 +118,18 @@ export class KibbleCardEditor extends LitElement {
   private _updateName(value: string): void {
     if (!this._config) return;
     this._config = { ...this._config, name: value || undefined };
+    this._fireConfigChanged();
+  }
+
+  private _updateSettingsHash(value: string): void {
+    if (!this._config) return;
+    this._config = { ...this._config, settings_hash: value || undefined };
+    this._fireConfigChanged();
+  }
+
+  private _updateScheduleHash(value: string): void {
+    if (!this._config) return;
+    this._config = { ...this._config, schedule_hash: value || undefined };
     this._fireConfigChanged();
   }
 

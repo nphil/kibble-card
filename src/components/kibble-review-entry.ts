@@ -7,6 +7,10 @@
  *
  * `variant="bar"` is the full-width row for a card body; `variant="chip"` is the small pill for
  * the live video, shown only while something is waiting.
+ *
+ * The bar also carries a quiet second row, "Double-check", under the main one: it opens the same
+ * screen on the answers Kibble doubts, and shows only while there are some. The video chip stays
+ * the one thing on the picture, so it has no such row.
  */
 
 import { LitElement, css, html, nothing, type PropertyValues } from "lit";
@@ -14,10 +18,12 @@ import type { CatSummary, HomeAssistant } from "../types";
 import type { ImageUrlCache } from "../lib/image-cache";
 import { mdiIcon } from "../lib/mdi-icons";
 import { onReviewChange } from "../lib/review-bus";
-import { loadPhotosLeft } from "../lib/review-source";
+import { loadDoubtsLeft, loadPhotosLeft } from "../lib/review-source";
+import { doubtCountLabel } from "../lib/double-check";
 import { answerOutbox, type EntryOutbox } from "../lib/answer-sync";
 import { countOf } from "../lib/format-count";
 import "./kibble-review-queue";
+import type { KibbleReviewQueue } from "./kibble-review-queue";
 
 export class KibbleReviewEntry extends LitElement {
   static properties = {
@@ -28,6 +34,7 @@ export class KibbleReviewEntry extends LitElement {
     variant: { type: String, reflect: true },
     revision: { attribute: false },
     _remaining: { state: true },
+    _doubts: { state: true },
   };
 
   declare hass: HomeAssistant | undefined;
@@ -40,6 +47,7 @@ export class KibbleReviewEntry extends LitElement {
   declare revision: unknown;
 
   private _remaining: number | null = null;
+  private _doubts: number | null = null;
   private _countedEntry: string | undefined;
   private _generation = 0;
   private _stopListening: (() => void) | null = null;
@@ -52,9 +60,9 @@ export class KibbleReviewEntry extends LitElement {
     this.variant = "bar";
   }
 
-  /** Opens the queue. */
-  open(): void {
-    this.renderRoot.querySelector("kibble-review-queue")?.show();
+  /** Opens the queue, or the double-check screen. */
+  open(list: "photos" | "doubts" = "photos"): void {
+    this.renderRoot.querySelector<KibbleReviewQueue>(`kibble-review-queue[mode="${list}"]`)?.show();
   }
 
   connectedCallback(): void {
@@ -102,17 +110,31 @@ export class KibbleReviewEntry extends LitElement {
       },
       () => {}, // the button still opens the queue; the number keeps its last value
     );
+    if (this.variant === "chip") return;
+    loadDoubtsLeft(callWS, entryId).then(
+      (remaining) => {
+        if (generation === this._generation) this._doubts = remaining;
+      },
+      () => {}, // an older Kibble has no such list: the row simply stays away
+    );
   };
 
   /** Photos still waiting for an answer: Kibble's count, less answers this device has not sent yet. */
   private _waitingCount(): number {
-    const unsent = [...(this._outbox?.pendingPhotoLabels().values() ?? [])].filter((label) => label !== "follow").length;
+    const unsent = [...(this._outbox?.pendingReviewLabels().values() ?? [])].filter((label) => label !== "follow").length;
     return Math.max(0, (this._remaining ?? 0) - unsent);
+  }
+
+  /** Answers Kibble doubts that are still to be looked at: its count, less the ones this device
+   * has said something about but not sent yet. */
+  private _doubtCount(): number {
+    return Math.max(0, (this._doubts ?? 0) - (this._outbox?.pendingDoubtLabels().size ?? 0));
   }
 
   render() {
     const count = this._waitingCount();
     const label = count > 0 ? `Check photos, ${countOf(count, "photo", "photos")} waiting` : "Check photos";
+    const doubts = this.variant === "chip" ? 0 : this._doubtCount();
     return html`
       ${this.variant === "chip"
         ? count > 0
@@ -124,7 +146,18 @@ export class KibbleReviewEntry extends LitElement {
             ${count > 0 ? html`<span class="badge">${count}</span>` : nothing}
             <span class="bar-chevron">${mdiIcon("chevronRight")}</span>
           </button>`}
-      <kibble-review-queue .hass=${this.hass} .entryId=${this.entryId} .cats=${this.cats} .cache=${this.cache} @review-closed=${this._loadCount}></kibble-review-queue>
+      ${doubts > 0
+        ? html`<button type="button" class="sub" aria-label=${`Double-check, ${doubtCountLabel(doubts)}`} @click=${() => this.open("doubts")}>
+            <span class="bar-glyph">${mdiIcon("check")}</span>
+            <span class="bar-label">Double-check</span>
+            <span class="sub-count">${doubts}</span>
+            <span class="bar-chevron">${mdiIcon("chevronRight")}</span>
+          </button>`
+        : nothing}
+      <kibble-review-queue mode="photos" .hass=${this.hass} .entryId=${this.entryId} .cats=${this.cats} .cache=${this.cache} @review-closed=${this._loadCount}></kibble-review-queue>
+      ${this.variant === "chip"
+        ? nothing
+        : html`<kibble-review-queue mode="doubts" .hass=${this.hass} .entryId=${this.entryId} .cats=${this.cats} .cache=${this.cache} @review-closed=${this._loadCount}></kibble-review-queue>`}
     `;
   }
 
@@ -190,6 +223,32 @@ export class KibbleReviewEntry extends LitElement {
       display: flex;
       font-size: 24px;
       color: var(--secondary-text-color);
+    }
+    /* The quiet second row: no fill, smaller, a plain number, so the main row stays the one to tap. */
+    .sub {
+      width: 100%;
+      min-height: 44px;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 2px;
+      padding: 4px 8px 4px 12px;
+      border: 0;
+      border-radius: 8px;
+      background: none;
+      color: var(--secondary-text-color);
+      font-size: 13px;
+      text-align: left;
+    }
+    .sub .bar-glyph {
+      font-size: 20px;
+    }
+    .sub .bar-label {
+      font-weight: 400;
+    }
+    .sub-count {
+      font-variant-numeric: tabular-nums;
     }
     .chip {
       position: relative;

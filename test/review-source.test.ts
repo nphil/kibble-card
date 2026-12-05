@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { loadPhotoPage, loadPhotosLeft, PHOTO_PAGE_SIZE, type CallWS } from "../src/lib/review-source";
+import { loadDoubtsLeft, loadPhotoPage, loadPhotosLeft, PHOTO_PAGE_SIZE, type CallWS } from "../src/lib/review-source";
 
 function item(uid: string) {
   return { sample: { uid }, visit: { uid: "visit-" + uid, kind: "visit", cats: [], needs_ate: false } };
@@ -52,5 +52,21 @@ describe("review source", () => {
       throw new Error("offline");
     };
     await expect(loadPhotoPage(callWS, "entry-1")).rejects.toThrow("offline");
+  });
+});
+
+describe("double-check list", () => {
+  test("reads kibble/review/doubts and keeps each item's doubt", async () => {
+    const doubt = { label: "Pancake", model_says: "Kitty", model_probability: 0.93 };
+    const { callWS, calls } = server({ items: [{ ...item("a"), doubt }], remaining: 52, visits: 1, cursor: null, has_more: false });
+    const page = await loadPhotoPage(callWS, "entry-1", null, 24, "doubts");
+    expect(calls).toEqual([{ type: "kibble/review/doubts", entry_id: "entry-1", limit: 24 }]);
+    expect(page.items[0]?.doubt).toEqual(doubt);
+  });
+
+  test("the entry's count is the list's remaining, read with a one-item page", async () => {
+    const { callWS, calls } = server({ items: [], remaining: 52, visits: 0, cursor: null, has_more: true });
+    expect(await loadDoubtsLeft(callWS, "entry-1")).toBe(52);
+    expect(calls).toEqual([{ type: "kibble/review/doubts", entry_id: "entry-1", limit: 1 }]);
   });
 });

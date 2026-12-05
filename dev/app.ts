@@ -213,7 +213,7 @@ async function main(): Promise<void> {
   const callWS = hass.callWS;
   if (callWS) {
     hass.callWS = async (message) => {
-      if (message.type === "kibble/review/photos") {
+      if (message.type === "kibble/review/photos" || message.type === "kibble/review/doubts") {
         if (slowMs > 0) await new Promise((resolve) => setTimeout(resolve, slowMs));
         if (pageFailuresLeft > 0) {
           pageFailuresLeft--;

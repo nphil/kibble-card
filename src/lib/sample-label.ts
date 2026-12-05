@@ -11,6 +11,9 @@ export interface SampleLabelRequest {
   /** A cat name, `"both"`, `"not_a_cat"`, `"skip"` (never used for learning), or `"follow"`
    * (takes the photo's answer back). */
   label: string;
+  /** The double-check screen's mark: `true` = confirmed (changed or kept), `false` = taken back.
+   * Left out, the photo's mark is not touched. */
+  checked?: boolean;
 }
 
 export interface AteRequest {
@@ -27,6 +30,7 @@ export async function labelSample(hass: Pick<HomeAssistant, "callWS">, entryId: 
     entry_id: entryId,
     sample_uid: request.sampleUid,
     label: request.label,
+    ...(request.checked === undefined ? {} : { checked: request.checked }),
   })) as SampleLabelResult;
 }
 

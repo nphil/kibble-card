@@ -23,6 +23,14 @@ describe("labelSample", () => {
     expect(sent).toEqual({ type: "kibble/sample/label", entry_id: "entry-1", sample_uid: "e1-s1", label: "Kitty" });
   });
 
+  test("sends the double-check mark only when there is one", async () => {
+    const sent: Record<string, unknown>[] = [];
+    const hass = { callWS: async (message: Record<string, unknown>) => { sent.push(message); return { sample: fakeSample(), visit: fakeVisit() }; } };
+    await labelSample(hass, "entry-1", { sampleUid: "e1-s1", label: "Kitty", checked: true });
+    await labelSample(hass, "entry-1", { sampleUid: "e1-s1", label: "Kitty", checked: false });
+    expect(sent.map((message) => message.checked)).toEqual([true, false]);
+  });
+
   test("resolves with the sample and the visit the server returned", async () => {
     const result = { sample: fakeSample({ review: "skip", label: "skip" }), visit: fakeVisit({ needs_ate: true }) };
     const hass = { callWS: async () => result };

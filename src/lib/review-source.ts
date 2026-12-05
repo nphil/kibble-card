@@ -21,9 +21,13 @@ function isItem(value: unknown): value is PhotoQueueItem {
   return typeof sample?.uid === "string" && typeof visit?.uid === "string";
 }
 
-/** One page of photos waiting for an answer, `cursor` continuing the previous page. */
-export async function loadPhotoPage(callWS: CallWS, entryId: string, cursor: string | null = null, limit = PHOTO_PAGE_SIZE): Promise<PhotoQueuePage> {
-  const raw = (await callWS({ type: "kibble/review/photos", entry_id: entryId, limit, ...(cursor ? { cursor } : {}) })) as Partial<PhotoQueuePage> | null;
+/** Which list a review screen reads: the photos waiting for a first answer, or the photos whose
+ * answer Kibble doubts (the double-check screen, same item shape). */
+export type ReviewList = "photos" | "doubts";
+
+/** One page of a review list, `cursor` continuing the previous page. */
+export async function loadPhotoPage(callWS: CallWS, entryId: string, cursor: string | null = null, limit = PHOTO_PAGE_SIZE, list: ReviewList = "photos"): Promise<PhotoQueuePage> {
+  const raw = (await callWS({ type: `kibble/review/${list}`, entry_id: entryId, limit, ...(cursor ? { cursor } : {}) })) as Partial<PhotoQueuePage> | null;
   return {
     items: Array.isArray(raw?.items) ? raw.items.filter(isItem) : [],
     remaining: count(raw?.remaining),
@@ -36,4 +40,9 @@ export async function loadPhotoPage(callWS: CallWS, entryId: string, cursor: str
 /** Just how many photos are waiting: what an entry button's badge shows. */
 export async function loadPhotosLeft(callWS: CallWS, entryId: string): Promise<number> {
   return (await loadPhotoPage(callWS, entryId, null, 1)).remaining;
+}
+
+/** How many answers Kibble doubts: what the double-check entry shows. */
+export async function loadDoubtsLeft(callWS: CallWS, entryId: string): Promise<number> {
+  return (await loadPhotoPage(callWS, entryId, null, 1, "doubts")).remaining;
 }

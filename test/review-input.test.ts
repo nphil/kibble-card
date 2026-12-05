@@ -25,6 +25,12 @@ describe("keyCommand", () => {
     expect(keyCommand({ key: "ArrowRight" }, options)).toBeNull();
   });
 
+  test("K keeps the earlier answer", () => {
+    expect(keyCommand({ key: "k" }, options)).toEqual({ type: "keep" });
+    expect(keyCommand({ key: "K" }, options)).toEqual({ type: "keep" });
+    expect(keyCommand({ key: "k", repeat: true }, options)).toBeNull();
+  });
+
   test("a held key never answers or undoes", () => {
     expect(keyCommand({ key: "1", repeat: true }, options)).toBeNull();
     expect(keyCommand({ key: "z", repeat: true }, options)).toBeNull();

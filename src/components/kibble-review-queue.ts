@@ -38,9 +38,11 @@ import {
   lastAnswer,
   needsMorePhotos,
   photoCaption,
+  photoScene,
   photosLeft,
   photosLeftLabel,
   queueAsPage,
+  SCENE_FALLBACK_NOTE,
   undoLast,
   upcomingPhotos,
   type PhotoQueueState,
@@ -309,7 +311,7 @@ export class KibbleReviewQueue extends LitElement {
       this._preloader.sync(undefined, undefined, []);
       return;
     }
-    this._preloader.sync(this.hass, this.cache, [photoImage(photo.sample), photo.visit.scene, ...upcomingPhotos(queue, PRELOAD_AHEAD).map((next) => photoImage(next.sample))]);
+    this._preloader.sync(this.hass, this.cache, [photoImage(photo.sample), photoScene(photo).asset, ...upcomingPhotos(queue, PRELOAD_AHEAD).map((next) => photoImage(next.sample))]);
   }
 
   private _roster(): CatSummary[] {
@@ -459,7 +461,7 @@ export class KibbleReviewQueue extends LitElement {
 
   private _toggleScene = (): void => {
     const photo = this._queue ? currentPhoto(this._queue) : null;
-    if (!photo?.visit.scene) return;
+    if (!photo || !photoScene(photo).asset) return;
     this._scene = !this._scene;
     this._imageFailed = false;
   };
@@ -644,7 +646,7 @@ export class KibbleReviewQueue extends LitElement {
       <div class="deck">${repeat(deck, (entry) => entry.photo.sample.uid, (entry) => this._renderCard(entry.photo, entry.role))}</div>
       <div class="meta">
         <p class="when">${photoCaption(photo.visit, new Date(), this._locale())}</p>
-        ${photo.visit.scene
+        ${photoScene(photo).asset
           ? html`<button type="button" class="scene-btn" aria-pressed=${this._scene} @click=${this._toggleScene}>${mdiIcon(this._scene ? "arrowCollapse" : "arrowExpand")}<span>${this._scene ? "Back to close-up" : "See whole picture"}</span></button>`
           : nothing}
       </div>
@@ -699,12 +701,14 @@ export class KibbleReviewQueue extends LitElement {
   }
 
   private _renderScene(photo: PhotoQueueItem) {
+    const { asset, exact } = photoScene(photo);
     return html`
       <div class="scene">
         <div class="scene-frame">
-          ${this._renderPhoto(photo.visit.scene, "The whole picture")}
+          ${this._renderPhoto(asset, "The whole picture")}
           <kibble-box-overlay .boxes=${this._sceneBoxes(photo)} .hass=${this.hass} .cache=${this.cache}></kibble-box-overlay>
         </div>
+        ${exact ? nothing : html`<p class="scene-note">${SCENE_FALLBACK_NOTE}</p>`}
       </div>
     `;
   }
@@ -1054,6 +1058,19 @@ export class KibbleReviewQueue extends LitElement {
       place-items: center;
       container-type: size;
       background: #000;
+    }
+    .scene-note {
+      position: absolute;
+      left: 50%;
+      bottom: 8px;
+      transform: translateX(-50%);
+      margin: 0;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.6);
+      color: #fff;
+      font-size: 13px;
+      white-space: nowrap;
     }
     .scene-frame {
       position: relative;

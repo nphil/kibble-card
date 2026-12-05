@@ -232,6 +232,9 @@ export interface Sample {
    * average several samples that individually disagree. */
   guess: string | null;
   guess_confidence: number | null;
+  /** The full camera frame this photo was cut from (Kibble 0.29.8+); `null`/absent for older
+   * photos, which only have their visit's scene. `box` and `peers` are drawn on it. */
+  scene?: Asset | null;
   /** This sample's own answer, or `null` to follow whatever the visit's names derive to:
    * a cat name, `"both"` (two cats in this one photo; the photo is never used for learning),
    * `"not_a_cat"`, or `"skip"` (never used for learning). The raw `samples.review` column. */
@@ -373,8 +376,12 @@ export interface PhotoQueueItem {
     uid: string;
     start: number;
     kind: "eat" | "visit";
-    /** The whole camera picture, one tap away. */
+    /** The whole camera picture, one tap away: THIS photo's own frame when the feeder kept one
+     * (`scene_exact`), otherwise the visit's one scene, which is a different moment. */
     scene: Asset | null;
+    /** True when `scene` is the very frame this photo was cut from. Absent from Kibble before
+     * 0.29.8, where `in_scene` already meant the same thing. */
+    scene_exact?: boolean;
     /** True when `sample.box` points at an animal INSIDE `scene`. */
     in_scene: boolean;
   };

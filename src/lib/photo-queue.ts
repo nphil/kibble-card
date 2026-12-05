@@ -8,7 +8,7 @@
  * list it simply becomes the current photo again.
  */
 
-import type { PhotoQueueItem, PhotoQueuePage } from "../types";
+import type { Asset, PhotoQueueItem, PhotoQueuePage } from "../types";
 import { countOf } from "./format-count";
 import { timeLabel, visitDayLabel } from "./timeline";
 
@@ -142,6 +142,18 @@ export function photosLeftLabel(count: number, locale?: string): string {
 export function photoCaption(visit: Pick<PhotoQueueItem["visit"], "start" | "kind">, now: Date, locale?: string): string {
   const day = visitDayLabel(visit.start, now, locale) ?? "Today";
   return `${day}, ${timeLabel(visit.start, locale)}, ${visit.kind === "eat" ? "meal" : "visit"}`;
+}
+
+/** What the card says under a whole picture that is NOT the moment the close-up was taken. */
+export const SCENE_FALLBACK_NOTE = "Another moment from this visit";
+
+/** The whole picture to offer for a photo, and whether it is that photo's own frame. Kibble 0.29.8+
+ * says so (`scene_exact`); an older one only sent the visit's scene, which was the photo's own
+ * frame exactly when its box pointed into it (`in_scene`). */
+export function photoScene(photo: PhotoQueueItem): { asset: Asset | null; exact: boolean } {
+  const { sample, visit } = photo;
+  const exact = visit.scene_exact ?? visit.in_scene;
+  return { asset: (exact && sample.scene) || visit.scene, exact };
 }
 
 /** What is still unanswered, in page form: the last good page kept in memory, so opening the

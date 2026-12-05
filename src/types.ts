@@ -385,6 +385,18 @@ export interface PhotoQueueItem {
     /** True when `sample.box` points at an animal INSIDE `scene`. */
     in_scene: boolean;
   };
+  /** Only on the double-check list (`kibble/review/doubts`). */
+  doubt?: PhotoDoubt;
+}
+
+/** What the double-check screen adds to an item: the label a person gave and what Kibble thinks
+ * instead (`kibble/review/doubts`). */
+export interface PhotoDoubt {
+  /** The earlier answer: a cat name or `not_a_cat`. */
+  label: string;
+  model_says: string;
+  /** How sure Kibble is of `model_says`, 0 to 1. */
+  model_probability: number;
 }
 
 /** `kibble/review/photos`'s response. The items are already in their final order. */

@@ -6,7 +6,9 @@ import type { AnswerOption } from "./photo-answers";
 export type ReviewCommand =
   | { type: "answer"; optionId: string }
   | { type: "undo" }
-  | { type: "scene" };
+  | { type: "scene" }
+  /** Double-check only: "keep my answer". */
+  | { type: "keep" };
 
 export interface KeyPress {
   key: string;
@@ -18,14 +20,15 @@ export interface KeyPress {
 }
 
 /** Number keys pick the option that shows that number, Z / Backspace / Ctrl+Z undo, S or the up
- * and down arrows flip between the close-up and the whole picture. Anything else is left for the
- * browser. */
+ * and down arrows flip between the close-up and the whole picture, K keeps the earlier answer
+ * (the double-check screen's; the review queue ignores it). Anything else is left for the browser. */
 export function keyCommand(press: KeyPress, options: readonly Pick<AnswerOption, "id" | "hotkey">[]): ReviewCommand | null {
   if (press.altKey) return null;
   const key = press.key.length === 1 ? press.key.toLowerCase() : press.key;
   if (press.ctrlKey || press.metaKey) return key === "z" && !press.repeat ? { type: "undo" } : null;
   if (press.repeat) return null;
   if (key === "z" || key === "u" || key === "Backspace") return { type: "undo" };
+  if (key === "k") return { type: "keep" };
   if (key === "s" || key === "ArrowUp" || key === "ArrowDown") return { type: "scene" };
   const option = options.find((candidate) => candidate.hotkey === key);
   return option ? { type: "answer", optionId: option.id } : null;

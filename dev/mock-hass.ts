@@ -91,6 +91,10 @@ export function createMockHass(scenario: ScenarioName, onChange?: () => void, ha
     [`${ENTRY_ID}-e1208-s2`]: "Pancake",
     [`${ENTRY_ID}-e1208-s3`]: "skip",
   };
+  /** `kibble/sample/label`'s double-check mark, by sample uid, and the label each doubted photo had
+   * when the harness first listed it (a doubt leaves once it is checked or answered differently). */
+  const checkedSamples = new Set<string>();
+  let doubtBase: Map<string, string> | null = null;
   /** What each visit's "who ate?" was answered with, by visit uid. */
   const ateByVisit: Record<string, string[]> = {};
   const sampleTrainedAs: Record<string, string> = {
@@ -395,6 +399,8 @@ export function createMockHass(scenario: ScenarioName, onChange?: () => void, ha
           }
           for (const cat of details.cats) cat.photos = sessionSamples.filter((item) => item.cat === cat.cat).length;
         }
+        if (msg.checked === true) checkedSamples.add(sampleUid);
+        else if (msg.checked === false) checkedSamples.delete(sampleUid);
         notify();
         return { sample: withSampleState(sample), visit: visitFor(event) };
       }
@@ -480,6 +486,33 @@ export function createMockHass(scenario: ScenarioName, onChange?: () => void, ha
         const waiting = ordered.filter((item) => !item.sample.review);
         const page = paginate(ordered, Math.min(60, Math.max(1, Number(msg.limit) || 24)), msg.cursor);
         return { ...page, items: page.items.filter((item) => !item.sample.review), remaining: waiting.length, visits: new Set(waiting.map((item) => item.visit.uid)).size };
+      }
+      if (type === "kibble/review/doubts") {
+        // Photos of already-answered visits, as if the recognizer disagreed with each cat's label:
+        // it names the other cat, a little less sure with each step down the list.
+        if (!doubtBase) {
+          doubtBase = new Map();
+          for (const event of events.filter((candidate) => candidate.kind !== "feed" && candidate.identity === "reviewed")) {
+            for (const sample of eventSamples[event.uid] ?? []) {
+              const label = sampleLabelOf(sample.uid) ?? sample.cat ?? event.cat;
+              if ((label === "Kitty" || label === "Pancake") && (sample.body || sample.face)) doubtBase.set(sample.uid, label);
+            }
+          }
+        }
+        const base = doubtBase;
+        const ordered = [...base].flatMap(([uid, label], index) => {
+          const owner = Object.entries(eventSamples).find(([, list]) => list.some((sample) => sample.uid === uid));
+          const event = owner ? findEvent(owner[0]) : undefined;
+          const sample = owner?.[1].find((item) => item.uid === uid);
+          if (!event || !sample) return [];
+          const where = { uid: visitFor(event).uid, start: event.start, kind: visitFor(event).kind, scene: event.scene };
+          const doubt = { label, model_says: label === "Kitty" ? "Pancake" : "Kitty", model_probability: Math.max(0.55, 0.97 - index * 0.04) };
+          return [{ sample: withSampleState(sample), visit: { ...where, in_scene: Boolean(event.scene && sample.box) }, doubt }];
+        });
+        const standing = ordered.filter((item) => !checkedSamples.has(item.sample.uid) && (sampleReview[item.sample.uid] === undefined || sampleReview[item.sample.uid] === item.doubt.label));
+        const page = paginate(ordered, Math.min(60, Math.max(1, Number(msg.limit) || 24)), msg.cursor);
+        const left = new Set(standing.map((item) => item.sample.uid));
+        return { ...page, items: page.items.filter((item) => left.has(item.sample.uid)), remaining: standing.length, visits: new Set(standing.map((item) => item.visit.uid)).size };
       }
       if (type === "kibble/training") {
         const cat = msg.cat as string | undefined;

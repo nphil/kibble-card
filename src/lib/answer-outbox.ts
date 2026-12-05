@@ -18,7 +18,15 @@ import { errorCode, realTimers, retryDelay, RETRY_SCHEDULE_MS, type Timers } fro
 import type { SimpleStorage } from "./simple-storage";
 
 export type Answer =
-  | { kind: "photo"; sampleUid: string; /** A cat name, `both`, `not_a_cat`, `skip` or `follow`. */ label: string }
+  | {
+      kind: "photo";
+      sampleUid: string;
+      /** A cat name, `both`, `not_a_cat`, `skip` or `follow`. */
+      label: string;
+      /** Only from the double-check screen: `true` = a person has now confirmed this photo's label
+       * (changed it or kept it), `false` = that is taken back. Absent everywhere else. */
+      checked?: boolean;
+    }
   | { kind: "ate"; visitUid: string; ate: string[] };
 
 export interface OutboxEntry {
@@ -66,7 +74,9 @@ export function terminalReason(err: unknown): DropReason | null {
 function isAnswer(value: unknown): value is Answer {
   if (!value || typeof value !== "object") return false;
   const answer = value as Record<string, unknown>;
-  if (answer.kind === "photo") return typeof answer.sampleUid === "string" && typeof answer.label === "string";
+  if (answer.kind === "photo") {
+    return typeof answer.sampleUid === "string" && typeof answer.label === "string" && (answer.checked === undefined || typeof answer.checked === "boolean");
+  }
   if (answer.kind === "ate") return typeof answer.visitUid === "string" && Array.isArray(answer.ate) && answer.ate.length > 0 && answer.ate.every((name) => typeof name === "string");
   return false;
 }
@@ -153,6 +163,23 @@ export class AnswerOutbox<R = unknown> {
   pendingLabel(sampleUid: string): string | undefined {
     const entry = this._entries.find((candidate) => candidate.id === `photo:${sampleUid}`);
     return entry && entry.answer.kind === "photo" ? entry.answer.label : undefined;
+  }
+
+  /** Photos with a first answer waiting to be sent (the review queue's own), to their label. An
+   * answer from the double-check screen is a second look at an answered photo, not part of that
+   * queue, so it is left out: see `pendingDoubtLabels`. */
+  pendingReviewLabels(): Map<string, string> {
+    const labels = new Map<string, string>();
+    for (const entry of this._entries) if (entry.answer.kind === "photo" && entry.answer.checked === undefined) labels.set(entry.answer.sampleUid, entry.answer.label);
+    return labels;
+  }
+
+  /** Photos whose double-check answer (changed or kept) is waiting to be sent, to the label. A
+   * waiting take-back is not one. */
+  pendingDoubtLabels(): Map<string, string> {
+    const labels = new Map<string, string>();
+    for (const entry of this._entries) if (entry.answer.kind === "photo" && entry.answer.checked === true) labels.set(entry.answer.sampleUid, entry.answer.label);
+    return labels;
   }
 
   /** Every photo with an answer waiting to be sent, to its label. */

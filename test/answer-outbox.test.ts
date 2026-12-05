@@ -89,6 +89,30 @@ describe("delivery", () => {
     expect(outbox.pendingLabel("zzz")).toBeUndefined();
     expect([...outbox.pendingPhotoLabels()]).toEqual([["a", "Kitty"], ["b", "follow"]]);
   });
+
+  test("a double-check answer is not a first answer: it counts for its own screen only, and its take-back counts for nothing", () => {
+    const outbox = new AnswerOutbox({ key: KEY, storage: null, timers: new FakeClock(), send: () => new Promise(() => {}) });
+    outbox.enqueue(photo("a", "Kitty"));
+    outbox.enqueue({ kind: "photo", sampleUid: "b", label: "Pancake", checked: true });
+    outbox.enqueue({ kind: "photo", sampleUid: "c", label: "Pancake", checked: true });
+    outbox.enqueue({ kind: "photo", sampleUid: "c", label: "Pancake", checked: false }); // taken back before it was sent
+    expect([...outbox.pendingReviewLabels()]).toEqual([["a", "Kitty"]]);
+    expect([...outbox.pendingDoubtLabels()]).toEqual([["b", "Pancake"]]);
+    expect(outbox.pendingPhotoLabels().get("c")).toBe("Pancake"); // the timeline still sees what the photo now says
+  });
+
+  test("the checked mark survives a reload, and a mark that is not true or false is ignored", () => {
+    const store = new Map<string, string>();
+    const storage = { getItem: (key: string) => store.get(key) ?? null, setItem: (key: string, value: string) => void store.set(key, value), removeItem: (key: string) => void store.delete(key) };
+    const first = new AnswerOutbox({ key: KEY, storage, timers: new FakeClock(), send: () => new Promise(() => {}) });
+    first.enqueue({ kind: "photo", sampleUid: "a", label: "Kitty", checked: true });
+    const saved = JSON.parse(store.get(KEY)!);
+    saved.entries.push({ seq: 99, answer: { kind: "photo", sampleUid: "b", label: "Kitty", checked: "yes" } });
+    store.set(KEY, JSON.stringify(saved));
+    const second = new AnswerOutbox({ key: KEY, storage, timers: new FakeClock(), send: () => new Promise(() => {}) });
+    expect([...second.pendingDoubtLabels()]).toEqual([["a", "Kitty"]]);
+    expect(second.size).toBe(1);
+  });
 });
 
 describe("retrying", () => {

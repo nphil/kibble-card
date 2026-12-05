@@ -8281,7 +8281,7 @@ function mdiIcon(name) {
 }
 
 // package.json
-var version = "0.29.1";
+var version = "0.29.2";
 
 // src/styles/tokens.ts
 var KIOSK_MIN_HEIGHT_PX = 440;
@@ -14237,8 +14237,8 @@ function isItem(value) {
   const { sample, visit } = value;
   return typeof sample?.uid === "string" && typeof visit?.uid === "string";
 }
-async function loadPhotoPage(callWS, entryId, cursor = null, limit = PHOTO_PAGE_SIZE) {
-  const raw = await callWS({ type: "kibble/review/photos", entry_id: entryId, limit, ...cursor ? { cursor } : {} });
+async function loadPhotoPage(callWS, entryId, cursor = null, limit = PHOTO_PAGE_SIZE, list = "photos") {
+  const raw = await callWS({ type: `kibble/review/${list}`, entry_id: entryId, limit, ...cursor ? { cursor } : {} });
   return {
     items: Array.isArray(raw?.items) ? raw.items.filter(isItem) : [],
     remaining: count(raw?.remaining),
@@ -14249,6 +14249,52 @@ async function loadPhotoPage(callWS, entryId, cursor = null, limit = PHOTO_PAGE_
 }
 async function loadPhotosLeft(callWS, entryId) {
   return (await loadPhotoPage(callWS, entryId, null, 1)).remaining;
+}
+async function loadDoubtsLeft(callWS, entryId) {
+  return (await loadPhotoPage(callWS, entryId, null, 1, "doubts")).remaining;
+}
+
+// src/lib/format-count.ts
+function formatCount(value, locale) {
+  const whole = typeof value === "number" && Number.isFinite(value) ? Math.round(value) : 0;
+  return new Intl.NumberFormat(locale).format(whole);
+}
+function countOf(value, singular, plural, locale) {
+  const whole = typeof value === "number" && Number.isFinite(value) ? Math.round(value) : 0;
+  return `${formatCount(whole, locale)} ${Math.abs(whole) === 1 ? singular : plural}`;
+}
+
+// src/lib/double-check.ts
+function named(answer) {
+  return answer === "not_a_cat" ? "not a cat" : answer;
+}
+function doubtSentence(item) {
+  const { doubt } = item;
+  return doubt ? `You said ${named(doubt.label)}, Kibble thinks ${named(doubt.model_says)}` : null;
+}
+function isKept(item, label) {
+  return item.doubt?.label === label;
+}
+function tallyDoubts(items, answers) {
+  const tally = { kept: 0, changed: 0 };
+  for (const item of items) {
+    const label = answers.get(item.sample.uid);
+    if (label === void 0) continue;
+    if (isKept(item, label)) tally.kept++;
+    else tally.changed++;
+  }
+  return tally;
+}
+function doubtSummaryLine({ kept, changed }, locale) {
+  const total = kept + changed;
+  if (total === 0) return "";
+  const all = total > 1 ? `All ${formatCount(total, locale)}` : "1";
+  if (changed === 0) return `${all} kept`;
+  if (kept === 0) return `${all} changed`;
+  return `${formatCount(changed, locale)} changed, ${formatCount(kept, locale)} kept`;
+}
+function doubtCountLabel(count2, locale) {
+  return `${formatCount(count2, locale)} to double-check`;
 }
 
 // src/lib/answer-outbox.ts
@@ -14267,7 +14313,9 @@ function terminalReason(err) {
 function isAnswer(value) {
   if (!value || typeof value !== "object") return false;
   const answer = value;
-  if (answer.kind === "photo") return typeof answer.sampleUid === "string" && typeof answer.label === "string";
+  if (answer.kind === "photo") {
+    return typeof answer.sampleUid === "string" && typeof answer.label === "string" && (answer.checked === void 0 || typeof answer.checked === "boolean");
+  }
   if (answer.kind === "ate") return typeof answer.visitUid === "string" && Array.isArray(answer.ate) && answer.ate.length > 0 && answer.ate.every((name) => typeof name === "string");
   return false;
 }
@@ -14340,6 +14388,21 @@ var AnswerOutbox = class {
   pendingLabel(sampleUid) {
     const entry = this._entries.find((candidate) => candidate.id === `photo:${sampleUid}`);
     return entry && entry.answer.kind === "photo" ? entry.answer.label : void 0;
+  }
+  /** Photos with a first answer waiting to be sent (the review queue's own), to their label. An
+   * answer from the double-check screen is a second look at an answered photo, not part of that
+   * queue, so it is left out: see `pendingDoubtLabels`. */
+  pendingReviewLabels() {
+    const labels = /* @__PURE__ */ new Map();
+    for (const entry of this._entries) if (entry.answer.kind === "photo" && entry.answer.checked === void 0) labels.set(entry.answer.sampleUid, entry.answer.label);
+    return labels;
+  }
+  /** Photos whose double-check answer (changed or kept) is waiting to be sent, to the label. A
+   * waiting take-back is not one. */
+  pendingDoubtLabels() {
+    const labels = /* @__PURE__ */ new Map();
+    for (const entry of this._entries) if (entry.answer.kind === "photo" && entry.answer.checked === true) labels.set(entry.answer.sampleUid, entry.answer.label);
+    return labels;
   }
   /** Every photo with an answer waiting to be sent, to its label. */
   pendingPhotoLabels() {
@@ -14468,7 +14531,8 @@ async function labelSample(hass, entryId, request) {
     type: "kibble/sample/label",
     entry_id: entryId,
     sample_uid: request.sampleUid,
-    label: request.label
+    label: request.label,
+    ...request.checked === void 0 ? {} : { checked: request.checked }
   });
 }
 async function labelAte(hass, entryId, request) {
@@ -14497,7 +14561,7 @@ function createSender(getHass, entryId, timers = realTimers) {
     const hass = getHass();
     if (!hass) throw new Error("Not connected.");
     if (answer.kind === "photo") {
-      const { sample, visit: visit2 } = await withTimeout(labelSample(hass, entryId, { sampleUid: answer.sampleUid, label: answer.label }), CALL_TIMEOUT_MS, timers);
+      const { sample, visit: visit2 } = await withTimeout(labelSample(hass, entryId, { sampleUid: answer.sampleUid, label: answer.label, checked: answer.checked }), CALL_TIMEOUT_MS, timers);
       return { kind: "photo", sample, visit: visit2 };
     }
     const visit = await withTimeout(labelAte(hass, entryId, { visitUid: answer.visitUid, ate: answer.ate }), CALL_TIMEOUT_MS, timers);
@@ -14542,16 +14606,6 @@ function answerOutbox(hass, entryId) {
   listenForWakeups();
   outbox.start();
   return outbox;
-}
-
-// src/lib/format-count.ts
-function formatCount(value, locale) {
-  const whole = typeof value === "number" && Number.isFinite(value) ? Math.round(value) : 0;
-  return new Intl.NumberFormat(locale).format(whole);
-}
-function countOf(value, singular, plural, locale) {
-  const whole = typeof value === "number" && Number.isFinite(value) ? Math.round(value) : 0;
-  return `${formatCount(whole, locale)} ${Math.abs(whole) === 1 ? singular : plural}`;
 }
 
 // node_modules/lit-html/directives/repeat.js
@@ -14674,7 +14728,7 @@ function photoTag(sample) {
   }
 }
 function tallyAnswers(labels, cats) {
-  const named = /* @__PURE__ */ new Map();
+  const named2 = /* @__PURE__ */ new Map();
   const tally = { total: 0, named: [], both: 0, notACat: 0, skipped: 0 };
   for (const label of labels) {
     if (label === "follow") continue;
@@ -14682,10 +14736,10 @@ function tallyAnswers(labels, cats) {
     if (label === "both") tally.both++;
     else if (label === "not_a_cat") tally.notACat++;
     else if (label === "skip") tally.skipped++;
-    else named.set(label, (named.get(label) ?? 0) + 1);
+    else named2.set(label, (named2.get(label) ?? 0) + 1);
   }
-  const order = [...cats, ...[...named.keys()].filter((cat) => !cats.includes(cat))];
-  tally.named = order.filter((cat) => named.has(cat)).map((cat) => ({ cat, count: named.get(cat) }));
+  const order = [...cats, ...[...named2.keys()].filter((cat) => !cats.includes(cat))];
+  tally.named = order.filter((cat) => named2.has(cat)).map((cat) => ({ cat, count: named2.get(cat) }));
   return tally;
 }
 function tallyRows(tally) {
@@ -14966,6 +15020,12 @@ function photoCaption(visit, now, locale) {
   const day = visitDayLabel(visit.start, now, locale) ?? "Today";
   return `${day}, ${timeLabel(visit.start, locale)}, ${visit.kind === "eat" ? "meal" : "visit"}`;
 }
+var SCENE_FALLBACK_NOTE = "Another moment from this visit";
+function photoScene(photo) {
+  const { sample, visit } = photo;
+  const exact = visit.scene_exact ?? visit.in_scene;
+  return { asset: exact && sample.scene || visit.scene, exact };
+}
 function queueAsPage(state) {
   return { items: unanswered(state), remaining: state.remaining, visits: 0, cursor: state.cursor, has_more: state.hasMore };
 }
@@ -14989,6 +15049,7 @@ function keyCommand(press, options) {
   if (press.ctrlKey || press.metaKey) return key === "z" && !press.repeat ? { type: "undo" } : null;
   if (press.repeat) return null;
   if (key === "z" || key === "u" || key === "Backspace") return { type: "undo" };
+  if (key === "k") return { type: "keep" };
   if (key === "s" || key === "ArrowUp" || key === "ArrowDown") return { type: "scene" };
   const option = options.find((candidate) => candidate.hotkey === key);
   return option ? { type: "answer", optionId: option.id } : null;
@@ -16042,8 +16103,10 @@ var KibbleReviewQueue = class extends i4 {
       if (!queue || !last || !this._outbox) return;
       clearTimeout(this._leaveTimer);
       this._leaving = null;
-      this._outbox.enqueue({ kind: "photo", sampleUid: last.uid, label: "follow" });
-      const visitUid = queue.items.find((item) => item.sample.uid === last.uid)?.visit.uid;
+      const undone = queue.items.find((item) => item.sample.uid === last.uid);
+      if (this.mode === "doubts" && undone?.doubt) this._outbox.enqueue({ kind: "photo", sampleUid: last.uid, label: undone.doubt.label, checked: false });
+      else this._outbox.enqueue({ kind: "photo", sampleUid: last.uid, label: "follow" });
+      const visitUid = undone?.visit.uid;
       if (visitUid) {
         this._asked.delete(visitUid);
         this._ateQueue = this._ateQueue.filter((question) => question.visitUid !== visitUid);
@@ -16052,6 +16115,12 @@ var KibbleReviewQueue = class extends i4 {
       this._scene = false;
       this._imageFailed = false;
       fireHaptic("light");
+    };
+    /** Double-check only: the earlier answer was right, say it once more. */
+    this._keep = () => {
+      const photo = this._queue && this._view() === "photo" ? currentPhoto(this._queue) : null;
+      const optionId = photo?.doubt ? optionIdForAnswer(photo.doubt.label) : null;
+      if (this.mode === "doubts" && optionId) this._choose(optionId);
     };
     this._onAteChosen = (event) => {
       const { visitUid, ate } = event.detail;
@@ -16110,7 +16179,7 @@ var KibbleReviewQueue = class extends i4 {
     // ---- The whole picture --------------------------------------------------------------------
     this._toggleScene = () => {
       const photo = this._queue ? currentPhoto(this._queue) : null;
-      if (!photo?.visit.scene) return;
+      if (!photo || !photoScene(photo).asset) return;
       this._scene = !this._scene;
       this._imageFailed = false;
     };
@@ -16173,6 +16242,7 @@ var KibbleReviewQueue = class extends i4 {
       delete swipe.el.dataset.side;
     };
     this.cats = [];
+    this.mode = "photos";
   }
   static {
     this.properties = {
@@ -16180,6 +16250,7 @@ var KibbleReviewQueue = class extends i4 {
       entryId: { type: String },
       cats: { attribute: false },
       cache: { attribute: false },
+      mode: { type: String, reflect: true },
       _open: { state: true },
       _queue: { state: true },
       _ateQueue: { state: true },
@@ -16262,7 +16333,8 @@ var KibbleReviewQueue = class extends i4 {
   /** Photos whose answer is waiting to be sent: they count as answered. A waiting "undo" does not. */
   _hidden() {
     const hidden = /* @__PURE__ */ new Set();
-    for (const [uid, label] of this._outbox?.pendingPhotoLabels() ?? []) if (label !== "follow") hidden.add(uid);
+    const waiting = this.mode === "doubts" ? this._outbox?.pendingDoubtLabels() : this._outbox?.pendingReviewLabels();
+    for (const [uid, label] of waiting ?? []) if (label !== "follow") hidden.add(uid);
     return hidden;
   }
   /** Kibble accepted an answer. If it says two cats were at a meal and nobody can tell who ate,
@@ -16285,7 +16357,7 @@ var KibbleReviewQueue = class extends i4 {
   _fetchPage(cursor) {
     const entryId = this.entryId;
     if (!this.hass?.callWS || !entryId) return Promise.reject(new Error("Not connected."));
-    return loadPhotoPage((message) => this._call(message), entryId, cursor);
+    return loadPhotoPage((message) => this._call(message), entryId, cursor, void 0, this.mode);
   }
   _loadRoster() {
     const entryId = this.entryId;
@@ -16332,7 +16404,7 @@ var KibbleReviewQueue = class extends i4 {
       this._preloader.sync(void 0, void 0, []);
       return;
     }
-    this._preloader.sync(this.hass, this.cache, [photoImage(photo.sample), photo.visit.scene, ...upcomingPhotos(queue, PRELOAD_AHEAD).map((next) => photoImage(next.sample))]);
+    this._preloader.sync(this.hass, this.cache, [photoImage(photo.sample), photoScene(photo).asset, ...upcomingPhotos(queue, PRELOAD_AHEAD).map((next) => photoImage(next.sample))]);
   }
   _roster() {
     return this.cats.length ? this.cats : this._rosterQuery.state.data?.cats ?? [];
@@ -16356,11 +16428,11 @@ var KibbleReviewQueue = class extends i4 {
     const roster = this._roster();
     const option = this._options().find((candidate) => candidate.id === optionId);
     if (!option) return;
-    const named = option.kind === "cat" ? roster.filter((cat) => cat.name === option.cat) : option.kind === "both" ? roster : [];
+    const named2 = option.kind === "cat" ? roster.filter((cat) => cat.name === option.cat) : option.kind === "both" ? roster : [];
     let side = option.kind === "cat" || option.kind === "both" ? "up" : "down";
     if (option.kind === "cat" && roster.length === 2) side = roster[0]?.name === option.cat ? "left" : "right";
-    outbox.enqueue({ kind: "photo", sampleUid: photo.sample.uid, label: option.value });
-    this._leaving = { photo, side: swipeSide ?? side, label: option.kind === "both" ? "Both cats" : option.kind === "skip" ? "Not used" : option.text, cats: named };
+    outbox.enqueue({ kind: "photo", sampleUid: photo.sample.uid, label: option.value, ...this.mode === "doubts" ? { checked: true } : {} });
+    this._leaving = { photo, side: swipeSide ?? side, label: option.kind === "both" ? "Both cats" : option.kind === "skip" ? "Not used" : option.text, cats: named2 };
     clearTimeout(this._leaveTimer);
     this._leaveTimer = setTimeout(() => {
       this._leaving = null;
@@ -16373,6 +16445,7 @@ var KibbleReviewQueue = class extends i4 {
   _run(command) {
     if (command.type === "undo") this._undo();
     else if (command.type === "scene") this._toggleScene();
+    else if (command.type === "keep") this._keep();
     else this._choose(command.optionId);
   }
   /** Puts keyboard focus on Kibble's guess when a new photo appears, so Enter agrees with it; with
@@ -16415,7 +16488,7 @@ var KibbleReviewQueue = class extends i4 {
   }
   render() {
     return b2`
-      <dialog aria-label="Check photos" @cancel=${this._onCancel} @keydown=${this._onKeydown}>
+      <dialog aria-label=${this.mode === "doubts" ? "Double-check photos" : "Check photos"} @cancel=${this._onCancel} @keydown=${this._onKeydown}>
         ${this._open ? this._renderFrame() : A}
       </dialog>
     `;
@@ -16441,7 +16514,8 @@ var KibbleReviewQueue = class extends i4 {
   }
   _spoken(photo) {
     const guess = guessCaption(photo.sample);
-    return `Photo, ${photoCaption(photo.visit, /* @__PURE__ */ new Date(), this._locale())}.${guess ? " " + guess + "." : ""}`;
+    const doubt = doubtSentence(photo);
+    return `Photo, ${photoCaption(photo.visit, /* @__PURE__ */ new Date(), this._locale())}.${doubt ? " " + doubt + "." : guess ? " " + guess + "." : ""}`;
   }
   _renderTop(view, queue) {
     const left = queue && view === "photo" ? photosLeftLabel(photosLeft(queue), this._locale()) : null;
@@ -16449,7 +16523,7 @@ var KibbleReviewQueue = class extends i4 {
       <header class="top">
         <div class="head">
           <div class="titles">
-            <h2 class="title">Check photos</h2>
+            <h2 class="title">${this.mode === "doubts" ? "Double-check" : "Check photos"}</h2>
             ${left ? b2`<span class="count">${left}</span>` : A}
           </div>
           <button type="button" class="icon-btn" aria-label="Close" @click=${this._close}>${mdiIcon("close")}</button>
@@ -16490,8 +16564,11 @@ var KibbleReviewQueue = class extends i4 {
     return b2`
       <div class="deck">${c5(deck, (entry) => entry.photo.sample.uid, (entry) => this._renderCard(entry.photo, entry.role))}</div>
       <div class="meta">
-        <p class="when">${photoCaption(photo.visit, /* @__PURE__ */ new Date(), this._locale())}</p>
-        ${photo.visit.scene ? b2`<button type="button" class="scene-btn" aria-pressed=${this._scene} @click=${this._toggleScene}>${mdiIcon(this._scene ? "arrowCollapse" : "arrowExpand")}<span>${this._scene ? "Back to close-up" : "See whole picture"}</span></button>` : A}
+        <p class="when">
+          ${doubtSentence(photo) ? b2`<span class="doubt">${doubtSentence(photo)}</span>` : A}
+          <span class="date">${photoCaption(photo.visit, /* @__PURE__ */ new Date(), this._locale())}</span>
+        </p>
+        ${photoScene(photo).asset ? b2`<button type="button" class="scene-btn" aria-pressed=${this._scene} @click=${this._toggleScene}>${mdiIcon(this._scene ? "arrowCollapse" : "arrowExpand")}<span>${this._scene ? "Back to close-up" : "See whole picture"}</span></button>` : A}
       </div>
     `;
   }
@@ -16537,12 +16614,14 @@ var KibbleReviewQueue = class extends i4 {
     return b2`<kibble-image eager fit="contain" .hass=${this.hass} .cache=${this.cache} .asset=${asset} alt=${alt}></kibble-image>`;
   }
   _renderScene(photo) {
+    const { asset, exact } = photoScene(photo);
     return b2`
       <div class="scene">
         <div class="scene-frame">
-          ${this._renderPhoto(photo.visit.scene, "The whole picture")}
+          ${this._renderPhoto(asset, "The whole picture")}
           <kibble-box-overlay .boxes=${this._sceneBoxes(photo)} .hass=${this.hass} .cache=${this.cache}></kibble-box-overlay>
         </div>
+        ${exact ? A : b2`<p class="scene-note">${SCENE_FALLBACK_NOTE}</p>`}
       </div>
     `;
   }
@@ -16571,11 +16650,13 @@ var KibbleReviewQueue = class extends i4 {
     const roster = this._roster();
     const tally = tallyAnswers(queue.answers.values(), roster.map((cat) => cat.name));
     const rows = tallyRows(tally);
+    const doubts = this.mode === "doubts";
+    const line = doubts ? doubtSummaryLine(tallyDoubts(queue.items, queue.answers), this._locale()) : photosCheckedLabel(tally.total, this._locale());
     return b2`
       <div class="result">
         <span class="result-glyph done">${mdiIcon("check")}</span>
         <p class="result-big">All caught up</p>
-        <p class="result-line">${tally.total > 0 ? photosCheckedLabel(tally.total, this._locale()) : "Every photo has an answer."}</p>
+        <p class="result-line">${tally.total > 0 ? line : doubts ? "Nothing left to double-check." : "Every photo has an answer."}</p>
         ${rows.length ? b2`<ul class="tallies">
               ${rows.map((row) => {
       const cat = row.kind === "cat" ? roster.find((candidate) => candidate.name === row.cat) : void 0;
@@ -16596,9 +16677,12 @@ var KibbleReviewQueue = class extends i4 {
     if (view !== "photo" || !photo) return A;
     const roster = this._roster();
     const options = this._options();
-    const guessId = guessOptionId(photo.sample, options);
+    const doubt = this.mode === "doubts" ? photo.doubt : void 0;
+    const earlierId = doubt ? optionIdForAnswer(doubt.label) : null;
+    const guessId = doubt ? guessOptionId({ guess: doubt.model_says }, options) : guessOptionId(photo.sample, options);
+    const guessText = doubt ? guessCaption({ guess: doubt.model_says, guess_confidence: doubt.model_probability }) : guessCaption(photo.sample);
     const choice = (option) => {
-      const state = option.id === guessId ? "suggested" : "neutral";
+      const state = option.id === earlierId ? "selected" : option.id === guessId ? "suggested" : "neutral";
       const cats = option.kind === "cat" ? roster.filter((cat) => cat.name === option.cat) : option.kind === "both" ? roster : [];
       return b2`<kibble-choice
         .hass=${this.hass}
@@ -16608,8 +16692,8 @@ var KibbleReviewQueue = class extends i4 {
         .icon=${option.kind === "not_a_cat" ? "cancel" : option.kind === "skip" ? "eyeOff" : null}
         .state=${state}
         .hint=${option.hotkey}
-        .caption=${state === "suggested" ? guessCaption(photo.sample) : option.hint}
-        ?data-autofocus=${state === "suggested"}
+        .caption=${state === "suggested" ? guessText : state === "selected" ? "Your answer" : option.hint}
+        ?data-autofocus=${doubt ? state === "selected" : state === "suggested"}
         @click=${() => this._choose(option.id)}
       ></kibble-choice>`;
     };
@@ -16624,6 +16708,7 @@ var KibbleReviewQueue = class extends i4 {
     return b2`
       <footer class="footer">
         <button type="button" class="plain-btn undo" ?disabled=${!canUndo} @click=${this._undo}>${mdiIcon("undo")}<span>Undo</span><kbd aria-hidden="true">Z</kbd></button>
+        ${this.mode === "doubts" && view === "photo" ? b2`<button type="button" class="plain-btn undo keep" @click=${this._keep}>${mdiIcon("check")}<span>Keep my answer</span><kbd aria-hidden="true">K</kbd></button>` : A}
       </footer>
     `;
   }
@@ -16882,6 +16967,19 @@ var KibbleReviewQueue = class extends i4 {
       container-type: size;
       background: #000;
     }
+    .scene-note {
+      position: absolute;
+      left: 50%;
+      bottom: 8px;
+      transform: translateX(-50%);
+      margin: 0;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.6);
+      color: #fff;
+      font-size: 13px;
+      white-space: nowrap;
+    }
     .scene-frame {
       position: relative;
       width: min(100cqw, 160cqh);
@@ -16901,6 +16999,11 @@ var KibbleReviewQueue = class extends i4 {
       font-size: 14px;
       font-variant-numeric: tabular-nums;
       color: var(--secondary-text-color);
+    }
+    .when .doubt {
+      display: block;
+      color: var(--primary-text-color);
+      font-weight: 500;
     }
     .scene-btn {
       flex: none;
@@ -17161,6 +17264,9 @@ var KibbleReviewQueue = class extends i4 {
       font-size: 14px;
       background: none;
     }
+    .plain-btn.keep {
+      margin-left: auto;
+    }
     .plain-btn.undo svg {
       font-size: 20px;
     }
@@ -17371,6 +17477,7 @@ var KibbleReviewEntry = class extends i4 {
   constructor() {
     super();
     this._remaining = null;
+    this._doubts = null;
     this._generation = 0;
     this._stopListening = null;
     this._outbox = null;
@@ -17389,6 +17496,15 @@ var KibbleReviewEntry = class extends i4 {
         }
         // the button still opens the queue; the number keeps its last value
       );
+      if (this.variant === "chip") return;
+      loadDoubtsLeft(callWS, entryId).then(
+        (remaining) => {
+          if (generation === this._generation) this._doubts = remaining;
+        },
+        () => {
+        }
+        // an older Kibble has no such list: the row simply stays away
+      );
     };
     this.cats = [];
     this.variant = "bar";
@@ -17401,12 +17517,13 @@ var KibbleReviewEntry = class extends i4 {
       cache: { attribute: false },
       variant: { type: String, reflect: true },
       revision: { attribute: false },
-      _remaining: { state: true }
+      _remaining: { state: true },
+      _doubts: { state: true }
     };
   }
-  /** Opens the queue. */
-  open() {
-    this.renderRoot.querySelector("kibble-review-queue")?.show();
+  /** Opens the queue, or the double-check screen. */
+  open(list = "photos") {
+    this.renderRoot.querySelector(`kibble-review-queue[mode="${list}"]`)?.show();
   }
   connectedCallback() {
     super.connectedCallback();
@@ -17438,12 +17555,18 @@ var KibbleReviewEntry = class extends i4 {
   }
   /** Photos still waiting for an answer: Kibble's count, less answers this device has not sent yet. */
   _waitingCount() {
-    const unsent = [...this._outbox?.pendingPhotoLabels().values() ?? []].filter((label) => label !== "follow").length;
+    const unsent = [...this._outbox?.pendingReviewLabels().values() ?? []].filter((label) => label !== "follow").length;
     return Math.max(0, (this._remaining ?? 0) - unsent);
+  }
+  /** Answers Kibble doubts that are still to be looked at: its count, less the ones this device
+   * has said something about but not sent yet. */
+  _doubtCount() {
+    return Math.max(0, (this._doubts ?? 0) - (this._outbox?.pendingDoubtLabels().size ?? 0));
   }
   render() {
     const count2 = this._waitingCount();
     const label = count2 > 0 ? `Check photos, ${countOf(count2, "photo", "photos")} waiting` : "Check photos";
+    const doubts = this.variant === "chip" ? 0 : this._doubtCount();
     return b2`
       ${this.variant === "chip" ? count2 > 0 ? b2`<button type="button" class="chip" aria-label=${label} @click=${() => this.open()}>${mdiIcon("helpCircle")}<span>${count2} to check</span></button>` : A : b2`<button type="button" class="bar" aria-label=${label} @click=${() => this.open()}>
             <span class="bar-glyph">${mdiIcon("helpCircle")}</span>
@@ -17451,7 +17574,14 @@ var KibbleReviewEntry = class extends i4 {
             ${count2 > 0 ? b2`<span class="badge">${count2}</span>` : A}
             <span class="bar-chevron">${mdiIcon("chevronRight")}</span>
           </button>`}
-      <kibble-review-queue .hass=${this.hass} .entryId=${this.entryId} .cats=${this.cats} .cache=${this.cache} @review-closed=${this._loadCount}></kibble-review-queue>
+      ${doubts > 0 ? b2`<button type="button" class="sub" aria-label=${`Double-check, ${doubtCountLabel(doubts)}`} @click=${() => this.open("doubts")}>
+            <span class="bar-glyph">${mdiIcon("check")}</span>
+            <span class="bar-label">Double-check</span>
+            <span class="sub-count">${doubts}</span>
+            <span class="bar-chevron">${mdiIcon("chevronRight")}</span>
+          </button>` : A}
+      <kibble-review-queue mode="photos" .hass=${this.hass} .entryId=${this.entryId} .cats=${this.cats} .cache=${this.cache} @review-closed=${this._loadCount}></kibble-review-queue>
+      ${this.variant === "chip" ? A : b2`<kibble-review-queue mode="doubts" .hass=${this.hass} .entryId=${this.entryId} .cats=${this.cats} .cache=${this.cache} @review-closed=${this._loadCount}></kibble-review-queue>`}
     `;
   }
   static {
@@ -17517,6 +17647,32 @@ var KibbleReviewEntry = class extends i4 {
       display: flex;
       font-size: 24px;
       color: var(--secondary-text-color);
+    }
+    /* The quiet second row: no fill, smaller, a plain number, so the main row stays the one to tap. */
+    .sub {
+      width: 100%;
+      min-height: 44px;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 2px;
+      padding: 4px 8px 4px 12px;
+      border: 0;
+      border-radius: 8px;
+      background: none;
+      color: var(--secondary-text-color);
+      font-size: 13px;
+      text-align: left;
+    }
+    .sub .bar-glyph {
+      font-size: 20px;
+    }
+    .sub .bar-label {
+      font-weight: 400;
+    }
+    .sub-count {
+      font-variant-numeric: tabular-nums;
     }
     .chip {
       position: relative;
@@ -18272,13 +18428,13 @@ var KibbleLiveHero = class extends i4 {
     const boxes = detections.map((detection, index) => {
       const name = detection.cat || null;
       const cat = name ? this.cats?.find((candidate) => candidate.name === name) : void 0;
-      const named = detection.admitted && name !== null;
+      const named2 = detection.admitted && name !== null;
       return {
         key: `vision-${detection.sid ?? "unmatched"}-${index}`,
         box: [detection.x1, detection.y1, detection.x2, detection.y2],
-        tone: detection.admitted ? named ? "cat" : "unknown" : "clutter",
-        color: named ? cat ? catColorAt(cat.color) : fallbackCatColor(name) : void 0,
-        label: named ? name : void 0,
+        tone: detection.admitted ? named2 ? "cat" : "unknown" : "clutter",
+        color: named2 ? cat ? catColorAt(cat.color) : fallbackCatColor(name) : void 0,
+        label: named2 ? name : void 0,
         avatar: cat?.avatar ?? null
       };
     });
@@ -19141,11 +19297,11 @@ var KibblePhotoViewer = class extends i4 {
     const ownBox = boxInCrop(sample.box, sample.crop);
     if (!ownBox) return [];
     const name = sample.label ?? sample.guess;
-    const named = name !== null && name !== "not_a_cat" && name !== "skip" && name !== "both" ? name : null;
-    const tone = named ? "cat" : name === "not_a_cat" ? "not-cat" : "unknown";
-    const cat = named ? this.cats.find((candidate) => candidate.name === named) : null;
+    const named2 = name !== null && name !== "not_a_cat" && name !== "skip" && name !== "both" ? name : null;
+    const tone = named2 ? "cat" : name === "not_a_cat" ? "not-cat" : "unknown";
+    const cat = named2 ? this.cats.find((candidate) => candidate.name === named2) : null;
     return [
-      { key: "sample:" + sample.uid, box: ownBox, tone, label: named ?? (tone === "not-cat" ? "Not a cat" : "Who?"), color: named ? this._catColor(named) : void 0, avatar: cat?.avatar ?? null },
+      { key: "sample:" + sample.uid, box: ownBox, tone, label: named2 ?? (tone === "not-cat" ? "Not a cat" : "Who?"), color: named2 ? this._catColor(named2) : void 0, avatar: cat?.avatar ?? null },
       ...sample.peers.flatMap((peer, index) => {
         const box = boxInCrop(peer, sample.crop);
         return box ? [{ key: "peer:" + sample.uid + ":" + index, box, tone: "peer" }] : [];
@@ -19694,11 +19850,11 @@ var KibbleLabelSheet = class extends i4 {
     const ownBox = boxInCrop(sample.box, sample.crop);
     if (!ownBox) return [];
     const name = sample.label ?? sample.guess;
-    const named = name !== null && name !== "not_a_cat" && name !== "skip" && name !== "both" ? name : null;
-    const tone = named ? "cat" : name === "not_a_cat" ? "not-cat" : "unknown";
-    const cat = named ? this.cats.find((candidate) => candidate.name === named) : null;
+    const named2 = name !== null && name !== "not_a_cat" && name !== "skip" && name !== "both" ? name : null;
+    const tone = named2 ? "cat" : name === "not_a_cat" ? "not-cat" : "unknown";
+    const cat = named2 ? this.cats.find((candidate) => candidate.name === named2) : null;
     return [
-      { key: "sample:" + sample.uid, box: ownBox, tone, color: named ? this._catColor(named) : void 0, avatar: cat?.avatar ?? null },
+      { key: "sample:" + sample.uid, box: ownBox, tone, color: named2 ? this._catColor(named2) : void 0, avatar: cat?.avatar ?? null },
       ...sample.peers.flatMap((peer, index) => {
         const box = boxInCrop(peer, sample.crop);
         return box ? [{ key: "peer:" + sample.uid + ":" + index, box, tone: "peer" }] : [];

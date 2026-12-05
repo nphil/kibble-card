@@ -29,7 +29,7 @@ export function createSender(getHass: () => Pick<HomeAssistant, "callWS"> | unde
     const hass = getHass();
     if (!hass) throw new Error("Not connected.");
     if (answer.kind === "photo") {
-      const { sample, visit } = await withTimeout(labelSample(hass, entryId, { sampleUid: answer.sampleUid, label: answer.label }), CALL_TIMEOUT_MS, timers);
+      const { sample, visit } = await withTimeout(labelSample(hass, entryId, { sampleUid: answer.sampleUid, label: answer.label, checked: answer.checked }), CALL_TIMEOUT_MS, timers);
       return { kind: "photo", sample, visit };
     }
     const visit = await withTimeout(labelAte(hass, entryId, { visitUid: answer.visitUid, ate: answer.ate }), CALL_TIMEOUT_MS, timers);

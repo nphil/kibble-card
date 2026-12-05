@@ -11,6 +11,12 @@
  * `lib/photo-answers.ts`; the key and swipe mapping is `lib/review-input.ts`; the live learning
  * line is `kibble-learning-line`. This file is the screen and the plumbing around them.
  *
+ * The same screen is also the "Double-check" screen (`mode="doubts"`): it shows photos a person
+ * already answered and Kibble doubts, with that earlier answer as the selection, Kibble's own
+ * opinion as the suggestion, and "Keep my answer" as one more tap. Everything else (layout, keys,
+ * swipes, outbox, undo, learning line, summary) is this file's one implementation; only the
+ * wording and what an answer means differ (`lib/double-check.ts`).
+ *
  * A host card renders one instance, passes `hass`, `entryId`, `cats` and its `ImageUrlCache`,
  * and calls `show()`.
  */
@@ -25,10 +31,11 @@ import { mdiIcon } from "../lib/mdi-icons";
 import { catSilhouette } from "../lib/brand-shapes";
 import { CALL_TIMEOUT_MS, RETRY_SCHEDULE_MS } from "../lib/backoff";
 import { WsQuery } from "../lib/ws-query";
-import { loadPhotoPage } from "../lib/review-source";
+import { loadPhotoPage, type ReviewList } from "../lib/review-source";
+import { doubtSentence, doubtSummaryLine, tallyDoubts } from "../lib/double-check";
 import { answerOutbox, type Delivery, type EntryOutbox } from "../lib/answer-sync";
 import { describeDrops, describeWaiting, type OutboxEvent } from "../lib/answer-outbox";
-import { answerOptions, guessCaption, guessOptionId, photosCheckedLabel, tallyAnswers, tallyRows, type AnswerOption } from "../lib/photo-answers";
+import { answerOptions, guessCaption, guessOptionId, optionIdForAnswer, photosCheckedLabel, tallyAnswers, tallyRows, type AnswerOption } from "../lib/photo-answers";
 import {
   answerPhoto,
   appendPage,
@@ -98,6 +105,7 @@ export class KibbleReviewQueue extends LitElement {
     entryId: { type: String },
     cats: { attribute: false },
     cache: { attribute: false },
+    mode: { type: String, reflect: true },
     _open: { state: true },
     _queue: { state: true },
     _ateQueue: { state: true },
@@ -111,6 +119,8 @@ export class KibbleReviewQueue extends LitElement {
   /** The roster as the host card knows it; the queue reads its own copy when this is empty. */
   declare cats: CatSummary[];
   declare cache: ImageUrlCache | undefined;
+  /** `photos`: photos waiting for a first answer. `doubts`: the double-check screen. */
+  declare mode: ReviewList;
 
   private _open = false;
   private _queue: PhotoQueueState | null = null;
@@ -141,6 +151,7 @@ export class KibbleReviewQueue extends LitElement {
   constructor() {
     super();
     this.cats = [];
+    this.mode = "photos";
   }
 
   private _makeQuery<T>(): WsQuery<T> {
@@ -228,7 +239,8 @@ export class KibbleReviewQueue extends LitElement {
   /** Photos whose answer is waiting to be sent: they count as answered. A waiting "undo" does not. */
   private _hidden(): Set<string> {
     const hidden = new Set<string>();
-    for (const [uid, label] of this._outbox?.pendingPhotoLabels() ?? []) if (label !== "follow") hidden.add(uid);
+    const waiting = this.mode === "doubts" ? this._outbox?.pendingDoubtLabels() : this._outbox?.pendingReviewLabels();
+    for (const [uid, label] of waiting ?? []) if (label !== "follow") hidden.add(uid);
     return hidden;
   }
 
@@ -255,7 +267,7 @@ export class KibbleReviewQueue extends LitElement {
   private _fetchPage(cursor: string | null): Promise<PhotoQueuePage> {
     const entryId = this.entryId;
     if (!this.hass?.callWS || !entryId) return Promise.reject(new Error("Not connected."));
-    return loadPhotoPage((message) => this._call(message), entryId, cursor);
+    return loadPhotoPage((message) => this._call(message), entryId, cursor, undefined, this.mode);
   }
 
   private _loadFirst = (): void => {
@@ -344,7 +356,7 @@ export class KibbleReviewQueue extends LitElement {
     const named = option.kind === "cat" ? roster.filter((cat) => cat.name === option.cat) : option.kind === "both" ? roster : [];
     let side: LeaveSide = option.kind === "cat" || option.kind === "both" ? "up" : "down";
     if (option.kind === "cat" && roster.length === 2) side = roster[0]?.name === option.cat ? "left" : "right";
-    outbox.enqueue({ kind: "photo", sampleUid: photo.sample.uid, label: option.value });
+    outbox.enqueue({ kind: "photo", sampleUid: photo.sample.uid, label: option.value, ...(this.mode === "doubts" ? { checked: true } : {}) });
     this._leaving = { photo, side: swipeSide ?? side, label: option.kind === "both" ? "Both cats" : option.kind === "skip" ? "Not used" : option.text, cats: named };
     clearTimeout(this._leaveTimer);
     this._leaveTimer = setTimeout(() => {
@@ -362,8 +374,11 @@ export class KibbleReviewQueue extends LitElement {
     if (!queue || !last || !this._outbox) return;
     clearTimeout(this._leaveTimer);
     this._leaving = null;
-    this._outbox.enqueue({ kind: "photo", sampleUid: last.uid, label: "follow" });
-    const visitUid = queue.items.find((item) => item.sample.uid === last.uid)?.visit.uid;
+    const undone = queue.items.find((item) => item.sample.uid === last.uid);
+    // Taking back a double-check answer puts the earlier answer back, and the mark with it.
+    if (this.mode === "doubts" && undone?.doubt) this._outbox.enqueue({ kind: "photo", sampleUid: last.uid, label: undone.doubt.label, checked: false });
+    else this._outbox.enqueue({ kind: "photo", sampleUid: last.uid, label: "follow" });
+    const visitUid = undone?.visit.uid;
     if (visitUid) {
       this._asked.delete(visitUid); // a different answer may raise the question again
       this._ateQueue = this._ateQueue.filter((question) => question.visitUid !== visitUid);
@@ -372,6 +387,13 @@ export class KibbleReviewQueue extends LitElement {
     this._scene = false;
     this._imageFailed = false;
     fireHaptic("light");
+  };
+
+  /** Double-check only: the earlier answer was right, say it once more. */
+  private _keep = (): void => {
+    const photo = this._queue && this._view() === "photo" ? currentPhoto(this._queue) : null;
+    const optionId = photo?.doubt ? optionIdForAnswer(photo.doubt.label) : null;
+    if (this.mode === "doubts" && optionId) this._choose(optionId);
   };
 
   private _onAteChosen = (event: CustomEvent<AteChosenDetail>): void => {
@@ -440,6 +462,7 @@ export class KibbleReviewQueue extends LitElement {
   private _run(command: ReviewCommand): void {
     if (command.type === "undo") this._undo();
     else if (command.type === "scene") this._toggleScene();
+    else if (command.type === "keep") this._keep();
     else this._choose(command.optionId);
   }
 
@@ -560,7 +583,7 @@ export class KibbleReviewQueue extends LitElement {
 
   render() {
     return html`
-      <dialog aria-label="Check photos" @cancel=${this._onCancel} @keydown=${this._onKeydown}>
+      <dialog aria-label=${this.mode === "doubts" ? "Double-check photos" : "Check photos"} @cancel=${this._onCancel} @keydown=${this._onKeydown}>
         ${this._open ? this._renderFrame() : nothing}
       </dialog>
     `;
@@ -589,7 +612,8 @@ export class KibbleReviewQueue extends LitElement {
 
   private _spoken(photo: PhotoQueueItem): string {
     const guess = guessCaption(photo.sample);
-    return `Photo, ${photoCaption(photo.visit, new Date(), this._locale())}.${guess ? " " + guess + "." : ""}`;
+    const doubt = doubtSentence(photo);
+    return `Photo, ${photoCaption(photo.visit, new Date(), this._locale())}.${doubt ? " " + doubt + "." : guess ? " " + guess + "." : ""}`;
   }
 
   private _renderTop(view: View, queue: PhotoQueueState | null) {
@@ -598,7 +622,7 @@ export class KibbleReviewQueue extends LitElement {
       <header class="top">
         <div class="head">
           <div class="titles">
-            <h2 class="title">Check photos</h2>
+            <h2 class="title">${this.mode === "doubts" ? "Double-check" : "Check photos"}</h2>
             ${left ? html`<span class="count">${left}</span>` : nothing}
           </div>
           <button type="button" class="icon-btn" aria-label="Close" @click=${this._close}>${mdiIcon("close")}</button>
@@ -645,7 +669,10 @@ export class KibbleReviewQueue extends LitElement {
     return html`
       <div class="deck">${repeat(deck, (entry) => entry.photo.sample.uid, (entry) => this._renderCard(entry.photo, entry.role))}</div>
       <div class="meta">
-        <p class="when">${photoCaption(photo.visit, new Date(), this._locale())}</p>
+        <p class="when">
+          ${doubtSentence(photo) ? html`<span class="doubt">${doubtSentence(photo)}</span>` : nothing}
+          <span class="date">${photoCaption(photo.visit, new Date(), this._locale())}</span>
+        </p>
         ${photoScene(photo).asset
           ? html`<button type="button" class="scene-btn" aria-pressed=${this._scene} @click=${this._toggleScene}>${mdiIcon(this._scene ? "arrowCollapse" : "arrowExpand")}<span>${this._scene ? "Back to close-up" : "See whole picture"}</span></button>`
           : nothing}
@@ -740,11 +767,13 @@ export class KibbleReviewQueue extends LitElement {
     const roster = this._roster();
     const tally = tallyAnswers(queue.answers.values(), roster.map((cat) => cat.name));
     const rows = tallyRows(tally);
+    const doubts = this.mode === "doubts";
+    const line = doubts ? doubtSummaryLine(tallyDoubts(queue.items, queue.answers), this._locale()) : photosCheckedLabel(tally.total, this._locale());
     return html`
       <div class="result">
         <span class="result-glyph done">${mdiIcon("check")}</span>
         <p class="result-big">All caught up</p>
-        <p class="result-line">${tally.total > 0 ? photosCheckedLabel(tally.total, this._locale()) : "Every photo has an answer."}</p>
+        <p class="result-line">${tally.total > 0 ? line : doubts ? "Nothing left to double-check." : "Every photo has an answer."}</p>
         ${rows.length
           ? html`<ul class="tallies">
               ${rows.map((row) => {
@@ -772,9 +801,13 @@ export class KibbleReviewQueue extends LitElement {
     if (view !== "photo" || !photo) return nothing;
     const roster = this._roster();
     const options = this._options();
-    const guessId = guessOptionId(photo.sample, options);
+    const doubt = this.mode === "doubts" ? photo.doubt : undefined;
+    // Double-check: the person's earlier answer is the selection, Kibble's doubt the suggestion.
+    const earlierId = doubt ? optionIdForAnswer(doubt.label) : null;
+    const guessId = doubt ? guessOptionId({ guess: doubt.model_says }, options) : guessOptionId(photo.sample, options);
+    const guessText = doubt ? guessCaption({ guess: doubt.model_says, guess_confidence: doubt.model_probability }) : guessCaption(photo.sample);
     const choice = (option: AnswerOption) => {
-      const state: ChoiceState = option.id === guessId ? "suggested" : "neutral";
+      const state: ChoiceState = option.id === earlierId ? "selected" : option.id === guessId ? "suggested" : "neutral";
       const cats = option.kind === "cat" ? roster.filter((cat) => cat.name === option.cat) : option.kind === "both" ? roster : [];
       return html`<kibble-choice
         .hass=${this.hass}
@@ -784,8 +817,8 @@ export class KibbleReviewQueue extends LitElement {
         .icon=${option.kind === "not_a_cat" ? "cancel" : option.kind === "skip" ? "eyeOff" : null}
         .state=${state}
         .hint=${option.hotkey}
-        .caption=${state === "suggested" ? guessCaption(photo.sample) : option.hint}
-        ?data-autofocus=${state === "suggested"}
+        .caption=${state === "suggested" ? guessText : state === "selected" ? "Your answer" : option.hint}
+        ?data-autofocus=${doubt ? state === "selected" : state === "suggested"}
         @click=${() => this._choose(option.id)}
       ></kibble-choice>`;
     };
@@ -801,6 +834,9 @@ export class KibbleReviewQueue extends LitElement {
     return html`
       <footer class="footer">
         <button type="button" class="plain-btn undo" ?disabled=${!canUndo} @click=${this._undo}>${mdiIcon("undo")}<span>Undo</span><kbd aria-hidden="true">Z</kbd></button>
+        ${this.mode === "doubts" && view === "photo"
+          ? html`<button type="button" class="plain-btn undo keep" @click=${this._keep}>${mdiIcon("check")}<span>Keep my answer</span><kbd aria-hidden="true">K</kbd></button>`
+          : nothing}
       </footer>
     `;
   }
@@ -1092,6 +1128,11 @@ export class KibbleReviewQueue extends LitElement {
       font-variant-numeric: tabular-nums;
       color: var(--secondary-text-color);
     }
+    .when .doubt {
+      display: block;
+      color: var(--primary-text-color);
+      font-weight: 500;
+    }
     .scene-btn {
       flex: none;
       min-height: 48px;
@@ -1350,6 +1391,9 @@ export class KibbleReviewQueue extends LitElement {
       padding: 0 16px 0 12px;
       font-size: 14px;
       background: none;
+    }
+    .plain-btn.keep {
+      margin-left: auto;
     }
     .plain-btn.undo svg {
       font-size: 20px;

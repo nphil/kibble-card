@@ -171,6 +171,13 @@ phone
 - **Entry points** are one component, `kibble-review-entry`: a "Check photos" bar on the
   timeline and cats cards, an "N to check" chip on the hero. Every delivered answer announces
   itself (`lib/review-bus.ts`) so the other cards refresh without a reload.
+- **Double-check** is the same screen again (`kibble-review-queue mode="doubts"`), not a second
+  UI: photos a person already answered that Kibble doubts. The earlier answer is the selected
+  choice ("Your answer"), Kibble's opinion the suggested one, a line under the photo says "You
+  said X, Kibble thinks Y", and "Keep my answer" (K) confirms. Its entry is a quiet text row
+  under the "Check photos" bar, only while there are some; the hero chip stays the one pill on
+  the video. Its answers carry `checked` (`lib/double-check.ts`) and never count toward "Check
+  photos".
 - **The event sheet and photo viewer** use the same answers per photo (`kibble/sample/label`)
   with Undo, and the sheet shows "Who ate?" when the server asks. Photo tags read "Not used"
   (dimmed), "Both cats" and "Not a cat". No surface names a whole visit any more.

@@ -11,18 +11,42 @@ export interface ScheduleEntry {
   amount_l: number;
   amount_r: number;
   enabled: boolean;
+  /** ISO time of the real next feed: any skip is already counted past. Absent on an old
+   * integration, in which case the next feed is worked out from `time` alone. */
+  next_fire?: string | null;
+  /** How many upcoming feeds are being skipped (0 or absent: none). */
+  skip_left?: number;
+  /** ISO times of the feeds being skipped, soonest first. */
+  skipping?: (string | null)[];
+  /** The most feeds one skip can cover. 0 or absent: the integration or the feeder is too old to
+   * skip at all. Copied from the sensor's top-level `skip_max` by `scheduleEntriesFrom`. */
+  skip_max?: number;
 }
 
 /** The schedule sensor's `entries` attribute as a list -- empty while the sensor is missing,
  * unavailable, or carries no list. Shared by the hero and the standalone schedule card. */
 export function scheduleEntriesFrom(state: HassEntityState | undefined): ScheduleEntry[] {
   const entries = state?.attributes?.entries;
-  return Array.isArray(entries) ? (entries as ScheduleEntry[]) : [];
+  if (!Array.isArray(entries)) return [];
+  const skipMax = Number(state?.attributes?.skip_max);
+  if (!(skipMax > 0)) return entries as ScheduleEntry[];
+  // The sensor reports "can this feeder skip" once, for the whole schedule; each entry carries
+  // it so the rows and the form need no extra wiring. Memoised so an unchanged sensor keeps the
+  // same list (and Lit skips re-rendering it).
+  const cached = withSkipMax.get(entries);
+  if (cached && cached.skipMax === skipMax) return cached.list;
+  const list = (entries as ScheduleEntry[]).map((entry) => ({ ...entry, skip_max: skipMax }));
+  withSkipMax.set(entries, { skipMax, list });
+  return list;
 }
+
+const withSkipMax = new WeakMap<object, { skipMax: number; list: ScheduleEntry[] }>();
 
 export interface NextScheduled {
   entry: ScheduleEntry;
   minutesUntil: number;
+  /** The exact next feed when the sensor reported it (skips counted past), else `null`. */
+  at: Date | null;
 }
 
 /** Minutes since midnight for a validated "HH:MM" string. Exported: the entry-write path
@@ -41,17 +65,24 @@ export function parseTimeToMinutes(time: string): number {
 }
 
 /** The soonest enabled entry from `now`, wrapping past midnight. An entry at the current minute
- * counts as "next" (zero minutes away) rather than being pushed a full day out. Returns `null`
- * when there is nothing enabled to fire. */
+ * counts as "next" (zero minutes away) rather than being pushed a full day out. When the sensor
+ * reports an entry's real next feed (`next_fire`, which already counts skips past) that is used
+ * as is; otherwise it is worked out from the clock time. Returns `null` when there is nothing
+ * enabled to fire. */
 export function nextScheduled(entries: ScheduleEntry[], now: Date): NextScheduled | null {
   const nowMinutes = now.getHours() * 60 + now.getMinutes();
   let best: NextScheduled | null = null;
   for (const entry of entries) {
     if (!entry.enabled) continue;
-    const entryMinutes = parseTimeToMinutes(entry.time);
-    const minutesUntil = ((entryMinutes - nowMinutes) % 1440 + 1440) % 1440;
+    const reported = entry.next_fire ? new Date(entry.next_fire) : null;
+    // A reported time already in the past is stale (the sensor has not caught up with a feed that
+    // just happened); the clock time is the better guess then.
+    const at = reported && reported.getTime() >= now.getTime() - 60_000 ? reported : null;
+    const minutesUntil = at
+      ? Math.max(0, Math.ceil((at.getTime() - now.getTime()) / 60_000))
+      : (((parseTimeToMinutes(entry.time) - nowMinutes) % 1440) + 1440) % 1440;
     if (best === null || minutesUntil < best.minutesUntil) {
-      best = { entry, minutesUntil };
+      best = { entry, minutesUntil, at };
     }
   }
   return best;
@@ -70,7 +101,9 @@ const COUNT_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seve
 /** The one-line summary shown on the card face: "Next feed 18:00, three a day", "All feeds
  * paused" when entries exist but none are enabled, or "No schedule set" when there are none at
  * all. The count is enabled entries only -- a paused entry doesn't actually feed anyone, so it
- * shouldn't count toward "how many times a day this happens". */
+ * shouldn't count toward "how many times a day this happens". The next feed is the real one:
+ * a skipped feed is not it, so after skipping today's noon feed the line says "tomorrow at
+ * 12:00 PM"; feeds being skipped are counted on the end ("skipping 2"). */
 export function scheduleSummary(entries: ScheduleEntry[], now: Date, locale?: string): string {
   if (entries.length === 0) {
     return "No schedule set";
@@ -79,9 +112,11 @@ export function scheduleSummary(entries: ScheduleEntry[], now: Date, locale?: st
   if (!next) {
     return "All feeds paused";
   }
-  const enabledCount = entries.filter((entry) => entry.enabled).length;
-  const countWord = COUNT_WORDS[enabledCount] ?? String(enabledCount);
-  return `Next feed ${formatClock(next.entry.time, locale)}, ${countWord} a day`;
+  const enabled = entries.filter((entry) => entry.enabled);
+  const countWord = COUNT_WORDS[enabled.length] ?? String(enabled.length);
+  const when = next.at && dayWord(next.at, now, locale) !== "today" ? whenLabel(next.at, now, locale) : formatClock(next.entry.time, locale);
+  const skipping = enabled.reduce((sum, entry) => sum + (entry.skip_left ?? 0), 0);
+  return `Next feed ${when}, ${countWord} a day${skipping > 0 ? `, skipping ${skipping}` : ""}`;
 }
 
 /** The most portions one hopper can be given in a single scheduled feed -- the integration
@@ -205,4 +240,184 @@ export function serviceErrorMessage(error: unknown): string {
     if (typeof message === "string" && message.trim()) return message.trim();
   }
   return "Home Assistant did not accept the change";
+}
+
+// --- skipping: "skip this feed the next N times" ------------------------------------------------
+//
+// The feeder does the skipping (it holds the count, so it works with Home Assistant down); the
+// card only asks, and shows what the sensor reports. Everything here is the pure part: which
+// feeds a skip would swallow, the sentence that says so, the draft a form holds, and the data
+// `kibble.schedule_skip` is sent. Feeds are daily, so "the Nth feed" is `first` plus N-1 days.
+
+const DAY_MS = 86_400_000;
+
+/** Whole calendar days from `from`'s date to `to`'s date in local time. Counted on the date
+ * parts, not on milliseconds, so a clock change never makes a day 23 or 25 hours long. */
+function calendarDaysBetween(from: Date, to: Date): number {
+  return Math.round(
+    (Date.UTC(to.getFullYear(), to.getMonth(), to.getDate()) - Date.UTC(from.getFullYear(), from.getMonth(), from.getDate())) / DAY_MS,
+  );
+}
+
+/** `date` moved by whole days at the same clock time. */
+export function feedAfter(date: Date, days: number): Date {
+  const moved = new Date(date);
+  moved.setDate(moved.getDate() + days);
+  return moved;
+}
+
+/** "YYYY-MM-DD" in local time: the shape a date picker's value has. */
+export function dateInputValue(date: Date): string {
+  const mm = String(date.getMonth() + 1).padStart(2, "0");
+  const dd = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${mm}-${dd}`;
+}
+
+/** A date picker's value as local midnight, or `null` while it is empty or not a real date. */
+export function parseDateInput(value: string): Date | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
+  if (!match) return null;
+  const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  return dateInputValue(date) === value.trim() ? date : null;
+}
+
+/** "today", "tomorrow", the weekday within the next week ("Sat"), else the date ("Dec 14"). */
+export function dayWord(date: Date, now: Date, locale?: string): string {
+  const days = calendarDaysBetween(now, date);
+  if (days === 0) return "today";
+  if (days === 1) return "tomorrow";
+  if (days > 1 && days < 7) return date.toLocaleDateString(locale, { weekday: "short" });
+  return date.toLocaleDateString(locale, { month: "short", day: "numeric" });
+}
+
+/** "tomorrow at 12:00 PM", "Sat at 12:00 AM": one feed's moment, in the viewer's own format. */
+export function whenLabel(date: Date, now: Date, locale?: string): string {
+  return `${dayWord(date, now, locale)} at ${date.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" })}`;
+}
+
+/** The entry's feeds-to-skip count, 0 when none. */
+export function skipLeft(entry: Pick<ScheduleEntry, "skip_left">): number {
+  return entry.skip_left && entry.skip_left > 0 ? entry.skip_left : 0;
+}
+
+/** Whether skipping can be offered for an entry, and if not, why -- so the form can say so
+ * instead of showing a control that cannot work. */
+export type SkipAvailability = { kind: "unsupported" } | { kind: "paused" } | { kind: "ready"; max: number };
+
+export function skipAvailability(entry: Pick<ScheduleEntry, "enabled" | "skip_max">): SkipAvailability {
+  if (!entry.skip_max || entry.skip_max <= 0) return { kind: "unsupported" };
+  if (!entry.enabled) return { kind: "paused" };
+  return { kind: "ready", max: entry.skip_max };
+}
+
+/** The first feed a new skip would swallow: while one is already running its own first skipped
+ * feed (so changing the number keeps counting from the same place), otherwise the next feed the
+ * sensor reports, otherwise the next time the clock hits the entry's time. */
+export function firstSkippableFeed(entry: ScheduleEntry, now: Date): Date {
+  for (const iso of [entry.skipping?.[0], skipLeft(entry) === 0 ? entry.next_fire : null]) {
+    const date = iso ? new Date(iso) : null;
+    if (date && !Number.isNaN(date.getTime())) return date;
+  }
+  const minutes = parseTimeToMinutes(entry.time);
+  const date = new Date(now);
+  date.setHours(Math.floor(minutes / 60), minutes % 60, 0, 0);
+  return date.getTime() < now.getTime() ? feedAfter(date, 1) : date;
+}
+
+/** What the skip block of the form holds: skip a number of feeds, or every feed until a date
+ * (the feeds resume ON that date). The two views are kept in step, so flipping between them
+ * shows the same skip. */
+export interface SkipDraft {
+  mode: "count" | "until";
+  count: number;
+  until: string;
+}
+
+/** The date feeds resume on after skipping `count` feeds from `first`, as a date picker's value. */
+export function untilForCount(first: Date, count: number): string {
+  return dateInputValue(feedAfter(first, count));
+}
+
+/** A new draft: the entry's running skip, or one feed. */
+export function initialSkipDraft(entry: ScheduleEntry, now: Date): SkipDraft {
+  const count = skipLeft(entry) || 1;
+  return { mode: "count", count, until: untilForCount(firstSkippableFeed(entry, now), count) };
+}
+
+/** How many feeds the draft skips, or `null` when it is not a usable skip. `max` is the most
+ * feeds the feeder allows; a date resumes feeds on that day, so it must be after `first`'s day. */
+export function skipDraftCount(draft: SkipDraft, first: Date, max: number): number | null {
+  const count = draft.mode === "count" ? draft.count : (() => {
+    const until = parseDateInput(draft.until);
+    return until ? calendarDaysBetween(first, until) : NaN;
+  })();
+  return Number.isInteger(count) && count >= 1 && count <= max ? count : null;
+}
+
+/** Why the draft cannot be applied, in words for the person, or `null` when it can. */
+export function skipDraftProblem(draft: SkipDraft, first: Date, max: number): string | null {
+  if (skipDraftCount(draft, first, max) !== null) return null;
+  if (draft.mode === "count") return `Skip from 1 to ${max} feeds`;
+  const until = parseDateInput(draft.until);
+  if (!until) return "Pick the date feeding starts again";
+  return calendarDaysBetween(first, until) < 1 ? "Pick a day after the next feed" : `Pick a date within ${max} days of the next feed`;
+}
+
+/** The earliest and latest dates the date picker offers, as picker values. */
+export function untilBounds(first: Date, max: number): { min: string; max: string } {
+  return { min: untilForCount(first, 1), max: untilForCount(first, max) };
+}
+
+/** The same skip seen through the other view when the person flips between "next feeds" and
+ * "until a date". A value that is not a usable skip is left alone. */
+export function switchSkipMode(draft: SkipDraft, mode: SkipDraft["mode"], first: Date, max: number): SkipDraft {
+  if (mode === draft.mode) return draft;
+  const count = skipDraftCount(draft, first, max);
+  if (count === null) return { ...draft, mode };
+  return { mode, count, until: untilForCount(first, count) };
+}
+
+function listWords(items: string[]): string {
+  return items.length < 2 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+}
+
+/** Which feeds a skip covers and when feeding carries on: "Skips today and tomorrow at 12:00 PM.
+ * Feeds again Sat at 12:00 PM." Up to three days are named; a longer skip gives its first and
+ * last day. `resume` is the real next feed when the sensor reports it, else one day after the
+ * last skipped one. */
+export function skipSentence(first: Date, count: number, now: Date, locale?: string, resume?: Date | null): string {
+  const last = feedAfter(first, count - 1);
+  const what =
+    count <= 3
+      ? `${listWords(Array.from({ length: count }, (_, i) => dayWord(feedAfter(first, i), now, locale)))} at ${clockOf(first, locale)}`
+      : `${count} feeds, from ${dayWord(first, now, locale)} to ${dayWord(last, now, locale)}`;
+  return `Skips ${what}. Feeds again ${whenLabel(resume ?? feedAfter(first, count), now, locale)}.`;
+}
+
+function clockOf(date: Date, locale?: string): string {
+  return date.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" });
+}
+
+/** An entry's running skip as the list row shows it, or `null` when it is not skipping. */
+export function skipRowLabel(entry: ScheduleEntry, now: Date, locale?: string): { title: string; detail: string | null } | null {
+  const left = skipLeft(entry);
+  if (!entry.enabled || left === 0) return null;
+  const next = entry.next_fire ? new Date(entry.next_fire) : null;
+  return {
+    title: left === 1 ? "Skipping the next feed" : `Skipping the next ${left} feeds`,
+    detail: next && !Number.isNaN(next.getTime()) ? `Feeds again ${whenLabel(next, now, locale)}` : null,
+  };
+}
+
+/** Data for `kibble.schedule_skip`: the feeder takes either a number of feeds or a resume date,
+ * never both. */
+export function skipRequestData(deviceId: string, entryId: string, draft: SkipDraft): Record<string, unknown> {
+  return draft.mode === "count"
+    ? { device_id: deviceId, entry_id: entryId, count: draft.count }
+    : { device_id: deviceId, entry_id: entryId, until: draft.until };
+}
+
+/** Data that stops a running skip (the feeder's count goes back to zero). */
+export function skipCancelData(deviceId: string, entryId: string): Record<string, unknown> {
+  return { device_id: deviceId, entry_id: entryId, count: 0 };
 }

@@ -21,12 +21,25 @@ import {
   MAX_SCHEDULE_PORTIONS,
   draftProblem,
   entryAmountsLabel,
+  firstSkippableFeed,
   formatClock,
   hopperLabel,
+  initialSkipDraft,
   scheduleAddData,
   scheduleSetEntries,
   serviceErrorMessage,
+  skipAvailability,
+  skipCancelData,
+  skipDraftCount,
+  skipDraftProblem,
+  skipLeft,
+  skipRequestData,
+  skipRowLabel,
+  skipSentence,
   sortScheduleEntries,
+  switchSkipMode,
+  untilBounds,
+  type SkipDraft,
   type ScheduleDraft,
   type ScheduleEntry,
 } from "../lib/schedule";
@@ -53,6 +66,8 @@ export class KibbleScheduleEditor extends LitElement {
     _busy: { state: true },
     _error: { state: true },
     _toggling: { state: true },
+    _skipDraft: { state: true },
+    _skipError: { state: true },
   };
 
   declare hass: HomeAssistant;
@@ -68,6 +83,11 @@ export class KibbleScheduleEditor extends LitElement {
   declare _error: string | null;
   /** Entry ids whose on/paused switch has a call in flight. */
   declare _toggling: ReadonlySet<string>;
+  /** The skip block of the open form: how many feeds, or until which date. */
+  declare _skipDraft: SkipDraft;
+  /** Why the last skip or cancel from inside the form failed; shown in the skip block itself,
+   * where the person is looking, rather than at the top of the list. */
+  declare _skipError: string | null;
 
   constructor() {
     super();
@@ -80,6 +100,8 @@ export class KibbleScheduleEditor extends LitElement {
     this._busy = false;
     this._error = null;
     this._toggling = new Set();
+    this._skipDraft = { mode: "count", count: 1, until: "" };
+    this._skipError = null;
   }
 
   protected willUpdate(changed: PropertyValues): void {
@@ -107,8 +129,13 @@ export class KibbleScheduleEditor extends LitElement {
     `;
   }
 
+  private _locale(): string | undefined {
+    return this.hass?.locale?.language ?? this.hass?.language;
+  }
+
   private _renderRow(entry: ScheduleEntry) {
-    const label = `${formatClock(entry.time)}, ${entryAmountsLabel(entry, false, this.food1, this.food2)}, ${entry.enabled ? "on" : "paused"}`;
+    const skipCount = entry.enabled ? skipLeft(entry) : 0;
+    const label = `${formatClock(entry.time)}, ${entryAmountsLabel(entry, false, this.food1, this.food2)}, ${entry.enabled ? "on" : "paused"}${skipCount > 0 ? `, skipping the next ${skipCount}` : ""}`;
     return html`
       <div class="row ${entry.enabled ? "" : "paused"}">
         <button type="button" class="row-main" aria-label="Edit feed: ${label}" ?disabled=${this._busy} @click=${() => this._openEdit(entry)}>
@@ -126,6 +153,32 @@ export class KibbleScheduleEditor extends LitElement {
         >
           <span class="track"><span class="thumb"></span></span>
           <span class="switch-word">${entry.enabled ? "On" : "Paused"}</span>
+        </button>
+      </div>
+      ${this._renderSkipLine(entry)}
+    `;
+  }
+
+  /** The line under a row whose feed is being skipped: what is skipped, when feeding carries on,
+   * and one tap to undo it. Nothing for a feed that is not skipping. */
+  private _renderSkipLine(entry: ScheduleEntry) {
+    const info = skipRowLabel(entry, new Date(), this._locale());
+    if (!info) return nothing;
+    return html`
+      <div class="skip-line">
+        <span class="skip-line-icon">${mdiIcon("calendarArrowRight")}</span>
+        <span class="skip-line-text">
+          <span class="skip-line-title">${info.title}</span>
+          ${info.detail ? html`<span class="skip-line-detail">${info.detail}</span>` : nothing}
+        </span>
+        <button
+          type="button"
+          class="link-btn"
+          aria-label="Cancel the skip for the ${formatClock(entry.time)} feed"
+          ?disabled=${this._busy || this._toggling.has(entry.id)}
+          @click=${() => void this._cancelSkip(entry, false)}
+        >
+          Cancel skip
         </button>
       </div>
     `;
@@ -186,7 +239,112 @@ export class KibbleScheduleEditor extends LitElement {
           <button type="button" class="btn" ?disabled=${this._busy} @click=${this._closeForm}>Cancel</button>
           <button type="submit" class="btn primary" ?disabled=${this._busy || problem !== null}>${this._busy ? "Saving…" : "Save"}</button>
         </div>
+        ${entry ? this._renderSkip(entry) : nothing}
       </form>
+    `;
+  }
+
+  /** The form's skip block. It is its own section with its own button because a skip is not part
+   * of "save this time and these amounts": it takes effect the moment it is applied. A feed that
+   * cannot be skipped says why instead of showing controls that would fail. */
+  private _renderSkip(entry: ScheduleEntry) {
+    const availability = skipAvailability(entry);
+    return html`
+      <section class="skip" aria-labelledby="skip-heading">
+        <h4 id="skip-heading">Skip feeds</h4>
+        ${availability.kind === "ready"
+          ? this._renderSkipControls(entry, availability.max)
+          : availability.kind === "paused"
+            ? html`<p class="skip-intro">This feed is paused, so it stays off until you turn it on. Turn it on from the list to skip just the next few instead.</p>`
+            : html`<p class="skip-intro">Skipping needs newer Kibble and feeder software. Update both to use it.</p>`}
+      </section>
+    `;
+  }
+
+  private _renderSkipControls(entry: ScheduleEntry, max: number) {
+    const now = new Date();
+    const locale = this._locale();
+    const draft = this._skipDraft;
+    const first = firstSkippableFeed(entry, now);
+    const running = skipLeft(entry);
+    const count = skipDraftCount(draft, first, max);
+    const problem = skipDraftProblem(draft, first, max);
+    const unchanged = running > 0 && count === running;
+    const bounds = untilBounds(first, max);
+    const resume = entry.next_fire ? new Date(entry.next_fire) : null;
+    const applyLabel = this._busy ? "Skipping…" : running > 0 ? "Update skip" : count === null ? "Skip feeds" : count === 1 ? "Skip 1 feed" : `Skip ${count} feeds`;
+    const option = (mode: SkipDraft["mode"], text: string) => html`
+      <label class="seg ${draft.mode === mode ? "on" : ""}">
+        <input
+          type="radio"
+          name="skip-mode"
+          .checked=${draft.mode === mode}
+          ?disabled=${this._busy}
+          @change=${() => (this._skipDraft = switchSkipMode(this._skipDraft, mode, first, max))}
+        />
+        <span>${text}</span>
+      </label>
+    `;
+    return html`
+      ${running > 0
+        ? html`
+            <div class="skip-active" role="status">
+              <span class="skip-active-icon">${mdiIcon("calendarArrowRight")}</span>
+              <div class="skip-active-text">
+                <strong>${skipRowLabel(entry, now, locale)?.title}</strong>
+                <span>${skipSentence(first, running, now, locale, resume)}</span>
+              </div>
+            </div>
+          `
+        : html`<p class="skip-intro">Leave out the next few of this feed, then it carries on by itself. To keep it off until you decide, use the On or Paused switch instead.</p>`}
+      <div class="segmented" role="radiogroup" aria-label="Choose what to skip by">${option("count", "Next feeds")}${option("until", "Until a date")}</div>
+      ${draft.mode === "count"
+        ? html`
+            <div class="field">
+              <span class="field-label">Feeds to skip</span>
+              <kibble-stepper
+                unit="feeds"
+                .value=${draft.count}
+                .min=${1}
+                .max=${max}
+                aria-label="Feeds to skip"
+                ?disabled=${this._busy}
+                @value-selected=${(event: CustomEvent<{ value: number }>) => {
+                  event.stopPropagation();
+                  this._skipDraft = { ...this._skipDraft, count: event.detail.value };
+                }}
+              ></kibble-stepper>
+            </div>
+          `
+        : html`
+            <label class="field">
+              <span class="field-label">Feeding starts again on</span>
+              <input
+                type="date"
+                required
+                min=${bounds.min}
+                max=${bounds.max}
+                .value=${draft.until}
+                ?disabled=${this._busy}
+                @input=${(event: Event) => (this._skipDraft = { ...this._skipDraft, until: (event.target as HTMLInputElement).value })}
+              />
+            </label>
+          `}
+      ${problem
+        ? html`<p class="hint" role="status">${problem}</p>`
+        : unchanged || count === null
+          ? nothing
+          : html`<p class="skip-preview" role="status">${skipSentence(first, count, now, locale)}</p>`}
+      ${this._skipError ? html`<p class="error" role="alert">${this._skipError}</p>` : nothing}
+      <div class="actions">
+        ${running > 0
+          ? html`<button type="button" class="btn" ?disabled=${this._busy} @click=${() => void this._cancelSkip(entry, true)}>Cancel skip</button>`
+          : nothing}
+        <span class="spacer"></span>
+        <button type="button" class="btn" ?disabled=${this._busy || problem !== null || unchanged} @click=${() => void this._applySkip(entry)}>
+          <span class="btn-icon">${mdiIcon("calendarArrowRight")}</span><span>${applyLabel}</span>
+        </button>
+      </div>
     `;
   }
 
@@ -219,6 +377,8 @@ export class KibbleScheduleEditor extends LitElement {
     this._error = null;
     this._confirmRemove = false;
     this._draft = { time: entry.time.padStart(5, "0"), amount_l: entry.amount_l, amount_r: entry.amount_r };
+    this._skipDraft = initialSkipDraft(entry, new Date());
+    this._skipError = null;
     this._target = entry.id;
   }
 
@@ -302,6 +462,52 @@ export class KibbleScheduleEditor extends LitElement {
       const next = new Set(this._toggling);
       next.delete(entry.id);
       this._toggling = next;
+    }
+  }
+
+  /** Like `_run`, but a failure from inside the open form lands in the skip block (`inForm`),
+   * not in the list's error line far above it. */
+  private async _runSkip(failure: string, inForm: boolean, call: () => Promise<unknown>): Promise<boolean> {
+    this._error = null;
+    this._skipError = null;
+    this._busy = true;
+    try {
+      await call();
+      return true;
+    } catch (error) {
+      const message = `${failure}: ${serviceErrorMessage(error)}`;
+      if (inForm) this._skipError = message;
+      else this._error = message;
+      return false;
+    } finally {
+      this._busy = false;
+    }
+  }
+
+  private async _applySkip(entry: ScheduleEntry): Promise<void> {
+    const deviceId = this.deviceId;
+    if (!deviceId) {
+      this._skipError = "Could not skip: the feeder was not found";
+      return;
+    }
+    const draft = this._skipDraft;
+    const skipped = await this._runSkip("Could not skip", true, () => this.hass.callService("kibble", "schedule_skip", skipRequestData(deviceId, entry.id, draft)));
+    if (skipped) {
+      fireHaptic("success");
+      this._closeForm();
+    }
+  }
+
+  private async _cancelSkip(entry: ScheduleEntry, inForm: boolean): Promise<void> {
+    const deviceId = this.deviceId;
+    if (!deviceId) {
+      this._error = "Could not cancel the skip: the feeder was not found";
+      return;
+    }
+    const cancelled = await this._runSkip("Could not cancel the skip", inForm, () => this.hass.callService("kibble", "schedule_skip", skipCancelData(deviceId, entry.id)));
+    if (cancelled) {
+      fireHaptic("success");
+      if (inForm) this._closeForm();
     }
   }
 
@@ -488,7 +694,8 @@ export class KibbleScheduleEditor extends LitElement {
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    input[type="time"] {
+    input[type="time"],
+    input[type="date"] {
       min-height: 44px;
       box-sizing: border-box;
       padding: 0 12px;
@@ -554,8 +761,134 @@ export class KibbleScheduleEditor extends LitElement {
       display: flex;
       font-size: 18px;
     }
+    .skip-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 0 4px;
+    }
+    .skip-line-icon {
+      flex: none;
+      display: flex;
+      font-size: 18px;
+      color: var(--kibble-amber-dark, #de8a3a);
+    }
+    .skip-line-text {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      font-size: 13px;
+    }
+    .skip-line-title {
+      font-weight: 600;
+    }
+    .skip-line-detail {
+      color: var(--secondary-text-color);
+    }
+    .link-btn {
+      flex: none;
+      min-height: 44px;
+      padding: 0 8px;
+      background: none;
+      border: none;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary-text-color);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+    .skip {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--divider-color);
+    }
+    h4 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .skip-intro {
+      margin: 0;
+      font-size: var(--kibble-schedule-size, 14px);
+      color: var(--secondary-text-color);
+    }
+    .skip-preview {
+      margin: 0;
+      font-size: var(--kibble-schedule-size, 14px);
+    }
+    .skip-active {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 8px;
+      background: color-mix(in srgb, var(--kibble-amber-dark, #de8a3a) 14%, transparent);
+    }
+    .skip-active-icon {
+      flex: none;
+      display: flex;
+      font-size: 22px;
+      color: var(--kibble-amber-dark, #de8a3a);
+    }
+    .skip-active-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      font-size: var(--kibble-schedule-size, 14px);
+    }
+    .skip-active-text span {
+      color: var(--secondary-text-color);
+    }
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 8px;
+      background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+    }
+    .seg {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--secondary-text-color);
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .seg input {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+    .seg.on {
+      background: var(--ha-card-background, var(--card-background-color, #fff));
+      color: var(--primary-text-color);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    .seg:has(input:focus-visible) {
+      outline: 2px solid var(--kibble-amber-dark, #de8a3a);
+      outline-offset: 2px;
+    }
+    .seg:has(input:disabled) {
+      opacity: 0.5;
+      cursor: default;
+    }
     @media (prefers-reduced-motion: reduce) {
       .track,
+      .seg,
       .thumb {
         transition: none;
       }

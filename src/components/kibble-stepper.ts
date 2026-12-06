@@ -13,6 +13,7 @@ export class KibbleStepper extends LitElement {
     max: { type: Number },
     step: { type: Number },
     disabled: { type: Boolean },
+    unit: { type: String },
   };
 
   declare value: number;
@@ -20,6 +21,8 @@ export class KibbleStepper extends LitElement {
   declare max: number;
   declare step: number;
   declare disabled: boolean;
+  /** What one step counts, for the buttons' spoken names ("Fewer portions", "Fewer feeds"). */
+  declare unit: string;
 
   constructor() {
     super();
@@ -28,16 +31,17 @@ export class KibbleStepper extends LitElement {
     this.max = 20;
     this.step = 1;
     this.disabled = false;
+    this.unit = "portions";
   }
 
   render() {
     return html`
       <div class="stepper">
-        <button type="button" class="step-btn" ?disabled=${this.disabled || this.value <= this.min} @click=${this._decrement} aria-label="Fewer portions">
+        <button type="button" class="step-btn" ?disabled=${this.disabled || this.value <= this.min} @click=${this._decrement} aria-label="Fewer ${this.unit}">
           &minus;
         </button>
         <span class="value">${this.value}</span>
-        <button type="button" class="step-btn" ?disabled=${this.disabled || this.value >= this.max} @click=${this._increment} aria-label="More portions">
+        <button type="button" class="step-btn" ?disabled=${this.disabled || this.value >= this.max} @click=${this._increment} aria-label="More ${this.unit}">
           &plus;
         </button>
       </div>

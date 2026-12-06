@@ -50,7 +50,7 @@ function state(entityId: string, value: string, attributes: Record<string, unkno
  * live schedule with the hopper divider fitted: hopper 1 = freeze-dried, hopper 2 = kibble, and
  * both feeds are kibble only (0 + 3). `mixed` shows every shape the editor draws: both hoppers,
  * one hopper, a paused feed, an unsorted order. Amounts are portions, `amount_l` = hopper 1. */
-export type ScheduleFixtureName = "divider" | "mixed";
+export type ScheduleFixtureName = "divider" | "mixed" | "skipping";
 
 export interface ScheduleFixtureEntry {
   id: string;
@@ -58,6 +58,9 @@ export interface ScheduleFixtureEntry {
   amount_l: number;
   amount_r: number;
   enabled: boolean;
+  /** How many upcoming feeds are being skipped. `withNextFires` turns it into what the real
+   * sensor reports: the skipped times and the next feed after them. */
+  skip_left?: number;
 }
 
 export const SCHEDULE_FIXTURES: Record<ScheduleFixtureName, ScheduleFixtureEntry[]> = {
@@ -70,7 +73,32 @@ export const SCHEDULE_FIXTURES: Record<ScheduleFixtureName, ScheduleFixtureEntry
     { id: "a3", time: "18:00", amount_l: 5, amount_r: 5, enabled: false },
     { id: "a2", time: "12:00", amount_l: 0, amount_r: 3, enabled: true },
   ],
+  // One feed skipping two, one that is not, one paused: every row shape the skip UI draws.
+  skipping: [
+    { id: "k1", time: "07:30", amount_l: 2, amount_r: 1, enabled: true },
+    { id: "k2", time: "12:00", amount_l: 0, amount_r: 3, enabled: true, skip_left: 2 },
+    { id: "k3", time: "18:00", amount_l: 5, amount_r: 5, enabled: false },
+  ],
 };
+
+/** The schedule sensor's per-entry skip fields, worked out the way the feeder does: feeds are
+ * daily, so the skipped ones are the next `skip_left` occurrences and the next feed is the one
+ * after them. A paused entry skips nothing. */
+export function withNextFires(entries: ScheduleFixtureEntry[], now: Date = new Date()): Record<string, unknown>[] {
+  return entries.map((entry) => {
+    const [hours, minutes] = entry.time.split(":").map(Number);
+    const first = new Date(now);
+    first.setHours(hours!, minutes!, 0, 0);
+    if (first.getTime() <= now.getTime()) first.setDate(first.getDate() + 1);
+    const left = entry.enabled ? (entry.skip_left ?? 0) : 0;
+    const feed = (days: number): string => {
+      const at = new Date(first);
+      at.setDate(at.getDate() + days);
+      return at.toISOString();
+    };
+    return { ...entry, skip_left: left, skipping: Array.from({ length: left }, (_, i) => feed(i)), next_fire: feed(left) };
+  });
+}
 
 function minutesAgo(minutes: number): string {
   return new Date(Date.now() - minutes * 60_000).toISOString();
@@ -178,9 +206,11 @@ function registryFor(includeWifi: boolean): Record<string, EntityRegistryEntry> 
 export function scheduleState(entries: ScheduleFixtureEntry[] = SCHEDULE_FIXTURES.divider): HassEntityState {
   const enabledCount = entries.filter((e) => e.enabled).length;
   return state(ENTITY_IDS.schedule, String(entries.length), {
-    entries,
+    entries: withNextFires(entries),
     last_modified: minutesAgo(180),
     friendly_name: `${enabledCount} scheduled`,
+    skip_supported: true,
+    skip_max: 14,
   });
 }
 

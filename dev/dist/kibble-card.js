@@ -7710,7 +7710,6 @@ var RULES = {
   hopperFood2: { domain: "text", translationKeys: ["hopper_2_food"], idSuffixes: ["_hopper_2_food"] },
   desiccantDays: { domain: "sensor", translationKeys: ["desiccant_days", "desiccant_left"], idSuffixes: ["_desiccant_days", "_desiccant_left"] },
   schedule: { domain: "sensor", translationKeys: ["schedule"], idSuffixes: ["_schedule"] },
-  scheduleCardState: { domain: "sensor", translationKeys: ["schedule_card_state"], idSuffixes: ["_schedule_card_state"] },
   feedButton: { domain: "button", translationKeys: ["feed"], idSuffixes: ["_feed"] },
   feedButtonHopper1: { domain: "button", translationKeys: ["feed_hopper_1"], idSuffixes: ["_feed_hopper_1"] },
   feedButtonHopper2: { domain: "button", translationKeys: ["feed_hopper_2"], idSuffixes: ["_feed_hopper_2"] },
@@ -8040,8 +8039,14 @@ function hopperLabel(index, food) {
   const name = food?.trim();
   return name ? name : `Hopper ${index}`;
 }
+function singleEntryPortions(entry) {
+  return entry.amount_l + entry.amount_r;
+}
+function singleAmountName(food1) {
+  return food1?.trim() || "Portions";
+}
 function entryAmountsLabel(entry, single, food1, food2) {
-  if (single) return portionsWord(Math.max(entry.amount_l, entry.amount_r));
+  if (single) return portionsWord(singleEntryPortions(entry));
   const parts = [];
   if (entry.amount_l > 0) parts.push(`${hopperLabel(1, food1)} ${entry.amount_l}`);
   if (entry.amount_r > 0) parts.push(`${hopperLabel(2, food2)} ${entry.amount_r}`);
@@ -8049,6 +8054,15 @@ function entryAmountsLabel(entry, single, food1, food2) {
 }
 function sortScheduleEntries(entries) {
   return [...entries].sort((a3, b3) => parseTimeToMinutes(a3.time) - parseTimeToMinutes(b3.time));
+}
+var NEW_DRAFT = { time: "12:00", amount_l: 1, amount_r: 0 };
+function draftFromEntry(entry, single) {
+  const time = entry.time.padStart(5, "0");
+  if (single) return { time, amount_l: Math.min(singleEntryPortions(entry), MAX_SCHEDULE_PORTIONS), amount_r: 0 };
+  return { time, amount_l: entry.amount_l, amount_r: entry.amount_r };
+}
+function draftWithAmount(draft, side, value, single) {
+  return single ? { ...draft, amount_l: value, amount_r: 0 } : { ...draft, [side]: value };
 }
 function draftProblem(draft) {
   if (!/^\d{1,2}:\d{2}$/.test(draft.time.trim())) return "Pick a time";
@@ -8399,7 +8413,7 @@ function mdiIcon(name) {
 }
 
 // package.json
-var version = "0.29.3";
+var version = "0.29.4";
 
 // src/styles/tokens.ts
 var KIOSK_MIN_HEIGHT_PX = 440;
@@ -10339,7 +10353,6 @@ var KibbleHoldButton = class extends i4 {
 customElements.define("kibble-hold-button", KibbleHoldButton);
 
 // src/components/kibble-schedule-editor.ts
-var NEW_DRAFT = { time: "12:00", amount_l: 1, amount_r: 0 };
 var KibbleScheduleEditor = class extends i4 {
   constructor() {
     super();
@@ -10361,6 +10374,7 @@ var KibbleScheduleEditor = class extends i4 {
       void this._save();
     };
     this.entries = [];
+    this.singleHopper = false;
     this.food1 = null;
     this.food2 = null;
     this._target = null;
@@ -10377,6 +10391,8 @@ var KibbleScheduleEditor = class extends i4 {
       hass: { attribute: false },
       entries: { attribute: false },
       deviceId: { type: String },
+      /** The hopper divider is out: one bin, one amount. */
+      singleHopper: { type: Boolean },
       food1: { type: String },
       food2: { type: String },
       _target: { state: true },
@@ -10414,12 +10430,12 @@ var KibbleScheduleEditor = class extends i4 {
   }
   _renderRow(entry) {
     const skipCount = entry.enabled ? skipLeft(entry) : 0;
-    const label = `${formatClock(entry.time)}, ${entryAmountsLabel(entry, false, this.food1, this.food2)}, ${entry.enabled ? "on" : "paused"}${skipCount > 0 ? `, skipping the next ${skipCount}` : ""}`;
+    const label = `${formatClock(entry.time)}, ${entryAmountsLabel(entry, this.singleHopper, this.food1, this.food2)}, ${entry.enabled ? "on" : "paused"}${skipCount > 0 ? `, skipping the next ${skipCount}` : ""}`;
     return b2`
       <div class="row ${entry.enabled ? "" : "paused"}">
-        <button type="button" class="row-main" aria-label="Edit feed: ${label}" ?disabled=${this._busy} @click=${() => this._openEdit(entry)}>
+        <button type="button" class="row-main ${this.singleHopper ? "single" : ""}" aria-label="Edit feed: ${label}" ?disabled=${this._busy} @click=${() => this._openEdit(entry)}>
           <span class="time">${formatClock(entry.time)}</span>
-          ${this._renderAmount(hopperLabel(1, this.food1), entry.amount_l)} ${this._renderAmount(hopperLabel(2, this.food2), entry.amount_r)}
+          ${this.singleHopper ? this._renderSingleAmount(entry) : b2`${this._renderAmount(hopperLabel(1, this.food1), entry.amount_l)} ${this._renderAmount(hopperLabel(2, this.food2), entry.amount_r)}`}
         </button>
         <button
           type="button"
@@ -10469,11 +10485,21 @@ var KibbleScheduleEditor = class extends i4 {
       </span>
     `;
   }
+  /** The one bin's amount: "3 portions", headed by the food's name once hopper 1 has one. */
+  _renderSingleAmount(entry) {
+    const name = this.food1?.trim();
+    return b2`
+      <span class="amount">
+        ${name ? b2`<span class="amount-name">${name}</span>` : A}
+        <span class="amount-value">${entryAmountsLabel(entry, true)}</span>
+      </span>
+    `;
+  }
   _renderForm(entry) {
     if (entry && this._confirmRemove) return this._renderRemoveConfirm(entry);
     const draft = this._draft;
     const problem = draftProblem(draft);
-    const name1 = hopperLabel(1, this.food1);
+    const name1 = this.singleHopper ? singleAmountName(this.food1) : hopperLabel(1, this.food1);
     const name2 = hopperLabel(2, this.food2);
     return b2`
       <form class="form" @submit=${this._onSubmit} novalidate>
@@ -10482,28 +10508,42 @@ var KibbleScheduleEditor = class extends i4 {
           <span class="field-label">Time</span>
           <input type="time" step="60" required .value=${draft.time} ?disabled=${this._busy} @input=${this._onTimeInput} />
         </label>
-        <div class="field">
-          <span class="field-label">${name1}</span>
-          <kibble-stepper
-            .value=${draft.amount_l}
-            .min=${0}
-            .max=${MAX_SCHEDULE_PORTIONS}
-            aria-label="${name1} portions"
-            ?disabled=${this._busy}
-            @value-selected=${(event) => this._setAmount("amount_l", event)}
-          ></kibble-stepper>
-        </div>
-        <div class="field">
-          <span class="field-label">${name2}</span>
-          <kibble-stepper
-            .value=${draft.amount_r}
-            .min=${0}
-            .max=${MAX_SCHEDULE_PORTIONS}
-            aria-label="${name2} portions"
-            ?disabled=${this._busy}
-            @value-selected=${(event) => this._setAmount("amount_r", event)}
-          ></kibble-stepper>
-        </div>
+        ${this.singleHopper ? b2`
+              <div class="field">
+                <span class="field-label">${name1}</span>
+                <kibble-stepper
+                  .value=${draft.amount_l}
+                  .min=${1}
+                  .max=${MAX_SCHEDULE_PORTIONS}
+                  aria-label="${name1}"
+                  ?disabled=${this._busy}
+                  @value-selected=${(event) => this._setAmount("amount_l", event)}
+                ></kibble-stepper>
+              </div>
+            ` : b2`
+              <div class="field">
+                <span class="field-label">${name1}</span>
+                <kibble-stepper
+                  .value=${draft.amount_l}
+                  .min=${0}
+                  .max=${MAX_SCHEDULE_PORTIONS}
+                  aria-label="${name1} portions"
+                  ?disabled=${this._busy}
+                  @value-selected=${(event) => this._setAmount("amount_l", event)}
+                ></kibble-stepper>
+              </div>
+              <div class="field">
+                <span class="field-label">${name2}</span>
+                <kibble-stepper
+                  .value=${draft.amount_r}
+                  .min=${0}
+                  .max=${MAX_SCHEDULE_PORTIONS}
+                  aria-label="${name2} portions"
+                  ?disabled=${this._busy}
+                  @value-selected=${(event) => this._setAmount("amount_r", event)}
+                ></kibble-stepper>
+              </div>
+            `}
         ${problem ? b2`<p class="hint" role="status">${problem}</p>` : A}
         <div class="actions">
           ${entry ? b2`<button type="button" class="btn danger-text" ?disabled=${this._busy} @click=${() => this._confirmRemove = true}>
@@ -10610,7 +10650,7 @@ var KibbleScheduleEditor = class extends i4 {
       <div class="form" role="alertdialog" aria-label="Remove this feed?">
         <h3>Remove the ${formatClock(entry.time)} feed?</h3>
         <p class="confirm-text">
-          ${entryAmountsLabel(entry, false, this.food1, this.food2)} will no longer be given at that time. This cannot be undone.
+          ${entryAmountsLabel(entry, this.singleHopper, this.food1, this.food2)} will no longer be given at that time. This cannot be undone.
         </p>
         <div class="actions">
           <span class="spacer"></span>
@@ -10625,14 +10665,14 @@ var KibbleScheduleEditor = class extends i4 {
   _openEdit(entry) {
     this._error = null;
     this._confirmRemove = false;
-    this._draft = { time: entry.time.padStart(5, "0"), amount_l: entry.amount_l, amount_r: entry.amount_r };
+    this._draft = draftFromEntry(entry, this.singleHopper);
     this._skipDraft = initialSkipDraft(entry, /* @__PURE__ */ new Date());
     this._skipError = null;
     this._target = entry.id;
   }
   _setAmount(side, event) {
     event.stopPropagation();
-    this._draft = { ...this._draft, [side]: event.detail.value };
+    this._draft = draftWithAmount(this._draft, side, event.detail.value, this.singleHopper);
   }
   /** Runs one write: marks the editor busy, clears the previous error, and on a rejection shows
    * why. Resolves `true` only when Home Assistant accepted the call. */
@@ -10792,6 +10832,9 @@ var KibbleScheduleEditor = class extends i4 {
       color: var(--primary-text-color);
       text-align: left;
       cursor: pointer;
+    }
+    .row-main.single {
+      grid-template-columns: 4.6em 1fr;
     }
     .time {
       font-size: 16px;
@@ -11125,152 +11168,6 @@ var KibbleScheduleEditor = class extends i4 {
 };
 customElements.define("kibble-schedule-editor", KibbleScheduleEditor);
 
-// src/components/kibble-schedule-body.ts
-var DISPENSER_CARD_TAG = "dispenser-schedule-card";
-var KibbleScheduleBody = class extends i4 {
-  constructor() {
-    super();
-    this._embedRef = e5();
-    this._configureEmbed = (el) => {
-      if (!el || !this.scheduleCardStateEntity) return;
-      const card = el.querySelector(DISPENSER_CARD_TAG);
-      if (card) {
-        card.hass = this.hass;
-        return;
-      }
-      const created = document.createElement(DISPENSER_CARD_TAG);
-      created.setConfig({
-        type: "custom:dispenser-schedule-card",
-        device: {
-          type: "custom",
-          entity: this.scheduleCardStateEntity,
-          max_entries: 24,
-          min_amount: 1,
-          max_amount: 20,
-          step_amount: 1,
-          status_map: ["0 -> dispensed", "1 -> failed", "2 -> pending", "3 -> dispensing"],
-          status_pattern: "(?<id>[^,]+),(?<hour>[0-9]{1,2}),(?<minute>[0-9]{1,2}),(?<amount>[0-9]{1,2}),(?<status>[0-9]);?",
-          actions: {
-            add: "kibble.schedule_card_add",
-            edit: "kibble.schedule_card_edit",
-            remove: "kibble.schedule_card_remove",
-            toggle: "kibble.schedule_card_toggle"
-          }
-        },
-        unit_of_measurement: { one: "portion", other: "portions" }
-      });
-      created.hass = this.hass;
-      el.appendChild(created);
-    };
-    this.entries = [];
-    this.singleHopper = false;
-    this.food1 = null;
-    this.food2 = null;
-  }
-  static {
-    this.properties = {
-      hass: { attribute: false },
-      entries: { attribute: false },
-      scheduleCardStateEntity: { type: String },
-      /** The hopper divider is out: an entry's amount is the one bin's total, not a per-side
-       * pair -- see `lib/schedule.ts:entryAmountsLabel`. */
-      singleHopper: { type: Boolean },
-      /** The feeder's device id, for the per-hopper editor's schedule service calls. */
-      deviceId: { type: String },
-      /** Hopper food names for the editor's labels (`null` while unnamed). */
-      food1: { type: String },
-      food2: { type: String }
-    };
-  }
-  updated() {
-    if (this._embedRef.value && this.hass) {
-      this._embedRef.value.hass = this.hass;
-    }
-  }
-  render() {
-    if (!this.singleHopper) {
-      return b2`<kibble-schedule-editor
-        .hass=${this.hass}
-        .entries=${this.entries}
-        .deviceId=${this.deviceId}
-        .food1=${this.food1}
-        .food2=${this.food2}
-      ></kibble-schedule-editor>`;
-    }
-    if (this._canEmbed()) {
-      return b2`<div ${n5(this._configureEmbed)}></div>`;
-    }
-    if (this.entries.length === 0) {
-      return b2`<p class="empty">No schedule set</p>`;
-    }
-    const sorted = sortScheduleEntries(this.entries);
-    return b2`
-      <ul class="entries">
-        ${sorted.map(
-      (entry) => b2`
-            <li class=${entry.enabled ? "" : "disabled"}>
-              <span class="time">${formatClock(entry.time)}</span>
-              <span class="amounts">${entryAmountsLabel(entry, true)}</span>
-              <span class="state">${entry.enabled ? "On" : "Paused"}</span>
-            </li>
-          `
-    )}
-      </ul>
-    `;
-  }
-  _canEmbed() {
-    if (!customElements.get(DISPENSER_CARD_TAG)) return false;
-    if (!this.scheduleCardStateEntity) return false;
-    const state = this.hass?.states[this.scheduleCardStateEntity];
-    return state !== void 0 && state.state !== "unavailable";
-  }
-  static {
-    this.styles = i`
-    :host {
-      display: block;
-    }
-    .empty {
-      color: var(--secondary-text-color);
-      font-size: var(--kibble-schedule-size, 14px);
-      margin: 0;
-    }
-    .entries {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .entries li {
-      display: flex;
-      gap: 10px;
-      align-items: baseline;
-      font-size: var(--kibble-schedule-size, 14px);
-      color: var(--primary-text-color);
-    }
-    .entries li.disabled {
-      color: var(--secondary-text-color);
-      text-decoration: line-through;
-      text-decoration-color: var(--divider-color);
-    }
-    .entries .time {
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      min-width: 3.5em;
-    }
-    .entries .amounts {
-      flex: 1;
-    }
-    .entries .state {
-      color: var(--secondary-text-color);
-      font-size: 0.9em;
-    }
-  `;
-  }
-};
-customElements.define("kibble-schedule-body", KibbleScheduleBody);
-
 // src/components/kibble-schedule-summary.ts
 var KibbleScheduleSummary = class extends i4 {
   constructor() {
@@ -11286,7 +11183,6 @@ var KibbleScheduleSummary = class extends i4 {
     this.properties = {
       hass: { attribute: false },
       entries: { attribute: false },
-      scheduleCardStateEntity: { type: String },
       deviceName: { type: String },
       singleHopper: { type: Boolean },
       deviceId: { type: String },
@@ -11303,15 +11199,14 @@ var KibbleScheduleSummary = class extends i4 {
         <span class="chevron ${this._expanded ? "open" : ""}">${mdiIcon("chevronDown")}</span>
       </button>
       ${this._expanded ? b2`<div class="expanded">
-            <kibble-schedule-body
+            <kibble-schedule-editor
               .hass=${this.hass}
               .entries=${this.entries}
-              .scheduleCardStateEntity=${this.scheduleCardStateEntity}
               .singleHopper=${this.singleHopper}
               .deviceId=${this.deviceId}
               .food1=${this.food1}
               .food2=${this.food2}
-            ></kibble-schedule-body>
+            ></kibble-schedule-editor>
           </div>` : A}
     `;
   }
@@ -24596,15 +24491,14 @@ var KibbleScheduleCard = class extends i4 {
     const singleHopper = e6.hopperDivider != null && states[e6.hopperDivider]?.state === "off";
     return b2`
       <ha-card>
-        ${!scheduleState || scheduleState.state === "unavailable" ? b2`<p class="unavailable">The schedule is unavailable right now</p>` : b2`<kibble-schedule-body
+        ${!scheduleState || scheduleState.state === "unavailable" ? b2`<p class="unavailable">The schedule is unavailable right now</p>` : b2`<kibble-schedule-editor
               .hass=${this.hass}
               .entries=${scheduleEntriesFrom(scheduleState)}
-              .scheduleCardStateEntity=${e6.scheduleCardState}
               .singleHopper=${singleHopper}
               .deviceId=${e6.deviceId}
               .food1=${e6.hopperFood1 ? hopperFoodName(states[e6.hopperFood1]) : null}
               .food2=${e6.hopperFood2 ? hopperFoodName(states[e6.hopperFood2]) : null}
-            ></kibble-schedule-body>`}
+            ></kibble-schedule-editor>`}
       </ha-card>
     `;
   }
@@ -24639,7 +24533,7 @@ window.customCards = window.customCards || [];
 window.customCards.push({
   type: "kibble-schedule-card",
   name: "Kibble Schedule",
-  description: "The feeding schedule, already open: per-hopper amounts with the divider fitted. For a dashboard pop-up.",
+  description: "The feeding schedule, already open: add, edit, pause and skip feeds, with or without the hopper divider. For a dashboard pop-up.",
   preview: true
 });
 
@@ -25106,7 +25000,6 @@ var KibbleCard = class extends i4 {
                   class="schedule-row"
                   .hass=${this.hass}
                   .entries=${scheduleEntries}
-                  .scheduleCardStateEntity=${e6.scheduleCardState}
                   .singleHopper=${singleHopper}
                   .deviceId=${e6.deviceId}
                   .food1=${food1}

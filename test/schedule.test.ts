@@ -1,6 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import {
+  NEW_DRAFT,
+  draftFromEntry,
   draftProblem,
+  draftWithAmount,
   entryAmountsLabel,
   formatClock,
   hopperLabel,
@@ -11,6 +14,7 @@ import {
   scheduleSetEntries,
   scheduleSummary,
   serviceErrorMessage,
+  singleAmountName,
   sortScheduleEntries,
   toServiceTime,
   type ScheduleEntry,
@@ -134,14 +138,67 @@ describe("entryAmountsLabel", () => {
     expect(entryAmountsLabel({ amount_l: 0, amount_r: 0 }, false, "A", "B")).toBe("No food");
   });
 
-  test("single mode collapses to the larger side -- the one bin's total -- in portions", () => {
+  test("single mode is the one bin's whole serving, in portions, whatever the food names", () => {
     expect(entryAmountsLabel({ amount_l: 6, amount_r: 0 }, true)).toBe("6 portions");
-    expect(entryAmountsLabel({ amount_l: 0, amount_r: 3 }, true)).toBe("3 portions");
-    expect(entryAmountsLabel({ amount_l: 1, amount_r: 0 }, true)).toBe("1 portion");
+    expect(entryAmountsLabel({ amount_l: 1, amount_r: 0 }, true, "Kibble")).toBe("1 portion");
   });
 
-  test("single mode on an unconverted legacy split still reads as one honest number", () => {
-    expect(entryAmountsLabel({ amount_l: 4, amount_r: 3 }, true)).toBe("4 portions");
+  test("single mode on a legacy split reads the total both dispensers pour into the bin", () => {
+    expect(entryAmountsLabel({ amount_l: 4, amount_r: 3 }, true)).toBe("7 portions");
+    expect(entryAmountsLabel({ amount_l: 0, amount_r: 3 }, true)).toBe("3 portions");
+  });
+});
+
+describe("singleAmountName", () => {
+  test("names the one bin after hopper 1's food, else Portions", () => {
+    expect(singleAmountName("Kibble")).toBe("Kibble");
+    expect(singleAmountName("  Kibble ")).toBe("Kibble");
+    expect(singleAmountName("  ")).toBe("Portions");
+    expect(singleAmountName(null)).toBe("Portions");
+    expect(singleAmountName(undefined)).toBe("Portions");
+  });
+});
+
+describe("single-bin drafts", () => {
+  test("an entry opens as its whole serving on hopper 1", () => {
+    expect(draftFromEntry({ time: "7:30", amount_l: 0, amount_r: 3 }, true)).toEqual({ time: "07:30", amount_l: 3, amount_r: 0 });
+    expect(draftFromEntry({ time: "12:00", amount_l: 2, amount_r: 3 }, true)).toEqual({ time: "12:00", amount_l: 5, amount_r: 0 });
+  });
+
+  test("a legacy serving over the stepper's range opens at its top", () => {
+    expect(draftFromEntry({ time: "12:00", amount_l: 15, amount_r: 15 }, true).amount_l).toBe(20);
+  });
+
+  test("dual mode keeps each hopper's own amount", () => {
+    expect(draftFromEntry({ time: "12:00", amount_l: 2, amount_r: 3 }, false)).toEqual({ time: "12:00", amount_l: 2, amount_r: 3 });
+  });
+
+  test("moving the single stepper writes hopper 1 and keeps hopper 2 at zero", () => {
+    const draft = { time: "12:00", amount_l: 1, amount_r: 0 };
+    expect(draftWithAmount(draft, "amount_l", 4, true)).toEqual({ time: "12:00", amount_l: 4, amount_r: 0 });
+    expect(draftWithAmount({ ...draft, amount_r: 2 }, "amount_l", 4, true).amount_r).toBe(0);
+  });
+
+  test("moving a dual stepper changes only its own hopper", () => {
+    expect(draftWithAmount({ time: "12:00", amount_l: 1, amount_r: 2 }, "amount_r", 5, false)).toEqual({ time: "12:00", amount_l: 1, amount_r: 5 });
+  });
+
+  test("a new feed starts as one portion from hopper 1, valid in either mode", () => {
+    expect(draftProblem(NEW_DRAFT)).toBeNull();
+    const add = scheduleAddData("dev", draftWithAmount(NEW_DRAFT, "amount_l", 3, true));
+    expect(add).toMatchObject({ hopper1_g: 3, hopper2_g: 0 });
+  });
+
+  test("an edit in single mode sends the serving once: hopper 1 only, other feeds untouched", () => {
+    const entries: ScheduleEntry[] = [
+      { id: "a", time: "07:30", amount_l: 0, amount_r: 3, enabled: true },
+      { id: "b", time: "12:00", amount_l: 2, amount_r: 0, enabled: false },
+    ];
+    const draft = draftWithAmount(draftFromEntry(entries[0]!, true), "amount_l", 4, true);
+    expect(scheduleSetEntries(entries, "a", draft)).toEqual([
+      { entry_id: "a", time: "07:30:00", hopper1_g: 4, hopper2_g: 0, enabled: true },
+      { entry_id: "b", time: "12:00:00", hopper1_g: 2, hopper2_g: 0, enabled: false },
+    ]);
   });
 });
 

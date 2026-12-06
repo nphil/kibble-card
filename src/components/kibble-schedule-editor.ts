@@ -1,17 +1,18 @@
-/** The schedule editor for the divider-IN case. The third-party `dispenser-schedule-card` keeps
- * exactly one amount per entry and the integration mirrors it onto both hoppers, so with two
- * different foods in the two hoppers it cannot say "kibble only". This editor keeps a pair of
- * amounts per entry instead: one row per feed in clock order (time, hopper 1, hopper 2, an
- * on/paused switch); tapping a row opens its form in place (time, a stepper per hopper, save,
- * remove); "Add feed" opens the same form empty.
+/** The schedule editor, for both hopper modes. One row per feed in clock order (time, amount, an
+ * on/paused switch); tapping a row opens its form in place (time, amount, save, remove, skip);
+ * "Add feed" opens the same form empty. With the divider in each feed keeps a pair of amounts,
+ * one stepper per hopper, so "kibble only" is possible; with the divider out (`singleHopper`)
+ * there is one bin and one portions stepper, written to hopper 1 with hopper 2 at zero -- the
+ * split the feeder serves exactly once -- and every row reads "3 portions".
  *
  * The form is inline rather than a sheet on purpose: the card's container is a layout-contained
  * box, which would trap a `position: fixed` overlay inside the card instead of the viewport.
  *
  * Writes use the integration's own services (`kibble.schedule_add`, `schedule_set` for edits so
- * an entry keeps its id, `schedule_remove`, `schedule_set_enabled`); what each one is sent is
- * built by `lib/schedule.ts`. A rejected call is shown in an error line, never swallowed, and the
- * list itself only ever shows what the schedule sensor reports -- no optimistic copy to drift.
+ * an entry keeps its id, `schedule_remove`, `schedule_set_enabled`, `schedule_skip`); what each
+ * one is sent is built by `lib/schedule.ts`. A rejected call is shown in an error line, never
+ * swallowed, and the list itself only ever shows what the schedule sensor reports -- no
+ * optimistic copy to drift.
  */
 
 import { LitElement, css, html, nothing, type PropertyValues } from "lit";
@@ -19,7 +20,10 @@ import { fireHaptic } from "../lib/haptics";
 import { mdiIcon } from "../lib/mdi-icons";
 import {
   MAX_SCHEDULE_PORTIONS,
+  NEW_DRAFT,
+  draftFromEntry,
   draftProblem,
+  draftWithAmount,
   entryAmountsLabel,
   firstSkippableFeed,
   formatClock,
@@ -28,6 +32,7 @@ import {
   scheduleAddData,
   scheduleSetEntries,
   serviceErrorMessage,
+  singleAmountName,
   skipAvailability,
   skipCancelData,
   skipDraftCount,
@@ -49,15 +54,13 @@ import "./kibble-stepper";
 /** `"new"` is the Add feed form; any other string is the id of the entry being edited. */
 type EditTarget = "new" | string;
 
-/** A new feed starts at noon with one portion of hopper 1 -- a valid, harmless draft the
- * person adjusts, rather than an empty form that cannot be saved. */
-const NEW_DRAFT: ScheduleDraft = { time: "12:00", amount_l: 1, amount_r: 0 };
-
 export class KibbleScheduleEditor extends LitElement {
   static properties = {
     hass: { attribute: false },
     entries: { attribute: false },
     deviceId: { type: String },
+    /** The hopper divider is out: one bin, one amount. */
+    singleHopper: { type: Boolean },
     food1: { type: String },
     food2: { type: String },
     _target: { state: true },
@@ -73,6 +76,7 @@ export class KibbleScheduleEditor extends LitElement {
   declare hass: HomeAssistant;
   declare entries: ScheduleEntry[];
   declare deviceId: string | undefined;
+  declare singleHopper: boolean;
   /** The operator's name for each hopper's food -- `null` while unnamed. */
   declare food1: string | null;
   declare food2: string | null;
@@ -92,6 +96,7 @@ export class KibbleScheduleEditor extends LitElement {
   constructor() {
     super();
     this.entries = [];
+    this.singleHopper = false;
     this.food1 = null;
     this.food2 = null;
     this._target = null;
@@ -135,12 +140,14 @@ export class KibbleScheduleEditor extends LitElement {
 
   private _renderRow(entry: ScheduleEntry) {
     const skipCount = entry.enabled ? skipLeft(entry) : 0;
-    const label = `${formatClock(entry.time)}, ${entryAmountsLabel(entry, false, this.food1, this.food2)}, ${entry.enabled ? "on" : "paused"}${skipCount > 0 ? `, skipping the next ${skipCount}` : ""}`;
+    const label = `${formatClock(entry.time)}, ${entryAmountsLabel(entry, this.singleHopper, this.food1, this.food2)}, ${entry.enabled ? "on" : "paused"}${skipCount > 0 ? `, skipping the next ${skipCount}` : ""}`;
     return html`
       <div class="row ${entry.enabled ? "" : "paused"}">
-        <button type="button" class="row-main" aria-label="Edit feed: ${label}" ?disabled=${this._busy} @click=${() => this._openEdit(entry)}>
+        <button type="button" class="row-main ${this.singleHopper ? "single" : ""}" aria-label="Edit feed: ${label}" ?disabled=${this._busy} @click=${() => this._openEdit(entry)}>
           <span class="time">${formatClock(entry.time)}</span>
-          ${this._renderAmount(hopperLabel(1, this.food1), entry.amount_l)} ${this._renderAmount(hopperLabel(2, this.food2), entry.amount_r)}
+          ${this.singleHopper
+            ? this._renderSingleAmount(entry)
+            : html`${this._renderAmount(hopperLabel(1, this.food1), entry.amount_l)} ${this._renderAmount(hopperLabel(2, this.food2), entry.amount_r)}`}
         </button>
         <button
           type="button"
@@ -193,11 +200,22 @@ export class KibbleScheduleEditor extends LitElement {
     `;
   }
 
+  /** The one bin's amount: "3 portions", headed by the food's name once hopper 1 has one. */
+  private _renderSingleAmount(entry: ScheduleEntry) {
+    const name = this.food1?.trim();
+    return html`
+      <span class="amount">
+        ${name ? html`<span class="amount-name">${name}</span>` : nothing}
+        <span class="amount-value">${entryAmountsLabel(entry, true)}</span>
+      </span>
+    `;
+  }
+
   private _renderForm(entry: ScheduleEntry | null) {
     if (entry && this._confirmRemove) return this._renderRemoveConfirm(entry);
     const draft = this._draft;
     const problem = draftProblem(draft);
-    const name1 = hopperLabel(1, this.food1);
+    const name1 = this.singleHopper ? singleAmountName(this.food1) : hopperLabel(1, this.food1);
     const name2 = hopperLabel(2, this.food2);
     return html`
       <form class="form" @submit=${this._onSubmit} novalidate>
@@ -206,28 +224,44 @@ export class KibbleScheduleEditor extends LitElement {
           <span class="field-label">Time</span>
           <input type="time" step="60" required .value=${draft.time} ?disabled=${this._busy} @input=${this._onTimeInput} />
         </label>
-        <div class="field">
-          <span class="field-label">${name1}</span>
-          <kibble-stepper
-            .value=${draft.amount_l}
-            .min=${0}
-            .max=${MAX_SCHEDULE_PORTIONS}
-            aria-label="${name1} portions"
-            ?disabled=${this._busy}
-            @value-selected=${(event: CustomEvent<{ value: number }>) => this._setAmount("amount_l", event)}
-          ></kibble-stepper>
-        </div>
-        <div class="field">
-          <span class="field-label">${name2}</span>
-          <kibble-stepper
-            .value=${draft.amount_r}
-            .min=${0}
-            .max=${MAX_SCHEDULE_PORTIONS}
-            aria-label="${name2} portions"
-            ?disabled=${this._busy}
-            @value-selected=${(event: CustomEvent<{ value: number }>) => this._setAmount("amount_r", event)}
-          ></kibble-stepper>
-        </div>
+        ${this.singleHopper
+          ? html`
+              <div class="field">
+                <span class="field-label">${name1}</span>
+                <kibble-stepper
+                  .value=${draft.amount_l}
+                  .min=${1}
+                  .max=${MAX_SCHEDULE_PORTIONS}
+                  aria-label="${name1}"
+                  ?disabled=${this._busy}
+                  @value-selected=${(event: CustomEvent<{ value: number }>) => this._setAmount("amount_l", event)}
+                ></kibble-stepper>
+              </div>
+            `
+          : html`
+              <div class="field">
+                <span class="field-label">${name1}</span>
+                <kibble-stepper
+                  .value=${draft.amount_l}
+                  .min=${0}
+                  .max=${MAX_SCHEDULE_PORTIONS}
+                  aria-label="${name1} portions"
+                  ?disabled=${this._busy}
+                  @value-selected=${(event: CustomEvent<{ value: number }>) => this._setAmount("amount_l", event)}
+                ></kibble-stepper>
+              </div>
+              <div class="field">
+                <span class="field-label">${name2}</span>
+                <kibble-stepper
+                  .value=${draft.amount_r}
+                  .min=${0}
+                  .max=${MAX_SCHEDULE_PORTIONS}
+                  aria-label="${name2} portions"
+                  ?disabled=${this._busy}
+                  @value-selected=${(event: CustomEvent<{ value: number }>) => this._setAmount("amount_r", event)}
+                ></kibble-stepper>
+              </div>
+            `}
         ${problem ? html`<p class="hint" role="status">${problem}</p>` : nothing}
         <div class="actions">
           ${entry
@@ -353,7 +387,7 @@ export class KibbleScheduleEditor extends LitElement {
       <div class="form" role="alertdialog" aria-label="Remove this feed?">
         <h3>Remove the ${formatClock(entry.time)} feed?</h3>
         <p class="confirm-text">
-          ${entryAmountsLabel(entry, false, this.food1, this.food2)} will no longer be given at that time. This cannot be undone.
+          ${entryAmountsLabel(entry, this.singleHopper, this.food1, this.food2)} will no longer be given at that time. This cannot be undone.
         </p>
         <div class="actions">
           <span class="spacer"></span>
@@ -376,7 +410,7 @@ export class KibbleScheduleEditor extends LitElement {
   private _openEdit(entry: ScheduleEntry): void {
     this._error = null;
     this._confirmRemove = false;
-    this._draft = { time: entry.time.padStart(5, "0"), amount_l: entry.amount_l, amount_r: entry.amount_r };
+    this._draft = draftFromEntry(entry, this.singleHopper);
     this._skipDraft = initialSkipDraft(entry, new Date());
     this._skipError = null;
     this._target = entry.id;
@@ -393,7 +427,7 @@ export class KibbleScheduleEditor extends LitElement {
 
   private _setAmount(side: "amount_l" | "amount_r", event: CustomEvent<{ value: number }>): void {
     event.stopPropagation();
-    this._draft = { ...this._draft, [side]: event.detail.value };
+    this._draft = draftWithAmount(this._draft, side, event.detail.value, this.singleHopper);
   }
 
   private _onSubmit = (event: Event): void => {
@@ -565,6 +599,9 @@ export class KibbleScheduleEditor extends LitElement {
       color: var(--primary-text-color);
       text-align: left;
       cursor: pointer;
+    }
+    .row-main.single {
+      grid-template-columns: 4.6em 1fr;
     }
     .time {
       font-size: 16px;

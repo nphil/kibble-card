@@ -1,6 +1,5 @@
 /** The one-line schedule summary on the hero card, expanding to the schedule itself
- * (`kibble-schedule-body`: Kibble's per-hopper editor with the divider in, the embedded
- * `dispenser-schedule-card` or a fallback list with it out).
+ * (`kibble-schedule-editor`, the same editor in both hopper modes).
  */
 
 import { LitElement, css, html, nothing } from "lit";
@@ -8,13 +7,12 @@ import type { ScheduleEntry } from "../lib/schedule";
 import { scheduleSummary } from "../lib/schedule";
 import { mdiIcon } from "../lib/mdi-icons";
 import type { HomeAssistant } from "../types";
-import "./kibble-schedule-body";
+import "./kibble-schedule-editor";
 
 export class KibbleScheduleSummary extends LitElement {
   static properties = {
     hass: { attribute: false },
     entries: { attribute: false },
-    scheduleCardStateEntity: { type: String },
     deviceName: { type: String },
     singleHopper: { type: Boolean },
     deviceId: { type: String },
@@ -24,12 +22,10 @@ export class KibbleScheduleSummary extends LitElement {
 
   declare hass: HomeAssistant;
   declare entries: ScheduleEntry[];
-  declare scheduleCardStateEntity: string | undefined;
   declare deviceName: string;
-  /** The hopper divider is out: an entry's amount is the one bin's total, not a per-side
-   * pair -- see `lib/schedule.ts:entryAmountsLabel`. */
+  /** The hopper divider is out: one bin, one amount per feed. */
   declare singleHopper: boolean;
-  /** The feeder's device id, for the per-hopper editor's schedule service calls. */
+  /** The feeder's device id, for the editor's schedule service calls. */
   declare deviceId: string | undefined;
   /** Hopper food names for the editor's labels (`null` while unnamed). */
   declare food1: string | null;
@@ -56,15 +52,14 @@ export class KibbleScheduleSummary extends LitElement {
       </button>
       ${this._expanded
         ? html`<div class="expanded">
-            <kibble-schedule-body
+            <kibble-schedule-editor
               .hass=${this.hass}
               .entries=${this.entries}
-              .scheduleCardStateEntity=${this.scheduleCardStateEntity}
               .singleHopper=${this.singleHopper}
               .deviceId=${this.deviceId}
               .food1=${this.food1}
               .food2=${this.food2}
-            ></kibble-schedule-body>
+            ></kibble-schedule-editor>
           </div>`
         : nothing}
     `;

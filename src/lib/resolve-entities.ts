@@ -37,7 +37,6 @@ export interface KibbleEntities {
   hopperFood2?: string;
   desiccantDays?: string;
   schedule?: string;
-  scheduleCardState?: string;
   feedButton?: string;
   feedButtonHopper1?: string;
   feedButtonHopper2?: string;
@@ -93,7 +92,6 @@ const RULES: Record<RuleRole, RoleRule> = {
   hopperFood2: { domain: "text", translationKeys: ["hopper_2_food"], idSuffixes: ["_hopper_2_food"] },
   desiccantDays: { domain: "sensor", translationKeys: ["desiccant_days", "desiccant_left"], idSuffixes: ["_desiccant_days", "_desiccant_left"] },
   schedule: { domain: "sensor", translationKeys: ["schedule"], idSuffixes: ["_schedule"] },
-  scheduleCardState: { domain: "sensor", translationKeys: ["schedule_card_state"], idSuffixes: ["_schedule_card_state"] },
   feedButton: { domain: "button", translationKeys: ["feed"], idSuffixes: ["_feed"] },
   feedButtonHopper1: { domain: "button", translationKeys: ["feed_hopper_1"], idSuffixes: ["_feed_hopper_1"] },
   feedButtonHopper2: { domain: "button", translationKeys: ["feed_hopper_2"], idSuffixes: ["_feed_hopper_2"] },

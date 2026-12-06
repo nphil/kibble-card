@@ -178,59 +178,25 @@ tiles at once. A storage line at the bottom reads the actual usage and retention
 184 MB, keeping 14 days"), plus the feeder's own transient buffer when the daemon reports it. Add
 or delete a cat from the header; deleting is a tap-twice confirm — it drops every labelled sample.
 
-## Schedule card integration
+## Schedule
 
 The same expanded schedule is also the standalone `kibble-schedule-card` (config above): put it
-in the dashboard pop-up that `schedule_hash` points at, instead of a bare `dispenser-schedule-card`,
-and the pop-up shows exactly what the hero's own expanded line would.
+in the dashboard pop-up that `schedule_hash` points at and the pop-up shows exactly what the
+hero's own expanded line would. Both are Kibble's own editor (`kibble-schedule-editor`), the same
+in either hopper mode: each feed shows its time, its amount and an on/paused switch; tap a feed to
+edit its time and amount, remove it (with a confirm step) or skip its next few feeds; "Add feed"
+adds one. Writes use `kibble.schedule_add` (add), `kibble.schedule_set` (edit: the whole table,
+every other entry passed through unchanged with its id), `kibble.schedule_remove`,
+`kibble.schedule_set_enabled` and `kibble.schedule_skip`; a refused call (for example
+`enable_schedule_writes` off) shows its message above the list.
 
-**Divider in (two foods):** the expanded schedule is Kibble's own per-hopper editor
-(`kibble-schedule-editor`), not the embed. The embed has one amount per entry and the integration
-mirrors it onto both hoppers, so it cannot schedule "kibble only". Each feed shows its time, hopper
-1, hopper 2 (named after the hopper's food) and an on/paused switch; tap a feed to edit its time and
-both amounts (0 to 20 portions, at least one above zero) or remove it (with a confirm step), and
-"Add feed" adds one. Writes use `kibble.schedule_add` (add), `kibble.schedule_set` (edit: the whole
-table, every other entry passed through unchanged with its id), `kibble.schedule_remove` and
-`kibble.schedule_set_enabled`; a refused call (for example `enable_schedule_writes` off) shows its
-message above the list.
+**Divider in (two foods):** each feed has an amount per hopper, named after its food (0 to 20
+portions, at least one above zero), so "kibble only" is possible.
 
-**Divider out (one bin):** the schedule is the embed below, or the fallback list.
-
-Tapping the schedule line expands either the embedded
-[`dispenser-schedule-card`](https://github.com/cristianchelu/dispenser-schedule-card) or, when
-that card isn't installed, a plain fallback list built straight from `sensor.…_schedule`'s
-`entries` attribute — the fallback always works and needs nothing from the integration.
-
-The embed needs one thing the integration doesn't expose yet: `dispenser-schedule-card`'s
-`device.type: custom` adapter reads a **packed, regex-parseable string from an entity's `state`**
-(`"<id>,<hour>,<minute>,<amount>,<status>;..."`), and our `sensor.…_schedule`'s state is
-deliberately the entry count, with the rich list living in an attribute — an attribute the card
-can't read at all (it only ever looks at `.state`). So this card looks for a *second*,
-purpose-built entity (`translation_key: "schedule_card_state"`, resolved automatically once it
-exists) and only activates the embed when that entity is present and available; until then, the
-fallback list is what everyone sees, which is complete and honest today.
-
-If the schedule surface owner wants the embed live, here's the exact shape this card already
-targets:
-
-- A new sensor (e.g. `sensor.…_schedule_card_state`) whose **state** is entries packed as
-  `id,hour,minute,amount,status;id,hour,minute,amount,status;...` (comma inside a field is not
-  safe — ids must avoid it).
-- One `amount` per entry, not two — mirror `hopper1_g`/`hopper2_g` together on writes through this
-  path. This isn't a lossy compromise: it's the same "one shared bin" simplification the primary
-  Feed button already makes, given the physical divider is removed. Per-auger schedule tuning stays
-  a power-user path outside this card.
-- `status` can be a constant `2` (pending) for every entry until real per-entry dispatch tracking
-  exists — the card's own client-side logic still correctly derives "skipped" (pending + time
-  passed) from that alone. "Dispensed"/"failed" distinction is a real enhancement, not a blocker.
-- New thin adapter services — `kibble.schedule_card_add` / `_edit` / `_remove` / `_toggle`, each
-  taking exactly `id, hour, minute, amount` — rather than reshaping the existing
-  `schedule_add`/`schedule_remove`/`schedule_set_enabled` services (whose `time`/`hopper1_g`/
-  `hopper2_g` fields other consumers already depend on). `edit` has no existing equivalent
-  (`schedule_add` is deliberately not an upsert) and would need to be new regardless.
-
-The card's exact proposed `dispenser-schedule-card` config lives in
-[`src/components/kibble-schedule-summary.ts`](src/components/kibble-schedule-summary.ts).
+**Divider out (one bin):** each feed has one portions stepper (1 to 20), named after hopper 1's
+food or "Portions", and its row reads "3 portions". It is written as hopper 1 = the amount,
+hopper 2 = 0, the split the feeder serves exactly once (the same split the integration keeps when
+the divider switch is flipped).
 
 ## Development
 

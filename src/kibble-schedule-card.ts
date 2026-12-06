@@ -1,9 +1,8 @@
 /** The feeding schedule as a card of its own, already expanded: what a dashboard pop-up (a Bubble
  * Card `#schedule`) hosts when the hero card is told the dashboard owns the schedule
  * (`schedule_hash`). It resolves its entities from the device exactly as the hero does and
- * renders `kibble-schedule-body` -- Kibble's per-hopper editor with the divider in, the embedded
- * `dispenser-schedule-card` (or a fallback list) with it out -- so the pop-up and the hero's own
- * expanded line can never show different things.
+ * renders `kibble-schedule-editor` -- the same editor, in both hopper modes -- so the pop-up and
+ * the hero's own expanded line can never show different things.
  */
 
 import type { CustomCardEntry } from "./kibble-card";
@@ -13,7 +12,7 @@ import { hopperFoodName } from "./lib/hopper-status";
 import { scheduleEntriesFrom } from "./lib/schedule";
 import { KIBBLE_AMBER_DARK, KIBBLE_FEED, KIBBLE_INK_ON_FEED } from "./styles/tokens";
 import type { HomeAssistant, KibbleScheduleCardConfig } from "./types";
-import "./components/kibble-schedule-body";
+import "./components/kibble-schedule-editor";
 
 const EMPTY_ENTITIES: KibbleEntities = { deviceId: "", catPresence: [] };
 
@@ -68,15 +67,14 @@ export class KibbleScheduleCard extends LitElement {
       <ha-card>
         ${!scheduleState || scheduleState.state === "unavailable"
           ? html`<p class="unavailable">The schedule is unavailable right now</p>`
-          : html`<kibble-schedule-body
+          : html`<kibble-schedule-editor
               .hass=${this.hass}
               .entries=${scheduleEntriesFrom(scheduleState)}
-              .scheduleCardStateEntity=${e.scheduleCardState}
               .singleHopper=${singleHopper}
               .deviceId=${e.deviceId}
               .food1=${e.hopperFood1 ? hopperFoodName(states[e.hopperFood1]) : null}
               .food2=${e.hopperFood2 ? hopperFoodName(states[e.hopperFood2]) : null}
-            ></kibble-schedule-body>`}
+            ></kibble-schedule-editor>`}
       </ha-card>
     `;
   }
@@ -112,7 +110,7 @@ window.customCards = window.customCards || [];
 window.customCards.push({
   type: "kibble-schedule-card",
   name: "Kibble Schedule",
-  description: "The feeding schedule, already open: per-hopper amounts with the divider fitted. For a dashboard pop-up.",
+  description: "The feeding schedule, already open: add, edit, pause and skip feeds, with or without the hopper divider. For a dashboard pop-up.",
   preview: true,
 } satisfies CustomCardEntry);
 

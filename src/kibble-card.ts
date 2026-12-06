@@ -461,7 +461,6 @@ export class KibbleCard extends LitElement {
                   class="schedule-row"
                   .hass=${this.hass}
                   .entries=${scheduleEntries}
-                  .scheduleCardStateEntity=${e.scheduleCardState}
                   .singleHopper=${singleHopper}
                   .deviceId=${e.deviceId}
                   .food1=${food1}

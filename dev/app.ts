@@ -8,7 +8,7 @@
  * (`empty`/`low`/`ok`/`unknown`), the divider switch, and hopper food names on top of the
  * chosen scenario. `unknown` maps to `unavailable`, matching a real MCU that has not reported.
  * `single=1` switches the divider off (undivided mode).
- * `schedule=divider|mixed|skipping` (hero and schedule card) swaps the schedule table: `skipping` has a feed skipping two, `divider` (the default) is the
+ * `schedule=divider|mixed|skipping|single` (hero and schedule card) swaps the schedule table: `skipping` has a feed skipping two, `single` is the same three feeds as one bin holds them (use with `single=1`), `divider` (the default) is the
  * live 00:00 and 12:00 feeds at 0 + 3 portions, `mixed` shows every row shape the per-hopper
  * editor draws. `schedule_fail=1` makes every `kibble.schedule_*` call reject, to see the
  * editor's error line. Every `callService` is also recorded on `window.__kibbleCalls`.
@@ -97,7 +97,7 @@ function applyHopperOverrides(hass: HomeAssistant, params: URLSearchParams): voi
     hass.states[entityId] = { ...hass.states[entityId], state: requested };
   }
   const schedule = params.get("schedule");
-  if (resolved.schedule && hass.states[resolved.schedule] && (schedule === "divider" || schedule === "mixed" || schedule === "skipping")) {
+  if (resolved.schedule && hass.states[resolved.schedule] && (schedule === "divider" || schedule === "mixed" || schedule === "skipping" || schedule === "single")) {
     const name: ScheduleFixtureName = schedule;
     hass.states[resolved.schedule] = { ...scheduleState(SCHEDULE_FIXTURES[name]), entity_id: resolved.schedule };
   }

@@ -135,21 +135,33 @@ export function hopperLabel(index: 1 | 2, food: string | null | undefined): stri
   return name ? name : `Hopper ${index}`;
 }
 
+/** What one single-bin feed puts in the bowl: both dispensers run into the same bin, so the two
+ * sides add up (the same total `coordinator.async_set_single_hopper` keeps when the divider
+ * comes out). The card itself only ever writes `(n, 0)` in this mode, so for its own entries
+ * this is just `amount_l`. */
+export function singleEntryPortions(entry: Pick<ScheduleEntry, "amount_l" | "amount_r">): number {
+  return entry.amount_l + entry.amount_r;
+}
+
+/** The single bin's name for the editor's stepper: the food named for hopper 1, else "Portions". */
+export function singleAmountName(food1: string | null | undefined): string {
+  return food1?.trim() || "Portions";
+}
+
 /** One schedule entry's amount, as the expanded schedule shows it. The values are PORTIONS (the
  * services call them `hopper1_g`/`hopper2_g` for historical reasons, but nothing is weighed).
  * In dual mode each hopper keeps its own number, headed by its food name ("Kibble 3",
  * "Freeze-dried 2 + Kibble 1"); a side at zero gives nothing, so it is left out rather than
  * printed as "Freeze-dried 0". With the divider out there is one bin, so showing two numbers
- * would imply a second dispenser that no longer exists; one combined figure -- the larger side,
- * matching the single packed amount the embedded card's own sensor derives from the same two
- * fields -- is what actually lands in the bowl. */
+ * would imply a second dispenser that no longer exists: one figure, the whole serving
+ * (`singleEntryPortions`), is what lands in the bowl. */
 export function entryAmountsLabel(
   entry: Pick<ScheduleEntry, "amount_l" | "amount_r">,
   single: boolean,
   food1?: string | null,
   food2?: string | null,
 ): string {
-  if (single) return portionsWord(Math.max(entry.amount_l, entry.amount_r));
+  if (single) return portionsWord(singleEntryPortions(entry));
   const parts: string[] = [];
   if (entry.amount_l > 0) parts.push(`${hopperLabel(1, food1)} ${entry.amount_l}`);
   if (entry.amount_r > 0) parts.push(`${hopperLabel(2, food2)} ${entry.amount_r}`);
@@ -167,6 +179,26 @@ export interface ScheduleDraft {
   time: string;
   amount_l: number;
   amount_r: number;
+}
+
+/** A new feed starts at noon with one portion from hopper 1 (the one bin, with the divider out)
+ * -- a valid, harmless draft the person adjusts, rather than an empty form that cannot be saved. */
+export const NEW_DRAFT: ScheduleDraft = { time: "12:00", amount_l: 1, amount_r: 0 };
+
+/** The form's starting draft for an existing entry. With the divider out the whole serving sits
+ * on hopper 1 (`singleEntryPortions`, kept within the stepper's range), so a legacy split
+ * entry opens as the one number it actually serves. */
+export function draftFromEntry(entry: Pick<ScheduleEntry, "time" | "amount_l" | "amount_r">, single: boolean): ScheduleDraft {
+  const time = entry.time.padStart(5, "0");
+  if (single) return { time, amount_l: Math.min(singleEntryPortions(entry), MAX_SCHEDULE_PORTIONS), amount_r: 0 };
+  return { time, amount_l: entry.amount_l, amount_r: entry.amount_r };
+}
+
+/** The draft after a stepper moved. With the divider out there is one stepper, and hopper 2
+ * stays at zero: dispenser 1 alone serves the single bin, so any amount on side 2 would be
+ * served on top of the chosen portions. */
+export function draftWithAmount(draft: ScheduleDraft, side: "amount_l" | "amount_r", value: number, single: boolean): ScheduleDraft {
+  return single ? { ...draft, amount_l: value, amount_r: 0 } : { ...draft, [side]: value };
 }
 
 /** Why a draft cannot be saved, in words for the person editing, or `null` when it can. */

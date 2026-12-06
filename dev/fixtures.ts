@@ -50,7 +50,7 @@ function state(entityId: string, value: string, attributes: Record<string, unkno
  * live schedule with the hopper divider fitted: hopper 1 = freeze-dried, hopper 2 = kibble, and
  * both feeds are kibble only (0 + 3). `mixed` shows every shape the editor draws: both hoppers,
  * one hopper, a paused feed, an unsorted order. Amounts are portions, `amount_l` = hopper 1. */
-export type ScheduleFixtureName = "divider" | "mixed" | "skipping";
+export type ScheduleFixtureName = "divider" | "mixed" | "skipping" | "single";
 
 export interface ScheduleFixtureEntry {
   id: string;
@@ -78,6 +78,12 @@ export const SCHEDULE_FIXTURES: Record<ScheduleFixtureName, ScheduleFixtureEntry
     { id: "k1", time: "07:30", amount_l: 2, amount_r: 1, enabled: true },
     { id: "k2", time: "12:00", amount_l: 0, amount_r: 3, enabled: true, skip_left: 2 },
     { id: "k3", time: "18:00", amount_l: 5, amount_r: 5, enabled: false },
+  ],
+  // The same three feeds as `skipping`, as the one bin holds them (hopper 1 only; `?single=1`).
+  single: [
+    { id: "s1", time: "07:30", amount_l: 3, amount_r: 0, enabled: true },
+    { id: "s2", time: "12:00", amount_l: 3, amount_r: 0, enabled: true, skip_left: 2 },
+    { id: "s3", time: "18:00", amount_l: 5, amount_r: 0, enabled: false },
   ],
 };
 

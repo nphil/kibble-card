@@ -7976,8 +7976,16 @@ function describeWsError(err) {
 // src/lib/schedule.ts
 function scheduleEntriesFrom(state) {
   const entries = state?.attributes?.entries;
-  return Array.isArray(entries) ? entries : [];
+  if (!Array.isArray(entries)) return [];
+  const skipMax = Number(state?.attributes?.skip_max);
+  if (!(skipMax > 0)) return entries;
+  const cached = withSkipMax.get(entries);
+  if (cached && cached.skipMax === skipMax) return cached.list;
+  const list = entries.map((entry) => ({ ...entry, skip_max: skipMax }));
+  withSkipMax.set(entries, { skipMax, list });
+  return list;
 }
+var withSkipMax = /* @__PURE__ */ new WeakMap();
 function parseTimeToMinutes(time) {
   const match = /^(\d{1,2}):(\d{2})$/.exec(time.trim());
   if (!match) {
@@ -7995,10 +8003,11 @@ function nextScheduled(entries, now) {
   let best = null;
   for (const entry of entries) {
     if (!entry.enabled) continue;
-    const entryMinutes = parseTimeToMinutes(entry.time);
-    const minutesUntil = ((entryMinutes - nowMinutes) % 1440 + 1440) % 1440;
+    const reported = entry.next_fire ? new Date(entry.next_fire) : null;
+    const at = reported && reported.getTime() >= now.getTime() - 6e4 ? reported : null;
+    const minutesUntil = at ? Math.max(0, Math.ceil((at.getTime() - now.getTime()) / 6e4)) : ((parseTimeToMinutes(entry.time) - nowMinutes) % 1440 + 1440) % 1440;
     if (best === null || minutesUntil < best.minutesUntil) {
-      best = { entry, minutesUntil };
+      best = { entry, minutesUntil, at };
     }
   }
   return best;
@@ -8017,9 +8026,11 @@ function scheduleSummary(entries, now, locale) {
   if (!next) {
     return "All feeds paused";
   }
-  const enabledCount = entries.filter((entry) => entry.enabled).length;
-  const countWord = COUNT_WORDS[enabledCount] ?? String(enabledCount);
-  return `Next feed ${formatClock(next.entry.time, locale)}, ${countWord} a day`;
+  const enabled = entries.filter((entry) => entry.enabled);
+  const countWord = COUNT_WORDS[enabled.length] ?? String(enabled.length);
+  const when = next.at && dayWord(next.at, now, locale) !== "today" ? whenLabel(next.at, now, locale) : formatClock(next.entry.time, locale);
+  const skipping = enabled.reduce((sum, entry) => sum + (entry.skip_left ?? 0), 0);
+  return `Next feed ${when}, ${countWord} a day${skipping > 0 ? `, skipping ${skipping}` : ""}`;
 }
 var MAX_SCHEDULE_PORTIONS = 20;
 function portionsWord(count2) {
@@ -8084,6 +8095,112 @@ function serviceErrorMessage(error) {
     if (typeof message === "string" && message.trim()) return message.trim();
   }
   return "Home Assistant did not accept the change";
+}
+var DAY_MS = 864e5;
+function calendarDaysBetween(from, to) {
+  return Math.round(
+    (Date.UTC(to.getFullYear(), to.getMonth(), to.getDate()) - Date.UTC(from.getFullYear(), from.getMonth(), from.getDate())) / DAY_MS
+  );
+}
+function feedAfter(date, days) {
+  const moved = new Date(date);
+  moved.setDate(moved.getDate() + days);
+  return moved;
+}
+function dateInputValue(date) {
+  const mm = String(date.getMonth() + 1).padStart(2, "0");
+  const dd = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${mm}-${dd}`;
+}
+function parseDateInput(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
+  if (!match) return null;
+  const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  return dateInputValue(date) === value.trim() ? date : null;
+}
+function dayWord(date, now, locale) {
+  const days = calendarDaysBetween(now, date);
+  if (days === 0) return "today";
+  if (days === 1) return "tomorrow";
+  if (days > 1 && days < 7) return date.toLocaleDateString(locale, { weekday: "short" });
+  return date.toLocaleDateString(locale, { month: "short", day: "numeric" });
+}
+function whenLabel(date, now, locale) {
+  return `${dayWord(date, now, locale)} at ${date.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" })}`;
+}
+function skipLeft(entry) {
+  return entry.skip_left && entry.skip_left > 0 ? entry.skip_left : 0;
+}
+function skipAvailability(entry) {
+  if (!entry.skip_max || entry.skip_max <= 0) return { kind: "unsupported" };
+  if (!entry.enabled) return { kind: "paused" };
+  return { kind: "ready", max: entry.skip_max };
+}
+function firstSkippableFeed(entry, now) {
+  for (const iso of [entry.skipping?.[0], skipLeft(entry) === 0 ? entry.next_fire : null]) {
+    const date2 = iso ? new Date(iso) : null;
+    if (date2 && !Number.isNaN(date2.getTime())) return date2;
+  }
+  const minutes = parseTimeToMinutes(entry.time);
+  const date = new Date(now);
+  date.setHours(Math.floor(minutes / 60), minutes % 60, 0, 0);
+  return date.getTime() < now.getTime() ? feedAfter(date, 1) : date;
+}
+function untilForCount(first, count2) {
+  return dateInputValue(feedAfter(first, count2));
+}
+function initialSkipDraft(entry, now) {
+  const count2 = skipLeft(entry) || 1;
+  return { mode: "count", count: count2, until: untilForCount(firstSkippableFeed(entry, now), count2) };
+}
+function skipDraftCount(draft, first, max) {
+  const count2 = draft.mode === "count" ? draft.count : (() => {
+    const until = parseDateInput(draft.until);
+    return until ? calendarDaysBetween(first, until) : NaN;
+  })();
+  return Number.isInteger(count2) && count2 >= 1 && count2 <= max ? count2 : null;
+}
+function skipDraftProblem(draft, first, max) {
+  if (skipDraftCount(draft, first, max) !== null) return null;
+  if (draft.mode === "count") return `Skip from 1 to ${max} feeds`;
+  const until = parseDateInput(draft.until);
+  if (!until) return "Pick the date feeding starts again";
+  return calendarDaysBetween(first, until) < 1 ? "Pick a day after the next feed" : `Pick a date within ${max} days of the next feed`;
+}
+function untilBounds(first, max) {
+  return { min: untilForCount(first, 1), max: untilForCount(first, max) };
+}
+function switchSkipMode(draft, mode, first, max) {
+  if (mode === draft.mode) return draft;
+  const count2 = skipDraftCount(draft, first, max);
+  if (count2 === null) return { ...draft, mode };
+  return { mode, count: count2, until: untilForCount(first, count2) };
+}
+function listWords(items) {
+  return items.length < 2 ? items[0] ?? "" : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+}
+function skipSentence(first, count2, now, locale, resume) {
+  const last = feedAfter(first, count2 - 1);
+  const what = count2 <= 3 ? `${listWords(Array.from({ length: count2 }, (_2, i7) => dayWord(feedAfter(first, i7), now, locale)))} at ${clockOf(first, locale)}` : `${count2} feeds, from ${dayWord(first, now, locale)} to ${dayWord(last, now, locale)}`;
+  return `Skips ${what}. Feeds again ${whenLabel(resume ?? feedAfter(first, count2), now, locale)}.`;
+}
+function clockOf(date, locale) {
+  return date.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" });
+}
+function skipRowLabel(entry, now, locale) {
+  const left = skipLeft(entry);
+  if (!entry.enabled || left === 0) return null;
+  const next = entry.next_fire ? new Date(entry.next_fire) : null;
+  return {
+    title: left === 1 ? "Skipping the next feed" : `Skipping the next ${left} feeds`,
+    detail: next && !Number.isNaN(next.getTime()) ? `Feeds again ${whenLabel(next, now, locale)}` : null
+  };
+}
+function skipRequestData(deviceId, entryId, draft) {
+  return draft.mode === "count" ? { device_id: deviceId, entry_id: entryId, count: draft.count } : { device_id: deviceId, entry_id: entryId, until: draft.until };
+}
+function skipCancelData(deviceId, entryId) {
+  return { device_id: deviceId, entry_id: entryId, count: 0 };
 }
 
 // src/lib/image-cache.ts
@@ -8265,6 +8382,7 @@ var MDI = {
   deleteOutline: "M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19M8,9H16V19H8V9M15.5,4L14.5,3H9.5L8.5,4H5V6H19V4H15.5Z",
   undo: "M12.5,8C9.85,8 7.45,9 5.6,10.6L2,7V16H11L7.38,12.38C8.77,11.22 10.54,10.5 12.5,10.5C16.04,10.5 19.05,12.81 20.1,16L22.47,15.22C21.08,11.03 17.15,8 12.5,8Z",
   plus: "M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z",
+  calendarArrowRight: "M19 3H18V1H16V3H8V1H6V3H5C3.89 3 3 3.89 3 5V19C3 20.1 3.89 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.89 20.1 3 19 3M19 19H5V8H19V19M12 17V15H8V12H12V10L16 13.5L12 17Z",
   cat: "M12,8L10.67,8.09C9.81,7.07 7.4,4.5 5,4.5C5,4.5 3.03,7.46 4.96,11.41C4.41,12.24 4.07,12.67 4,13.66L2.07,13.95L2.28,14.93L4.04,14.67L4.18,15.38L2.61,16.32L3.08,17.21L4.53,16.32C5.68,18.76 8.59,20 12,20C15.41,20 18.32,18.76 19.47,16.32L20.92,17.21L21.39,16.32L19.82,15.38L19.96,14.67L21.72,14.93L21.93,13.95L20,13.66C19.93,12.67 19.59,12.24 19.04,11.41C20.97,7.46 19,4.5 19,4.5C16.6,4.5 14.19,7.07 13.33,8.09L12,8M9,11A1,1 0 0,1 10,12A1,1 0 0,1 9,13A1,1 0 0,1 8,12A1,1 0 0,1 9,11M15,11A1,1 0 0,1 16,12A1,1 0 0,1 15,13A1,1 0 0,1 14,12A1,1 0 0,1 15,11M11,14H13L12.3,15.39C12.5,16.03 13.06,16.5 13.75,16.5A1.5,1.5 0 0,0 15.25,15H15.75A2,2 0 0,1 13.75,17C13,17 12.35,16.59 12,16V16H12C11.65,16.59 11,17 10.25,17A2,2 0 0,1 8.25,15H8.75A1.5,1.5 0 0,0 10.25,16.5C10.94,16.5 11.5,16.03 11.7,15.39L11,14Z",
   play: "M8,5.14V19.14L19,12.14L8,5.14Z",
   flash: "M7,2V13H10V22L17,10H13L17,2H7Z",
@@ -8281,7 +8399,7 @@ function mdiIcon(name) {
 }
 
 // package.json
-var version = "0.29.2";
+var version = "0.29.3";
 
 // src/styles/tokens.ts
 var KIOSK_MIN_HEIGHT_PX = 440;
@@ -9212,7 +9330,8 @@ var KibbleStepper = class extends i4 {
       min: { type: Number },
       max: { type: Number },
       step: { type: Number },
-      disabled: { type: Boolean }
+      disabled: { type: Boolean },
+      unit: { type: String }
     };
   }
   constructor() {
@@ -9222,15 +9341,16 @@ var KibbleStepper = class extends i4 {
     this.max = 20;
     this.step = 1;
     this.disabled = false;
+    this.unit = "portions";
   }
   render() {
     return b2`
       <div class="stepper">
-        <button type="button" class="step-btn" ?disabled=${this.disabled || this.value <= this.min} @click=${this._decrement} aria-label="Fewer portions">
+        <button type="button" class="step-btn" ?disabled=${this.disabled || this.value <= this.min} @click=${this._decrement} aria-label="Fewer ${this.unit}">
           &minus;
         </button>
         <span class="value">${this.value}</span>
-        <button type="button" class="step-btn" ?disabled=${this.disabled || this.value >= this.max} @click=${this._increment} aria-label="More portions">
+        <button type="button" class="step-btn" ?disabled=${this.disabled || this.value >= this.max} @click=${this._increment} aria-label="More ${this.unit}">
           &plus;
         </button>
       </div>
@@ -10249,6 +10369,8 @@ var KibbleScheduleEditor = class extends i4 {
     this._busy = false;
     this._error = null;
     this._toggling = /* @__PURE__ */ new Set();
+    this._skipDraft = { mode: "count", count: 1, until: "" };
+    this._skipError = null;
   }
   static {
     this.properties = {
@@ -10262,7 +10384,9 @@ var KibbleScheduleEditor = class extends i4 {
       _confirmRemove: { state: true },
       _busy: { state: true },
       _error: { state: true },
-      _toggling: { state: true }
+      _toggling: { state: true },
+      _skipDraft: { state: true },
+      _skipError: { state: true }
     };
   }
   willUpdate(changed) {
@@ -10285,8 +10409,12 @@ var KibbleScheduleEditor = class extends i4 {
           `}
     `;
   }
+  _locale() {
+    return this.hass?.locale?.language ?? this.hass?.language;
+  }
   _renderRow(entry) {
-    const label = `${formatClock(entry.time)}, ${entryAmountsLabel(entry, false, this.food1, this.food2)}, ${entry.enabled ? "on" : "paused"}`;
+    const skipCount = entry.enabled ? skipLeft(entry) : 0;
+    const label = `${formatClock(entry.time)}, ${entryAmountsLabel(entry, false, this.food1, this.food2)}, ${entry.enabled ? "on" : "paused"}${skipCount > 0 ? `, skipping the next ${skipCount}` : ""}`;
     return b2`
       <div class="row ${entry.enabled ? "" : "paused"}">
         <button type="button" class="row-main" aria-label="Edit feed: ${label}" ?disabled=${this._busy} @click=${() => this._openEdit(entry)}>
@@ -10304,6 +10432,31 @@ var KibbleScheduleEditor = class extends i4 {
         >
           <span class="track"><span class="thumb"></span></span>
           <span class="switch-word">${entry.enabled ? "On" : "Paused"}</span>
+        </button>
+      </div>
+      ${this._renderSkipLine(entry)}
+    `;
+  }
+  /** The line under a row whose feed is being skipped: what is skipped, when feeding carries on,
+   * and one tap to undo it. Nothing for a feed that is not skipping. */
+  _renderSkipLine(entry) {
+    const info = skipRowLabel(entry, /* @__PURE__ */ new Date(), this._locale());
+    if (!info) return A;
+    return b2`
+      <div class="skip-line">
+        <span class="skip-line-icon">${mdiIcon("calendarArrowRight")}</span>
+        <span class="skip-line-text">
+          <span class="skip-line-title">${info.title}</span>
+          ${info.detail ? b2`<span class="skip-line-detail">${info.detail}</span>` : A}
+        </span>
+        <button
+          type="button"
+          class="link-btn"
+          aria-label="Cancel the skip for the ${formatClock(entry.time)} feed"
+          ?disabled=${this._busy || this._toggling.has(entry.id)}
+          @click=${() => void this._cancelSkip(entry, false)}
+        >
+          Cancel skip
         </button>
       </div>
     `;
@@ -10360,7 +10513,96 @@ var KibbleScheduleEditor = class extends i4 {
           <button type="button" class="btn" ?disabled=${this._busy} @click=${this._closeForm}>Cancel</button>
           <button type="submit" class="btn primary" ?disabled=${this._busy || problem !== null}>${this._busy ? "Saving\u2026" : "Save"}</button>
         </div>
+        ${entry ? this._renderSkip(entry) : A}
       </form>
+    `;
+  }
+  /** The form's skip block. It is its own section with its own button because a skip is not part
+   * of "save this time and these amounts": it takes effect the moment it is applied. A feed that
+   * cannot be skipped says why instead of showing controls that would fail. */
+  _renderSkip(entry) {
+    const availability = skipAvailability(entry);
+    return b2`
+      <section class="skip" aria-labelledby="skip-heading">
+        <h4 id="skip-heading">Skip feeds</h4>
+        ${availability.kind === "ready" ? this._renderSkipControls(entry, availability.max) : availability.kind === "paused" ? b2`<p class="skip-intro">This feed is paused, so it stays off until you turn it on. Turn it on from the list to skip just the next few instead.</p>` : b2`<p class="skip-intro">Skipping needs newer Kibble and feeder software. Update both to use it.</p>`}
+      </section>
+    `;
+  }
+  _renderSkipControls(entry, max) {
+    const now = /* @__PURE__ */ new Date();
+    const locale = this._locale();
+    const draft = this._skipDraft;
+    const first = firstSkippableFeed(entry, now);
+    const running = skipLeft(entry);
+    const count2 = skipDraftCount(draft, first, max);
+    const problem = skipDraftProblem(draft, first, max);
+    const unchanged = running > 0 && count2 === running;
+    const bounds = untilBounds(first, max);
+    const resume = entry.next_fire ? new Date(entry.next_fire) : null;
+    const applyLabel = this._busy ? "Skipping\u2026" : running > 0 ? "Update skip" : count2 === null ? "Skip feeds" : count2 === 1 ? "Skip 1 feed" : `Skip ${count2} feeds`;
+    const option = (mode, text) => b2`
+      <label class="seg ${draft.mode === mode ? "on" : ""}">
+        <input
+          type="radio"
+          name="skip-mode"
+          .checked=${draft.mode === mode}
+          ?disabled=${this._busy}
+          @change=${() => this._skipDraft = switchSkipMode(this._skipDraft, mode, first, max)}
+        />
+        <span>${text}</span>
+      </label>
+    `;
+    return b2`
+      ${running > 0 ? b2`
+            <div class="skip-active" role="status">
+              <span class="skip-active-icon">${mdiIcon("calendarArrowRight")}</span>
+              <div class="skip-active-text">
+                <strong>${skipRowLabel(entry, now, locale)?.title}</strong>
+                <span>${skipSentence(first, running, now, locale, resume)}</span>
+              </div>
+            </div>
+          ` : b2`<p class="skip-intro">Leave out the next few of this feed, then it carries on by itself. To keep it off until you decide, use the On or Paused switch instead.</p>`}
+      <div class="segmented" role="radiogroup" aria-label="Choose what to skip by">${option("count", "Next feeds")}${option("until", "Until a date")}</div>
+      ${draft.mode === "count" ? b2`
+            <div class="field">
+              <span class="field-label">Feeds to skip</span>
+              <kibble-stepper
+                unit="feeds"
+                .value=${draft.count}
+                .min=${1}
+                .max=${max}
+                aria-label="Feeds to skip"
+                ?disabled=${this._busy}
+                @value-selected=${(event) => {
+      event.stopPropagation();
+      this._skipDraft = { ...this._skipDraft, count: event.detail.value };
+    }}
+              ></kibble-stepper>
+            </div>
+          ` : b2`
+            <label class="field">
+              <span class="field-label">Feeding starts again on</span>
+              <input
+                type="date"
+                required
+                min=${bounds.min}
+                max=${bounds.max}
+                .value=${draft.until}
+                ?disabled=${this._busy}
+                @input=${(event) => this._skipDraft = { ...this._skipDraft, until: event.target.value }}
+              />
+            </label>
+          `}
+      ${problem ? b2`<p class="hint" role="status">${problem}</p>` : unchanged || count2 === null ? A : b2`<p class="skip-preview" role="status">${skipSentence(first, count2, now, locale)}</p>`}
+      ${this._skipError ? b2`<p class="error" role="alert">${this._skipError}</p>` : A}
+      <div class="actions">
+        ${running > 0 ? b2`<button type="button" class="btn" ?disabled=${this._busy} @click=${() => void this._cancelSkip(entry, true)}>Cancel skip</button>` : A}
+        <span class="spacer"></span>
+        <button type="button" class="btn" ?disabled=${this._busy || problem !== null || unchanged} @click=${() => void this._applySkip(entry)}>
+          <span class="btn-icon">${mdiIcon("calendarArrowRight")}</span><span>${applyLabel}</span>
+        </button>
+      </div>
     `;
   }
   _renderRemoveConfirm(entry) {
@@ -10384,6 +10626,8 @@ var KibbleScheduleEditor = class extends i4 {
     this._error = null;
     this._confirmRemove = false;
     this._draft = { time: entry.time.padStart(5, "0"), amount_l: entry.amount_l, amount_r: entry.amount_r };
+    this._skipDraft = initialSkipDraft(entry, /* @__PURE__ */ new Date());
+    this._skipError = null;
     this._target = entry.id;
   }
   _setAmount(side, event) {
@@ -10448,6 +10692,49 @@ var KibbleScheduleEditor = class extends i4 {
       const next = new Set(this._toggling);
       next.delete(entry.id);
       this._toggling = next;
+    }
+  }
+  /** Like `_run`, but a failure from inside the open form lands in the skip block (`inForm`),
+   * not in the list's error line far above it. */
+  async _runSkip(failure, inForm, call) {
+    this._error = null;
+    this._skipError = null;
+    this._busy = true;
+    try {
+      await call();
+      return true;
+    } catch (error) {
+      const message = `${failure}: ${serviceErrorMessage(error)}`;
+      if (inForm) this._skipError = message;
+      else this._error = message;
+      return false;
+    } finally {
+      this._busy = false;
+    }
+  }
+  async _applySkip(entry) {
+    const deviceId = this.deviceId;
+    if (!deviceId) {
+      this._skipError = "Could not skip: the feeder was not found";
+      return;
+    }
+    const draft = this._skipDraft;
+    const skipped = await this._runSkip("Could not skip", true, () => this.hass.callService("kibble", "schedule_skip", skipRequestData(deviceId, entry.id, draft)));
+    if (skipped) {
+      fireHaptic("success");
+      this._closeForm();
+    }
+  }
+  async _cancelSkip(entry, inForm) {
+    const deviceId = this.deviceId;
+    if (!deviceId) {
+      this._error = "Could not cancel the skip: the feeder was not found";
+      return;
+    }
+    const cancelled = await this._runSkip("Could not cancel the skip", inForm, () => this.hass.callService("kibble", "schedule_skip", skipCancelData(deviceId, entry.id)));
+    if (cancelled) {
+      fireHaptic("success");
+      if (inForm) this._closeForm();
     }
   }
   static {
@@ -10634,7 +10921,8 @@ var KibbleScheduleEditor = class extends i4 {
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    input[type="time"] {
+    input[type="time"],
+    input[type="date"] {
       min-height: 44px;
       box-sizing: border-box;
       padding: 0 12px;
@@ -10700,8 +10988,134 @@ var KibbleScheduleEditor = class extends i4 {
       display: flex;
       font-size: 18px;
     }
+    .skip-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 0 4px;
+    }
+    .skip-line-icon {
+      flex: none;
+      display: flex;
+      font-size: 18px;
+      color: var(--kibble-amber-dark, #de8a3a);
+    }
+    .skip-line-text {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      font-size: 13px;
+    }
+    .skip-line-title {
+      font-weight: 600;
+    }
+    .skip-line-detail {
+      color: var(--secondary-text-color);
+    }
+    .link-btn {
+      flex: none;
+      min-height: 44px;
+      padding: 0 8px;
+      background: none;
+      border: none;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary-text-color);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+    .skip {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--divider-color);
+    }
+    h4 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .skip-intro {
+      margin: 0;
+      font-size: var(--kibble-schedule-size, 14px);
+      color: var(--secondary-text-color);
+    }
+    .skip-preview {
+      margin: 0;
+      font-size: var(--kibble-schedule-size, 14px);
+    }
+    .skip-active {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 8px;
+      background: color-mix(in srgb, var(--kibble-amber-dark, #de8a3a) 14%, transparent);
+    }
+    .skip-active-icon {
+      flex: none;
+      display: flex;
+      font-size: 22px;
+      color: var(--kibble-amber-dark, #de8a3a);
+    }
+    .skip-active-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      font-size: var(--kibble-schedule-size, 14px);
+    }
+    .skip-active-text span {
+      color: var(--secondary-text-color);
+    }
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 8px;
+      background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+    }
+    .seg {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--secondary-text-color);
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .seg input {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+    .seg.on {
+      background: var(--ha-card-background, var(--card-background-color, #fff));
+      color: var(--primary-text-color);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    .seg:has(input:focus-visible) {
+      outline: 2px solid var(--kibble-amber-dark, #de8a3a);
+      outline-offset: 2px;
+    }
+    .seg:has(input:disabled) {
+      opacity: 0.5;
+      cursor: default;
+    }
     @media (prefers-reduced-motion: reduce) {
       .track,
+      .seg,
       .thumb {
         transition: none;
       }
@@ -14789,6 +15203,7 @@ function portionWord2(n6) {
 }
 function feedTitle(event) {
   const feed = event.feed;
+  if (feed?.skipped) return "Skipped the scheduled feed";
   if (!feed || feed.portions == null) return "Fed";
   if (feed.single || feed.sides.length === 0) return `Fed ${portionWord2(feed.portions)}`;
   if (feed.sides.length === 1) {
@@ -14894,7 +15309,8 @@ function groupConsecutive(events, now = Date.now() / 1e3) {
       continue;
     }
     const last = groups[groups.length - 1];
-    if (last && !last.together && last.event.kind === event.kind && last.event.cat === event.cat && last.event.start - event.start <= COLLAPSE_WINDOW_SECONDS) {
+    const sameFeedState = (last?.event.feed?.skipped ?? false) === (event.feed?.skipped ?? false);
+    if (last && !last.together && last.event.kind === event.kind && last.event.cat === event.cat && sameFeedState && last.event.start - event.start <= COLLAPSE_WINDOW_SECONDS) {
       last.events.push(event);
       continue;
     }

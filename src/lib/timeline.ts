@@ -82,6 +82,7 @@ function portionWord(n: number): string {
  */
 export function feedTitle(event: Pick<TimelineEvent, "feed">): string {
   const feed = event.feed;
+  if (feed?.skipped) return "Skipped the scheduled feed";
   if (!feed || feed.portions == null) return "Fed";
   if (feed.single || feed.sides.length === 0) return `Fed ${portionWord(feed.portions)}`;
   if (feed.sides.length === 1) {
@@ -223,7 +224,9 @@ export function groupConsecutive(events: readonly TimelineEvent[], now = Date.no
       continue;
     }
     const last = groups[groups.length - 1];
-    if (last && !last.together && last.event.kind === event.kind && last.event.cat === event.cat && last.event.start - event.start <= COLLAPSE_WINDOW_SECONDS) {
+    // A skipped feed is not a feed that happened: never fold one into a neighbouring real feed's row.
+    const sameFeedState = (last?.event.feed?.skipped ?? false) === (event.feed?.skipped ?? false);
+    if (last && !last.together && last.event.kind === event.kind && last.event.cat === event.cat && sameFeedState && last.event.start - event.start <= COLLAPSE_WINDOW_SECONDS) {
       last.events.push(event);
       continue;
     }

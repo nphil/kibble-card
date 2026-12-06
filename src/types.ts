@@ -220,6 +220,9 @@ export interface TimelineFeedDetail {
   confirmed: boolean;
   single: boolean;
   sides: TimelineFeedSide[];
+  /** `true` on a scheduled feed that was skipped on purpose: nothing was dispensed, `sides` is
+   * empty and `confirmed` is `false`. Absent on every feed that really happened. */
+  skipped?: boolean;
 }
 
 export interface Sample {

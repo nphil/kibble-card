@@ -21,7 +21,7 @@
 
 import type { Asset, CalibrationHopper, CalibrationState, CatSummary, HomeAssistant, Sample, Storage, TimelineEvent, TrainingSample, VisitResult } from "../src/types";
 import { resolveKibbleEntities } from "../src/lib/resolve-entities";
-import { buildFixture, CAMERA_ENTITY_ID, CATS, DEVICE_ID, ENTRY_ID, EVENT_SAMPLES, INITIAL_CALIBRATION, MULTICAT_FIXTURES, MULTICAT_LIVE_DETECTIONS, REVIEW_EVENTS, REVIEW_FIXTURES, STORAGE_FIXTURE, TIMELINE_EVENTS, TRAINING_BY_CAT, type HarnessFixture, type ScenarioName } from "./fixtures";
+import { buildFixture, CAMERA_ENTITY_ID, CATS, DEVICE_ID, ENTRY_ID, EVENT_SAMPLES, INITIAL_CALIBRATION, MULTICAT_FIXTURES, MULTICAT_LIVE_DETECTIONS, REVIEW_EVENTS, REVIEW_FIXTURES, STORAGE_FIXTURE, TIMELINE_EVENTS, TRAINING_BY_CAT, withNextFires, type HarnessFixture, type ScenarioName, type ScheduleFixtureEntry } from "./fixtures";
 
 /** Deep-enough clone for `CalibrationState`: every mutating action hands the caller a fresh
  * snapshot rather than the live mutable record, matching the daemon's own "every action
@@ -259,25 +259,35 @@ export function createMockHass(scenario: ScenarioName, onChange?: () => void, ha
   function applyScheduleService(service: string, data: Record<string, unknown>): void {
     const id = resolved.schedule;
     if (!id || !states[id]) return;
-    type Row = { id: string; time: string; amount_l: number; amount_r: number; enabled: boolean };
-    const current = (states[id]!.attributes.entries as Row[] | undefined) ?? [];
-    const fromData = (row: Record<string, unknown>, rowId: string): Row => ({
+    const current = (states[id]!.attributes.entries as ScheduleFixtureEntry[] | undefined) ?? [];
+    const fromData = (row: Record<string, unknown>, rowId: string): ScheduleFixtureEntry => ({
       id: rowId,
       time: String(row.time ?? "00:00:00").slice(0, 5),
       amount_l: Number(row.hopper1_g ?? 0),
       amount_r: Number(row.hopper2_g ?? 0),
       enabled: row.enabled !== false,
+      // Editing a feed keeps its skip, as the feeder does.
+      skip_left: current.find((entry) => entry.id === rowId)?.skip_left ?? 0,
     });
-    let next: Row[] | null = null;
+    let next: ScheduleFixtureEntry[] | null = null;
     if (service === "schedule_add") next = [...current, fromData(data, `m${++scheduleIdCounter}`)];
     if (service === "schedule_remove") next = current.filter((row) => row.id !== data.entry_id);
-    if (service === "schedule_set_enabled") next = current.map((row) => (row.id === data.entry_id ? { ...row, enabled: data.enabled === true } : row));
+    if (service === "schedule_set_enabled") next = current.map((row) => (row.id === data.entry_id ? { ...row, enabled: data.enabled === true, skip_left: 0 } : row));
     if (service === "schedule_set") {
       const rows = (data.entries as Record<string, unknown>[] | undefined) ?? [];
       next = rows.map((row) => fromData(row, typeof row.entry_id === "string" ? row.entry_id : `m${++scheduleIdCounter}`));
     }
+    if (service === "schedule_skip") {
+      const target = (withNextFires(current)).find((row) => row.id === data.entry_id) as { skipping: string[]; next_fire: string } | undefined;
+      const firstFeed = new Date(target?.skipping[0] ?? target?.next_fire ?? Date.now());
+      const until = typeof data.until === "string" ? new Date(`${data.until}T00:00`) : null;
+      const count = until
+        ? Math.round((Date.UTC(until.getFullYear(), until.getMonth(), until.getDate()) - Date.UTC(firstFeed.getFullYear(), firstFeed.getMonth(), firstFeed.getDate())) / 86_400_000)
+        : Number(data.count ?? 0);
+      next = current.map((row) => (row.id === data.entry_id ? { ...row, skip_left: Math.max(0, Math.min(14, count)) } : row));
+    }
     if (!next) return;
-    states[id] = { ...states[id]!, state: String(next.length), attributes: { ...states[id]!.attributes, entries: next } };
+    states[id] = { ...states[id]!, state: String(next.length), attributes: { ...states[id]!.attributes, entries: withNextFires(next) } };
     notify();
   }
 

@@ -24,11 +24,15 @@ import {
   CLEAN_TANK_LITERS,
   WASTE_TANK_LITERS,
   canTriggerFlush,
+  deepCleanStageLabel,
+  formatDeepCleanRemaining,
   formatTankVolume,
   formatWaterTemp,
   fountainAttention,
   fountainHeadline,
+  isDeepCleanHot,
   parseCleanLevel,
+  parseDeepCleanStage,
   parseFlowMode,
   parseWasteLevel,
   presentCleanTank,
@@ -685,6 +689,54 @@ export class KibbleFountainCard extends LitElement {
       cursor: not-allowed;
     }
 
+    .primary-btn {
+      width: 100%;
+      min-height: 46px;
+      border-radius: 8px;
+      border: none;
+      background: var(--kibble-hydro);
+      color: var(--kibble-hydro-ink);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 150ms ease;
+    }
+
+    .primary-btn:hover:not(:disabled) {
+      opacity: 0.92;
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .deep-clean-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--kibble-amber-dark) 14%, transparent);
+      border: 1px solid color-mix(in srgb, var(--kibble-amber-dark) 36%, transparent);
+      font-size: 13.5px;
+    }
+
+    .deep-clean-stage {
+      font-weight: 600;
+      color: var(--primary-text-color);
+    }
+
+    .deep-clean-timer {
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary-text-color);
+      white-space: nowrap;
+    }
+
     .mini-seg {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -855,7 +907,11 @@ export class KibbleFountainCard extends LitElement {
       flush_intensity: auto?.flushIntensity,
       flush_interval: auto?.flushInterval,
       water_change_cycle: auto?.waterChangeCycle,
-      light_assist: auto?.lightAssist,
+      clean_tank_light: auto?.cleanTankLight,
+      waste_tank_light: auto?.wasteTankLight,
+      deep_clean_start: auto?.deepCleanStart,
+      deep_clean_confirm: auto?.deepCleanConfirm,
+      deep_clean_stop: auto?.deepCleanStop,
       do_not_disturb: auto?.doNotDisturb,
       drink_detection: auto?.drinkDetection,
       status_leds: auto?.statusLeds,
@@ -934,6 +990,9 @@ export class KibbleFountainCard extends LitElement {
     const cleanPercent = this._numOf(e.clean_percent) ?? this._attrNumOf(e.clean_level, "percent");
     const wastePercent = this._numOf(e.waste_percent) ?? this._attrNumOf(e.waste_level, "percent");
     const drinkingCat = activity === "drinking" ? (this._stateOf(e.last_seen_pet) ?? null) : null;
+    const activityAttrs = e.activity && this.hass ? this.hass.states[e.activity]?.attributes : undefined;
+    const deepCleanStage = parseDeepCleanStage(activityAttrs?.deep_clean_stage);
+    const deepCleanRemainingS = this._attrNumOf(e.activity, "deep_clean_remaining_s");
     return {
       online: activity !== "offline",
       cleanLevel: parseCleanLevel(this._stateOf(e.clean_level)),
@@ -953,6 +1012,8 @@ export class KibbleFountainCard extends LitElement {
       cubeDaysLeft: this._numOf(e.cube_days),
       drinkingNowCat: drinkingCat,
       lastDrinkSummary: null,
+      deepCleanStage,
+      deepCleanRemainingS,
     };
   }
 
@@ -1039,7 +1100,8 @@ export class KibbleFountainCard extends LitElement {
       const hash = this._config.settings_hash.startsWith("#")
         ? this._config.settings_hash
         : `#${this._config.settings_hash}`;
-      window.location.hash = hash;
+      window.history.pushState(null, "", hash);
+      window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
       return;
     }
     this._settingsFocus = focus;
@@ -1276,13 +1338,18 @@ export class KibbleFountainCard extends LitElement {
     const waterChangeDays = this._numOf(ents.water_change_cycle) ?? 3;
     const targetTempC = this._tempCOf(ents.target_temp) ?? 26;
     const cloudOn = this._boolOf(ents.cloud_switch) ?? false;
-    const lightAssist = this._boolOf(ents.light_assist) ?? false;
+    const cleanTankLight = this._boolOf(ents.clean_tank_light) ?? false;
+    const wasteTankLight = this._boolOf(ents.waste_tank_light) ?? false;
     const doNotDisturb = this._boolOf(ents.do_not_disturb) ?? false;
     const nightVision = this._boolOf(ents.night_vision) ?? this.previewMeta?.nightVision === "night";
     const statusLeds = this._boolOf(ents.status_leds) ?? true;
     const microphone = this._boolOf(ents.microphone) ?? true;
     const soundEnable = this._boolOf(ents.sound_enable) ?? true;
     const drinkDetect = this._boolOf(ents.drink_detection) ?? true;
+    const deepCleanStage = snap.deepCleanStage ?? "idle";
+    const deepCleanActive = deepCleanStage !== "idle";
+    const deepCleanHot = isDeepCleanHot(deepCleanStage);
+    const deepCleanCountdown = formatDeepCleanRemaining(snap.deepCleanRemainingS);
 
     return html`
       <div class="drawer-host">
@@ -1324,7 +1391,7 @@ export class KibbleFountainCard extends LitElement {
                 <button
                   type="button"
                   class="outline-btn"
-                  ?disabled=${!snap.online || snap.cleanLevel === "empty" || snap.wasteLevel === "full"}
+                  ?disabled=${!snap.online || snap.cleanLevel === "empty" || snap.wasteLevel === "full" || deepCleanActive}
                   @click=${() => this._pressButton(ents.turbo_flush_button, "button.founty_turbo_flush")}
                 >
                   Turbo flush
@@ -1332,7 +1399,7 @@ export class KibbleFountainCard extends LitElement {
                 <button
                   type="button"
                   class="outline-btn"
-                  ?disabled=${!snap.online || snap.wasteLevel === "full"}
+                  ?disabled=${!snap.online || snap.wasteLevel === "full" || deepCleanHot}
                   @click=${() => this._pressButton(ents.drain_button, "button.founty_manual_tray_drain")}
                 >
                   Manual tray drain
@@ -1340,11 +1407,68 @@ export class KibbleFountainCard extends LitElement {
                 <button
                   type="button"
                   class="outline-btn"
-                  ?disabled=${!snap.online || snap.cleanLevel === "empty"}
+                  ?disabled=${!snap.online || snap.cleanLevel === "empty" || deepCleanActive}
                   @click=${() => this._pressButton(ents.refill_button, "button.founty_refill_tray")}
                 >
                   Refill tray
                 </button>
+              </div>
+            </section>
+
+            <section>
+              <h3>Boiling water deep clean</h3>
+              ${deepCleanActive
+                ? html`
+                    <div class="deep-clean-banner" role="status">
+                      <span class="deep-clean-stage">${deepCleanStageLabel(deepCleanStage)}</span>
+                      ${deepCleanCountdown
+                        ? html`<span class="deep-clean-timer">${deepCleanCountdown}</span>`
+                        : nothing}
+                    </div>
+                  `
+                : nothing}
+              <p class="hint">
+                Draining is locked while water is hot so boiling water never enters the waste tank.
+              </p>
+              <div class="action-stack">
+                ${!deepCleanActive
+                  ? html`
+                      <button
+                        type="button"
+                        class="outline-btn"
+                        ?disabled=${!snap.online || snap.trayInstalled === false || snap.wasteLevel === "full"}
+                        @click=${() =>
+                          this._pressButton(ents.deep_clean_start, "button.founty_start_boiling_water_deep_clean")}
+                      >
+                        Start boiling water deep clean
+                      </button>
+                    `
+                  : nothing}
+                ${deepCleanStage === "add_water"
+                  ? html`
+                      <button
+                        type="button"
+                        class="primary-btn"
+                        ?disabled=${!snap.online}
+                        @click=${() =>
+                          this._pressButton(ents.deep_clean_confirm, "button.founty_confirm_boiling_water_added")}
+                      >
+                        Confirm boiling water added
+                      </button>
+                    `
+                  : nothing}
+                ${deepCleanActive
+                  ? html`
+                      <button
+                        type="button"
+                        class="outline-btn"
+                        ?disabled=${!snap.online}
+                        @click=${() => this._pressButton(ents.deep_clean_stop, "button.founty_stop_deep_clean")}
+                      >
+                        Stop deep clean
+                      </button>
+                    `
+                  : nothing}
               </div>
             </section>
 
@@ -1562,12 +1686,25 @@ export class KibbleFountainCard extends LitElement {
                 type="button"
                 class="toggle-row"
                 role="switch"
-                aria-checked=${String(lightAssist)}
+                aria-checked=${String(cleanTankLight)}
                 ?disabled=${!snap.online}
-                @click=${() => this._toggleSwitch(ents.light_assist, "switch.founty_white_fill_light", lightAssist)}
+                @click=${() =>
+                  this._toggleSwitch(ents.clean_tank_light, "switch.founty_clean_tank_red_light", cleanTankLight)}
               >
-                <span class="toggle-label">White fill light</span>
-                <span class="toggle-pill ${lightAssist ? "on" : ""}"><span class="toggle-knob"></span></span>
+                <span class="toggle-label">Clean tank red light</span>
+                <span class="toggle-pill ${cleanTankLight ? "on" : ""}"><span class="toggle-knob"></span></span>
+              </button>
+              <button
+                type="button"
+                class="toggle-row"
+                role="switch"
+                aria-checked=${String(wasteTankLight)}
+                ?disabled=${!snap.online}
+                @click=${() =>
+                  this._toggleSwitch(ents.waste_tank_light, "switch.founty_waste_tank_red_light", wasteTankLight)}
+              >
+                <span class="toggle-label">Waste tank red light</span>
+                <span class="toggle-pill ${wasteTankLight ? "on" : ""}"><span class="toggle-knob"></span></span>
               </button>
               <button
                 type="button"

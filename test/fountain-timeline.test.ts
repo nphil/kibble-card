@@ -97,4 +97,47 @@ describe("fountain-timeline", () => {
     expect(mapped.volumeMl).toBe(15);
     expect(mapped.volumeEstimated).toBe(true);
   });
+
+  it("prefers active bowl_s over total session end - start when computing drink volume", () => {
+    // 180s total visit, 24s active lapping at the bowl -> 6 mL instead of 45 mL
+    expect(estimateDrinkMl(180, null, 24)).toEqual({ ml: 6, estimated: true });
+    // Legacy / zero bowl_s falls back to end - start
+    expect(estimateDrinkMl(80, null, null)).toEqual({ ml: 20, estimated: true });
+    expect(estimateDrinkMl(80, null, 0)).toEqual({ ml: 20, estimated: true });
+
+    const withBowlS: FountainLogEvent = {
+      uid: "b1",
+      kind: "drink",
+      start: TODAY - 600,
+      end: TODAY - 420,
+      bowl_s: 24,
+      cat: "Kitty",
+    };
+    expect(fountainEventMeta(withBowlS)).toBe("for 24 sec · ~6 mL");
+
+    const summary = summarizeHydrationToday(
+      [
+        withBowlS,
+        { uid: "legacy", kind: "drink", start: TODAY - 1000, end: TODAY - 920, cat: "Kitty" },
+      ],
+      NOW,
+    );
+    expect(summary).toEqual([
+      { cat: "Kitty", drinks: 2, totalSeconds: 104, estimatedMl: 26, estimated: true },
+    ]);
+
+    const mappedWithBowlS = fromKibbleTimelineEvent({
+      uid: "ev-bowl",
+      kind: "eat",
+      start: TODAY - 400,
+      end: TODAY - 200,
+      bowl_s: 40,
+      open: false,
+      cat: "Pancake",
+      thumb: null,
+      scene: null,
+    } as never);
+    expect(mappedWithBowlS.bowl_s).toBe(40);
+    expect(mappedWithBowlS.volumeMl).toBe(10);
+  });
 });

@@ -15,6 +15,8 @@ export interface FountainLogEvent {
   kind: FountainLogKind;
   start: number;
   end: number | null;
+  /** Active seconds at the drinking tray (`bowl_s`); preferred over `end - start` for mL. */
+  bowl_s?: number | null;
   open?: boolean;
   cat: string | null;
   /** Measured or estimated water volume consumed in milliliters (for `"drink"` events). */
@@ -51,17 +53,32 @@ export function eventDurationSeconds(event: Pick<FountainLogEvent, "start" | "en
   return Math.max(1, Math.round(event.end - event.start));
 }
 
+/** Active lapping seconds for a closed drinking event: prefers `bowl_s` when reported and > 0,
+ * falling back to `end - start` only for legacy events that predate `bowl_s`. */
+export function activeDrinkSeconds(
+  event: Pick<FountainLogEvent, "start" | "end" | "open" | "bowl_s">,
+): number | null {
+  if (event.open) return null;
+  if (typeof event.bowl_s === "number" && Number.isFinite(event.bowl_s) && event.bowl_s > 0) {
+    return Math.max(1, Math.round(event.bowl_s));
+  }
+  return eventDurationSeconds(event);
+}
+
 export function estimateDrinkMl(
   durationSeconds: number | null,
   explicitMl?: number | null,
+  bowlS?: number | null,
 ): { ml: number | null; estimated: boolean } {
   if (typeof explicitMl === "number" && Number.isFinite(explicitMl) && explicitMl > 0) {
     return { ml: Math.round(explicitMl), estimated: false };
   }
-  if (durationSeconds === null || durationSeconds <= 0) {
+  const activeSec =
+    typeof bowlS === "number" && Number.isFinite(bowlS) && bowlS > 0 ? bowlS : durationSeconds;
+  if (activeSec === null || !Number.isFinite(activeSec) || activeSec <= 0) {
     return { ml: null, estimated: true };
   }
-  const ml = Math.max(2, Math.round(durationSeconds * ESTIMATED_ML_PER_SECOND));
+  const ml = Math.max(2, Math.round(activeSec * ESTIMATED_ML_PER_SECOND));
   return { ml, estimated: true };
 }
 
@@ -102,8 +119,8 @@ export function fountainEventVerb(event: Pick<FountainLogEvent, "kind" | "open">
 export function fountainEventMeta(event: FountainLogEvent): string | null {
   if (event.kind === "drink") {
     if (event.open) return "Drinking now";
-    const dur = eventDurationSeconds(event);
-    const vol = estimateDrinkMl(dur, event.volumeMl);
+    const dur = activeDrinkSeconds(event);
+    const vol = estimateDrinkMl(eventDurationSeconds(event), event.volumeMl, event.bowl_s);
     const parts: string[] = [];
     if (dur !== null) parts.push(`for ${formatDrinkDuration(dur)}`);
     if (vol.ml !== null) parts.push(formatVolume(vol.ml, event.volumeEstimated ?? vol.estimated));
@@ -178,8 +195,8 @@ export function summarizeHydrationToday(
   for (const ev of events) {
     if (ev.kind !== "drink" || ev.open || !ev.cat) continue;
     if (localDayKey(ev.start) !== todayKey) continue;
-    const dur = eventDurationSeconds(ev) ?? 0;
-    const vol = estimateDrinkMl(dur > 0 ? dur : null, ev.volumeMl);
+    const dur = activeDrinkSeconds(ev) ?? 0;
+    const vol = estimateDrinkMl(eventDurationSeconds(ev), ev.volumeMl, ev.bowl_s);
     const prev = byCat.get(ev.cat) ?? {
       cat: ev.cat,
       drinks: 0,
@@ -205,12 +222,17 @@ export function fromKibbleTimelineEvent(event: TimelineEvent): FountainLogEvent 
     !event.open && event.end != null && event.end > event.start
       ? Math.round(event.end - event.start)
       : null;
-  const vol = kind === "drink" ? estimateDrinkMl(dur, null) : { ml: null, estimated: true };
+  const bowlS =
+    !event.open && typeof event.bowl_s === "number" && Number.isFinite(event.bowl_s) && event.bowl_s > 0
+      ? event.bowl_s
+      : null;
+  const vol = kind === "drink" ? estimateDrinkMl(dur, null, bowlS) : { ml: null, estimated: true };
   return {
     uid: event.uid,
     kind,
     start: event.start,
     end: event.end,
+    bowl_s: event.bowl_s ?? null,
     open: event.open,
     cat: event.cat,
     volumeMl: vol.ml,

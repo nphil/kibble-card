@@ -217,7 +217,11 @@ export interface FountainEntities {
   flushIntensity?: string;
   flushInterval?: string;
   waterChangeCycle?: string;
-  lightAssist?: string;
+  cleanTankLight?: string;
+  wasteTankLight?: string;
+  deepCleanStart?: string;
+  deepCleanConfirm?: string;
+  deepCleanStop?: string;
   doNotDisturb?: string;
   drinkDetection?: string;
   statusLeds?: string;
@@ -363,10 +367,30 @@ const FOUNTAIN_RULES: Record<FountainRuleRole, RoleRule> = {
     translationKeys: ["fountain_water_change_cycle"],
     idSuffixes: ["_water_change_cycle", "_fountain_water_change_cycle"],
   },
-  lightAssist: {
+  cleanTankLight: {
     domain: "switch",
-    translationKeys: ["fountain_light_assist"],
-    idSuffixes: ["_white_fill_light", "_fountain_light_assist"],
+    translationKeys: ["fountain_clean_tank_light"],
+    idSuffixes: ["_clean_tank_red_light", "_fountain_clean_tank_light"],
+  },
+  wasteTankLight: {
+    domain: "switch",
+    translationKeys: ["fountain_waste_tank_light"],
+    idSuffixes: ["_waste_tank_red_light", "_fountain_waste_tank_light"],
+  },
+  deepCleanStart: {
+    domain: "button",
+    translationKeys: ["fountain_deep_clean_start"],
+    idSuffixes: ["_start_boiling_water_deep_clean", "_fountain_deep_clean_start"],
+  },
+  deepCleanConfirm: {
+    domain: "button",
+    translationKeys: ["fountain_deep_clean_confirm"],
+    idSuffixes: ["_confirm_boiling_water_added", "_fountain_deep_clean_confirm"],
+  },
+  deepCleanStop: {
+    domain: "button",
+    translationKeys: ["fountain_deep_clean_stop"],
+    idSuffixes: ["_stop_deep_clean", "_fountain_deep_clean_stop"],
   },
   doNotDisturb: {
     domain: "switch",

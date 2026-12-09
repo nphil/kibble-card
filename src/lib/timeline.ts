@@ -325,6 +325,18 @@ export function eventDurationSeconds(event: Pick<TimelineEvent, "kind" | "start"
   return Math.max(1, Math.round(event.end - event.start));
 }
 
+/** Active seconds at the bowl/tray (`bowl_s` when reported and > 0), falling back to total closed
+ * session duration (`end - start`) only for legacy events without `bowl_s`. */
+export function activeBowlSeconds(
+  event: Pick<TimelineEvent, "kind" | "start" | "end" | "open" | "bowl_s">,
+): number | null {
+  if (event.kind !== "eat" || event.open) return null;
+  if (typeof event.bowl_s === "number" && Number.isFinite(event.bowl_s) && event.bowl_s > 0) {
+    return event.bowl_s;
+  }
+  return eventDurationSeconds(event);
+}
+
 export function modeCatVerb(event: Pick<TimelineEvent, "kind" | "open">, mode: TimelineDeviceMode): string {
   if (mode === "fountain") {
     if (event.open) return event.kind === "eat" ? "is drinking" : "is here";
@@ -387,9 +399,10 @@ export function summarizeTodayByCat(
     };
     if (ev.kind === "eat") {
       prev.sessions += 1;
-      const secs = eventDurationSeconds(ev) ?? 0;
+      const active = activeBowlSeconds(ev);
+      const secs = active !== null ? Math.max(1, Math.round(active)) : 0;
       prev.totalSeconds += secs;
-      prev.estimatedMl += estimateFountainMl(secs > 0 ? secs : null) ?? 0;
+      prev.estimatedMl += estimateFountainMl(active) ?? 0;
     } else {
       prev.visits += 1;
     }

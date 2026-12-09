@@ -13,6 +13,7 @@ export type CleanTankLevel = "full" | "ok" | "low" | "empty" | "unknown";
 export type WasteTankLevel = "empty" | "ok" | "high" | "full" | "unknown";
 export type FountainFlowMode = "off" | "smart" | "continuous" | "unknown";
 export type FountainActivity = "idle" | "circulating" | "refilling" | "draining" | "flushing" | "drinking" | "offline";
+export type DeepCleanStage = "idle" | "draining" | "add_water" | "circulating" | "cooling";
 
 export interface FountainSnapshot {
   online: boolean;
@@ -33,6 +34,8 @@ export interface FountainSnapshot {
   cubeDaysLeft: number | null;
   drinkingNowCat: string | null;
   lastDrinkSummary: string | null;
+  deepCleanStage?: DeepCleanStage;
+  deepCleanRemainingS?: number | null;
 }
 
 export interface TankPresentation {
@@ -74,6 +77,40 @@ export function parseFlowMode(raw: string | undefined): FountainFlowMode {
   if (s === "smart" || s === "intermittent" || s === "auto" || s === "motion") return "smart";
   if (s === "continuous" || s === "normal" || s === "on") return "continuous";
   return "unknown";
+}
+
+export function parseDeepCleanStage(raw: unknown): DeepCleanStage {
+  const s = typeof raw === "string" ? raw.trim().toLowerCase() : "";
+  if (s === "draining" || s === "add_water" || s === "circulating" || s === "cooling") return s;
+  return "idle";
+}
+
+export function isDeepCleanHot(stage: DeepCleanStage | undefined): boolean {
+  return stage === "circulating" || stage === "cooling";
+}
+
+export function deepCleanStageLabel(stage: DeepCleanStage): string {
+  switch (stage) {
+    case "draining":
+      return "Draining tray";
+    case "add_water":
+      return "Ready for boiling water";
+    case "circulating":
+      return "Circulating hot water";
+    case "cooling":
+      return "Cooling down";
+    default:
+      return "Idle";
+  }
+}
+
+export function formatDeepCleanRemaining(seconds: number | null | undefined): string | null {
+  if (typeof seconds !== "number" || !Number.isFinite(seconds) || seconds <= 0) return null;
+  const total = Math.ceil(seconds);
+  const mins = Math.floor(total / 60);
+  const rem = total % 60;
+  if (mins === 0) return `${rem} sec left`;
+  return rem === 0 ? `${mins} min left` : `${mins} min ${rem} sec left`;
 }
 
 function clamp01(n: number): number {
@@ -244,6 +281,10 @@ export function fountainAttention(snap: FountainSnapshot): FountainAttention | n
 
 export function canTriggerFlush(snap: FountainSnapshot): { allowed: boolean; reason?: string } {
   if (!snap.online) return { allowed: false, reason: "Fountain is offline" };
+  if (isDeepCleanHot(snap.deepCleanStage)) return { allowed: false, reason: "Locked while water is hot" };
+  if (snap.deepCleanStage && snap.deepCleanStage !== "idle") {
+    return { allowed: false, reason: "Deep clean in progress" };
+  }
   if (snap.trayInstalled === false) return { allowed: false, reason: "Seat the tray first" };
   if (snap.cleanTankInstalled === false) return { allowed: false, reason: "Seat the clean tank first" };
   if (snap.wasteTankInstalled === false) return { allowed: false, reason: "Seat the waste tank first" };
@@ -273,6 +314,9 @@ export function formatWaterTemp(tempC: number | null, unit: "F" | "C" = "F"): st
 
 export function fountainHeadline(snap: FountainSnapshot): string {
   if (!snap.online) return "Fountain offline";
+  if (snap.deepCleanStage && snap.deepCleanStage !== "idle") {
+    return `Deep clean: ${deepCleanStageLabel(snap.deepCleanStage).toLowerCase()}`;
+  }
   if (snap.drinkingNowCat) return `${snap.drinkingNowCat} is drinking now`;
   switch (snap.activity) {
     case "flushing":

@@ -30,12 +30,12 @@ import { answerOutbox, type Delivery, type EntryOutbox } from "./lib/answer-sync
 import { describeDrops, type OutboxEvent } from "./lib/answer-outbox";
 import type { AteChosenDetail } from "./components/kibble-who-ate";
 import {
+  activeBowlSeconds,
   catVerb,
   compareAssets,
   detectTimelineMode,
   estimateFountainMl,
   eventDuration,
-  eventDurationSeconds,
   eventTitle,
   feedTitle,
   filterTimelineItems,
@@ -608,7 +608,7 @@ export class KibbleTimelineCard extends LitElement {
     const asks = needsIdentification(event);
     const spokenTitle = modeEventTitle(event, mode);
     const label = asks ? `Who was here? ${timeLabel(event.start, this._locale())}` : `Review ${spokenTitle}, ${timeLabel(event.start, this._locale())}`;
-    const drinkMl = mode === "fountain" && event.kind === "eat" ? estimateFountainMl(eventDurationSeconds(event)) : null;
+    const drinkMl = mode === "fountain" && event.kind === "eat" ? estimateFountainMl(activeBowlSeconds(event)) : null;
     return html`<button type="button" class="title-open ${asks ? "asks" : ""}" aria-label=${label} @click=${(click: Event) => this._openSheet(group, click.currentTarget as HTMLElement)}>
       <span class="title-line">
         <span class="title">${titleBody}</span>

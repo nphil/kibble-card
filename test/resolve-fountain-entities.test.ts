@@ -76,31 +76,31 @@ describe("resolveFountainEntities", () => {
 
   it("resolves red tank lights and boiling water deep clean controls by translation_key and suffix", () => {
     const byKey: Record<string, EntityRegistryEntry> = Object.fromEntries([
-      entry("switch.custom_clean_red", "fountain_clean_tank_light"),
-      entry("switch.custom_waste_red", "fountain_waste_tank_light"),
+      entry("light.custom_clean_red", "fountain_clean_tank_light"),
+      entry("light.custom_waste_red", "fountain_waste_tank_light"),
       entry("button.custom_dc_start", "fountain_deep_clean_start"),
       entry("button.custom_dc_confirm", "fountain_deep_clean_confirm"),
       entry("button.custom_dc_stop", "fountain_deep_clean_stop"),
       entry("switch.founty_white_fill_light", "fountain_light_assist"),
     ]);
     const resByKey = resolveFountainEntities(byKey, "dev_founty");
-    expect(resByKey.cleanTankLight).toBe("switch.custom_clean_red");
-    expect(resByKey.wasteTankLight).toBe("switch.custom_waste_red");
+    expect(resByKey.cleanTankLight).toBe("light.custom_clean_red");
+    expect(resByKey.wasteTankLight).toBe("light.custom_waste_red");
     expect(resByKey.deepCleanStart).toBe("button.custom_dc_start");
     expect(resByKey.deepCleanConfirm).toBe("button.custom_dc_confirm");
     expect(resByKey.deepCleanStop).toBe("button.custom_dc_stop");
     expect("lightAssist" in resByKey).toBe(false);
 
     const bySuffix: Record<string, EntityRegistryEntry> = Object.fromEntries([
-      entry("switch.founty_clean_tank_red_light", ""),
-      entry("switch.founty_waste_tank_red_light", ""),
+      entry("light.founty_clean_tank_red_light", ""),
+      entry("light.founty_waste_tank_red_light", ""),
       entry("button.founty_start_boiling_water_deep_clean", ""),
       entry("button.founty_confirm_boiling_water_added", ""),
       entry("button.founty_stop_deep_clean", ""),
     ]);
     const resBySuffix = resolveFountainEntities(bySuffix, "dev_founty");
-    expect(resBySuffix.cleanTankLight).toBe("switch.founty_clean_tank_red_light");
-    expect(resBySuffix.wasteTankLight).toBe("switch.founty_waste_tank_red_light");
+    expect(resBySuffix.cleanTankLight).toBe("light.founty_clean_tank_red_light");
+    expect(resBySuffix.wasteTankLight).toBe("light.founty_waste_tank_red_light");
     expect(resBySuffix.deepCleanStart).toBe("button.founty_start_boiling_water_deep_clean");
     expect(resBySuffix.deepCleanConfirm).toBe("button.founty_confirm_boiling_water_added");
     expect(resBySuffix.deepCleanStop).toBe("button.founty_stop_deep_clean");

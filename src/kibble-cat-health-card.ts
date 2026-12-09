@@ -18,6 +18,7 @@ import type {
   KibbleCatHealthCardConfig,
 } from "./types";
 import {
+  DEFAULT_DAILY_WATER_GOAL_ML,
   buildHouseholdStatsMessage,
   catPortraitKind,
   catStatusBadge,
@@ -86,6 +87,8 @@ export class KibbleCatHealthCard extends LitElement {
     this._startPolling();
     if (this.hass && !this.previewData) {
       this._hasInitialFetch = true;
+      this._lastGoalKey = this._config?.daily_water_goal_ml;
+      this._lastWatchKey = kibbleHealthWatchKey(this.hass);
       void this._fetchStats();
     }
   }
@@ -95,6 +98,7 @@ export class KibbleCatHealthCard extends LitElement {
     this._stopPolling();
     this._clearDebounce();
     this._requestGen += 1;
+    this._loading = false;
   }
 
   protected willUpdate(): void {
@@ -157,12 +161,12 @@ export class KibbleCatHealthCard extends LitElement {
   }
 
   private async _fetchStats(): Promise<void> {
-    const callWS = this.hass?.callWS;
-    if (!callWS) return;
+    const hass = this.hass;
+    if (!hass?.callWS) return;
     const gen = ++this._requestGen;
     if (!this._data) this._loading = true;
     try {
-      const result = (await callWS(buildHouseholdStatsMessage(this._config))) as HouseholdStatsResponse;
+      const result = (await hass.callWS(buildHouseholdStatsMessage(this._config))) as HouseholdStatsResponse;
       if (gen !== this._requestGen) return;
       this._data = {
         cats: Array.isArray(result?.cats) ? result.cats : [],
@@ -748,7 +752,9 @@ export class KibbleCatHealthCard extends LitElement {
     const goalMl =
       typeof this._config?.daily_water_goal_ml === "number" && this._config.daily_water_goal_ml > 0
         ? this._config.daily_water_goal_ml
-        : cat.daily_water_goal_ml;
+        : typeof cat.daily_water_goal_ml === "number" && cat.daily_water_goal_ml > 0
+          ? cat.daily_water_goal_ml
+          : DEFAULT_DAILY_WATER_GOAL_ML;
     const pct =
       typeof cat.hydration_pct === "number" && Number.isFinite(cat.hydration_pct)
         ? cat.hydration_pct

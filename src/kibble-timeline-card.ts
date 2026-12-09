@@ -31,12 +31,10 @@ import { describeDrops, type OutboxEvent } from "./lib/answer-outbox";
 import type { AteChosenDetail } from "./components/kibble-who-ate";
 import {
   activeBowlSeconds,
-  catVerb,
   compareAssets,
   detectTimelineMode,
   estimateFountainMl,
   eventDuration,
-  eventTitle,
   feedTitle,
   filterTimelineItems,
   groupByDay,
@@ -50,6 +48,7 @@ import {
   rowThumbAsset,
   summarizeTodayByCat,
   timeLabel,
+  togetherDrinkMl,
   togetherTitle,
   spanDuration,
   type EventGroup,
@@ -201,6 +200,7 @@ export class KibbleTimelineCard extends LitElement {
     this._imageCache.dispose();
     this._timelineFeed.dispose();
     this._sentinelObserver?.disconnect();
+    this._catsEntryId = undefined;
     this._detailGeneration += 1;
   }
 
@@ -219,11 +219,11 @@ export class KibbleTimelineCard extends LitElement {
     }
     if (this.hass && this._entryId) this._joinOutbox(answerOutbox(this.hass, this._entryId));
     this._timelineFeed.sync(this.hass, this._entryId, this._config?.limit ?? DEFAULT_LIMIT);
-    const callWS = this.hass?.callWS;
-    if (this.hass && this._entryId && callWS && this._entryId !== this._catsEntryId) {
+    const hass = this.hass;
+    if (hass && this._entryId && hass.callWS && this._entryId !== this._catsEntryId) {
       this._catsEntryId = this._entryId;
       const entryId = this._entryId;
-      this._catsQuery.sync(entryId, () => callWS({ type: "kibble/cats", entry_id: entryId }).then((r) => r as CatsResponse));
+      this._catsQuery.sync(entryId, () => hass.callWS!({ type: "kibble/cats", entry_id: entryId }).then((r) => r as CatsResponse));
     }
     this._syncAnimation();
   }
@@ -380,7 +380,7 @@ export class KibbleTimelineCard extends LitElement {
       mode === "fountain"
         ? [
             { value: "all", label: "All" },
-            { value: "cats", label: "Drinks" },
+            { value: "cats", label: "Cats" },
             { value: "device", label: "Cycles" },
           ]
         : [
@@ -437,6 +437,7 @@ export class KibbleTimelineCard extends LitElement {
                     class="review-entry"
                     .hass=${this.hass}
                     .entryId=${this._entryId}
+                    .deviceMode=${mode}
                     .cats=${this._catsQuery.state.data?.cats ?? []}
                     .cache=${this._imageCache}
                     .revision=${timelineState.items}
@@ -464,6 +465,7 @@ export class KibbleTimelineCard extends LitElement {
         ?open=${this._sheetSummary !== null}
         .hass=${this.hass}
         .entryId=${this._entryId}
+        .deviceMode=${mode}
         .cache=${this._imageCache}
         .cats=${this._catsQuery.state.data?.cats ?? []}
         .summary=${this._sheetSummary}
@@ -525,19 +527,24 @@ export class KibbleTimelineCard extends LitElement {
   }
 
   private _renderTogether(group: EventGroup) {
-    const title = togetherTitle(group.events);
+    const mode = this._mode();
+    const title = togetherTitle(group.events, mode);
     const duration = group.start != null && group.end != null ? spanDuration(group.start, group.end) : null;
+    const drinkMl = togetherDrinkMl(group.events, mode);
     return html`
       <div class="together-heading">
         <button type="button" class="together-open" aria-label=${title} @click=${(event: Event) => this._openSheet(group, event.currentTarget as HTMLElement)}>
-          <span class="title together-title">${this._renderTogetherTitle(group.events)}</span>
+          <span class="title-line">
+            <span class="title together-title">${this._renderTogetherTitle(group.events, mode)}</span>
+            ${drinkMl !== null ? html`<span class="volume-badge">~${drinkMl} mL</span>` : nothing}
+          </span>
         </button>
       </div>
       ${duration ? html`<span class="meta">for ${duration}</span>` : nothing}
       ${this._renderTogetherMedia(group)}`;
   }
 
-  private _renderTogetherTitle(events: readonly TimelineEvent[]) {
+  private _renderTogetherTitle(events: readonly TimelineEvent[], mode: TimelineDeviceMode) {
     const lanes = orderTogetherEvents(events);
     const names = lanes.map((lane) => lane.cat
       ? html`<span class="cat-name" style="color:${this._catColor(lane.cat) ?? "var(--secondary-text-color)"}">${lane.cat}</span>`
@@ -545,10 +552,17 @@ export class KibbleTimelineCard extends LitElement {
     const joinedNames = html`${names.map((name, index) => html`${index === 0 ? nothing : index === names.length - 1 ? (names.length === 2 ? " and " : ", and ") : ", "}${name}`)}`;
     const first = lanes[0];
     if (first && first.kind !== "feed" && lanes.every((lane) => lane.kind === first.kind && lane.open === first.open)) {
-      const verb = first.open ? (first.kind === "eat" ? "are eating" : "are here") : catVerb(first);
+      const plural = names.length > 1;
+      const verb = first.open
+        ? first.kind === "eat"
+          ? mode === "fountain"
+            ? plural ? "are drinking" : "is drinking"
+            : plural ? "are eating" : "is eating"
+          : plural ? "are here" : "is here"
+        : modeCatVerb(first, mode);
       return html`${joinedNames} ${verb}`;
     }
-    return html`${lanes.map((lane, index) => html`${index ? ", " : nothing}${names[index]} ${catVerb(lane)}`)}`;
+    return html`${lanes.map((lane, index) => html`${index ? ", " : nothing}${names[index]} ${modeCatVerb(lane, mode)}`)}`;
   }
   private _togetherDotStyle(events: readonly TimelineEvent[]): string {
     const lanes = orderTogetherEvents(events);
@@ -665,7 +679,7 @@ export class KibbleTimelineCard extends LitElement {
   private _renderPhotoButton(group: EventGroup, asset: TimelineEvent["thumb"], extraClass: string) {
     const event = group.event;
     const hasClip = event.kind === "eat" && Boolean(event.clip);
-    const label = `View and correct: ${eventTitle(event)}, ${timeLabel(event.start, this._locale())}${hasClip ? ". Has video." : ""}`;
+    const label = `View and correct: ${modeEventTitle(event, this._mode())}, ${timeLabel(event.start, this._locale())}${hasClip ? ". Has video." : ""}`;
     return html`
       <button type="button" class="${extraClass}" aria-label=${label} @click=${(e: Event) => this._openSheet(group, e.currentTarget as HTMLElement)}>
         ${asset
@@ -677,7 +691,7 @@ export class KibbleTimelineCard extends LitElement {
   }
 
   private _renderComparePair(group: EventGroup, compare: { before: TimelineEvent["before"]; after: TimelineEvent["after"] }, size: "third" | "full") {
-    const label = `View and correct: ${eventTitle(group.event)}, ${timeLabel(group.event.start, this._locale())}`;
+    const label = `View and correct: ${modeEventTitle(group.event, this._mode())}, ${timeLabel(group.event.start, this._locale())}`;
     return html`
       <div class="compare-pair ${size === "full" ? "compare-full" : "compare-third"}">
         <button type="button" class="compare-tile" aria-label=${`${label}. Before.`} @click=${(e: Event) => this._openSheet(group, e.currentTarget as HTMLElement)}>
@@ -695,9 +709,8 @@ export class KibbleTimelineCard extends LitElement {
   private _refreshCats(): void {
     const hass = this.hass;
     const entryId = this._entryId;
-    const callWS = hass?.callWS;
-    if (!callWS || !entryId) return;
-    this._catsQuery.refresh(() => callWS({ type: "kibble/cats", entry_id: entryId }).then((r) => r as CatsResponse));
+    if (!hass?.callWS || !entryId) return;
+    this._catsQuery.refresh(() => hass.callWS!({ type: "kibble/cats", entry_id: entryId }).then((r) => r as CatsResponse));
   }
 
   /** Shows a session's detail. Answers still waiting in the outbox are laid over it, so a refresh
@@ -727,13 +740,13 @@ export class KibbleTimelineCard extends LitElement {
       this._sheetSamplesFailed = false;
     }
     const generation = ++this._detailGeneration;
-    const callWS = this.hass?.callWS;
+    const hass = this.hass;
     const entryId = this._entryId;
-    if (!callWS || !entryId) {
+    if (!hass?.callWS || !entryId) {
       this._sheetSamplesFailed = !keepData;
       return;
     }
-    callWS({ type: "kibble/event", entry_id: entryId, uid })
+    hass.callWS({ type: "kibble/event", entry_id: entryId, uid })
       .then((result) => {
         if (generation !== this._detailGeneration) return;
         this._applySheetDetail(result as EventDetail);

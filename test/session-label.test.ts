@@ -17,6 +17,13 @@ describe("session title", () => {
     expect(sessionTitle([], { identity: "not_a_cat", open: false })).toBe("Not a cat");
     expect(sessionTitle([{ cat: "Kitty", ate: true }], { identity: "auto", open: true })).toBe("Kitty is eating");
   });
+
+  test("uses fountain drinking copy instead of eating copy in fountain mode", () => {
+    expect(sessionTitle([{ cat: "Kitty", ate: true }, { cat: "Pancake", ate: true }], { identity: "reviewed", open: false }, "fountain")).toBe("Kitty and Pancake drank");
+    expect(sessionTitle([{ cat: "Kitty", ate: true }, { cat: "Pancake", ate: false }], { identity: "reviewed", open: false }, "fountain")).toBe("Kitty drank, Pancake came by");
+    expect(sessionTitle([{ cat: "Kitty", ate: true }], { identity: "auto", open: true }, "fountain")).toBe("Kitty is drinking");
+    expect(sessionTitle([{ cat: "Kitty", ate: true }, { cat: "Pancake", ate: true }], { identity: "auto", open: true }, "fountain")).toBe("Kitty and Pancake are drinking");
+  });
 });
 
 describe("session photo sections", () => {

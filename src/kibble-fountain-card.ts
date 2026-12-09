@@ -1375,6 +1375,7 @@ export class KibbleFountainCard extends LitElement {
                     <div class="hero-review">
                       <kibble-review-entry
                         variant="chip"
+                        deviceMode="fountain"
                         .hass=${this.hass}
                         .entryId=${entryId}
                         .cache=${this._imageCache}

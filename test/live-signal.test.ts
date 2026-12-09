@@ -110,4 +110,23 @@ describe("LiveSignal", () => {
     expect(() => bare.sync({}, "entry-1")).not.toThrow();
     await settle();
   });
+
+  test("subscribes when connection becomes available later for the same entry", async () => {
+    let subscribeCalls = 0;
+    const hass: SubscribeCapableHass = {
+      connection: {
+        subscribeMessage: async () => {
+          subscribeCalls += 1;
+          return async () => {};
+        },
+      },
+    };
+    const signal = new LiveSignal(() => {});
+    signal.sync({}, "entry-1");
+    await settle();
+    expect(subscribeCalls).toBe(0);
+    signal.sync(hass, "entry-1");
+    await settle();
+    expect(subscribeCalls).toBe(1);
+  });
 });

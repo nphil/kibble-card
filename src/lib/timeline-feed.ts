@@ -51,9 +51,12 @@ export class TimelineFeed {
     this._lastLimit = limit;
     this._live.sync(hass, entryId);
     const key = entryId ? `${entryId}:${limit}` : null;
+    if (!hass?.callWS || !entryId) {
+      this._key = null;
+      return;
+    }
     if (key === this._key) return;
     this._key = key;
-    if (!hass?.callWS || !entryId) return;
     void this._readPage(hass, entryId, limit, null, ++this._generation, true);
   }
 
@@ -123,7 +126,15 @@ export class TimelineFeed {
         ...(cursor ? { cursor } : {}),
       })) as TimelinePage;
       if (generation !== this._generation) return;
-      const items = replace ? result.items : [...(this.state.items ?? []), ...result.items];
+      const incoming = Array.isArray(result?.items) ? result.items : [];
+      let items: TimelineEvent[];
+      if (replace) {
+        items = incoming;
+      } else {
+        const existing = this.state.items ?? [];
+        const seen = new Set(existing.map((item) => item.uid));
+        items = [...existing, ...incoming.filter((item) => !seen.has(item.uid))];
+      }
       this.state = { items, loading: false, loadingMore: false, cursor: result.cursor, hasMore: result.has_more, error: null };
     } catch (err) {
       if (generation !== this._generation) return;
@@ -132,9 +143,11 @@ export class TimelineFeed {
     this._onChange();
   }
 
-  /** Invalidates in-flight requests and drops the live subscription. */
+  /** Invalidates in-flight requests and drops the live subscription. Resets `_key` so a reconnected card reloads cleanly. */
   dispose(): void {
     this._generation += 1;
+    this._key = null;
+    this.state = { ...this.state, loading: false, loadingMore: false };
     this._live.dispose();
   }
 }

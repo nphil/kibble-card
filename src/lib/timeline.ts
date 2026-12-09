@@ -162,17 +162,46 @@ export function orderTogetherEvents(events: readonly TimelineEvent[]): TimelineE
 }
 
 /** Describes the overlapping session without implying there is a separate unknown-cat lane. */
-export function togetherTitle(events: readonly TimelineEvent[]): string {
+export function togetherTitle(
+  events: readonly TimelineEvent[],
+  mode: TimelineDeviceMode = "feeder",
+): string {
   const lanes = orderTogetherEvents(events);
   const names = lanes.map((lane) => lane.cat ?? "Who?");
   const sameKind = lanes.every((lane) => lane.kind === lanes[0]?.kind);
   const sameState = lanes.every((lane) => lane.open === lanes[0]?.open);
   if (sameKind && sameState && lanes[0]?.kind !== "feed") {
-    const kind = lanes[0]?.kind;
-    const verb = lanes[0]?.open ? (kind === "eat" ? "are eating" : "are here") : kind === "eat" ? "ate" : "came by";
+    const first = lanes[0]!;
+    const plural = names.length > 1;
+    const verb = first.open
+      ? first.kind === "eat"
+        ? mode === "fountain"
+          ? plural ? "are drinking" : "is drinking"
+          : plural ? "are eating" : "is eating"
+        : plural ? "are here" : "is here"
+      : modeCatVerb(first, mode);
     return joinedNames(names) + " " + verb;
   }
-  return lanes.map((lane, index) => names[index] + " " + catVerb(lane)).join(", ");
+  return lanes.map((lane, index) => names[index] + " " + modeCatVerb(lane, mode)).join(", ");
+}
+
+/** Combined estimated water volume (mL) for a multi-cat drinking row on a fountain; always `null` on a feeder. */
+export function togetherDrinkMl(
+  events: readonly TimelineEvent[],
+  mode: TimelineDeviceMode,
+): number | null {
+  if (mode !== "fountain") return null;
+  let total = 0;
+  let any = false;
+  for (const lane of events) {
+    if (lane.kind !== "eat" || lane.open) continue;
+    const ml = estimateFountainMl(activeBowlSeconds(lane));
+    if (ml !== null) {
+      total += ml;
+      any = true;
+    }
+  }
+  return any ? total : null;
 }
 
 /** Collapses overlapping lanes from a shared session first, then preserves the existing
@@ -225,8 +254,19 @@ export function groupConsecutive(events: readonly TimelineEvent[], now = Date.no
     }
     const last = groups[groups.length - 1];
     // A skipped feed is not a feed that happened: never fold one into a neighbouring real feed's row.
+    // Never fold an open live event with a completed past event, and guard against out-of-order gaps.
     const sameFeedState = (last?.event.feed?.skipped ?? false) === (event.feed?.skipped ?? false);
-    if (last && !last.together && last.event.kind === event.kind && last.event.cat === event.cat && sameFeedState && last.event.start - event.start <= COLLAPSE_WINDOW_SECONDS) {
+    const gap = last ? last.event.start - event.start : Number.POSITIVE_INFINITY;
+    if (
+      last &&
+      !last.together &&
+      last.event.open === event.open &&
+      last.event.kind === event.kind &&
+      last.event.cat === event.cat &&
+      sameFeedState &&
+      gap >= 0 &&
+      gap <= COLLAPSE_WINDOW_SECONDS
+    ) {
       last.events.push(event);
       continue;
     }

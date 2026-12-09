@@ -16,6 +16,7 @@
 import { LitElement, css, html, nothing, type PropertyValues } from "lit";
 import type { CatSummary, HomeAssistant } from "../types";
 import type { ImageUrlCache } from "../lib/image-cache";
+import type { TimelineDeviceMode } from "../lib/timeline";
 import { mdiIcon } from "../lib/mdi-icons";
 import { onReviewChange } from "../lib/review-bus";
 import { loadDoubtsLeft, loadPhotosLeft } from "../lib/review-source";
@@ -29,6 +30,7 @@ export class KibbleReviewEntry extends LitElement {
   static properties = {
     hass: { attribute: false },
     entryId: { type: String },
+    deviceMode: { type: String },
     cats: { attribute: false },
     cache: { attribute: false },
     variant: { type: String, reflect: true },
@@ -39,6 +41,7 @@ export class KibbleReviewEntry extends LitElement {
 
   declare hass: HomeAssistant | undefined;
   declare entryId: string | undefined;
+  declare deviceMode: TimelineDeviceMode;
   declare cats: CatSummary[];
   declare cache: ImageUrlCache | undefined;
   declare variant: "bar" | "chip";
@@ -56,6 +59,7 @@ export class KibbleReviewEntry extends LitElement {
 
   constructor() {
     super();
+    this.deviceMode = "feeder";
     this.cats = [];
     this.variant = "bar";
   }
@@ -154,10 +158,10 @@ export class KibbleReviewEntry extends LitElement {
             <span class="bar-chevron">${mdiIcon("chevronRight")}</span>
           </button>`
         : nothing}
-      <kibble-review-queue mode="photos" .hass=${this.hass} .entryId=${this.entryId} .cats=${this.cats} .cache=${this.cache} @review-closed=${this._loadCount}></kibble-review-queue>
+      <kibble-review-queue mode="photos" .deviceMode=${this.deviceMode} .hass=${this.hass} .entryId=${this.entryId} .cats=${this.cats} .cache=${this.cache} @review-closed=${this._loadCount}></kibble-review-queue>
       ${this.variant === "chip"
         ? nothing
-        : html`<kibble-review-queue mode="doubts" .hass=${this.hass} .entryId=${this.entryId} .cats=${this.cats} .cache=${this.cache} @review-closed=${this._loadCount}></kibble-review-queue>`}
+        : html`<kibble-review-queue mode="doubts" .deviceMode=${this.deviceMode} .hass=${this.hass} .entryId=${this.entryId} .cats=${this.cats} .cache=${this.cache} @review-closed=${this._loadCount}></kibble-review-queue>`}
     `;
   }
 

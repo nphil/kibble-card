@@ -152,14 +152,14 @@ export interface KibbleDeepCleanCardConfig {
 export interface HouseholdCatStats {
   name: string;
   avatar: string | null;
-  color: string;
+  color: string | number | null;
   present: boolean;
   last_seen: number | null;
   drinking_now: boolean;
   drinks_today: number;
   drink_s_today: number;
   water_ml_today: number;
-  daily_water_goal_ml: number;
+  daily_water_goal_ml?: number;
   hydration_pct: number;
   last_drink: number | null;
   eating_now: boolean;

@@ -227,6 +227,7 @@ export class KibbleSettingsDialog extends LitElement {
   private _renderToggles() {
     const candidates: Array<{ id: string | undefined; icon: MdiIconName; label: string }> = [
       { id: this.entities.nightVisionSwitch, icon: "weatherNight", label: "Night vision" },
+      { id: this.entities.timeDisplaySwitch, icon: "clockOutline", label: "Video timestamp" },
       { id: this.entities.statusLedSwitch, icon: "ledOn", label: "Status LED" },
       { id: this.entities.microphoneSwitch, icon: "microphone", label: "Microphone" },
     ];

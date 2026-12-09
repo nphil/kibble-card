@@ -51,6 +51,7 @@ export interface KibbleEntities {
   stackSelect?: string;
   cloudConnection?: string;
   nightVisionSwitch?: string;
+  timeDisplaySwitch?: string;
   statusLedSwitch?: string;
   microphoneSwitch?: string;
   lastSeenPet?: string;
@@ -104,6 +105,7 @@ const RULES: Record<RuleRole, RoleRule> = {
   stackSelect: { domain: "select", translationKeys: ["stack"], idSuffixes: ["_stack"] },
   cloudConnection: { domain: "sensor", translationKeys: ["cloud_connection"], idSuffixes: ["_cloud_connection"] },
   nightVisionSwitch: { domain: "switch", translationKeys: ["night", "night_vision"], idSuffixes: ["_night", "_night_vision"] },
+  timeDisplaySwitch: { domain: "switch", translationKeys: ["time_display"], idSuffixes: ["_video_timestamp_overlay", "_time_display"] },
   statusLedSwitch: { domain: "switch", translationKeys: ["light", "status_led"], idSuffixes: ["_light", "_status_led"] },
   microphoneSwitch: { domain: "switch", translationKeys: ["microphone"], idSuffixes: ["_microphone"] },
   lastSeenPet: { domain: "sensor", translationKeys: ["last_seen_pet"], idSuffixes: ["_last_seen_pet"] },
@@ -229,6 +231,7 @@ export interface FountainEntities {
   microphone?: string;
   cloudSwitch?: string;
   nightVision?: string;
+  timeDisplay?: string;
   socTemp?: string;
   dcVoltage?: string;
   lastSeenPet?: string;
@@ -426,6 +429,11 @@ const FOUNTAIN_RULES: Record<FountainRuleRole, RoleRule> = {
     domain: "switch",
     translationKeys: ["night", "night_vision"],
     idSuffixes: ["_night", "_night_vision"],
+  },
+  timeDisplay: {
+    domain: "switch",
+    translationKeys: ["time_display"],
+    idSuffixes: ["_video_timestamp_overlay", "_time_display"],
   },
   socTemp: {
     domain: "sensor",

@@ -920,6 +920,7 @@ export class KibbleFountainCard extends LitElement {
       cloud_switch: auto?.cloudSwitch,
       target_temp: auto?.targetTemp,
       night_vision: cfg?.night_vision ?? auto?.nightVision,
+      time_display: auto?.timeDisplay,
       soc_temp: cfg?.soc_temp ?? auto?.socTemp,
       dc_voltage: auto?.dcVoltage,
       last_seen_pet: auto?.lastSeenPet,
@@ -1342,6 +1343,7 @@ export class KibbleFountainCard extends LitElement {
     const wasteTankLight = this._boolOf(ents.waste_tank_light) ?? false;
     const doNotDisturb = this._boolOf(ents.do_not_disturb) ?? false;
     const nightVision = this._boolOf(ents.night_vision) ?? this.previewMeta?.nightVision === "night";
+    const timeDisplay = this._boolOf(ents.time_display) ?? false;
     const statusLeds = this._boolOf(ents.status_leds) ?? true;
     const microphone = this._boolOf(ents.microphone) ?? true;
     const soundEnable = this._boolOf(ents.sound_enable) ?? true;
@@ -1681,6 +1683,18 @@ export class KibbleFountainCard extends LitElement {
               >
                 <span class="toggle-label">Night vision</span>
                 <span class="toggle-pill ${nightVision ? "on" : ""}"><span class="toggle-knob"></span></span>
+              </button>
+              <button
+                type="button"
+                class="toggle-row"
+                role="switch"
+                aria-checked=${String(timeDisplay)}
+                ?disabled=${!snap.online}
+                @click=${() =>
+                  this._toggleSwitch(ents.time_display, "switch.founty_video_timestamp_overlay", timeDisplay)}
+              >
+                <span class="toggle-label">Video timestamp</span>
+                <span class="toggle-pill ${timeDisplay ? "on" : ""}"><span class="toggle-knob"></span></span>
               </button>
               <button
                 type="button"

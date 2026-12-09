@@ -375,7 +375,7 @@ export class KibbleTimelineCard extends LitElement {
       timelineState.items !== null &&
       days.length === 0;
     const showFilteredEmpty = days.length === 0 && rawItems.length > 0;
-    const heading = this._config.name?.trim() || (mode === "fountain" ? "Fountain activity" : "Activity");
+    const heading = this._config.name?.trim() || "";
     const filterLabels: ReadonlyArray<{ value: TimelineFilter; label: string }> =
       mode === "fountain"
         ? [
@@ -392,9 +392,9 @@ export class KibbleTimelineCard extends LitElement {
     return html`
       <ha-card data-mode=${mode}>
         <div class="container">
-          <div class="card-header">
-            <h3 class="label">${heading}</h3>
-            <div class="filters" role="group" aria-label="Filter activity">
+          <div class="card-header ${heading ? "" : "no-title"}">
+            ${heading ? html`<h3 class="label">${heading}</h3>` : nothing}
+            <div class="filters ${heading ? "" : "filters-full"}" role="group" aria-label="Filter activity">
               ${filterLabels.map(
                 (f) => html`
                   <button
@@ -839,7 +839,7 @@ export class KibbleTimelineCard extends LitElement {
     ha-card {
       overflow: hidden;
       background: var(--ha-card-background, var(--card-background-color, #fff));
-      border-radius: var(--ha-card-border-radius, 16px);
+      border-radius: var(--ha-card-border-radius, 12px);
       box-shadow: var(--ha-card-box-shadow, none);
       --kibble-tl-accent: var(--kibble-feed, #de8a3a);
       --kibble-tl-accent-ink: #ffffff;
@@ -850,7 +850,6 @@ export class KibbleTimelineCard extends LitElement {
     }
     .container {
       container-type: inline-size;
-      background: var(--ha-card-background, var(--card-background-color, #fff));
       padding: 0 0 12px;
       min-width: 0;
     }
@@ -860,8 +859,11 @@ export class KibbleTimelineCard extends LitElement {
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 14px 16px 12px;
-      border-bottom: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--divider-color, color-mix(in srgb, var(--primary-text-color) 10%, transparent));
+    }
+    .card-header.no-title {
+      justify-content: stretch;
     }
     .label {
       margin: 0;
@@ -871,12 +873,17 @@ export class KibbleTimelineCard extends LitElement {
       color: var(--primary-text-color);
     }
     .filters {
-      display: inline-flex;
+      display: inline-grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 3px;
       padding: 3px;
       border-radius: 10px;
       background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
-      border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+      border: 1px solid var(--divider-color, color-mix(in srgb, var(--primary-text-color) 10%, transparent));
+    }
+    .filters-full {
+      display: grid;
+      width: 100%;
     }
     .filter-btn {
       appearance: none;
@@ -908,8 +915,7 @@ export class KibbleTimelineCard extends LitElement {
       flex-wrap: wrap;
       gap: 8px;
       padding: 10px 16px;
-      border-bottom: 1px solid color-mix(in srgb, var(--primary-text-color) 7%, transparent);
-      background: color-mix(in srgb, var(--primary-text-color) 2.2%, transparent);
+      border-bottom: 1px solid var(--divider-color, color-mix(in srgb, var(--primary-text-color) 10%, transparent));
     }
     .cat-pill {
       appearance: none;
@@ -919,8 +925,8 @@ export class KibbleTimelineCard extends LitElement {
       min-height: 34px;
       padding: 5px 11px;
       border-radius: 999px;
-      border: 1px solid color-mix(in srgb, var(--primary-text-color) 11%, transparent);
-      background: color-mix(in srgb, var(--card-background-color, transparent) 72%, transparent);
+      border: 1px solid var(--divider-color, color-mix(in srgb, var(--primary-text-color) 12%, transparent));
+      background: color-mix(in srgb, var(--primary-text-color) 4%, transparent);
       color: var(--primary-text-color);
       font-family: inherit;
       font-size: 12.5px;

@@ -45,10 +45,15 @@ export function catPortraitKind(name: string): CatPortraitKind {
 
 const SAFE_COLOR_RE = /^(#[0-9a-f]{3,8}|rgb\([^)]+\)|rgba\([^)]+\)|hsl\([^)]+\)|hsla\([^)]+\)|var\(--[a-z0-9_-]+(?:,\s*[^)]+)?\))$/i;
 
-/** Validate an incoming cat accent color string before placing it into CSS/SVG attributes. */
-export function safeCatColor(color: string | null | undefined, index: number): string {
-  const trimmed = (color ?? "").trim();
-  if (trimmed && SAFE_COLOR_RE.test(trimmed)) return trimmed;
+/** Validate an incoming cat accent color (CSS string or Kibble palette index) before placing it into CSS/SVG attributes. */
+export function safeCatColor(color: string | number | null | undefined, index: number): string {
+  if (typeof color === "number" && Number.isFinite(color)) {
+    return catColorAt(color);
+  }
+  if (typeof color === "string") {
+    const trimmed = color.trim();
+    if (trimmed && SAFE_COLOR_RE.test(trimmed)) return trimmed;
+  }
   return catColorAt(index);
 }
 

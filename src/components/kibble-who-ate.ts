@@ -11,7 +11,7 @@
 import { LitElement, css, html, nothing } from "lit";
 import type { CatSummary, HomeAssistant } from "../types";
 import type { ImageUrlCache } from "../lib/image-cache";
-import { visitWhenLabel } from "../lib/timeline";
+import { visitWhenLabel, type TimelineDeviceMode } from "../lib/timeline";
 import { ateOptions, type AteOption, type AteQuestion } from "../lib/who-ate";
 import type { ChoiceCat } from "./kibble-choice";
 import "./kibble-choice";
@@ -29,6 +29,7 @@ export class KibbleWhoAte extends LitElement {
     cache: { attribute: false },
     question: { attribute: false },
     roster: { attribute: false },
+    deviceMode: { type: String },
     hotkeys: { type: Boolean },
     skippable: { type: Boolean },
   };
@@ -38,6 +39,7 @@ export class KibbleWhoAte extends LitElement {
   declare question: AteQuestion | null;
   /** The enrolled cats, for their colours and faces. */
   declare roster: CatSummary[];
+  declare deviceMode: TimelineDeviceMode;
   /** Show the 1, 2, 3 keys on the buttons (the queue handles the keys themselves). */
   declare hotkeys: boolean;
   /** Offer "Not now" (the queue); the event sheet leaves the question standing instead. */
@@ -48,6 +50,7 @@ export class KibbleWhoAte extends LitElement {
     super();
     this.question = null;
     this.roster = [];
+    this.deviceMode = "feeder";
     this.hotkeys = false;
     this.skippable = false;
   }
@@ -84,9 +87,10 @@ export class KibbleWhoAte extends LitElement {
     if (!question) return nothing;
     const locale = this.hass?.locale?.language ?? this.hass?.language;
     const when = visitWhenLabel(question.start, new Date(), locale);
+    const prompt = this.deviceMode === "fountain" ? "Who drank?" : "Who ate?";
     return html`
       <section aria-labelledby="ask">
-        <h3 id="ask">Who ate? <span class="when">${when}</span></h3>
+        <h3 id="ask">${prompt} <span class="when">${when}</span></h3>
         <div class="options">
           ${ateOptions(question.cats).map((option, index) => {
             const cats = option.ate.map((name) => this._choiceCat(name, question.cats.indexOf(name)));

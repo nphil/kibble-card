@@ -12,7 +12,7 @@ import { LitElement, css, html, nothing, type PropertyValues } from "lit";
 import { createRef, ref } from "lit/directives/ref.js";
 import type { CatSummary, HomeAssistant, Sample, SceneSubject, SessionCat, TimelineEvent } from "../types";
 import { AssetRef, type ImageUrlCache } from "../lib/image-cache";
-import { eventDuration, feedTitle, timeLabel } from "../lib/timeline";
+import { eventDuration, feedTitle, timeLabel, type TimelineDeviceMode } from "../lib/timeline";
 import { groupSessionPhotos, sessionTitle } from "../lib/session-label";
 import { photoTag } from "../lib/photo-answers";
 import type { AteQuestion } from "../lib/who-ate";
@@ -66,6 +66,7 @@ export class KibbleLabelSheet extends LitElement {
     open: { type: Boolean, reflect: true },
     hass: { attribute: false },
     entryId: { type: String },
+    deviceMode: { type: String },
     cache: { attribute: false },
     cats: { attribute: false },
     summary: { attribute: false },
@@ -86,6 +87,7 @@ export class KibbleLabelSheet extends LitElement {
   declare open: boolean;
   declare hass: HomeAssistant | undefined;
   declare entryId: string | undefined;
+  declare deviceMode: TimelineDeviceMode;
   declare cache: ImageUrlCache | undefined;
   declare cats: CatSummary[];
   /** The event as known from the list that was tapped -- always present while `open`. */
@@ -157,6 +159,7 @@ export class KibbleLabelSheet extends LitElement {
   constructor() {
     super();
     this.open = false;
+    this.deviceMode = "feeder";
     this.cats = [];
     this.summary = null;
     this.samples = null;
@@ -234,7 +237,10 @@ export class KibbleLabelSheet extends LitElement {
     const sessionCats = this._sessionCatsFor(event);
     const isFeed = event.kind === "feed";
     const locale = this.hass?.locale?.language ?? this.hass?.language;
-    const title = isFeed ? feedTitle(event) : sessionTitle(sessionCats, event);
+    const mode = this.deviceMode === "fountain" ? "fountain" : "feeder";
+    const title = isFeed
+      ? mode === "fountain" ? "Flushed the tray" : feedTitle(event)
+      : sessionTitle(sessionCats, event, mode);
     const stageKind = this._stageKind(event);
     return html`
       <div class="backdrop" @click=${this._close}>
@@ -520,7 +526,7 @@ export class KibbleLabelSheet extends LitElement {
     const question: AteQuestion | null = event.needs_ate && cats.length >= 2 ? { visitUid: event.uid, cats, start: event.start } : null;
     return html`
       <div class="ask">
-        ${question ? html`<kibble-who-ate .hass=${this.hass} .cache=${this.cache} .question=${question} .roster=${this.cats}></kibble-who-ate>` : nothing}
+        ${question ? html`<kibble-who-ate .hass=${this.hass} .cache=${this.cache} .question=${question} .roster=${this.cats} .deviceMode=${this.deviceMode}></kibble-who-ate>` : nothing}
         ${this.samples?.length ? html`<p class="hint">Tap a photo to say who is in it.</p>` : nothing}
       </div>
     `;

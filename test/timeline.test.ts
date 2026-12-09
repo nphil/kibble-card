@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { activeBowlSeconds, compareAssets, DEFAULT_RAIL_MAX_HEIGHT, detectTimelineMode, estimateFountainMl, eventDuration, eventTitle, feedTitle, filterTimelineItems, groupByDay, groupConsecutive, modeCatVerb, modeEventTitle, modeGroupCountLabel, needsIdentification, railStyle, rowThumbAsset, spanDuration, summarizeTodayByCat, timeLabel, togetherTitle, visitWhenLabel } from "../src/lib/timeline";
+import { activeBowlSeconds, compareAssets, DEFAULT_RAIL_MAX_HEIGHT, detectTimelineMode, estimateFountainMl, eventDuration, eventTitle, feedTitle, filterTimelineItems, groupByDay, groupConsecutive, modeCatVerb, modeEventTitle, modeGroupCountLabel, needsIdentification, railStyle, rowThumbAsset, spanDuration, summarizeTodayByCat, timeLabel, togetherDrinkMl, togetherTitle, visitWhenLabel } from "../src/lib/timeline";
 import type { Asset, TimelineEvent } from "../src/types";
 
 const BODY: Asset = { id: "body", url: "/body" };
@@ -321,6 +321,26 @@ describe("groupConsecutive", () => {
     const visitor = makeEvent({ uid: "visitor", kind: "visit", start: 190, end: 250, cat: "Pancake", session: "session-a" });
     expect(togetherTitle([unknown, kitty])).toBe("Kitty and Who? ate");
     expect(togetherTitle([visitor, unknown, kitty])).toBe("Kitty ate, Who? ate, Pancake came by");
+  });
+
+  test("renders fountain shared-session titles with drinking copy and never eating copy", () => {
+    const kitty = makeEvent({ uid: "kitty", kind: "eat", start: 200, end: 300, cat: "Kitty", session: "session-f", bowl_s: 40 });
+    const pancake = makeEvent({ uid: "pancake", kind: "eat", start: 210, end: 290, cat: "Pancake", session: "session-f", bowl_s: 8 });
+    const visitor = makeEvent({ uid: "visitor", kind: "visit", start: 215, end: 240, cat: "Pancake", session: "session-f" });
+    const liveKitty = makeEvent({ uid: "lk", kind: "eat", start: 300, end: null, open: true, cat: "Kitty", session: "session-live" });
+    const livePancake = makeEvent({ uid: "lp", kind: "eat", start: 305, end: null, open: true, cat: "Pancake", session: "session-live" });
+    expect(togetherTitle([kitty, pancake], "fountain")).toBe("Kitty and Pancake drank");
+    expect(togetherTitle([kitty, visitor], "fountain")).toBe("Kitty drank, Pancake came by");
+    expect(togetherTitle([liveKitty, livePancake], "fountain")).toBe("Kitty and Pancake are drinking");
+    expect(togetherTitle([liveKitty, livePancake], "feeder")).toBe("Kitty and Pancake are eating");
+    expect(togetherDrinkMl([kitty, pancake], "fountain")).toBe(12);
+    expect(togetherDrinkMl([kitty, pancake], "feeder")).toBeNull();
+  });
+
+  test("never collapses an open live event with a completed past event", () => {
+    const live = makeEvent({ uid: "2", kind: "eat", start: 300, end: null, open: true, cat: "Kitty" });
+    const past = makeEvent({ uid: "1", kind: "eat", start: 240, end: 280, open: false, cat: "Kitty" });
+    expect(groupConsecutive([live, past], 320)).toHaveLength(2);
   });
 });
 

@@ -88,6 +88,38 @@ describe("TimelineFeed", () => {
     await settle();
     expect(calls).toHaveLength(1);
   });
+
+  test("re-fetches cleanly after dispose + reconnect and when callWS arrives late", async () => {
+    const { hass, calls } = fakeHass([
+      { items: [row("1", 100)], cursor: null, has_more: false },
+      { items: [row("2", 200)], cursor: null, has_more: false },
+    ]);
+    const feed = new TimelineFeed(() => {});
+    feed.sync({}, "entry", 25); // callWS not ready yet
+    feed.sync(hass, "entry", 25); // now ready -> must fetch
+    await settle();
+    expect(calls).toHaveLength(1);
+    expect(feed.state.items).toEqual([row("1", 100)]);
+
+    feed.dispose();
+    feed.sync(hass, "entry", 25); // reconnected -> must refetch
+    await settle();
+    expect(calls).toHaveLength(2);
+    expect(feed.state.items).toEqual([row("2", 200)]);
+  });
+
+  test("deduplicates overlapping uids when paging older events", async () => {
+    const { hass } = fakeHass([
+      { items: [row("3", 300), row("2", 200)], cursor: "c1", has_more: true },
+      { items: [row("2", 200), row("1", 100)], cursor: null, has_more: false },
+    ]);
+    const feed = new TimelineFeed(() => {});
+    feed.sync(hass, "entry", 2);
+    await settle();
+    feed.loadMore(hass, "entry", 2);
+    await settle();
+    expect(feed.state.items?.map((i) => i.uid)).toEqual(["3", "2", "1"]);
+  });
 });
 
 describe("TimelineFeed item mutation", () => {

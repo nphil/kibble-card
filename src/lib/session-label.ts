@@ -4,6 +4,7 @@
  */
 
 import type { Sample, SessionCat, TimelineEvent } from "../types";
+import type { TimelineDeviceMode } from "./timeline";
 
 function joinNames(names: readonly string[]): string {
   if (names.length <= 1) return names[0] ?? "";
@@ -11,18 +12,36 @@ function joinNames(names: readonly string[]): string {
   return names.slice(0, -1).join(", ") + ", and " + names[names.length - 1];
 }
 
-/** Live sheet title from the session cats. */
-export function sessionTitle(cats: readonly Pick<SessionCat, "cat" | "ate">[], event: Pick<TimelineEvent, "identity" | "open">): string {
+/** Live sheet title from the session cats, using device-appropriate verbs (eating on feeder, drinking on fountain). */
+export function sessionTitle(
+  cats: readonly Pick<SessionCat, "cat" | "ate">[],
+  event: Pick<TimelineEvent, "identity" | "open">,
+  mode: TimelineDeviceMode = "feeder",
+): string {
   if (event.identity === "not_a_cat") return "Not a cat";
   if (cats.length === 0) return "Who was here?";
-  const groups = new Map<string, string[]>();
+  const groups = new Map<"active" | "visit", string[]>();
   for (const cat of cats) {
-    const verb = event.open ? (cat.ate ? "is eating" : "is here") : (cat.ate ? "ate" : "came by");
-    const names = groups.get(verb) ?? [];
+    const bucket = cat.ate ? "active" : "visit";
+    const names = groups.get(bucket) ?? [];
     names.push(cat.cat);
-    groups.set(verb, names);
+    groups.set(bucket, names);
   }
-  return [...groups].map(([verb, names]) => joinNames(names) + " " + verb).join(", ");
+  return [...groups]
+    .map(([bucket, names]) => {
+      const plural = names.length > 1;
+      const verb = event.open
+        ? bucket === "active"
+          ? mode === "fountain"
+            ? plural ? "are drinking" : "is drinking"
+            : plural ? "are eating" : "is eating"
+          : plural ? "are here" : "is here"
+        : bucket === "active"
+          ? mode === "fountain" ? "drank" : "ate"
+          : "came by";
+      return joinNames(names) + " " + verb;
+    })
+    .join(", ");
 }
 
 export interface SessionPhotoSection {

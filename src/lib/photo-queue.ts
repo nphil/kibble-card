@@ -10,7 +10,7 @@
 
 import type { Asset, PhotoQueueItem, PhotoQueuePage } from "../types";
 import { countOf } from "./format-count";
-import { timeLabel, visitDayLabel } from "./timeline";
+import { timeLabel, visitDayLabel, type TimelineDeviceMode } from "./timeline";
 
 /** Ask for the next page once this few unanswered photos are loaded, so advancing never waits. */
 export const PREFETCH_AT = 4;
@@ -139,9 +139,15 @@ export function photosLeftLabel(count: number, locale?: string): string {
 
 /** "Nov 11, 1:05 PM, visit": when the photo was taken, and whether it belongs to a meal. Nothing
  * in it hints that photos come in groups. */
-export function photoCaption(visit: Pick<PhotoQueueItem["visit"], "start" | "kind">, now: Date, locale?: string): string {
+export function photoCaption(
+  visit: Pick<PhotoQueueItem["visit"], "start" | "kind">,
+  now: Date,
+  locale?: string,
+  mode: TimelineDeviceMode = "feeder",
+): string {
   const day = visitDayLabel(visit.start, now, locale) ?? "Today";
-  return `${day}, ${timeLabel(visit.start, locale)}, ${visit.kind === "eat" ? "meal" : "visit"}`;
+  const noun = visit.kind === "eat" ? (mode === "fountain" ? "drink" : "meal") : "visit";
+  return `${day}, ${timeLabel(visit.start, locale)}, ${noun}`;
 }
 
 /** What the card says under a whole picture that is NOT the moment the close-up was taken. */

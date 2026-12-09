@@ -16,15 +16,18 @@ export interface SubscribeCapableHass {
 
 export class LiveSignal {
   private _entryId: string | undefined;
+  private _connection: SubscribeCapableHass["connection"] | undefined;
   private _unsubscribe: (() => Promise<void>) | null = null;
   private _subscribing = false;
 
   constructor(private readonly _onChanged: () => void) {}
 
-  /** Call on every `willUpdate`; only (re)subscribes when `entryId` actually changes. */
+  /** Call on every `willUpdate`; (re)subscribes when `entryId` or the HA WS connection changes. */
   sync(hass: SubscribeCapableHass | undefined, entryId: string | undefined): void {
-    if (entryId === this._entryId) return;
+    const conn = hass?.connection;
+    if (entryId === this._entryId && conn === this._connection) return;
     this._entryId = entryId;
+    this._connection = conn;
     void this._resubscribe(hass, entryId);
   }
 
@@ -32,24 +35,26 @@ export class LiveSignal {
     const previous = this._unsubscribe;
     this._unsubscribe = null;
     if (previous) await previous().catch(() => {});
-    if (!hass?.connection || !entryId || this._subscribing) return;
+    const conn = hass?.connection;
+    if (!conn || !entryId || this._subscribing) return;
     this._subscribing = true;
     try {
-      const unsubscribe = await hass.connection.subscribeMessage<{ changed: boolean }>(
+      const unsubscribe = await conn.subscribeMessage<{ changed: boolean }>(
         () => {
-          if (this._entryId === entryId) this._onChanged();
+          if (this._entryId === entryId && this._connection === conn) this._onChanged();
         },
         { type: "kibble/timeline/subscribe", entry_id: entryId },
       );
       this._subscribing = false;
-      if (this._entryId !== entryId) {
+      if (this._entryId !== entryId || this._connection !== conn) {
         void unsubscribe().catch(() => {});
         return;
       }
       this._unsubscribe = unsubscribe;
     } catch {
-      // No live connection available right now -- explicit refreshes still keep the card correct.
+      // No live connection available right now -- reset so a subsequent connection update retries.
       this._subscribing = false;
+      if (this._connection === conn) this._connection = undefined;
     }
   }
 
@@ -57,6 +62,7 @@ export class LiveSignal {
     const unsubscribe = this._unsubscribe;
     this._unsubscribe = null;
     this._entryId = undefined;
+    this._connection = undefined;
     if (unsubscribe) void unsubscribe().catch(() => {});
   }
 }

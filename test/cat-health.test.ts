@@ -28,11 +28,13 @@ describe("catPortraitKind", () => {
 });
 
 describe("safeCatColor", () => {
-  it("keeps valid CSS colors and falls back cleanly to the shared palette", () => {
+  it("keeps valid CSS colors, maps numeric palette indices, and falls back cleanly", () => {
     expect(safeCatColor("#3FA7A0", 0)).toBe("#3FA7A0");
     expect(safeCatColor("rgb(10, 20, 30)", 1)).toBe("rgb(10, 20, 30)");
     expect(safeCatColor("javascript:alert(1)", 0)).toBe("#3FA7A0");
     expect(safeCatColor(null, 1)).toBe("#9A5B9E");
+    expect(safeCatColor(1, 0)).toBe("#9A5B9E");
+    expect(safeCatColor(0, 1)).toBe("#3FA7A0");
   });
 });
 

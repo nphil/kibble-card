@@ -54,6 +54,7 @@ import {
   upcomingPhotos,
   type PhotoQueueState,
 } from "../lib/photo-queue";
+import type { TimelineDeviceMode } from "../lib/timeline";
 import { ateOptions, ateQuestionFor, type AteQuestion } from "../lib/who-ate";
 import { countOf } from "../lib/format-count";
 import { isSidewaysDrag, keyCommand, swipeCommit, swipeOptionId, swipeProgress, type ReviewCommand, type SwipeSide } from "../lib/review-input";
@@ -103,6 +104,7 @@ export class KibbleReviewQueue extends LitElement {
   static properties = {
     hass: { attribute: false },
     entryId: { type: String },
+    deviceMode: { type: String },
     cats: { attribute: false },
     cache: { attribute: false },
     mode: { type: String, reflect: true },
@@ -116,6 +118,7 @@ export class KibbleReviewQueue extends LitElement {
 
   declare hass: HomeAssistant | undefined;
   declare entryId: string | undefined;
+  declare deviceMode: TimelineDeviceMode;
   /** The roster as the host card knows it; the queue reads its own copy when this is empty. */
   declare cats: CatSummary[];
   declare cache: ImageUrlCache | undefined;
@@ -152,6 +155,7 @@ export class KibbleReviewQueue extends LitElement {
     super();
     this.cats = [];
     this.mode = "photos";
+    this.deviceMode = "feeder";
   }
 
   private _makeQuery<T>(): WsQuery<T> {
@@ -598,7 +602,7 @@ export class KibbleReviewQueue extends LitElement {
         <div class="panel view-${view}">
           ${this._renderTop(view, queue)}
           <div class="stage">${this._renderStage(view, queue, photo)}</div>
-          <div class="answers" tabindex="-1" role="group" aria-label=${view === "ate" ? "Who ate?" : "Who is in this photo?"}>${this._renderAnswers(view, photo)}</div>
+          <div class="answers" tabindex="-1" role="group" aria-label=${view === "ate" ? (this.deviceMode === "fountain" ? "Who drank?" : "Who ate?") : "Who is in this photo?"}>${this._renderAnswers(view, photo)}</div>
           ${this._renderFooter(view, queue)}
           <p class="sr-only" aria-live="polite">${photo ? this._spoken(photo) : ""}</p>
         </div>
@@ -613,7 +617,7 @@ export class KibbleReviewQueue extends LitElement {
   private _spoken(photo: PhotoQueueItem): string {
     const guess = guessCaption(photo.sample);
     const doubt = doubtSentence(photo);
-    return `Photo, ${photoCaption(photo.visit, new Date(), this._locale())}.${doubt ? " " + doubt + "." : guess ? " " + guess + "." : ""}`;
+    return `Photo, ${photoCaption(photo.visit, new Date(), this._locale(), this.deviceMode)}.${doubt ? " " + doubt + "." : guess ? " " + guess + "." : ""}`;
   }
 
   private _renderTop(view: View, queue: PhotoQueueState | null) {
@@ -671,7 +675,7 @@ export class KibbleReviewQueue extends LitElement {
       <div class="meta">
         <p class="when">
           ${doubtSentence(photo) ? html`<span class="doubt">${doubtSentence(photo)}</span>` : nothing}
-          <span class="date">${photoCaption(photo.visit, new Date(), this._locale())}</span>
+          <span class="date">${photoCaption(photo.visit, new Date(), this._locale(), this.deviceMode)}</span>
         </p>
         ${photoScene(photo).asset
           ? html`<button type="button" class="scene-btn" aria-pressed=${this._scene} @click=${this._toggleScene}>${mdiIcon(this._scene ? "arrowCollapse" : "arrowExpand")}<span>${this._scene ? "Back to close-up" : "See whole picture"}</span></button>`
@@ -706,7 +710,7 @@ export class KibbleReviewQueue extends LitElement {
           this._imageFailed = true;
         }}
       >
-        ${this._scene ? this._renderScene(photo) : this._renderPhoto(crop, photoCaption(photo.visit, new Date(), this._locale()))}
+        ${this._scene ? this._renderScene(photo) : this._renderPhoto(crop, photoCaption(photo.visit, new Date(), this._locale(), this.deviceMode))}
         ${this._imageFailed
           ? html`<div class="photo-error">${mdiIcon("imageBroken")}<span>Photo didn\u2019t load</span><button type="button" class="pill-btn" @click=${this._retryImage}>Retry</button></div>`
           : nothing}
@@ -755,6 +759,7 @@ export class KibbleReviewQueue extends LitElement {
       .cache=${this.cache}
       .question=${this._ateQueue[0] ?? null}
       .roster=${this._roster()}
+      .deviceMode=${this.deviceMode}
       hotkeys
       skippable
       @ate-chosen=${this._onAteChosen}

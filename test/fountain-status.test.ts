@@ -3,11 +3,15 @@ import {
   CLEAN_TANK_LITERS,
   WASTE_TANK_LITERS,
   canTriggerFlush,
+  deepCleanStageLabel,
+  formatDeepCleanRemaining,
   formatTankVolume,
   formatWaterTemp,
   fountainAttention,
   fountainHeadline,
+  isDeepCleanHot,
   parseCleanLevel,
+  parseDeepCleanStage,
   parseFlowMode,
   parseWasteLevel,
   presentCleanTank,
@@ -106,5 +110,37 @@ describe("attention and flush safety interlocks", () => {
     expect(formatTankVolume(0.88, CLEAN_TANK_LITERS, true, "ok")).toBe("~4.4 / 5.0 L");
     expect(formatTankVolume(0.22, WASTE_TANK_LITERS, true, "ok")).toBe("~0.4 / 1.8 L");
     expect(formatTankVolume(0, CLEAN_TANK_LITERS, false, "alert")).toBe("— / 5.0 L");
+  });
+
+  test("deep clean stage parsing, countdown formatting, headline, and hot-water flush lock", () => {
+    expect(parseDeepCleanStage("add_water")).toBe("add_water");
+    expect(parseDeepCleanStage("CIRCULATING")).toBe("circulating");
+    expect(parseDeepCleanStage("cooling")).toBe("cooling");
+    expect(parseDeepCleanStage("draining")).toBe("draining");
+    expect(parseDeepCleanStage("bogus")).toBe("idle");
+    expect(parseDeepCleanStage(undefined)).toBe("idle");
+
+    expect(isDeepCleanHot("circulating")).toBe(true);
+    expect(isDeepCleanHot("cooling")).toBe(true);
+    expect(isDeepCleanHot("add_water")).toBe(false);
+    expect(isDeepCleanHot("idle")).toBe(false);
+
+    expect(deepCleanStageLabel("add_water")).toBe("Ready for boiling water");
+    expect(deepCleanStageLabel("circulating")).toBe("Circulating hot water");
+    expect(formatDeepCleanRemaining(275)).toBe("4 min 35 sec left");
+    expect(formatDeepCleanRemaining(120)).toBe("2 min left");
+    expect(formatDeepCleanRemaining(45)).toBe("45 sec left");
+    expect(formatDeepCleanRemaining(0)).toBeNull();
+    expect(formatDeepCleanRemaining(null)).toBeNull();
+
+    expect(canTriggerFlush(baseSnapshot({ deepCleanStage: "circulating" }))).toEqual({
+      allowed: false,
+      reason: "Locked while water is hot",
+    });
+    expect(canTriggerFlush(baseSnapshot({ deepCleanStage: "add_water" }))).toEqual({
+      allowed: false,
+      reason: "Deep clean in progress",
+    });
+    expect(fountainHeadline(baseSnapshot({ deepCleanStage: "cooling" }))).toBe("Deep clean: cooling down");
   });
 });

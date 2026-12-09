@@ -135,6 +135,38 @@ export interface KibbleCatsCardConfig {
   name?: string;
 }
 
+export interface KibbleCatHealthCardConfig {
+  type: string;
+  title?: string;
+  daily_water_goal_ml?: number;
+}
+
+export interface HouseholdCatStats {
+  name: string;
+  avatar: string | null;
+  color: string;
+  present: boolean;
+  last_seen: number | null;
+  drinking_now: boolean;
+  drinks_today: number;
+  drink_s_today: number;
+  water_ml_today: number;
+  daily_water_goal_ml: number;
+  hydration_pct: number;
+  last_drink: number | null;
+  eating_now: boolean;
+  meals_today: number;
+  eat_s_today: number;
+  last_meal: number | null;
+  accuracy: number | null;
+  training_photos: number;
+}
+
+export interface HouseholdStatsResponse {
+  cats: HouseholdCatStats[];
+  devices: { feeders: number; fountains: number };
+}
+
 // ---- `kibble/*` WebSocket payload shapes -- see `kibble` repo's
 // `docs/36-ai-pipeline.md#ha-websocket-api-card-contract`, the design of record for this whole
 // pipeline. Every command takes `entry_id`; every `ts`/`start`/`end` is unix seconds. ----
@@ -166,6 +198,9 @@ export interface TimelineEvent {
   kind: TimelineEventKind;
   start: number;
   end: number | null;
+  /** Active seconds spent with head at the bowl/tray (`bowl_s` from Kibble 0.30.3+). Preferred
+   * over `end - start` for drinking volume estimation so idle presence isn't counted as lapping. */
+  bowl_s?: number | null;
   /** True while the feeder still has this track open (no close observed yet); `end` is `null`
    * exactly when this is true. */
   open: boolean;

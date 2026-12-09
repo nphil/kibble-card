@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { compareAssets, DEFAULT_RAIL_MAX_HEIGHT, detectTimelineMode, estimateFountainMl, eventDuration, eventTitle, feedTitle, filterTimelineItems, groupByDay, groupConsecutive, modeCatVerb, modeEventTitle, modeGroupCountLabel, needsIdentification, railStyle, rowThumbAsset, spanDuration, summarizeTodayByCat, timeLabel, togetherTitle, visitWhenLabel } from "../src/lib/timeline";
+import { activeBowlSeconds, compareAssets, DEFAULT_RAIL_MAX_HEIGHT, detectTimelineMode, estimateFountainMl, eventDuration, eventTitle, feedTitle, filterTimelineItems, groupByDay, groupConsecutive, modeCatVerb, modeEventTitle, modeGroupCountLabel, needsIdentification, railStyle, rowThumbAsset, spanDuration, summarizeTodayByCat, timeLabel, togetherTitle, visitWhenLabel } from "../src/lib/timeline";
 import type { Asset, TimelineEvent } from "../src/types";
 
 const BODY: Asset = { id: "body", url: "/body" };
@@ -410,5 +410,32 @@ describe("unified feeder/fountain timeline helpers", () => {
     expect(filterTimelineItems(items, "cats").map((e) => e.uid)).toEqual(["1", "2"]);
     expect(filterTimelineItems(items, "device").map((e) => e.uid)).toEqual(["3"]);
     expect(filterTimelineItems(items, "all", "Kitty").map((e) => e.uid)).toEqual(["1"]);
+  });
+
+  test("prefers active bowl_s over end - start for fountain volume and falls back for legacy rows", () => {
+    const withBowlS = makeEvent({
+      uid: "b1",
+      kind: "eat",
+      start: todaySec - 500,
+      end: todaySec - 300,
+      bowl_s: 32,
+      cat: "Kitty",
+    });
+    const legacy = makeEvent({
+      uid: "b2",
+      kind: "eat",
+      start: todaySec - 900,
+      end: todaySec - 820,
+      bowl_s: null,
+      cat: "Pancake",
+    });
+    expect(activeBowlSeconds(withBowlS)).toBe(32);
+    expect(estimateFountainMl(activeBowlSeconds(withBowlS))).toBe(8);
+    expect(activeBowlSeconds(legacy)).toBe(80);
+    expect(estimateFountainMl(activeBowlSeconds(legacy))).toBe(20);
+    expect(summarizeTodayByCat([withBowlS, legacy], now)).toEqual([
+      { cat: "Pancake", sessions: 1, visits: 0, totalSeconds: 80, estimatedMl: 20 },
+      { cat: "Kitty", sessions: 1, visits: 0, totalSeconds: 32, estimatedMl: 8 },
+    ]);
   });
 });

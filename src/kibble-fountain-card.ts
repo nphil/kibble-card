@@ -884,6 +884,15 @@ export class KibbleFountainCard extends LitElement {
     return Number.isFinite(n) ? n : null;
   }
 
+  /** Reads a temperature entity normalized to °C, respecting HA's unit_of_measurement (°F vs °C). */
+  private _tempCOf(entityId: string | undefined): number | null {
+    const n = this._numOf(entityId);
+    if (n === null || !entityId || !this.hass) return n;
+    const unit = String(this.hass.states[entityId]?.attributes?.unit_of_measurement ?? "");
+    if (unit.includes("F")) return ((n - 32) * 5) / 9;
+    return n;
+  }
+
   private _boolOf(entityId: string | undefined): boolean | null {
     const raw = this._stateOf(entityId);
     if (raw === undefined) return null;
@@ -936,7 +945,7 @@ export class KibbleFountainCard extends LitElement {
       wasteTankInstalled: this._boolOf(e.waste_installed),
       flowMode,
       activity,
-      waterTempC: this._numOf(e.water_temp),
+      waterTempC: this._tempCOf(e.water_temp),
       heaterInstalled: Boolean(e.heater_switch),
       heaterEnabled,
       heatingNow: this._boolOf(e.heating_binary) === true || heaterEnabled,
@@ -1265,7 +1274,7 @@ export class KibbleFountainCard extends LitElement {
     const flushIntensity = (this._stateOf(ents.flush_intensity) ?? "standard").toLowerCase();
     const flushIntervalH = this._numOf(ents.flush_interval) ?? 24;
     const waterChangeDays = this._numOf(ents.water_change_cycle) ?? 3;
-    const targetTempC = this._numOf(ents.target_temp) ?? 26;
+    const targetTempC = this._tempCOf(ents.target_temp) ?? 26;
     const cloudOn = this._boolOf(ents.cloud_switch) ?? false;
     const lightAssist = this._boolOf(ents.light_assist) ?? false;
     const doNotDisturb = this._boolOf(ents.do_not_disturb) ?? false;

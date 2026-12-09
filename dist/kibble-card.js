@@ -1,12 +1,12 @@
-var eh=Object.create;var nr=Object.defineProperty;var th=Object.getOwnPropertyDescriptor;var ih=Object.getOwnPropertyNames;var rh=Object.getPrototypeOf,sh=Object.prototype.hasOwnProperty;var nh=(t,r)=>()=>(t&&(r=t(t=0)),r);var C=(t,r)=>()=>(r||t((r={exports:{}}).exports,r),r.exports),oh=(t,r)=>{for(var e in r)nr(t,e,{get:r[e],enumerable:!0})},ja=(t,r,e,i)=>{if(r&&typeof r=="object"||typeof r=="function")for(let s of ih(r))!sh.call(t,s)&&s!==e&&nr(t,s,{get:()=>r[s],enumerable:!(i=th(r,s))||i.enumerable});return t};var ah=(t,r,e)=>(e=t!=null?eh(rh(t)):{},ja(r||!t||!t.__esModule?nr(e,"default",{value:t,enumerable:!0}):e,t)),Lt=t=>ja(nr({},"__esModule",{value:!0}),t);var ls=C(Xe=>{"use strict";Object.defineProperty(Xe,"__esModule",{value:!0});Xe.ERROR_PACKET=Xe.PACKET_TYPES_REVERSE=Xe.PACKET_TYPES=void 0;var ke=Object.create(null);Xe.PACKET_TYPES=ke;ke.open="0";ke.close="1";ke.ping="2";ke.pong="3";ke.message="4";ke.upgrade="5";ke.noop="6";var Rd=Object.create(null);Xe.PACKET_TYPES_REVERSE=Rd;Object.keys(ke).forEach(t=>{Rd[ke[t]]=t});var Vf={type:"error",data:"parser error"};Xe.ERROR_PACKET=Vf});var Fd=C(Di=>{"use strict";Object.defineProperty(Di,"__esModule",{value:!0});Di.encodePacket=void 0;Di.encodePacketToBinary=Kf;var Wf=ls(),Id=typeof Blob=="function"||typeof Blob<"u"&&Object.prototype.toString.call(Blob)==="[object BlobConstructor]",Od=typeof ArrayBuffer=="function",Hd=t=>typeof ArrayBuffer.isView=="function"?ArrayBuffer.isView(t):t&&t.buffer instanceof ArrayBuffer,Dd=({type:t,data:r},e,i)=>Id&&r instanceof Blob?e?i(r):Md(r,i):Od&&(r instanceof ArrayBuffer||Hd(r))?e?i(r):Md(new Blob([r]),i):i(Wf.PACKET_TYPES[t]+(r||""));Di.encodePacket=Dd;var Md=(t,r)=>{let e=new FileReader;return e.onload=function(){let i=e.result.split(",")[1];r("b"+(i||""))},e.readAsDataURL(t)};function Ld(t){return t instanceof Uint8Array?t:t instanceof ArrayBuffer?new Uint8Array(t):new Uint8Array(t.buffer,t.byteOffset,t.byteLength)}var ho;function Kf(t,r){if(Id&&t.data instanceof Blob)return t.data.arrayBuffer().then(Ld).then(r);if(Od&&(t.data instanceof ArrayBuffer||Hd(t.data)))return r(Ld(t.data));Dd(t,!1,e=>{ho||(ho=new TextEncoder),r(ho.encode(e))})}});var zd=C(Xt=>{"use strict";Object.defineProperty(Xt,"__esModule",{value:!0});Xt.decode=Xt.encode=void 0;var Qt="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/",Fi=typeof Uint8Array>"u"?[]:new Uint8Array(256);for(let t=0;t<Qt.length;t++)Fi[Qt.charCodeAt(t)]=t;var Yf=t=>{let r=new Uint8Array(t),e,i=r.length,s="";for(e=0;e<i;e+=3)s+=Qt[r[e]>>2],s+=Qt[(r[e]&3)<<4|r[e+1]>>4],s+=Qt[(r[e+1]&15)<<2|r[e+2]>>6],s+=Qt[r[e+2]&63];return i%3===2?s=s.substring(0,s.length-1)+"=":i%3===1&&(s=s.substring(0,s.length-2)+"=="),s};Xt.encode=Yf;var Gf=t=>{let r=t.length*.75,e=t.length,i,s=0,n,o,a,l;t[t.length-1]==="="&&(r--,t[t.length-2]==="="&&r--);let u=new ArrayBuffer(r),h=new Uint8Array(u);for(i=0;i<e;i+=4)n=Fi[t.charCodeAt(i)],o=Fi[t.charCodeAt(i+1)],a=Fi[t.charCodeAt(i+2)],l=Fi[t.charCodeAt(i+3)],h[s++]=n<<2|o>>4,h[s++]=(o&15)<<4|a>>2,h[s++]=(a&3)<<6|l&63;return u};Xt.decode=Gf});var jd=C(ds=>{"use strict";Object.defineProperty(ds,"__esModule",{value:!0});ds.decodePacket=void 0;var cs=ls(),Qf=zd(),Xf=typeof ArrayBuffer=="function",Zf=(t,r)=>{if(typeof t!="string")return{type:"message",data:Nd(t,r)};let e=t.charAt(0);return e==="b"?{type:"message",data:Jf(t.substring(1),r)}:cs.PACKET_TYPES_REVERSE[e]?t.length>1?{type:cs.PACKET_TYPES_REVERSE[e],data:t.substring(1)}:{type:cs.PACKET_TYPES_REVERSE[e]}:cs.ERROR_PACKET};ds.decodePacket=Zf;var Jf=(t,r)=>{if(Xf){let e=(0,Qf.decode)(t);return Nd(e,r)}else return{base64:!0,data:t}},Nd=(t,r)=>{switch(r){case"blob":return t instanceof Blob?t:new Blob([t]);case"arraybuffer":default:return t instanceof ArrayBuffer?t:t.buffer}}});var Zt=C(ie=>{"use strict";Object.defineProperty(ie,"__esModule",{value:!0});ie.decodePayload=ie.decodePacket=ie.encodePayload=ie.encodePacket=ie.protocol=void 0;ie.createPacketEncoderStream=im;ie.createPacketDecoderStream=rm;var mo=Fd();Object.defineProperty(ie,"encodePacket",{enumerable:!0,get:function(){return mo.encodePacket}});var bo=jd();Object.defineProperty(ie,"decodePacket",{enumerable:!0,get:function(){return bo.decodePacket}});var qd=ls(),Bd="",em=(t,r)=>{let e=t.length,i=new Array(e),s=0;t.forEach((n,o)=>{(0,mo.encodePacket)(n,!1,a=>{i[o]=a,++s===e&&r(i.join(Bd))})})};ie.encodePayload=em;var tm=(t,r)=>{let e=t.split(Bd),i=[];for(let s=0;s<e.length;s++){let n=(0,bo.decodePacket)(e[s],r);if(i.push(n),n.type==="error")break}return i};ie.decodePayload=tm;function im(){return new TransformStream({transform(t,r){(0,mo.encodePacketToBinary)(t,e=>{let i=e.length,s;if(i<126)s=new Uint8Array(1),new DataView(s.buffer).setUint8(0,i);else if(i<65536){s=new Uint8Array(3);let n=new DataView(s.buffer);n.setUint8(0,126),n.setUint16(1,i)}else{s=new Uint8Array(9);let n=new DataView(s.buffer);n.setUint8(0,127),n.setBigUint64(1,BigInt(i))}t.data&&typeof t.data!="string"&&(s[0]|=128),r.enqueue(s),r.enqueue(e)})}})}var fo;function ps(t){return t.reduce((r,e)=>r+e.length,0)}function us(t,r){if(t[0].length===r)return t.shift();let e=new Uint8Array(r),i=0;for(let s=0;s<r;s++)e[s]=t[0][i++],i===t[0].length&&(t.shift(),i=0);return t.length&&i<t[0].length&&(t[0]=t[0].slice(i)),e}function rm(t,r){fo||(fo=new TextDecoder);let e=[],i=0,s=-1,n=!1;return new TransformStream({transform(o,a){for(e.push(o);;){if(i===0){if(ps(e)<1)break;let l=us(e,1);n=(l[0]&128)===128,s=l[0]&127,s<126?i=3:s===126?i=1:i=2}else if(i===1){if(ps(e)<2)break;let l=us(e,2);s=new DataView(l.buffer,l.byteOffset,l.length).getUint16(0),i=3}else if(i===2){if(ps(e)<8)break;let l=us(e,8),u=new DataView(l.buffer,l.byteOffset,l.length),h=u.getUint32(0);if(h>Math.pow(2,21)-1){a.enqueue(qd.ERROR_PACKET);break}s=h*Math.pow(2,32)+u.getUint32(4),i=3}else{if(ps(e)<s)break;let l=us(e,s);a.enqueue((0,bo.decodePacket)(n?l:fo.decode(l),r)),i=0}if(s===0||s>t){a.enqueue(qd.ERROR_PACKET);break}}}})}ie.protocol=4});var hs=C(Ud=>{Ud.Emitter=Z;function Z(t){if(t)return sm(t)}function sm(t){for(var r in Z.prototype)t[r]=Z.prototype[r];return t}Z.prototype.on=Z.prototype.addEventListener=function(t,r){return this._callbacks=this._callbacks||{},(this._callbacks["$"+t]=this._callbacks["$"+t]||[]).push(r),this};Z.prototype.once=function(t,r){function e(){this.off(t,e),r.apply(this,arguments)}return e.fn=r,this.on(t,e),this};Z.prototype.off=Z.prototype.removeListener=Z.prototype.removeAllListeners=Z.prototype.removeEventListener=function(t,r){if(this._callbacks=this._callbacks||{},arguments.length==0)return this._callbacks={},this;var e=this._callbacks["$"+t];if(!e)return this;if(arguments.length==1)return delete this._callbacks["$"+t],this;for(var i,s=0;s<e.length;s++)if(i=e[s],i===r||i.fn===r){e.splice(s,1);break}return e.length===0&&delete this._callbacks["$"+t],this};Z.prototype.emit=function(t){this._callbacks=this._callbacks||{};for(var r=new Array(arguments.length-1),e=this._callbacks["$"+t],i=1;i<arguments.length;i++)r[i-1]=arguments[i];if(e){e=e.slice(0);for(var i=0,s=e.length;i<s;++i)e[i].apply(this,r)}return this};Z.prototype.emitReserved=Z.prototype.emit;Z.prototype.listeners=function(t){return this._callbacks=this._callbacks||{},this._callbacks["$"+t]||[]};Z.prototype.hasListeners=function(t){return!!this.listeners(t).length}});var vt=C(ze=>{"use strict";Object.defineProperty(ze,"__esModule",{value:!0});ze.defaultBinaryType=ze.globalThisShim=ze.nextTick=void 0;ze.createCookieJar=nm;ze.nextTick=typeof Promise=="function"&&typeof Promise.resolve=="function"?r=>Promise.resolve().then(r):(r,e)=>e(r,0);ze.globalThisShim=typeof self<"u"?self:typeof window<"u"?window:Function("return this")();ze.defaultBinaryType="arraybuffer";function nm(){}});var yt=C(Jt=>{"use strict";Object.defineProperty(Jt,"__esModule",{value:!0});Jt.pick=om;Jt.installTimerFunctions=cm;Jt.byteLength=pm;Jt.randomString=hm;var Ze=vt();function om(t,...r){return r.reduce((e,i)=>(t.hasOwnProperty(i)&&(e[i]=t[i]),e),{})}var am=Ze.globalThisShim.setTimeout,lm=Ze.globalThisShim.clearTimeout;function cm(t,r){r.useNativeTimers?(t.setTimeoutFn=am.bind(Ze.globalThisShim),t.clearTimeoutFn=lm.bind(Ze.globalThisShim)):(t.setTimeoutFn=Ze.globalThisShim.setTimeout.bind(Ze.globalThisShim),t.clearTimeoutFn=Ze.globalThisShim.clearTimeout.bind(Ze.globalThisShim))}var dm=1.33;function pm(t){return typeof t=="string"?um(t):Math.ceil((t.byteLength||t.size)*dm)}function um(t){let r=0,e=0;for(let i=0,s=t.length;i<s;i++)r=t.charCodeAt(i),r<128?e+=1:r<2048?e+=2:r<55296||r>=57344?e+=3:(i++,e+=4);return e}function hm(){return Date.now().toString(36).substring(3)+Math.random().toString(36).substring(2,5)}});var go=C(fs=>{"use strict";Object.defineProperty(fs,"__esModule",{value:!0});fs.encode=fm;fs.decode=mm;function fm(t){let r="";for(let e in t)t.hasOwnProperty(e)&&(r.length&&(r+="&"),r+=encodeURIComponent(e)+"="+encodeURIComponent(t[e]));return r}function mm(t){let r={},e=t.split("&");for(let i=0,s=e.length;i<s;i++){let n=e[i].split("=");r[decodeURIComponent(n[0])]=decodeURIComponent(n[1])}return r}});var Wd=C((B1,Vd)=>{var ei=1e3,ti=ei*60,ii=ti*60,xt=ii*24,bm=xt*7,gm=xt*365.25;Vd.exports=function(t,r){r=r||{};var e=typeof t;if(e==="string"&&t.length>0)return _m(t);if(e==="number"&&isFinite(t))return r.long?ym(t):vm(t);throw new Error("val is not a non-empty string or a valid number. val="+JSON.stringify(t))};function _m(t){if(t=String(t),!(t.length>100)){var r=/^(-?(?:\d+)?\.?\d+) *(milliseconds?|msecs?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|years?|yrs?|y)?$/i.exec(t);if(r){var e=parseFloat(r[1]),i=(r[2]||"ms").toLowerCase();switch(i){case"years":case"year":case"yrs":case"yr":case"y":return e*gm;case"weeks":case"week":case"w":return e*bm;case"days":case"day":case"d":return e*xt;case"hours":case"hour":case"hrs":case"hr":case"h":return e*ii;case"minutes":case"minute":case"mins":case"min":case"m":return e*ti;case"seconds":case"second":case"secs":case"sec":case"s":return e*ei;case"milliseconds":case"millisecond":case"msecs":case"msec":case"ms":return e;default:return}}}}function vm(t){var r=Math.abs(t);return r>=xt?Math.round(t/xt)+"d":r>=ii?Math.round(t/ii)+"h":r>=ti?Math.round(t/ti)+"m":r>=ei?Math.round(t/ei)+"s":t+"ms"}function ym(t){var r=Math.abs(t);return r>=xt?ms(t,r,xt,"day"):r>=ii?ms(t,r,ii,"hour"):r>=ti?ms(t,r,ti,"minute"):r>=ei?ms(t,r,ei,"second"):t+" ms"}function ms(t,r,e,i){var s=r>=e*1.5;return Math.round(t/e)+" "+i+(s?"s":"")}});var Yd=C((U1,Kd)=>{function xm(t){e.debug=e,e.default=e,e.coerce=l,e.disable=o,e.enable=s,e.enabled=a,e.humanize=Wd(),e.destroy=u,Object.keys(t).forEach(h=>{e[h]=t[h]}),e.names=[],e.skips=[],e.formatters={};function r(h){let p=0;for(let f=0;f<h.length;f++)p=(p<<5)-p+h.charCodeAt(f),p|=0;return e.colors[Math.abs(p)%e.colors.length]}e.selectColor=r;function e(h){let p,f=null,m,b;function y(..._){if(!y.enabled)return;let $=y,D=Number(new Date),z=D-(p||D);$.diff=z,$.prev=p,$.curr=D,p=D,_[0]=e.coerce(_[0]),typeof _[0]!="string"&&_.unshift("%O");let R=0;_[0]=_[0].replace(/%([a-zA-Z%])/g,(G,w)=>{if(G==="%%")return"%";R++;let E=e.formatters[w];if(typeof E=="function"){let L=_[R];G=E.call($,L),_.splice(R,1),R--}return G}),e.formatArgs.call($,_),($.log||e.log).apply($,_)}return y.namespace=h,y.useColors=e.useColors(),y.color=e.selectColor(h),y.extend=i,y.destroy=e.destroy,Object.defineProperty(y,"enabled",{enumerable:!0,configurable:!1,get:()=>f!==null?f:(m!==e.namespaces&&(m=e.namespaces,b=e.enabled(h)),b),set:_=>{f=_}}),typeof e.init=="function"&&e.init(y),y}function i(h,p){let f=e(this.namespace+(typeof p>"u"?":":p)+h);return f.log=this.log,f}function s(h){e.save(h),e.namespaces=h,e.names=[],e.skips=[];let p=(typeof h=="string"?h:"").trim().replace(/\s+/g,",").split(",").filter(Boolean);for(let f of p)f[0]==="-"?e.skips.push(f.slice(1)):e.names.push(f)}function n(h,p){let f=0,m=0,b=-1,y=0;for(;f<h.length;)if(m<p.length&&(p[m]===h[f]||p[m]==="*"))p[m]==="*"?(b=m,y=f,m++):(f++,m++);else if(b!==-1)m=b+1,y++,f=y;else return!1;for(;m<p.length&&p[m]==="*";)m++;return m===p.length}function o(){let h=[...e.names,...e.skips.map(p=>"-"+p)].join(",");return e.enable(""),h}function a(h){for(let p of e.skips)if(n(h,p))return!1;for(let p of e.names)if(n(h,p))return!0;return!1}function l(h){return h instanceof Error?h.stack||h.message:h}function u(){console.warn("Instance method `debug.destroy()` is deprecated and no longer does anything. It will be removed in the next major version of `debug`.")}return e.enable(e.load()),e}Kd.exports=xm});var wt=C((re,bs)=>{re.formatArgs=km;re.save=$m;re.load=Cm;re.useColors=wm;re.storage=Sm();re.destroy=(()=>{let t=!1;return()=>{t||(t=!0,console.warn("Instance method `debug.destroy()` is deprecated and no longer does anything. It will be removed in the next major version of `debug`."))}})();re.colors=["#0000CC","#0000FF","#0033CC","#0033FF","#0066CC","#0066FF","#0099CC","#0099FF","#00CC00","#00CC33","#00CC66","#00CC99","#00CCCC","#00CCFF","#3300CC","#3300FF","#3333CC","#3333FF","#3366CC","#3366FF","#3399CC","#3399FF","#33CC00","#33CC33","#33CC66","#33CC99","#33CCCC","#33CCFF","#6600CC","#6600FF","#6633CC","#6633FF","#66CC00","#66CC33","#9900CC","#9900FF","#9933CC","#9933FF","#99CC00","#99CC33","#CC0000","#CC0033","#CC0066","#CC0099","#CC00CC","#CC00FF","#CC3300","#CC3333","#CC3366","#CC3399","#CC33CC","#CC33FF","#CC6600","#CC6633","#CC9900","#CC9933","#CCCC00","#CCCC33","#FF0000","#FF0033","#FF0066","#FF0099","#FF00CC","#FF00FF","#FF3300","#FF3333","#FF3366","#FF3399","#FF33CC","#FF33FF","#FF6600","#FF6633","#FF9900","#FF9933","#FFCC00","#FFCC33"];function wm(){if(typeof window<"u"&&window.process&&(window.process.type==="renderer"||window.process.__nwjs))return!0;if(typeof navigator<"u"&&navigator.userAgent&&navigator.userAgent.toLowerCase().match(/(edge|trident)\/(\d+)/))return!1;let t;return typeof document<"u"&&document.documentElement&&document.documentElement.style&&document.documentElement.style.WebkitAppearance||typeof window<"u"&&window.console&&(window.console.firebug||window.console.exception&&window.console.table)||typeof navigator<"u"&&navigator.userAgent&&(t=navigator.userAgent.toLowerCase().match(/firefox\/(\d+)/))&&parseInt(t[1],10)>=31||typeof navigator<"u"&&navigator.userAgent&&navigator.userAgent.toLowerCase().match(/applewebkit\/(\d+)/)}function km(t){if(t[0]=(this.useColors?"%c":"")+this.namespace+(this.useColors?" %c":" ")+t[0]+(this.useColors?"%c ":" ")+"+"+bs.exports.humanize(this.diff),!this.useColors)return;let r="color: "+this.color;t.splice(1,0,r,"color: inherit");let e=0,i=0;t[0].replace(/%[a-zA-Z%]/g,s=>{s!=="%%"&&(e++,s==="%c"&&(i=e))}),t.splice(i,0,r)}re.log=console.debug||console.log||(()=>{});function $m(t){try{t?re.storage.setItem("debug",t):re.storage.removeItem("debug")}catch{}}function Cm(){let t;try{t=re.storage.getItem("debug")||re.storage.getItem("DEBUG")}catch{}return!t&&typeof process<"u"&&"env"in process&&(t=process.env.DEBUG),t}function Sm(){try{return localStorage}catch{}}bs.exports=Yd()(re);var{formatters:Em}=bs.exports;Em.j=function(t){try{return JSON.stringify(t)}catch(r){return"[UnexpectedJSONParseError]: "+r.message}}});var zi=C(Je=>{"use strict";var Tm=Je&&Je.__importDefault||function(t){return t&&t.__esModule?t:{default:t}};Object.defineProperty(Je,"__esModule",{value:!0});Je.Transport=Je.TransportError=void 0;var Pm=Zt(),Am=hs(),Rm=yt(),Mm=go(),Lm=Tm(wt()),Im=(0,Lm.default)("engine.io-client:transport"),gs=class extends Error{constructor(r,e,i){super(r),this.description=e,this.context=i,this.type="TransportError"}};Je.TransportError=gs;var _o=class extends Am.Emitter{constructor(r){super(),this.writable=!1,(0,Rm.installTimerFunctions)(this,r),this.opts=r,this.query=r.query,this.socket=r.socket,this.supportsBinary=!r.forceBase64}onError(r,e,i){return super.emitReserved("error",new gs(r,e,i)),this}open(){return this.readyState="opening",this.doOpen(),this}close(){return(this.readyState==="opening"||this.readyState==="open")&&(this.doClose(),this.onClose()),this}send(r){this.readyState==="open"?this.write(r):Im("transport is not open, discarding packets")}onOpen(){this.readyState="open",this.writable=!0,super.emitReserved("open")}onData(r){let e=(0,Pm.decodePacket)(r,this.socket.binaryType);this.onPacket(e)}onPacket(r){super.emitReserved("packet",r)}onClose(r){this.readyState="closed",super.emitReserved("close",r)}pause(r){}createUri(r,e={}){return r+"://"+this._hostname()+this._port()+this.opts.path+this._query(e)}_hostname(){let r=this.opts.hostname;return r.indexOf(":")===-1?r:"["+r+"]"}_port(){return this.opts.port&&(this.opts.secure&&Number(this.opts.port)!==443||!this.opts.secure&&Number(this.opts.port)!==80)?":"+this.opts.port:""}_query(r){let e=(0,Mm.encode)(r);return e.length?"?"+e:""}};Je.Transport=_o});var yo=C(ri=>{"use strict";var Om=ri&&ri.__importDefault||function(t){return t&&t.__esModule?t:{default:t}};Object.defineProperty(ri,"__esModule",{value:!0});ri.Polling=void 0;var Hm=zi(),Dm=yt(),Gd=Zt(),Fm=Om(wt()),be=(0,Fm.default)("engine.io-client:polling"),vo=class extends Hm.Transport{constructor(){super(...arguments),this._polling=!1}get name(){return"polling"}doOpen(){this._poll()}pause(r){this.readyState="pausing";let e=()=>{be("paused"),this.readyState="paused",r()};if(this._polling||!this.writable){let i=0;this._polling&&(be("we are currently polling - waiting to pause"),i++,this.once("pollComplete",function(){be("pre-pause polling complete"),--i||e()})),this.writable||(be("we are currently writing - waiting to pause"),i++,this.once("drain",function(){be("pre-pause writing complete"),--i||e()}))}else e()}_poll(){be("polling"),this._polling=!0,this.doPoll(),this.emitReserved("poll")}onData(r){be("polling got data %s",r);let e=i=>{if(this.readyState==="opening"&&i.type==="open"&&this.onOpen(),i.type==="close")return this.onClose({description:"transport closed by the server"}),!1;this.onPacket(i)};(0,Gd.decodePayload)(r,this.socket.binaryType).forEach(e),this.readyState!=="closed"&&(this._polling=!1,this.emitReserved("pollComplete"),this.readyState==="open"?this._poll():be('ignoring poll - transport state "%s"',this.readyState))}doClose(){let r=()=>{be("writing close packet"),this.write([{type:"close"}])};this.readyState==="open"?(be("transport open - closing"),r()):(be("transport not open - deferring close"),this.once("open",r))}write(r){this.writable=!1,(0,Gd.encodePayload)(r,e=>{this.doWrite(e,()=>{this.writable=!0,this.emitReserved("drain")})})}uri(){let r=this.opts.secure?"https":"http",e=this.query||{};return this.opts.timestampRequests!==!1&&(e[this.opts.timestampParam]=(0,Dm.randomString)()),!this.supportsBinary&&!e.sid&&(e.b64=1),this.createUri(r,e)}};ri.Polling=vo});var Xd=C(_s=>{"use strict";Object.defineProperty(_s,"__esModule",{value:!0});_s.hasCORS=void 0;var Qd=!1;try{Qd=typeof XMLHttpRequest<"u"&&"withCredentials"in new XMLHttpRequest}catch{}_s.hasCORS=Qd});var ys=C($e=>{"use strict";var zm=$e&&$e.__importDefault||function(t){return t&&t.__esModule?t:{default:t}};Object.defineProperty($e,"__esModule",{value:!0});$e.XHR=$e.Request=$e.BaseXHR=void 0;var Nm=yo(),jm=hs(),Zd=yt(),ep=vt(),qm=Xd(),Bm=zm(wt()),xo=(0,Bm.default)("engine.io-client:polling");function Um(){}var vs=class extends Nm.Polling{constructor(r){if(super(r),typeof location<"u"){let e=location.protocol==="https:",i=location.port;i||(i=e?"443":"80"),this.xd=typeof location<"u"&&r.hostname!==location.hostname||i!==r.port}}doWrite(r,e){let i=this.request({method:"POST",data:r});i.on("success",e),i.on("error",(s,n)=>{this.onError("xhr post error",s,n)})}doPoll(){xo("xhr poll");let r=this.request();r.on("data",this.onData.bind(this)),r.on("error",(e,i)=>{this.onError("xhr poll error",e,i)}),this.pollXhr=r}};$e.BaseXHR=vs;var Ne=class t extends jm.Emitter{constructor(r,e,i){super(),this.createRequest=r,(0,Zd.installTimerFunctions)(this,i),this._opts=i,this._method=i.method||"GET",this._uri=e,this._data=i.data!==void 0?i.data:null,this._create()}_create(){var r;let e=(0,Zd.pick)(this._opts,"agent","pfx","key","passphrase","cert","ca","ciphers","rejectUnauthorized","autoUnref");e.xdomain=!!this._opts.xd;let i=this._xhr=this.createRequest(e);try{xo("xhr open %s: %s",this._method,this._uri),i.open(this._method,this._uri,!0);try{if(this._opts.extraHeaders){i.setDisableHeaderCheck&&i.setDisableHeaderCheck(!0);for(let s in this._opts.extraHeaders)this._opts.extraHeaders.hasOwnProperty(s)&&i.setRequestHeader(s,this._opts.extraHeaders[s])}}catch{}if(this._method==="POST")try{i.setRequestHeader("Content-type","text/plain;charset=UTF-8")}catch{}try{i.setRequestHeader("Accept","*/*")}catch{}(r=this._opts.cookieJar)===null||r===void 0||r.addCookies(i),"withCredentials"in i&&(i.withCredentials=this._opts.withCredentials),this._opts.requestTimeout&&(i.timeout=this._opts.requestTimeout),i.onreadystatechange=()=>{var s;i.readyState===3&&((s=this._opts.cookieJar)===null||s===void 0||s.parseCookies(i.getResponseHeader("set-cookie"))),i.readyState===4&&(i.status===200||i.status===1223?this._onLoad():this.setTimeoutFn(()=>{this._onError(typeof i.status=="number"?i.status:0)},0))},xo("xhr data %s",this._data),i.send(this._data)}catch(s){this.setTimeoutFn(()=>{this._onError(s)},0);return}typeof document<"u"&&(this._index=t.requestsCount++,t.requests[this._index]=this)}_onError(r){this.emitReserved("error",r,this._xhr),this._cleanup(!0)}_cleanup(r){if(!(typeof this._xhr>"u"||this._xhr===null)){if(this._xhr.onreadystatechange=Um,r)try{this._xhr.abort()}catch{}typeof document<"u"&&delete t.requests[this._index],this._xhr=null}}_onLoad(){let r=this._xhr.responseText;r!==null&&(this.emitReserved("data",r),this.emitReserved("success"),this._cleanup())}abort(){this._cleanup()}};$e.Request=Ne;Ne.requestsCount=0;Ne.requests={};if(typeof document<"u"){if(typeof attachEvent=="function")attachEvent("onunload",Jd);else if(typeof addEventListener=="function"){let t="onpagehide"in ep.globalThisShim?"pagehide":"unload";addEventListener(t,Jd,!1)}}function Jd(){for(let t in Ne.requests)Ne.requests.hasOwnProperty(t)&&Ne.requests[t].abort()}var Vm=function(){let t=tp({xdomain:!1});return t&&t.responseType!==null}(),wo=class extends vs{constructor(r){super(r);let e=r&&r.forceBase64;this.supportsBinary=Vm&&!e}request(r={}){return Object.assign(r,{xd:this.xd},this.opts),new Ne(tp,this.uri(),r)}};$e.XHR=wo;function tp(t){let r=t.xdomain;try{if(typeof XMLHttpRequest<"u"&&(!r||qm.hasCORS))return new XMLHttpRequest}catch{}if(!r)try{return new ep.globalThisShim[["Active"].concat("Object").join("X")]("Microsoft.XMLHTTP")}catch{}}});var ws=C(et=>{"use strict";var Wm=et&&et.__importDefault||function(t){return t&&t.__esModule?t:{default:t}};Object.defineProperty(et,"__esModule",{value:!0});et.WS=et.BaseWS=void 0;var Km=zi(),ip=yt(),Ym=Zt(),$o=vt(),Gm=Wm(wt()),Qm=(0,Gm.default)("engine.io-client:websocket"),rp=typeof navigator<"u"&&typeof navigator.product=="string"&&navigator.product.toLowerCase()==="reactnative",xs=class extends Km.Transport{get name(){return"websocket"}doOpen(){let r=this.uri(),e=this.opts.protocols,i=rp?{}:(0,ip.pick)(this.opts,"agent","perMessageDeflate","pfx","key","passphrase","cert","ca","ciphers","rejectUnauthorized","localAddress","protocolVersion","origin","maxPayload","family","checkServerIdentity");this.opts.extraHeaders&&(i.headers=this.opts.extraHeaders);try{this.ws=this.createSocket(r,e,i)}catch(s){return this.emitReserved("error",s)}this.ws.binaryType=this.socket.binaryType,this.addEventListeners()}addEventListeners(){this.ws.onopen=()=>{this.opts.autoUnref&&this.ws._socket.unref(),this.onOpen()},this.ws.onclose=r=>this.onClose({description:"websocket connection closed",context:r}),this.ws.onmessage=r=>this.onData(r.data),this.ws.onerror=r=>this.onError("websocket error",r)}write(r){this.writable=!1;for(let e=0;e<r.length;e++){let i=r[e],s=e===r.length-1;(0,Ym.encodePacket)(i,this.supportsBinary,n=>{try{this.doWrite(i,n)}catch{Qm("websocket closed before onclose event")}s&&(0,$o.nextTick)(()=>{this.writable=!0,this.emitReserved("drain")},this.setTimeoutFn)})}}doClose(){typeof this.ws<"u"&&(this.ws.onerror=()=>{},this.ws.close(),this.ws=null)}uri(){let r=this.opts.secure?"wss":"ws",e=this.query||{};return this.opts.timestampRequests&&(e[this.opts.timestampParam]=(0,ip.randomString)()),this.supportsBinary||(e.b64=1),this.createUri(r,e)}};et.BaseWS=xs;var ko=$o.globalThisShim.WebSocket||$o.globalThisShim.MozWebSocket,Co=class extends xs{createSocket(r,e,i){return rp?new ko(r,e,i):e?new ko(r,e):new ko(r)}doWrite(r,e){this.ws.send(e)}};et.WS=Co});var Eo=C(si=>{"use strict";var Xm=si&&si.__importDefault||function(t){return t&&t.__esModule?t:{default:t}};Object.defineProperty(si,"__esModule",{value:!0});si.WT=void 0;var Zm=zi(),Jm=vt(),sp=Zt(),eb=Xm(wt()),Ni=(0,eb.default)("engine.io-client:webtransport"),So=class extends Zm.Transport{get name(){return"webtransport"}doOpen(){try{this._transport=new WebTransport(this.createUri("https"),this.opts.transportOptions[this.name])}catch(r){return this.emitReserved("error",r)}this._transport.closed.then(()=>{Ni("transport closed gracefully"),this.onClose()}).catch(r=>{Ni("transport closed due to %s",r),this.onError("webtransport error",r)}),this._transport.ready.then(()=>{this._transport.createBidirectionalStream().then(r=>{let e=(0,sp.createPacketDecoderStream)(Number.MAX_SAFE_INTEGER,this.socket.binaryType),i=r.readable.pipeThrough(e).getReader(),s=(0,sp.createPacketEncoderStream)();s.readable.pipeTo(r.writable),this._writer=s.writable.getWriter();let n=()=>{i.read().then(({done:a,value:l})=>{if(a){Ni("session is closed");return}Ni("received chunk: %o",l),this.onPacket(l),n()}).catch(a=>{Ni("an error occurred while reading: %s",a)})};n();let o={type:"open"};this.query.sid&&(o.data=`{"sid":"${this.query.sid}"}`),this._writer.write(o).then(()=>this.onOpen())})})}write(r){this.writable=!1;for(let e=0;e<r.length;e++){let i=r[e],s=e===r.length-1;this._writer.write(i).then(()=>{s&&(0,Jm.nextTick)(()=>{this.writable=!0,this.emitReserved("drain")},this.setTimeoutFn)})}}doClose(){var r;(r=this._transport)===null||r===void 0||r.close()}};si.WT=So});var To=C(ks=>{"use strict";Object.defineProperty(ks,"__esModule",{value:!0});ks.transports=void 0;var tb=ys(),ib=ws(),rb=Eo();ks.transports={websocket:ib.WS,webtransport:rb.WT,polling:tb.XHR}});var Ao=C(Po=>{"use strict";Object.defineProperty(Po,"__esModule",{value:!0});Po.parse=ob;var sb=/^(?:(?![^:@\/?#]+:[^:@\/]*@)(http|https|ws|wss):\/\/)?((?:(([^:@\/?#]*)(?::([^:@\/?#]*))?)?@)?((?:[a-f0-9]{0,4}:){2,7}[a-f0-9]{0,4}|[^:\/?#]*)(?::(\d*))?)(((\/(?:[^?#](?![^?#\/]*\.[^?#\/.]+(?:[?#]|$)))*\/?)?([^?#\/]*))(?:\?([^#]*))?(?:#(.*))?)/,nb=["source","protocol","authority","userInfo","user","password","host","port","relative","path","directory","file","query","anchor"];function ob(t){if(t.length>8e3)throw"URI too long";let r=t,e=t.indexOf("["),i=t.indexOf("]");e!=-1&&i!=-1&&(t=t.substring(0,e)+t.substring(e,i).replace(/:/g,";")+t.substring(i,t.length));let s=sb.exec(t||""),n={},o=14;for(;o--;)n[nb[o]]=s[o]||"";return e!=-1&&i!=-1&&(n.source=r,n.host=n.host.substring(1,n.host.length-1).replace(/;/g,":"),n.authority=n.authority.replace("[","").replace("]","").replace(/;/g,":"),n.ipv6uri=!0),n.pathNames=ab(n,n.path),n.queryKey=lb(n,n.query),n}function ab(t,r){let e=/\/{2,9}/g,i=r.replace(e,"/").split("/");return(r.slice(0,1)=="/"||r.length===0)&&i.splice(0,1),r.slice(-1)=="/"&&i.splice(i.length-1,1),i}function lb(t,r){let e={};return r.replace(/(?:^|&)([^&=]*)=?([^&]*)/g,function(i,s,n){s&&(e[s]=n)}),e}});var Io=C(Ce=>{"use strict";var cb=Ce&&Ce.__importDefault||function(t){return t&&t.__esModule?t:{default:t}};Object.defineProperty(Ce,"__esModule",{value:!0});Ce.Socket=Ce.SocketWithUpgrade=Ce.SocketWithoutUpgrade=void 0;var db=To(),np=yt(),pb=go(),op=Ao(),ub=hs(),ap=Zt(),Ro=vt(),hb=cb(wt()),M=(0,hb.default)("engine.io-client:socket"),Mo=typeof addEventListener=="function"&&typeof removeEventListener=="function",ji=[];Mo&&addEventListener("offline",()=>{M("closing %d connection(s) because the network was lost",ji.length),ji.forEach(t=>t())},!1);var kt=class t extends ub.Emitter{constructor(r,e){if(super(),this.binaryType=Ro.defaultBinaryType,this.writeBuffer=[],this._prevBufferLen=0,this._pingInterval=-1,this._pingTimeout=-1,this._maxPayload=-1,this._pingTimeoutTime=1/0,r&&typeof r=="object"&&(e=r,r=null),r){let i=(0,op.parse)(r);e.hostname=i.host,e.secure=i.protocol==="https"||i.protocol==="wss",e.port=i.port,i.query&&(e.query=i.query)}else e.host&&(e.hostname=(0,op.parse)(e.host).host);(0,np.installTimerFunctions)(this,e),this.secure=e.secure!=null?e.secure:typeof location<"u"&&location.protocol==="https:",e.hostname&&!e.port&&(e.port=this.secure?"443":"80"),this.hostname=e.hostname||(typeof location<"u"?location.hostname:"localhost"),this.port=e.port||(typeof location<"u"&&location.port?location.port:this.secure?"443":"80"),this.transports=[],this._transportsByName={},e.transports.forEach(i=>{let s=i.prototype.name;this.transports.push(s),this._transportsByName[s]=i}),this.opts=Object.assign({path:"/engine.io",agent:!1,withCredentials:!1,upgrade:!0,timestampParam:"t",rememberUpgrade:!1,addTrailingSlash:!0,rejectUnauthorized:!0,perMessageDeflate:{threshold:1024},transportOptions:{},closeOnBeforeunload:!1},e),this.opts.path=this.opts.path.replace(/\/$/,"")+(this.opts.addTrailingSlash?"/":""),typeof this.opts.query=="string"&&(this.opts.query=(0,pb.decode)(this.opts.query)),Mo&&(this.opts.closeOnBeforeunload&&(this._beforeunloadEventListener=()=>{this.transport&&(this.transport.removeAllListeners(),this.transport.close())},addEventListener("beforeunload",this._beforeunloadEventListener,!1)),this.hostname!=="localhost"&&(M("adding listener for the 'offline' event"),this._offlineEventListener=()=>{this._onClose("transport close",{description:"network connection lost"})},ji.push(this._offlineEventListener))),this.opts.withCredentials&&(this._cookieJar=(0,Ro.createCookieJar)()),this._open()}createTransport(r){M('creating transport "%s"',r);let e=Object.assign({},this.opts.query);e.EIO=ap.protocol,e.transport=r,this.id&&(e.sid=this.id);let i=Object.assign({},this.opts,{query:e,socket:this,hostname:this.hostname,secure:this.secure,port:this.port},this.opts.transportOptions[r]);return M("options: %j",i),new this._transportsByName[r](i)}_open(){if(this.transports.length===0){this.setTimeoutFn(()=>{this.emitReserved("error","No transports available")},0);return}let r=this.opts.rememberUpgrade&&t.priorWebsocketSuccess&&this.transports.indexOf("websocket")!==-1?"websocket":this.transports[0];this.readyState="opening";let e=this.createTransport(r);e.open(),this.setTransport(e)}setTransport(r){M("setting transport %s",r.name),this.transport&&(M("clearing existing transport %s",this.transport.name),this.transport.removeAllListeners()),this.transport=r,r.on("drain",this._onDrain.bind(this)).on("packet",this._onPacket.bind(this)).on("error",this._onError.bind(this)).on("close",e=>this._onClose("transport close",e))}onOpen(){M("socket open"),this.readyState="open",t.priorWebsocketSuccess=this.transport.name==="websocket",this.emitReserved("open"),this.flush()}_onPacket(r){if(this.readyState==="opening"||this.readyState==="open"||this.readyState==="closing")switch(M('socket receive: type "%s", data "%s"',r.type,r.data),this.emitReserved("packet",r),this.emitReserved("heartbeat"),r.type){case"open":this.onHandshake(JSON.parse(r.data));break;case"ping":this._sendPacket("pong"),this.emitReserved("ping"),this.emitReserved("pong"),this._resetPingTimeout();break;case"error":let e=new Error("server error");e.code=r.data,this._onError(e);break;case"message":this.emitReserved("data",r.data),this.emitReserved("message",r.data);break}else M('packet received with socket readyState "%s"',this.readyState)}onHandshake(r){this.emitReserved("handshake",r),this.id=r.sid,this.transport.query.sid=r.sid,this._pingInterval=r.pingInterval,this._pingTimeout=r.pingTimeout,this._maxPayload=r.maxPayload,this.onOpen(),this.readyState!=="closed"&&this._resetPingTimeout()}_resetPingTimeout(){this.clearTimeoutFn(this._pingTimeoutTimer);let r=this._pingInterval+this._pingTimeout;this._pingTimeoutTime=Date.now()+r,this._pingTimeoutTimer=this.setTimeoutFn(()=>{this._onClose("ping timeout")},r),this.opts.autoUnref&&this._pingTimeoutTimer.unref()}_onDrain(){this.writeBuffer.splice(0,this._prevBufferLen),this._prevBufferLen=0,this.writeBuffer.length===0?this.emitReserved("drain"):this.flush()}flush(){if(this.readyState!=="closed"&&this.transport.writable&&!this.upgrading&&this.writeBuffer.length){let r=this._getWritablePackets();M("flushing %d packets in socket",r.length),this.transport.send(r),this._prevBufferLen=r.length,this.emitReserved("flush")}}_getWritablePackets(){if(!(this._maxPayload&&this.transport.name==="polling"&&this.writeBuffer.length>1))return this.writeBuffer;let e=1;for(let i=0;i<this.writeBuffer.length;i++){let s=this.writeBuffer[i].data;if(s&&(e+=(0,np.byteLength)(s)),i>0&&e>this._maxPayload)return M("only send %d out of %d packets",i,this.writeBuffer.length),this.writeBuffer.slice(0,i);e+=2}return M("payload size is %d (max: %d)",e,this._maxPayload),this.writeBuffer}_hasPingExpired(){if(!this._pingTimeoutTime)return!0;let r=Date.now()>this._pingTimeoutTime;return r&&(M("throttled timer detected, scheduling connection close"),this._pingTimeoutTime=0,(0,Ro.nextTick)(()=>{this._onClose("ping timeout")},this.setTimeoutFn)),r}write(r,e,i){return this._sendPacket("message",r,e,i),this}send(r,e,i){return this._sendPacket("message",r,e,i),this}_sendPacket(r,e,i,s){if(typeof e=="function"&&(s=e,e=void 0),typeof i=="function"&&(s=i,i=null),this.readyState==="closing"||this.readyState==="closed")return;i=i||{},i.compress=i.compress!==!1;let n={type:r,data:e,options:i};this.emitReserved("packetCreate",n),this.writeBuffer.push(n),s&&this.once("flush",s),this.flush()}close(){let r=()=>{this._onClose("forced close"),M("socket closing - telling transport to close"),this.transport.close()},e=()=>{this.off("upgrade",e),this.off("upgradeError",e),r()},i=()=>{this.once("upgrade",e),this.once("upgradeError",e)};return(this.readyState==="opening"||this.readyState==="open")&&(this.readyState="closing",this.writeBuffer.length?this.once("drain",()=>{this.upgrading?i():r()}):this.upgrading?i():r()),this}_onError(r){if(M("socket error %j",r),t.priorWebsocketSuccess=!1,this.opts.tryAllTransports&&this.transports.length>1&&this.readyState==="opening")return M("trying next transport"),this.transports.shift(),this._open();this.emitReserved("error",r),this._onClose("transport error",r)}_onClose(r,e){if(this.readyState==="opening"||this.readyState==="open"||this.readyState==="closing"){if(M('socket close with reason: "%s"',r),this.clearTimeoutFn(this._pingTimeoutTimer),this.transport.removeAllListeners("close"),this.transport.close(),this.transport.removeAllListeners(),Mo&&(this._beforeunloadEventListener&&removeEventListener("beforeunload",this._beforeunloadEventListener,!1),this._offlineEventListener)){let i=ji.indexOf(this._offlineEventListener);i!==-1&&(M("removing listener for the 'offline' event"),ji.splice(i,1))}this.readyState="closed",this.id=null,this.emitReserved("close",r,e),this.writeBuffer=[],this._prevBufferLen=0}}};Ce.SocketWithoutUpgrade=kt;kt.protocol=ap.protocol;var $s=class extends kt{constructor(){super(...arguments),this._upgrades=[]}onOpen(){if(super.onOpen(),this.readyState==="open"&&this.opts.upgrade){M("starting upgrade probes");for(let r=0;r<this._upgrades.length;r++)this._probe(this._upgrades[r])}}_probe(r){M('probing transport "%s"',r);let e=this.createTransport(r),i=!1;kt.priorWebsocketSuccess=!1;let s=()=>{i||(M('probe transport "%s" opened',r),e.send([{type:"ping",data:"probe"}]),e.once("packet",p=>{if(!i)if(p.type==="pong"&&p.data==="probe"){if(M('probe transport "%s" pong',r),this.upgrading=!0,this.emitReserved("upgrading",e),!e)return;kt.priorWebsocketSuccess=e.name==="websocket",M('pausing current transport "%s"',this.transport.name),this.transport.pause(()=>{i||this.readyState!=="closed"&&(M("changing transport and sending upgrade packet"),h(),this.setTransport(e),e.send([{type:"upgrade"}]),this.emitReserved("upgrade",e),e=null,this.upgrading=!1,this.flush())})}else{M('probe transport "%s" failed',r);let f=new Error("probe error");f.transport=e.name,this.emitReserved("upgradeError",f)}}))};function n(){i||(i=!0,h(),e.close(),e=null)}let o=p=>{let f=new Error("probe error: "+p);f.transport=e.name,n(),M('probe transport "%s" failed because of error: %s',r,p),this.emitReserved("upgradeError",f)};function a(){o("transport closed")}function l(){o("socket closed")}function u(p){e&&p.name!==e.name&&(M('"%s" works - aborting "%s"',p.name,e.name),n())}let h=()=>{e.removeListener("open",s),e.removeListener("error",o),e.removeListener("close",a),this.off("close",l),this.off("upgrading",u)};e.once("open",s),e.once("error",o),e.once("close",a),this.once("close",l),this.once("upgrading",u),this._upgrades.indexOf("webtransport")!==-1&&r!=="webtransport"?this.setTimeoutFn(()=>{i||e.open()},200):e.open()}onHandshake(r){this._upgrades=this._filterUpgrades(r.upgrades),super.onHandshake(r)}_filterUpgrades(r){let e=[];for(let i=0;i<r.length;i++)~this.transports.indexOf(r[i])&&e.push(r[i]);return e}};Ce.SocketWithUpgrade=$s;var Lo=class extends $s{constructor(r,e={}){let i=typeof r=="object",s=i?{...r}:{...e};(!s.transports||s.transports&&typeof s.transports[0]=="string")&&(s.transports=(s.transports||["polling","websocket","webtransport"]).map(n=>db.transports[n]).filter(n=>!!n)),super(i?s:r,s)}};Ce.Socket=Lo});var lp=C(Cs=>{"use strict";Object.defineProperty(Cs,"__esModule",{value:!0});Cs.Fetch=void 0;var fb=yo(),Oo=class extends fb.Polling{doPoll(){this._fetch().then(r=>{if(!r.ok)return this.onError("fetch read error",r.status,r);r.text().then(e=>this.onData(e))}).catch(r=>{this.onError("fetch read error",r)})}doWrite(r,e){this._fetch(r).then(i=>{if(!i.ok)return this.onError("fetch write error",i.status,i);e()}).catch(i=>{this.onError("fetch write error",i)})}_fetch(r){var e;let i=r!==void 0,s=new Headers(this.opts.extraHeaders);return i&&s.set("content-type","text/plain;charset=UTF-8"),(e=this.socket._cookieJar)===null||e===void 0||e.appendCookies(s),fetch(this.uri(),{method:i?"POST":"GET",body:i?r:null,headers:s,credentials:this.opts.withCredentials?"include":"omit"}).then(n=>{var o;return(o=this.socket._cookieJar)===null||o===void 0||o.parseCookies(n.headers.getSetCookie()),n})}};Cs.Fetch=Oo});var up=C(T=>{"use strict";Object.defineProperty(T,"__esModule",{value:!0});T.WebTransport=T.WebSocket=T.NodeWebSocket=T.XHR=T.NodeXHR=T.Fetch=T.nextTick=T.parse=T.installTimerFunctions=T.transports=T.TransportError=T.Transport=T.protocol=T.SocketWithUpgrade=T.SocketWithoutUpgrade=T.Socket=void 0;var cp=Io();Object.defineProperty(T,"Socket",{enumerable:!0,get:function(){return cp.Socket}});var dp=Io();Object.defineProperty(T,"SocketWithoutUpgrade",{enumerable:!0,get:function(){return dp.SocketWithoutUpgrade}});Object.defineProperty(T,"SocketWithUpgrade",{enumerable:!0,get:function(){return dp.SocketWithUpgrade}});T.protocol=cp.Socket.protocol;var pp=zi();Object.defineProperty(T,"Transport",{enumerable:!0,get:function(){return pp.Transport}});Object.defineProperty(T,"TransportError",{enumerable:!0,get:function(){return pp.TransportError}});var mb=To();Object.defineProperty(T,"transports",{enumerable:!0,get:function(){return mb.transports}});var bb=yt();Object.defineProperty(T,"installTimerFunctions",{enumerable:!0,get:function(){return bb.installTimerFunctions}});var gb=Ao();Object.defineProperty(T,"parse",{enumerable:!0,get:function(){return gb.parse}});var _b=vt();Object.defineProperty(T,"nextTick",{enumerable:!0,get:function(){return _b.nextTick}});var vb=lp();Object.defineProperty(T,"Fetch",{enumerable:!0,get:function(){return vb.Fetch}});var yb=ys();Object.defineProperty(T,"NodeXHR",{enumerable:!0,get:function(){return yb.XHR}});var xb=ys();Object.defineProperty(T,"XHR",{enumerable:!0,get:function(){return xb.XHR}});var wb=ws();Object.defineProperty(T,"NodeWebSocket",{enumerable:!0,get:function(){return wb.WS}});var kb=ws();Object.defineProperty(T,"WebSocket",{enumerable:!0,get:function(){return kb.WS}});var $b=Eo();Object.defineProperty(T,"WebTransport",{enumerable:!0,get:function(){return $b.WT}})});var hp=C(je=>{"use strict";Object.defineProperty(je,"__esModule",{value:!0});je.TimeoutError=void 0;je.singletonPromise=Cb;je.timeoutPromise=Sb;je.timeoutFunction=Eb;je.createPromiseDebouncer=Tb;je.createMapPromiseDebouncer=Pb;function Cb(t,r,e=0){if(t?.promise)return t;let i=r();return t?t.promise=i:t={promise:i,cacheDuration:e},i.finally(()=>setTimeout(()=>t.promise=void 0,t.cacheDuration)),t}var qi=class extends Error{promise;constructor(r){super("Operation Timed Out"),this.promise=r}};je.TimeoutError=qi;function Sb(t,r){return new Promise((e,i)=>{let s=setTimeout(()=>i(new qi(r)),t);r.then(n=>{clearTimeout(s),e(n)}).catch(n=>{clearTimeout(s),i(n)})})}function Eb(t,r){return new Promise((e,i)=>{let s=!1,n=r(()=>s),o=setTimeout(()=>{s=!0,i(new qi(n))},t);n.then(a=>{clearTimeout(o),e(a)}).catch(a=>{clearTimeout(o),i(a)})})}function Tb(){let t;return r=>(t||(t=r().finally(()=>t=void 0)),t)}function Pb(){let t=new Map;return(r,e,i)=>{let s=JSON.stringify(r),n=t.get(s);return n||(n=i().finally(()=>{if(!e){t.delete(s);return}setTimeout(()=>t.delete(s),e)}),t.set(s,n)),n}}});var Ee=C(tt=>{"use strict";Object.defineProperty(tt,"__esModule",{value:!0});tt.RpcPeer=tt.RPCResultError=void 0;tt.startPeriodicGarbageCollection=fp;tt.getEvalSource=Ab;function fp(){globalThis.gc||console.warn("rpc peer garbage collection not available: global.gc is not exposed.");let t;try{t=globalThis}catch{}let r=0;return setInterval(()=>{let e=Date.now(),i=e-r,s=Y.remotesCreated;Y.remotesCreated=0;let n=Y.remotesCollected;Y.remotesCollected=0,(s||n||i>5*60*1e3)&&(r=e,t?.gc?.())},1e4)}var Ss=class t{peer;entry;constructorName;proxyProps;proxyOneWayMethods;static iteratorMethods=new Set(["next","throw","return"]);constructor(r,e,i,s,n){this.peer=r,this.entry=e,this.constructorName=i,this.proxyProps=s,this.proxyOneWayMethods=n}toPrimitive(){let r=this.peer;return`RpcProxy-${r.selfName}:${r.peerName}: ${this.constructorName}`}get(r,e,i){if(e===Symbol.asyncIterator)return this.proxyProps?.[Symbol.asyncIterator.toString()]?()=>new Proxy(()=>{},this):void 0;if(t.iteratorMethods.has(e?.toString())){let n=this.proxyProps?.[Symbol.asyncIterator.toString()]?.[e];if(n)return new Proxy(()=>n,this)}if(e===Y.PROPERTY_PROXY_ID)return this.entry.id;if(e==="__proxy_constructor")return this.constructorName;if(e===Y.PROPERTY_PROXY_PEER)return this.peer;if(e===Y.PROPERTY_PROXY_PROPERTIES)return this.proxyProps;if(e===Y.PROPERTY_PROXY_ONEWAY_METHODS)return this.proxyOneWayMethods;if(e===Y.PROPERTY_JSON_DISABLE_SERIALIZATION||e===Y.PROPERTY_JSON_COPY_SERIALIZE_CHILDREN||e==="then"||e==="constructor")return;if(this.proxyProps?.[e]!==void 0)return this.proxyProps?.[e];let s=Y.handleFunctionInvocations(this,r,e,i);return s||new Proxy(()=>e,this)}set(r,e,i,s){return e===Y.finalizerIdSymbol?this.entry.finalizerId=i:(this.proxyProps||={},this.proxyProps[e]=i),!0}apply(r,e,i){let s=r()||null,n=this.proxyOneWayMethods?.includes?.(s);if(Object.isFrozen(this.peer.pendingResults))return n?Promise.resolve():Promise.reject(new Se(this.peer,"RpcPeer has been killed (apply) "+r()));let o=[],a={};for(let p of i||[])o.push(this.peer.serialize(p,a));let l={type:"apply",id:void 0,proxyId:this.entry.id,args:o,method:s};if(n)return l.oneway=!0,s===null&&delete l.method,this.peer.send(l,void 0,a),Promise.resolve();let u=this.peer.createPendingResult(s,(p,f)=>{l.id=p,this.peer.send(l,f,a)}),h=this.proxyProps?.[Symbol.asyncIterator.toString()];return!h||s!==h.next&&s!==h.return?u:u.then(p=>s===h.return?{done:!0,value:void 0}:{value:p,done:!1}).catch(p=>{if(p.name==="StopAsyncIteration")return{done:!0,value:void 0};throw p})}},Se=class extends Error{cause;constructor(r,e,i,s){super(`${e}
-${r.selfName}:${r.peerName}`),this.cause=i,s?.name&&(this.name=s?.name),s?.stack&&(this.stack=`${i?.stack||s.stack}
-${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegistry}catch{window.WeakRef=class{target;constructor(e){this.target=e}deref(){return this.target}},window.FinalizationRegistry=class{register(){}}}var Y=class t{selfName;peerName;send;params={};pendingResults={};localProxied=new Map;localProxyMap=new Map;remoteWeakProxies={};finalizers=new FinalizationRegistry(r=>this.finalize(r));nameDeserializerMap=new Map;onProxyTypeSerialization=new Map;onProxySerialization;constructorSerializerMap=new Map;transportSafeArgumentTypes=t.getDefaultTransportSafeArgumentTypes();killed;killedSafe;killedDeferred;tags={};yieldedAsyncIterators=new Set;static finalizerIdSymbol=Symbol("rpcFinalizerId");static remotesCollected=0;static remotesCreated=0;static activeRpcPeer;static isRpcProxy(r){return!!r?.[t.PROPERTY_PROXY_ID]}static getDefaultTransportSafeArgumentTypes(){let r=new Set;return r.add(Number.name),r.add(String.name),r.add(Object.name),r.add(Boolean.name),r.add(Array.name),r}static handleFunctionInvocations(r,e,i,s){if(i==="apply")return(n,o)=>r.apply(e,r,o);if(i==="call")return(n,...o)=>r.apply(e,r,o);if(i==="toString"||i===Symbol.toPrimitive)return(n,...o)=>r.toPrimitive()}static getIteratorNext(r){return r[Symbol.asyncIterator]?r[this.PROPERTY_PROXY_PROPERTIES]?.[Symbol.asyncIterator.toString()]?.next||"next":void 0}static prepareProxyProperties(r){let e=r?.[t.PROPERTY_PROXY_PROPERTIES];return r[Symbol.asyncIterator]&&(e||={},e[Symbol.asyncIterator.toString()]||(e[Symbol.asyncIterator.toString()]={next:"next",throw:"throw",return:"return"})),e}static RANDOM_DIGITS="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";static RPC_RESULT_ERROR_NAME="RPCResultError";static PROPERTY_PROXY_ID="__proxy_id";static PROPERTY_PROXY_PEER="__proxy_peer";static PROPERTY_PROXY_ONEWAY_METHODS="__proxy_oneway_methods";static PROPERTY_JSON_DISABLE_SERIALIZATION="__json_disable_serialization";static PROPERTY_PROXY_PROPERTIES="__proxy_props";static PROPERTY_JSON_COPY_SERIALIZE_CHILDREN="__json_copy_serialize_children";static PROBED_PROPERTIES=new Set(["then","constructor","__proxy_id","__proxy_constructor",t.PROPERTY_PROXY_PEER,t.PROPERTY_PROXY_ONEWAY_METHODS,t.PROPERTY_JSON_DISABLE_SERIALIZATION,t.PROPERTY_PROXY_PROPERTIES,t.PROPERTY_JSON_COPY_SERIALIZE_CHILDREN]);constructor(r,e,i){this.selfName=r,this.peerName=e,this.send=i,this.killed=new Promise((s,n)=>{this.killedDeferred={resolve:s,reject:n,method:void 0}}).catch(s=>s.message||"Unknown Error"),this.killedSafe=this.killed.then(()=>{}).catch(()=>{})}static isTransportSafe(r){return r?!r[Symbol.asyncIterator]&&!r[t.PROPERTY_JSON_DISABLE_SERIALIZATION]&&this.getDefaultTransportSafeArgumentTypes().has(r.constructor?.name):!0}isTransportSafe(r){return r?!r[Symbol.asyncIterator]&&!r[t.PROPERTY_JSON_DISABLE_SERIALIZATION]&&this.transportSafeArgumentTypes.has(r.constructor?.name):!0}static generateId(){return[...new Array(8)].map(()=>t.RANDOM_DIGITS.charAt(Math.floor(Math.random()*t.RANDOM_DIGITS.length))).join("")}createPendingResult(r,e){if(Object.isFrozen(this.pendingResults))return Promise.reject(new Se(this,"RpcPeer has been killed (createPendingResult)"));let i=new Promise((s,n)=>{let o=t.generateId();this.pendingResults[o]={resolve:s,reject:n,method:r},e(o,a=>n(new Se(this,a.message,a)))});return i.catch(()=>{}),i}kill(r){if(Object.isFrozen(this.pendingResults))return;let e=new Se(this,r||"peer was killed");this.killedDeferred.reject(e);for(let i of Object.values(this.pendingResults))i.reject(e);for(let i of this.yieldedAsyncIterators)i.throw(e).catch(()=>{});this.yieldedAsyncIterators.clear(),this.pendingResults=Object.freeze({}),this.params=Object.freeze({}),this.remoteWeakProxies=Object.freeze({}),this.localProxyMap.clear(),this.localProxied.clear()}addSerializer(r,e,i){this.nameDeserializerMap.set(e,i),this.constructorSerializerMap.set(r,e)}finalize(r){t.remotesCollected++,delete this.remoteWeakProxies[r.id];let e={__local_proxy_id:r.id,__local_proxy_finalizer_id:r.finalizerId,type:"finalize"};this.send(e)}async getParam(r){return this.createPendingResult("getParam",(e,i)=>{let s={id:e,type:"param",param:r};this.send(s,i)})}createErrorResult(r,e){return r.result=this.serializeError(e),r.throw=!0,r}deserialize(r,e){if(!r)return r;let i=r[t.PROPERTY_JSON_COPY_SERIALIZE_CHILDREN];if(i){if(Array.isArray(i)){let m=[];for(let b of i)m.push(this.deserialize(b,e));return m}let f={};for(let[m,b]of Object.entries(r))f[m]=this.deserialize(b,e);return f}let{__remote_proxy_id:s,__remote_proxy_finalizer_id:n,__local_proxy_id:o,__remote_constructor_name:a,__serialized_value:l,__remote_proxy_props:u,__remote_proxy_oneway_methods:h}=r;if(a===t.RPC_RESULT_ERROR_NAME)return this.deserializeError(l);if(s){let f=this.remoteWeakProxies[s]?.deref();f||(f=this.newProxy(s,a,u,h)),f[t.finalizerIdSymbol]=n;let m=this.nameDeserializerMap.get(a);return m?m.deserialize(f,e):f}if(o){let f=this.localProxyMap.get(o);if(!f)throw new Se(this,`invalid local proxy id ${o}`);return f}let p=this.nameDeserializerMap.get(a);return p?p.deserialize(l,e):r}deserializeError(r){let{name:e,stack:i,message:s}=r;return new Se(this,s,void 0,{name:e,stack:i})}serializeError(r){let e={stack:r.stack||"[no stack]",name:r.name||"[no name]",message:r.message||"[no message]"};return{__remote_constructor_name:t.RPC_RESULT_ERROR_NAME,__remote_proxy_id:void 0,__remote_proxy_finalizer_id:void 0,__remote_proxy_oneway_methods:void 0,__remote_proxy_props:void 0,__serialized_value:e}}serialize(r,e){if(r?.[t.PROPERTY_JSON_COPY_SERIALIZE_CHILDREN]===!0){if(Array.isArray(r)){let f=[];for(let m of r)f.push(this.serialize(m,e));return{[t.PROPERTY_JSON_COPY_SERIALIZE_CHILDREN]:f}}let p={};for(let[f,m]of Object.entries(r))p[f]=this.serialize(m,e);return p}if(this.isTransportSafe(r))return r;let i=r.__proxy_constructor||r.constructor?.name?.toString();if(r instanceof Error)return this.serializeError(r);let s=this.constructorSerializerMap.get(r.constructor);if(s){i=s;let p=this.nameDeserializerMap.get(s);if(!p)throw new Error("serializer not found for "+s);let f=p.serialize(r,e);return{__remote_proxy_id:void 0,__remote_proxy_finalizer_id:void 0,__remote_constructor_name:i,__remote_proxy_props:t.prepareProxyProperties(r),__remote_proxy_oneway_methods:r?.[t.PROPERTY_PROXY_ONEWAY_METHODS],__serialized_value:f}}let n=this.localProxied.get(r);if(n){let{proxyId:p,properties:f}=this.onProxySerialization?.(r)||{proxyId:n.id,properties:t.prepareProxyProperties(r)};if(p!==n.id)throw new Error("onProxySerialization proxy id mismatch");let m=t.generateId();return n.finalizerId=m,{__remote_proxy_id:p,__remote_proxy_finalizer_id:m,__remote_constructor_name:i,__remote_proxy_props:f,__remote_proxy_oneway_methods:r?.[t.PROPERTY_PROXY_ONEWAY_METHODS]}}let{__proxy_id:o,__proxy_peer:a}=r;if(o&&a===this)return{__local_proxy_id:o};this.onProxyTypeSerialization.get(i)?.(r);let{proxyId:l,properties:u}=this.onProxySerialization?.(r)||{proxyId:t.generateId(),properties:t.prepareProxyProperties(r)};return n={id:l,finalizerId:l},this.localProxied.set(r,n),this.localProxyMap.set(l,r),{__remote_proxy_id:l,__remote_proxy_finalizer_id:l,__remote_constructor_name:i,__remote_proxy_props:u,__remote_proxy_oneway_methods:r?.[t.PROPERTY_PROXY_ONEWAY_METHODS]}}newProxy(r,e,i,s){t.remotesCreated++;let n={id:r,finalizerId:void 0},o=new Ss(this,n,e,i,s),a=e==="Function"||e==="AsyncFunction"?function(){}:o,l=new Proxy(a,o),u=new WeakRef(l);return this.remoteWeakProxies[r]=u,this.finalizers.register(o,n),l}handleMessage(r,e){try{t.activeRpcPeer=this,this.handleMessageInternal(r,e)}finally{t.activeRpcPeer=void 0}}sendResult(r,e){this.send(r,i=>{this.send(this.createErrorResult(r,i),void 0,e)},e)}async handleMessageInternal(r,e){if(!Object.isFrozen(this.pendingResults))try{switch(r.type){case"param":{let i=r,s={},n;try{n={type:"result",id:i.id,result:this.serialize(this.params[i.param],s)}}catch(o){this.createErrorResult(n,o)}this.sendResult(n,s);break}case"apply":{let i=r,s={type:"result",id:i.id||""},n={};try{let o=this.localProxyMap.get(i.proxyId);if(!o)throw new Error(`proxy id ${i.proxyId} not found`);let a=[];for(let u of i.args||[])a.push(this.deserialize(u,e));let l;if(i.method){if(!o[i.method])throw new Error(`target ${o?.constructor?.name} does not have method ${i.method}`);let h=t.getIteratorNext(o)===i.method;if(h&&this.yieldedAsyncIterators.delete(o),l=await o[i.method](...a),h){if(l.done)throw{name:"StopAsyncIteration",message:void 0};Object.isFrozen(this.pendingResults)?o.throw(new Se(this,"RpcPeer has been killed (yield)")).catch(()=>{}):this.yieldedAsyncIterators.add(o),l=l.value}}else l=await o(...a);s.result=this.serialize(l,n)}catch(o){this.createErrorResult(s,o)}i.oneway||this.sendResult(s,n);break}case"result":{let i=r,s=this.pendingResults[i.id];if(delete this.pendingResults[i.id],!s)throw new Error(`unknown result ${i.id}`);let n=this.deserialize(i.result,e);i.throw?s.reject(n):s.resolve(n);break}case"finalize":{let i=r,s=this.localProxyMap.get(i.__local_proxy_id);if(s){let n=this.localProxied.get(s);if(i.__local_proxy_finalizer_id&&i.__local_proxy_finalizer_id!==n?.finalizerId)break;this.localProxyMap.delete(i.__local_proxy_id),this.localProxied.delete(s)}break}default:throw new Error(`unknown rpc message type ${r.type}`)}}catch(i){console.error("unhandled rpc error",this.peerName,i);return}}};tt.RpcPeer=Y;function Ab(){return`
+var Rh=Object.create;var pr=Object.defineProperty;var Mh=Object.getOwnPropertyDescriptor;var Ih=Object.getOwnPropertyNames;var Oh=Object.getPrototypeOf,Hh=Object.prototype.hasOwnProperty;var Fh=(i,r)=>()=>(i&&(r=i(i=0)),r);var C=(i,r)=>()=>(r||i((r={exports:{}}).exports,r),r.exports),Dh=(i,r)=>{for(var e in r)pr(i,e,{get:r[e],enumerable:!0})},dl=(i,r,e,t)=>{if(r&&typeof r=="object"||typeof r=="function")for(let n of Ih(r))!Hh.call(i,n)&&n!==e&&pr(i,n,{get:()=>r[n],enumerable:!(t=Mh(r,n))||t.enumerable});return i};var zh=(i,r,e)=>(e=i!=null?Rh(Oh(i)):{},dl(r||!i||!i.__esModule?pr(e,"default",{value:i,enumerable:!0}):e,i)),Dt=i=>dl(pr({},"__esModule",{value:!0}),i);var yn=C(tt=>{"use strict";Object.defineProperty(tt,"__esModule",{value:!0});tt.ERROR_PACKET=tt.PACKET_TYPES_REVERSE=tt.PACKET_TYPES=void 0;var $e=Object.create(null);tt.PACKET_TYPES=$e;$e.open="0";$e.close="1";$e.ping="2";$e.pong="3";$e.message="4";$e.upgrade="5";$e.noop="6";var Xd=Object.create(null);tt.PACKET_TYPES_REVERSE=Xd;Object.keys($e).forEach(i=>{Xd[$e[i]]=i});var Cm={type:"error",data:"parser error"};tt.ERROR_PACKET=Cm});var nu=C(qi=>{"use strict";Object.defineProperty(qi,"__esModule",{value:!0});qi.encodePacket=void 0;qi.encodePacketToBinary=Em;var Sm=yn(),eu=typeof Blob=="function"||typeof Blob<"u"&&Object.prototype.toString.call(Blob)==="[object BlobConstructor]",tu=typeof ArrayBuffer=="function",iu=i=>typeof ArrayBuffer.isView=="function"?ArrayBuffer.isView(i):i&&i.buffer instanceof ArrayBuffer,ru=({type:i,data:r},e,t)=>eu&&r instanceof Blob?e?t(r):Zd(r,t):tu&&(r instanceof ArrayBuffer||iu(r))?e?t(r):Zd(new Blob([r]),t):t(Sm.PACKET_TYPES[i]+(r||""));qi.encodePacket=ru;var Zd=(i,r)=>{let e=new FileReader;return e.onload=function(){let t=e.result.split(",")[1];r("b"+(t||""))},e.readAsDataURL(i)};function Jd(i){return i instanceof Uint8Array?i:i instanceof ArrayBuffer?new Uint8Array(i):new Uint8Array(i.buffer,i.byteOffset,i.byteLength)}var Ao;function Em(i,r){if(eu&&i.data instanceof Blob)return i.data.arrayBuffer().then(Jd).then(r);if(tu&&(i.data instanceof ArrayBuffer||iu(i.data)))return r(Jd(i.data));ru(i,!1,e=>{Ao||(Ao=new TextEncoder),r(Ao.encode(e))})}});var su=C(ri=>{"use strict";Object.defineProperty(ri,"__esModule",{value:!0});ri.decode=ri.encode=void 0;var ii="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/",Ui=typeof Uint8Array>"u"?[]:new Uint8Array(256);for(let i=0;i<ii.length;i++)Ui[ii.charCodeAt(i)]=i;var Tm=i=>{let r=new Uint8Array(i),e,t=r.length,n="";for(e=0;e<t;e+=3)n+=ii[r[e]>>2],n+=ii[(r[e]&3)<<4|r[e+1]>>4],n+=ii[(r[e+1]&15)<<2|r[e+2]>>6],n+=ii[r[e+2]&63];return t%3===2?n=n.substring(0,n.length-1)+"=":t%3===1&&(n=n.substring(0,n.length-2)+"=="),n};ri.encode=Tm;var Pm=i=>{let r=i.length*.75,e=i.length,t,n=0,s,o,a,l;i[i.length-1]==="="&&(r--,i[i.length-2]==="="&&r--);let p=new ArrayBuffer(r),h=new Uint8Array(p);for(t=0;t<e;t+=4)s=Ui[i.charCodeAt(t)],o=Ui[i.charCodeAt(t+1)],a=Ui[i.charCodeAt(t+2)],l=Ui[i.charCodeAt(t+3)],h[n++]=s<<2|o>>4,h[n++]=(o&15)<<4|a>>2,h[n++]=(a&3)<<6|l&63;return p};ri.decode=Pm});var au=C(wn=>{"use strict";Object.defineProperty(wn,"__esModule",{value:!0});wn.decodePacket=void 0;var xn=yn(),Am=su(),Lm=typeof ArrayBuffer=="function",Rm=(i,r)=>{if(typeof i!="string")return{type:"message",data:ou(i,r)};let e=i.charAt(0);return e==="b"?{type:"message",data:Mm(i.substring(1),r)}:xn.PACKET_TYPES_REVERSE[e]?i.length>1?{type:xn.PACKET_TYPES_REVERSE[e],data:i.substring(1)}:{type:xn.PACKET_TYPES_REVERSE[e]}:xn.ERROR_PACKET};wn.decodePacket=Rm;var Mm=(i,r)=>{if(Lm){let e=(0,Am.decode)(i);return ou(e,r)}else return{base64:!0,data:i}},ou=(i,r)=>{switch(r){case"blob":return i instanceof Blob?i:new Blob([i]);case"arraybuffer":default:return i instanceof ArrayBuffer?i:i.buffer}}});var ni=C(ie=>{"use strict";Object.defineProperty(ie,"__esModule",{value:!0});ie.decodePayload=ie.decodePacket=ie.encodePayload=ie.encodePacket=ie.protocol=void 0;ie.createPacketEncoderStream=Hm;ie.createPacketDecoderStream=Fm;var Ro=nu();Object.defineProperty(ie,"encodePacket",{enumerable:!0,get:function(){return Ro.encodePacket}});var Mo=au();Object.defineProperty(ie,"decodePacket",{enumerable:!0,get:function(){return Mo.decodePacket}});var lu=yn(),cu="",Im=(i,r)=>{let e=i.length,t=new Array(e),n=0;i.forEach((s,o)=>{(0,Ro.encodePacket)(s,!1,a=>{t[o]=a,++n===e&&r(t.join(cu))})})};ie.encodePayload=Im;var Om=(i,r)=>{let e=i.split(cu),t=[];for(let n=0;n<e.length;n++){let s=(0,Mo.decodePacket)(e[n],r);if(t.push(s),s.type==="error")break}return t};ie.decodePayload=Om;function Hm(){return new TransformStream({transform(i,r){(0,Ro.encodePacketToBinary)(i,e=>{let t=e.length,n;if(t<126)n=new Uint8Array(1),new DataView(n.buffer).setUint8(0,t);else if(t<65536){n=new Uint8Array(3);let s=new DataView(n.buffer);s.setUint8(0,126),s.setUint16(1,t)}else{n=new Uint8Array(9);let s=new DataView(n.buffer);s.setUint8(0,127),s.setBigUint64(1,BigInt(t))}i.data&&typeof i.data!="string"&&(n[0]|=128),r.enqueue(n),r.enqueue(e)})}})}var Lo;function kn(i){return i.reduce((r,e)=>r+e.length,0)}function $n(i,r){if(i[0].length===r)return i.shift();let e=new Uint8Array(r),t=0;for(let n=0;n<r;n++)e[n]=i[0][t++],t===i[0].length&&(i.shift(),t=0);return i.length&&t<i[0].length&&(i[0]=i[0].slice(t)),e}function Fm(i,r){Lo||(Lo=new TextDecoder);let e=[],t=0,n=-1,s=!1;return new TransformStream({transform(o,a){for(e.push(o);;){if(t===0){if(kn(e)<1)break;let l=$n(e,1);s=(l[0]&128)===128,n=l[0]&127,n<126?t=3:n===126?t=1:t=2}else if(t===1){if(kn(e)<2)break;let l=$n(e,2);n=new DataView(l.buffer,l.byteOffset,l.length).getUint16(0),t=3}else if(t===2){if(kn(e)<8)break;let l=$n(e,8),p=new DataView(l.buffer,l.byteOffset,l.length),h=p.getUint32(0);if(h>Math.pow(2,21)-1){a.enqueue(lu.ERROR_PACKET);break}n=h*Math.pow(2,32)+p.getUint32(4),t=3}else{if(kn(e)<n)break;let l=$n(e,n);a.enqueue((0,Mo.decodePacket)(s?l:Lo.decode(l),r)),t=0}if(n===0||n>i){a.enqueue(lu.ERROR_PACKET);break}}}})}ie.protocol=4});var Cn=C(du=>{du.Emitter=J;function J(i){if(i)return Dm(i)}function Dm(i){for(var r in J.prototype)i[r]=J.prototype[r];return i}J.prototype.on=J.prototype.addEventListener=function(i,r){return this._callbacks=this._callbacks||{},(this._callbacks["$"+i]=this._callbacks["$"+i]||[]).push(r),this};J.prototype.once=function(i,r){function e(){this.off(i,e),r.apply(this,arguments)}return e.fn=r,this.on(i,e),this};J.prototype.off=J.prototype.removeListener=J.prototype.removeAllListeners=J.prototype.removeEventListener=function(i,r){if(this._callbacks=this._callbacks||{},arguments.length==0)return this._callbacks={},this;var e=this._callbacks["$"+i];if(!e)return this;if(arguments.length==1)return delete this._callbacks["$"+i],this;for(var t,n=0;n<e.length;n++)if(t=e[n],t===r||t.fn===r){e.splice(n,1);break}return e.length===0&&delete this._callbacks["$"+i],this};J.prototype.emit=function(i){this._callbacks=this._callbacks||{};for(var r=new Array(arguments.length-1),e=this._callbacks["$"+i],t=1;t<arguments.length;t++)r[t-1]=arguments[t];if(e){e=e.slice(0);for(var t=0,n=e.length;t<n;++t)e[t].apply(this,r)}return this};J.prototype.emitReserved=J.prototype.emit;J.prototype.listeners=function(i){return this._callbacks=this._callbacks||{},this._callbacks["$"+i]||[]};J.prototype.hasListeners=function(i){return!!this.listeners(i).length}});var Ct=C(je=>{"use strict";Object.defineProperty(je,"__esModule",{value:!0});je.defaultBinaryType=je.globalThisShim=je.nextTick=void 0;je.createCookieJar=zm;je.nextTick=typeof Promise=="function"&&typeof Promise.resolve=="function"?r=>Promise.resolve().then(r):(r,e)=>e(r,0);je.globalThisShim=typeof self<"u"?self:typeof window<"u"?window:Function("return this")();je.defaultBinaryType="arraybuffer";function zm(){}});var St=C(si=>{"use strict";Object.defineProperty(si,"__esModule",{value:!0});si.pick=Nm;si.installTimerFunctions=qm;si.byteLength=Vm;si.randomString=Km;var it=Ct();function Nm(i,...r){return r.reduce((e,t)=>(i.hasOwnProperty(t)&&(e[t]=i[t]),e),{})}var Bm=it.globalThisShim.setTimeout,jm=it.globalThisShim.clearTimeout;function qm(i,r){r.useNativeTimers?(i.setTimeoutFn=Bm.bind(it.globalThisShim),i.clearTimeoutFn=jm.bind(it.globalThisShim)):(i.setTimeoutFn=it.globalThisShim.setTimeout.bind(it.globalThisShim),i.clearTimeoutFn=it.globalThisShim.clearTimeout.bind(it.globalThisShim))}var Um=1.33;function Vm(i){return typeof i=="string"?Wm(i):Math.ceil((i.byteLength||i.size)*Um)}function Wm(i){let r=0,e=0;for(let t=0,n=i.length;t<n;t++)r=i.charCodeAt(t),r<128?e+=1:r<2048?e+=2:r<55296||r>=57344?e+=3:(t++,e+=4);return e}function Km(){return Date.now().toString(36).substring(3)+Math.random().toString(36).substring(2,5)}});var Io=C(Sn=>{"use strict";Object.defineProperty(Sn,"__esModule",{value:!0});Sn.encode=Gm;Sn.decode=Qm;function Gm(i){let r="";for(let e in i)i.hasOwnProperty(e)&&(r.length&&(r+="&"),r+=encodeURIComponent(e)+"="+encodeURIComponent(i[e]));return r}function Qm(i){let r={},e=i.split("&");for(let t=0,n=e.length;t<n;t++){let s=e[t].split("=");r[decodeURIComponent(s[0])]=decodeURIComponent(s[1])}return r}});var pu=C((Fx,uu)=>{var oi=1e3,ai=oi*60,li=ai*60,Et=li*24,Ym=Et*7,Xm=Et*365.25;uu.exports=function(i,r){r=r||{};var e=typeof i;if(e==="string"&&i.length>0)return Zm(i);if(e==="number"&&isFinite(i))return r.long?eb(i):Jm(i);throw new Error("val is not a non-empty string or a valid number. val="+JSON.stringify(i))};function Zm(i){if(i=String(i),!(i.length>100)){var r=/^(-?(?:\d+)?\.?\d+) *(milliseconds?|msecs?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|years?|yrs?|y)?$/i.exec(i);if(r){var e=parseFloat(r[1]),t=(r[2]||"ms").toLowerCase();switch(t){case"years":case"year":case"yrs":case"yr":case"y":return e*Xm;case"weeks":case"week":case"w":return e*Ym;case"days":case"day":case"d":return e*Et;case"hours":case"hour":case"hrs":case"hr":case"h":return e*li;case"minutes":case"minute":case"mins":case"min":case"m":return e*ai;case"seconds":case"second":case"secs":case"sec":case"s":return e*oi;case"milliseconds":case"millisecond":case"msecs":case"msec":case"ms":return e;default:return}}}}function Jm(i){var r=Math.abs(i);return r>=Et?Math.round(i/Et)+"d":r>=li?Math.round(i/li)+"h":r>=ai?Math.round(i/ai)+"m":r>=oi?Math.round(i/oi)+"s":i+"ms"}function eb(i){var r=Math.abs(i);return r>=Et?En(i,r,Et,"day"):r>=li?En(i,r,li,"hour"):r>=ai?En(i,r,ai,"minute"):r>=oi?En(i,r,oi,"second"):i+" ms"}function En(i,r,e,t){var n=r>=e*1.5;return Math.round(i/e)+" "+t+(n?"s":"")}});var fu=C((Dx,hu)=>{function tb(i){e.debug=e,e.default=e,e.coerce=l,e.disable=o,e.enable=n,e.enabled=a,e.humanize=pu(),e.destroy=p,Object.keys(i).forEach(h=>{e[h]=i[h]}),e.names=[],e.skips=[],e.formatters={};function r(h){let d=0;for(let f=0;f<h.length;f++)d=(d<<5)-d+h.charCodeAt(f),d|=0;return e.colors[Math.abs(d)%e.colors.length]}e.selectColor=r;function e(h){let d,f=null,m,b;function v(...g){if(!v.enabled)return;let k=v,T=Number(new Date),S=T-(d||T);k.diff=S,k.prev=d,k.curr=T,d=T,g[0]=e.coerce(g[0]),typeof g[0]!="string"&&g.unshift("%O");let M=0;g[0]=g[0].replace(/%([a-zA-Z%])/g,(W,w)=>{if(W==="%%")return"%";M++;let E=e.formatters[w];if(typeof E=="function"){let O=g[M];W=E.call(k,O),g.splice(M,1),M--}return W}),e.formatArgs.call(k,g),(k.log||e.log).apply(k,g)}return v.namespace=h,v.useColors=e.useColors(),v.color=e.selectColor(h),v.extend=t,v.destroy=e.destroy,Object.defineProperty(v,"enabled",{enumerable:!0,configurable:!1,get:()=>f!==null?f:(m!==e.namespaces&&(m=e.namespaces,b=e.enabled(h)),b),set:g=>{f=g}}),typeof e.init=="function"&&e.init(v),v}function t(h,d){let f=e(this.namespace+(typeof d>"u"?":":d)+h);return f.log=this.log,f}function n(h){e.save(h),e.namespaces=h,e.names=[],e.skips=[];let d=(typeof h=="string"?h:"").trim().replace(/\s+/g,",").split(",").filter(Boolean);for(let f of d)f[0]==="-"?e.skips.push(f.slice(1)):e.names.push(f)}function s(h,d){let f=0,m=0,b=-1,v=0;for(;f<h.length;)if(m<d.length&&(d[m]===h[f]||d[m]==="*"))d[m]==="*"?(b=m,v=f,m++):(f++,m++);else if(b!==-1)m=b+1,v++,f=v;else return!1;for(;m<d.length&&d[m]==="*";)m++;return m===d.length}function o(){let h=[...e.names,...e.skips.map(d=>"-"+d)].join(",");return e.enable(""),h}function a(h){for(let d of e.skips)if(s(h,d))return!1;for(let d of e.names)if(s(h,d))return!0;return!1}function l(h){return h instanceof Error?h.stack||h.message:h}function p(){console.warn("Instance method `debug.destroy()` is deprecated and no longer does anything. It will be removed in the next major version of `debug`.")}return e.enable(e.load()),e}hu.exports=tb});var Tt=C((re,Tn)=>{re.formatArgs=rb;re.save=nb;re.load=sb;re.useColors=ib;re.storage=ob();re.destroy=(()=>{let i=!1;return()=>{i||(i=!0,console.warn("Instance method `debug.destroy()` is deprecated and no longer does anything. It will be removed in the next major version of `debug`."))}})();re.colors=["#0000CC","#0000FF","#0033CC","#0033FF","#0066CC","#0066FF","#0099CC","#0099FF","#00CC00","#00CC33","#00CC66","#00CC99","#00CCCC","#00CCFF","#3300CC","#3300FF","#3333CC","#3333FF","#3366CC","#3366FF","#3399CC","#3399FF","#33CC00","#33CC33","#33CC66","#33CC99","#33CCCC","#33CCFF","#6600CC","#6600FF","#6633CC","#6633FF","#66CC00","#66CC33","#9900CC","#9900FF","#9933CC","#9933FF","#99CC00","#99CC33","#CC0000","#CC0033","#CC0066","#CC0099","#CC00CC","#CC00FF","#CC3300","#CC3333","#CC3366","#CC3399","#CC33CC","#CC33FF","#CC6600","#CC6633","#CC9900","#CC9933","#CCCC00","#CCCC33","#FF0000","#FF0033","#FF0066","#FF0099","#FF00CC","#FF00FF","#FF3300","#FF3333","#FF3366","#FF3399","#FF33CC","#FF33FF","#FF6600","#FF6633","#FF9900","#FF9933","#FFCC00","#FFCC33"];function ib(){if(typeof window<"u"&&window.process&&(window.process.type==="renderer"||window.process.__nwjs))return!0;if(typeof navigator<"u"&&navigator.userAgent&&navigator.userAgent.toLowerCase().match(/(edge|trident)\/(\d+)/))return!1;let i;return typeof document<"u"&&document.documentElement&&document.documentElement.style&&document.documentElement.style.WebkitAppearance||typeof window<"u"&&window.console&&(window.console.firebug||window.console.exception&&window.console.table)||typeof navigator<"u"&&navigator.userAgent&&(i=navigator.userAgent.toLowerCase().match(/firefox\/(\d+)/))&&parseInt(i[1],10)>=31||typeof navigator<"u"&&navigator.userAgent&&navigator.userAgent.toLowerCase().match(/applewebkit\/(\d+)/)}function rb(i){if(i[0]=(this.useColors?"%c":"")+this.namespace+(this.useColors?" %c":" ")+i[0]+(this.useColors?"%c ":" ")+"+"+Tn.exports.humanize(this.diff),!this.useColors)return;let r="color: "+this.color;i.splice(1,0,r,"color: inherit");let e=0,t=0;i[0].replace(/%[a-zA-Z%]/g,n=>{n!=="%%"&&(e++,n==="%c"&&(t=e))}),i.splice(t,0,r)}re.log=console.debug||console.log||(()=>{});function nb(i){try{i?re.storage.setItem("debug",i):re.storage.removeItem("debug")}catch{}}function sb(){let i;try{i=re.storage.getItem("debug")||re.storage.getItem("DEBUG")}catch{}return!i&&typeof process<"u"&&"env"in process&&(i=process.env.DEBUG),i}function ob(){try{return localStorage}catch{}}Tn.exports=fu()(re);var{formatters:ab}=Tn.exports;ab.j=function(i){try{return JSON.stringify(i)}catch(r){return"[UnexpectedJSONParseError]: "+r.message}}});var Vi=C(rt=>{"use strict";var lb=rt&&rt.__importDefault||function(i){return i&&i.__esModule?i:{default:i}};Object.defineProperty(rt,"__esModule",{value:!0});rt.Transport=rt.TransportError=void 0;var cb=ni(),db=Cn(),ub=St(),pb=Io(),hb=lb(Tt()),fb=(0,hb.default)("engine.io-client:transport"),Pn=class extends Error{constructor(r,e,t){super(r),this.description=e,this.context=t,this.type="TransportError"}};rt.TransportError=Pn;var Oo=class extends db.Emitter{constructor(r){super(),this.writable=!1,(0,ub.installTimerFunctions)(this,r),this.opts=r,this.query=r.query,this.socket=r.socket,this.supportsBinary=!r.forceBase64}onError(r,e,t){return super.emitReserved("error",new Pn(r,e,t)),this}open(){return this.readyState="opening",this.doOpen(),this}close(){return(this.readyState==="opening"||this.readyState==="open")&&(this.doClose(),this.onClose()),this}send(r){this.readyState==="open"?this.write(r):fb("transport is not open, discarding packets")}onOpen(){this.readyState="open",this.writable=!0,super.emitReserved("open")}onData(r){let e=(0,cb.decodePacket)(r,this.socket.binaryType);this.onPacket(e)}onPacket(r){super.emitReserved("packet",r)}onClose(r){this.readyState="closed",super.emitReserved("close",r)}pause(r){}createUri(r,e={}){return r+"://"+this._hostname()+this._port()+this.opts.path+this._query(e)}_hostname(){let r=this.opts.hostname;return r.indexOf(":")===-1?r:"["+r+"]"}_port(){return this.opts.port&&(this.opts.secure&&Number(this.opts.port)!==443||!this.opts.secure&&Number(this.opts.port)!==80)?":"+this.opts.port:""}_query(r){let e=(0,pb.encode)(r);return e.length?"?"+e:""}};rt.Transport=Oo});var Fo=C(ci=>{"use strict";var mb=ci&&ci.__importDefault||function(i){return i&&i.__esModule?i:{default:i}};Object.defineProperty(ci,"__esModule",{value:!0});ci.Polling=void 0;var bb=Vi(),gb=St(),mu=ni(),_b=mb(Tt()),_e=(0,_b.default)("engine.io-client:polling"),Ho=class extends bb.Transport{constructor(){super(...arguments),this._polling=!1}get name(){return"polling"}doOpen(){this._poll()}pause(r){this.readyState="pausing";let e=()=>{_e("paused"),this.readyState="paused",r()};if(this._polling||!this.writable){let t=0;this._polling&&(_e("we are currently polling - waiting to pause"),t++,this.once("pollComplete",function(){_e("pre-pause polling complete"),--t||e()})),this.writable||(_e("we are currently writing - waiting to pause"),t++,this.once("drain",function(){_e("pre-pause writing complete"),--t||e()}))}else e()}_poll(){_e("polling"),this._polling=!0,this.doPoll(),this.emitReserved("poll")}onData(r){_e("polling got data %s",r);let e=t=>{if(this.readyState==="opening"&&t.type==="open"&&this.onOpen(),t.type==="close")return this.onClose({description:"transport closed by the server"}),!1;this.onPacket(t)};(0,mu.decodePayload)(r,this.socket.binaryType).forEach(e),this.readyState!=="closed"&&(this._polling=!1,this.emitReserved("pollComplete"),this.readyState==="open"?this._poll():_e('ignoring poll - transport state "%s"',this.readyState))}doClose(){let r=()=>{_e("writing close packet"),this.write([{type:"close"}])};this.readyState==="open"?(_e("transport open - closing"),r()):(_e("transport not open - deferring close"),this.once("open",r))}write(r){this.writable=!1,(0,mu.encodePayload)(r,e=>{this.doWrite(e,()=>{this.writable=!0,this.emitReserved("drain")})})}uri(){let r=this.opts.secure?"https":"http",e=this.query||{};return this.opts.timestampRequests!==!1&&(e[this.opts.timestampParam]=(0,gb.randomString)()),!this.supportsBinary&&!e.sid&&(e.b64=1),this.createUri(r,e)}};ci.Polling=Ho});var gu=C(An=>{"use strict";Object.defineProperty(An,"__esModule",{value:!0});An.hasCORS=void 0;var bu=!1;try{bu=typeof XMLHttpRequest<"u"&&"withCredentials"in new XMLHttpRequest}catch{}An.hasCORS=bu});var Rn=C(Ce=>{"use strict";var vb=Ce&&Ce.__importDefault||function(i){return i&&i.__esModule?i:{default:i}};Object.defineProperty(Ce,"__esModule",{value:!0});Ce.XHR=Ce.Request=Ce.BaseXHR=void 0;var yb=Fo(),xb=Cn(),_u=St(),yu=Ct(),wb=gu(),kb=vb(Tt()),Do=(0,kb.default)("engine.io-client:polling");function $b(){}var Ln=class extends yb.Polling{constructor(r){if(super(r),typeof location<"u"){let e=location.protocol==="https:",t=location.port;t||(t=e?"443":"80"),this.xd=typeof location<"u"&&r.hostname!==location.hostname||t!==r.port}}doWrite(r,e){let t=this.request({method:"POST",data:r});t.on("success",e),t.on("error",(n,s)=>{this.onError("xhr post error",n,s)})}doPoll(){Do("xhr poll");let r=this.request();r.on("data",this.onData.bind(this)),r.on("error",(e,t)=>{this.onError("xhr poll error",e,t)}),this.pollXhr=r}};Ce.BaseXHR=Ln;var qe=class i extends xb.Emitter{constructor(r,e,t){super(),this.createRequest=r,(0,_u.installTimerFunctions)(this,t),this._opts=t,this._method=t.method||"GET",this._uri=e,this._data=t.data!==void 0?t.data:null,this._create()}_create(){var r;let e=(0,_u.pick)(this._opts,"agent","pfx","key","passphrase","cert","ca","ciphers","rejectUnauthorized","autoUnref");e.xdomain=!!this._opts.xd;let t=this._xhr=this.createRequest(e);try{Do("xhr open %s: %s",this._method,this._uri),t.open(this._method,this._uri,!0);try{if(this._opts.extraHeaders){t.setDisableHeaderCheck&&t.setDisableHeaderCheck(!0);for(let n in this._opts.extraHeaders)this._opts.extraHeaders.hasOwnProperty(n)&&t.setRequestHeader(n,this._opts.extraHeaders[n])}}catch{}if(this._method==="POST")try{t.setRequestHeader("Content-type","text/plain;charset=UTF-8")}catch{}try{t.setRequestHeader("Accept","*/*")}catch{}(r=this._opts.cookieJar)===null||r===void 0||r.addCookies(t),"withCredentials"in t&&(t.withCredentials=this._opts.withCredentials),this._opts.requestTimeout&&(t.timeout=this._opts.requestTimeout),t.onreadystatechange=()=>{var n;t.readyState===3&&((n=this._opts.cookieJar)===null||n===void 0||n.parseCookies(t.getResponseHeader("set-cookie"))),t.readyState===4&&(t.status===200||t.status===1223?this._onLoad():this.setTimeoutFn(()=>{this._onError(typeof t.status=="number"?t.status:0)},0))},Do("xhr data %s",this._data),t.send(this._data)}catch(n){this.setTimeoutFn(()=>{this._onError(n)},0);return}typeof document<"u"&&(this._index=i.requestsCount++,i.requests[this._index]=this)}_onError(r){this.emitReserved("error",r,this._xhr),this._cleanup(!0)}_cleanup(r){if(!(typeof this._xhr>"u"||this._xhr===null)){if(this._xhr.onreadystatechange=$b,r)try{this._xhr.abort()}catch{}typeof document<"u"&&delete i.requests[this._index],this._xhr=null}}_onLoad(){let r=this._xhr.responseText;r!==null&&(this.emitReserved("data",r),this.emitReserved("success"),this._cleanup())}abort(){this._cleanup()}};Ce.Request=qe;qe.requestsCount=0;qe.requests={};if(typeof document<"u"){if(typeof attachEvent=="function")attachEvent("onunload",vu);else if(typeof addEventListener=="function"){let i="onpagehide"in yu.globalThisShim?"pagehide":"unload";addEventListener(i,vu,!1)}}function vu(){for(let i in qe.requests)qe.requests.hasOwnProperty(i)&&qe.requests[i].abort()}var Cb=function(){let i=xu({xdomain:!1});return i&&i.responseType!==null}(),zo=class extends Ln{constructor(r){super(r);let e=r&&r.forceBase64;this.supportsBinary=Cb&&!e}request(r={}){return Object.assign(r,{xd:this.xd},this.opts),new qe(xu,this.uri(),r)}};Ce.XHR=zo;function xu(i){let r=i.xdomain;try{if(typeof XMLHttpRequest<"u"&&(!r||wb.hasCORS))return new XMLHttpRequest}catch{}if(!r)try{return new yu.globalThisShim[["Active"].concat("Object").join("X")]("Microsoft.XMLHTTP")}catch{}}});var In=C(nt=>{"use strict";var Sb=nt&&nt.__importDefault||function(i){return i&&i.__esModule?i:{default:i}};Object.defineProperty(nt,"__esModule",{value:!0});nt.WS=nt.BaseWS=void 0;var Eb=Vi(),wu=St(),Tb=ni(),Bo=Ct(),Pb=Sb(Tt()),Ab=(0,Pb.default)("engine.io-client:websocket"),ku=typeof navigator<"u"&&typeof navigator.product=="string"&&navigator.product.toLowerCase()==="reactnative",Mn=class extends Eb.Transport{get name(){return"websocket"}doOpen(){let r=this.uri(),e=this.opts.protocols,t=ku?{}:(0,wu.pick)(this.opts,"agent","perMessageDeflate","pfx","key","passphrase","cert","ca","ciphers","rejectUnauthorized","localAddress","protocolVersion","origin","maxPayload","family","checkServerIdentity");this.opts.extraHeaders&&(t.headers=this.opts.extraHeaders);try{this.ws=this.createSocket(r,e,t)}catch(n){return this.emitReserved("error",n)}this.ws.binaryType=this.socket.binaryType,this.addEventListeners()}addEventListeners(){this.ws.onopen=()=>{this.opts.autoUnref&&this.ws._socket.unref(),this.onOpen()},this.ws.onclose=r=>this.onClose({description:"websocket connection closed",context:r}),this.ws.onmessage=r=>this.onData(r.data),this.ws.onerror=r=>this.onError("websocket error",r)}write(r){this.writable=!1;for(let e=0;e<r.length;e++){let t=r[e],n=e===r.length-1;(0,Tb.encodePacket)(t,this.supportsBinary,s=>{try{this.doWrite(t,s)}catch{Ab("websocket closed before onclose event")}n&&(0,Bo.nextTick)(()=>{this.writable=!0,this.emitReserved("drain")},this.setTimeoutFn)})}}doClose(){typeof this.ws<"u"&&(this.ws.onerror=()=>{},this.ws.close(),this.ws=null)}uri(){let r=this.opts.secure?"wss":"ws",e=this.query||{};return this.opts.timestampRequests&&(e[this.opts.timestampParam]=(0,wu.randomString)()),this.supportsBinary||(e.b64=1),this.createUri(r,e)}};nt.BaseWS=Mn;var No=Bo.globalThisShim.WebSocket||Bo.globalThisShim.MozWebSocket,jo=class extends Mn{createSocket(r,e,t){return ku?new No(r,e,t):e?new No(r,e):new No(r)}doWrite(r,e){this.ws.send(e)}};nt.WS=jo});var Uo=C(di=>{"use strict";var Lb=di&&di.__importDefault||function(i){return i&&i.__esModule?i:{default:i}};Object.defineProperty(di,"__esModule",{value:!0});di.WT=void 0;var Rb=Vi(),Mb=Ct(),$u=ni(),Ib=Lb(Tt()),Wi=(0,Ib.default)("engine.io-client:webtransport"),qo=class extends Rb.Transport{get name(){return"webtransport"}doOpen(){try{this._transport=new WebTransport(this.createUri("https"),this.opts.transportOptions[this.name])}catch(r){return this.emitReserved("error",r)}this._transport.closed.then(()=>{Wi("transport closed gracefully"),this.onClose()}).catch(r=>{Wi("transport closed due to %s",r),this.onError("webtransport error",r)}),this._transport.ready.then(()=>{this._transport.createBidirectionalStream().then(r=>{let e=(0,$u.createPacketDecoderStream)(Number.MAX_SAFE_INTEGER,this.socket.binaryType),t=r.readable.pipeThrough(e).getReader(),n=(0,$u.createPacketEncoderStream)();n.readable.pipeTo(r.writable),this._writer=n.writable.getWriter();let s=()=>{t.read().then(({done:a,value:l})=>{if(a){Wi("session is closed");return}Wi("received chunk: %o",l),this.onPacket(l),s()}).catch(a=>{Wi("an error occurred while reading: %s",a)})};s();let o={type:"open"};this.query.sid&&(o.data=`{"sid":"${this.query.sid}"}`),this._writer.write(o).then(()=>this.onOpen())})})}write(r){this.writable=!1;for(let e=0;e<r.length;e++){let t=r[e],n=e===r.length-1;this._writer.write(t).then(()=>{n&&(0,Mb.nextTick)(()=>{this.writable=!0,this.emitReserved("drain")},this.setTimeoutFn)})}}doClose(){var r;(r=this._transport)===null||r===void 0||r.close()}};di.WT=qo});var Vo=C(On=>{"use strict";Object.defineProperty(On,"__esModule",{value:!0});On.transports=void 0;var Ob=Rn(),Hb=In(),Fb=Uo();On.transports={websocket:Hb.WS,webtransport:Fb.WT,polling:Ob.XHR}});var Ko=C(Wo=>{"use strict";Object.defineProperty(Wo,"__esModule",{value:!0});Wo.parse=Nb;var Db=/^(?:(?![^:@\/?#]+:[^:@\/]*@)(http|https|ws|wss):\/\/)?((?:(([^:@\/?#]*)(?::([^:@\/?#]*))?)?@)?((?:[a-f0-9]{0,4}:){2,7}[a-f0-9]{0,4}|[^:\/?#]*)(?::(\d*))?)(((\/(?:[^?#](?![^?#\/]*\.[^?#\/.]+(?:[?#]|$)))*\/?)?([^?#\/]*))(?:\?([^#]*))?(?:#(.*))?)/,zb=["source","protocol","authority","userInfo","user","password","host","port","relative","path","directory","file","query","anchor"];function Nb(i){if(i.length>8e3)throw"URI too long";let r=i,e=i.indexOf("["),t=i.indexOf("]");e!=-1&&t!=-1&&(i=i.substring(0,e)+i.substring(e,t).replace(/:/g,";")+i.substring(t,i.length));let n=Db.exec(i||""),s={},o=14;for(;o--;)s[zb[o]]=n[o]||"";return e!=-1&&t!=-1&&(s.source=r,s.host=s.host.substring(1,s.host.length-1).replace(/;/g,":"),s.authority=s.authority.replace("[","").replace("]","").replace(/;/g,":"),s.ipv6uri=!0),s.pathNames=Bb(s,s.path),s.queryKey=jb(s,s.query),s}function Bb(i,r){let e=/\/{2,9}/g,t=r.replace(e,"/").split("/");return(r.slice(0,1)=="/"||r.length===0)&&t.splice(0,1),r.slice(-1)=="/"&&t.splice(t.length-1,1),t}function jb(i,r){let e={};return r.replace(/(?:^|&)([^&=]*)=?([^&]*)/g,function(t,n,s){n&&(e[n]=s)}),e}});var Xo=C(Se=>{"use strict";var qb=Se&&Se.__importDefault||function(i){return i&&i.__esModule?i:{default:i}};Object.defineProperty(Se,"__esModule",{value:!0});Se.Socket=Se.SocketWithUpgrade=Se.SocketWithoutUpgrade=void 0;var Ub=Vo(),Cu=St(),Vb=Io(),Su=Ko(),Wb=Cn(),Eu=ni(),Go=Ct(),Kb=qb(Tt()),H=(0,Kb.default)("engine.io-client:socket"),Qo=typeof addEventListener=="function"&&typeof removeEventListener=="function",Ki=[];Qo&&addEventListener("offline",()=>{H("closing %d connection(s) because the network was lost",Ki.length),Ki.forEach(i=>i())},!1);var Pt=class i extends Wb.Emitter{constructor(r,e){if(super(),this.binaryType=Go.defaultBinaryType,this.writeBuffer=[],this._prevBufferLen=0,this._pingInterval=-1,this._pingTimeout=-1,this._maxPayload=-1,this._pingTimeoutTime=1/0,r&&typeof r=="object"&&(e=r,r=null),r){let t=(0,Su.parse)(r);e.hostname=t.host,e.secure=t.protocol==="https"||t.protocol==="wss",e.port=t.port,t.query&&(e.query=t.query)}else e.host&&(e.hostname=(0,Su.parse)(e.host).host);(0,Cu.installTimerFunctions)(this,e),this.secure=e.secure!=null?e.secure:typeof location<"u"&&location.protocol==="https:",e.hostname&&!e.port&&(e.port=this.secure?"443":"80"),this.hostname=e.hostname||(typeof location<"u"?location.hostname:"localhost"),this.port=e.port||(typeof location<"u"&&location.port?location.port:this.secure?"443":"80"),this.transports=[],this._transportsByName={},e.transports.forEach(t=>{let n=t.prototype.name;this.transports.push(n),this._transportsByName[n]=t}),this.opts=Object.assign({path:"/engine.io",agent:!1,withCredentials:!1,upgrade:!0,timestampParam:"t",rememberUpgrade:!1,addTrailingSlash:!0,rejectUnauthorized:!0,perMessageDeflate:{threshold:1024},transportOptions:{},closeOnBeforeunload:!1},e),this.opts.path=this.opts.path.replace(/\/$/,"")+(this.opts.addTrailingSlash?"/":""),typeof this.opts.query=="string"&&(this.opts.query=(0,Vb.decode)(this.opts.query)),Qo&&(this.opts.closeOnBeforeunload&&(this._beforeunloadEventListener=()=>{this.transport&&(this.transport.removeAllListeners(),this.transport.close())},addEventListener("beforeunload",this._beforeunloadEventListener,!1)),this.hostname!=="localhost"&&(H("adding listener for the 'offline' event"),this._offlineEventListener=()=>{this._onClose("transport close",{description:"network connection lost"})},Ki.push(this._offlineEventListener))),this.opts.withCredentials&&(this._cookieJar=(0,Go.createCookieJar)()),this._open()}createTransport(r){H('creating transport "%s"',r);let e=Object.assign({},this.opts.query);e.EIO=Eu.protocol,e.transport=r,this.id&&(e.sid=this.id);let t=Object.assign({},this.opts,{query:e,socket:this,hostname:this.hostname,secure:this.secure,port:this.port},this.opts.transportOptions[r]);return H("options: %j",t),new this._transportsByName[r](t)}_open(){if(this.transports.length===0){this.setTimeoutFn(()=>{this.emitReserved("error","No transports available")},0);return}let r=this.opts.rememberUpgrade&&i.priorWebsocketSuccess&&this.transports.indexOf("websocket")!==-1?"websocket":this.transports[0];this.readyState="opening";let e=this.createTransport(r);e.open(),this.setTransport(e)}setTransport(r){H("setting transport %s",r.name),this.transport&&(H("clearing existing transport %s",this.transport.name),this.transport.removeAllListeners()),this.transport=r,r.on("drain",this._onDrain.bind(this)).on("packet",this._onPacket.bind(this)).on("error",this._onError.bind(this)).on("close",e=>this._onClose("transport close",e))}onOpen(){H("socket open"),this.readyState="open",i.priorWebsocketSuccess=this.transport.name==="websocket",this.emitReserved("open"),this.flush()}_onPacket(r){if(this.readyState==="opening"||this.readyState==="open"||this.readyState==="closing")switch(H('socket receive: type "%s", data "%s"',r.type,r.data),this.emitReserved("packet",r),this.emitReserved("heartbeat"),r.type){case"open":this.onHandshake(JSON.parse(r.data));break;case"ping":this._sendPacket("pong"),this.emitReserved("ping"),this.emitReserved("pong"),this._resetPingTimeout();break;case"error":let e=new Error("server error");e.code=r.data,this._onError(e);break;case"message":this.emitReserved("data",r.data),this.emitReserved("message",r.data);break}else H('packet received with socket readyState "%s"',this.readyState)}onHandshake(r){this.emitReserved("handshake",r),this.id=r.sid,this.transport.query.sid=r.sid,this._pingInterval=r.pingInterval,this._pingTimeout=r.pingTimeout,this._maxPayload=r.maxPayload,this.onOpen(),this.readyState!=="closed"&&this._resetPingTimeout()}_resetPingTimeout(){this.clearTimeoutFn(this._pingTimeoutTimer);let r=this._pingInterval+this._pingTimeout;this._pingTimeoutTime=Date.now()+r,this._pingTimeoutTimer=this.setTimeoutFn(()=>{this._onClose("ping timeout")},r),this.opts.autoUnref&&this._pingTimeoutTimer.unref()}_onDrain(){this.writeBuffer.splice(0,this._prevBufferLen),this._prevBufferLen=0,this.writeBuffer.length===0?this.emitReserved("drain"):this.flush()}flush(){if(this.readyState!=="closed"&&this.transport.writable&&!this.upgrading&&this.writeBuffer.length){let r=this._getWritablePackets();H("flushing %d packets in socket",r.length),this.transport.send(r),this._prevBufferLen=r.length,this.emitReserved("flush")}}_getWritablePackets(){if(!(this._maxPayload&&this.transport.name==="polling"&&this.writeBuffer.length>1))return this.writeBuffer;let e=1;for(let t=0;t<this.writeBuffer.length;t++){let n=this.writeBuffer[t].data;if(n&&(e+=(0,Cu.byteLength)(n)),t>0&&e>this._maxPayload)return H("only send %d out of %d packets",t,this.writeBuffer.length),this.writeBuffer.slice(0,t);e+=2}return H("payload size is %d (max: %d)",e,this._maxPayload),this.writeBuffer}_hasPingExpired(){if(!this._pingTimeoutTime)return!0;let r=Date.now()>this._pingTimeoutTime;return r&&(H("throttled timer detected, scheduling connection close"),this._pingTimeoutTime=0,(0,Go.nextTick)(()=>{this._onClose("ping timeout")},this.setTimeoutFn)),r}write(r,e,t){return this._sendPacket("message",r,e,t),this}send(r,e,t){return this._sendPacket("message",r,e,t),this}_sendPacket(r,e,t,n){if(typeof e=="function"&&(n=e,e=void 0),typeof t=="function"&&(n=t,t=null),this.readyState==="closing"||this.readyState==="closed")return;t=t||{},t.compress=t.compress!==!1;let s={type:r,data:e,options:t};this.emitReserved("packetCreate",s),this.writeBuffer.push(s),n&&this.once("flush",n),this.flush()}close(){let r=()=>{this._onClose("forced close"),H("socket closing - telling transport to close"),this.transport.close()},e=()=>{this.off("upgrade",e),this.off("upgradeError",e),r()},t=()=>{this.once("upgrade",e),this.once("upgradeError",e)};return(this.readyState==="opening"||this.readyState==="open")&&(this.readyState="closing",this.writeBuffer.length?this.once("drain",()=>{this.upgrading?t():r()}):this.upgrading?t():r()),this}_onError(r){if(H("socket error %j",r),i.priorWebsocketSuccess=!1,this.opts.tryAllTransports&&this.transports.length>1&&this.readyState==="opening")return H("trying next transport"),this.transports.shift(),this._open();this.emitReserved("error",r),this._onClose("transport error",r)}_onClose(r,e){if(this.readyState==="opening"||this.readyState==="open"||this.readyState==="closing"){if(H('socket close with reason: "%s"',r),this.clearTimeoutFn(this._pingTimeoutTimer),this.transport.removeAllListeners("close"),this.transport.close(),this.transport.removeAllListeners(),Qo&&(this._beforeunloadEventListener&&removeEventListener("beforeunload",this._beforeunloadEventListener,!1),this._offlineEventListener)){let t=Ki.indexOf(this._offlineEventListener);t!==-1&&(H("removing listener for the 'offline' event"),Ki.splice(t,1))}this.readyState="closed",this.id=null,this.emitReserved("close",r,e),this.writeBuffer=[],this._prevBufferLen=0}}};Se.SocketWithoutUpgrade=Pt;Pt.protocol=Eu.protocol;var Hn=class extends Pt{constructor(){super(...arguments),this._upgrades=[]}onOpen(){if(super.onOpen(),this.readyState==="open"&&this.opts.upgrade){H("starting upgrade probes");for(let r=0;r<this._upgrades.length;r++)this._probe(this._upgrades[r])}}_probe(r){H('probing transport "%s"',r);let e=this.createTransport(r),t=!1;Pt.priorWebsocketSuccess=!1;let n=()=>{t||(H('probe transport "%s" opened',r),e.send([{type:"ping",data:"probe"}]),e.once("packet",d=>{if(!t)if(d.type==="pong"&&d.data==="probe"){if(H('probe transport "%s" pong',r),this.upgrading=!0,this.emitReserved("upgrading",e),!e)return;Pt.priorWebsocketSuccess=e.name==="websocket",H('pausing current transport "%s"',this.transport.name),this.transport.pause(()=>{t||this.readyState!=="closed"&&(H("changing transport and sending upgrade packet"),h(),this.setTransport(e),e.send([{type:"upgrade"}]),this.emitReserved("upgrade",e),e=null,this.upgrading=!1,this.flush())})}else{H('probe transport "%s" failed',r);let f=new Error("probe error");f.transport=e.name,this.emitReserved("upgradeError",f)}}))};function s(){t||(t=!0,h(),e.close(),e=null)}let o=d=>{let f=new Error("probe error: "+d);f.transport=e.name,s(),H('probe transport "%s" failed because of error: %s',r,d),this.emitReserved("upgradeError",f)};function a(){o("transport closed")}function l(){o("socket closed")}function p(d){e&&d.name!==e.name&&(H('"%s" works - aborting "%s"',d.name,e.name),s())}let h=()=>{e.removeListener("open",n),e.removeListener("error",o),e.removeListener("close",a),this.off("close",l),this.off("upgrading",p)};e.once("open",n),e.once("error",o),e.once("close",a),this.once("close",l),this.once("upgrading",p),this._upgrades.indexOf("webtransport")!==-1&&r!=="webtransport"?this.setTimeoutFn(()=>{t||e.open()},200):e.open()}onHandshake(r){this._upgrades=this._filterUpgrades(r.upgrades),super.onHandshake(r)}_filterUpgrades(r){let e=[];for(let t=0;t<r.length;t++)~this.transports.indexOf(r[t])&&e.push(r[t]);return e}};Se.SocketWithUpgrade=Hn;var Yo=class extends Hn{constructor(r,e={}){let t=typeof r=="object",n=t?{...r}:{...e};(!n.transports||n.transports&&typeof n.transports[0]=="string")&&(n.transports=(n.transports||["polling","websocket","webtransport"]).map(s=>Ub.transports[s]).filter(s=>!!s)),super(t?n:r,n)}};Se.Socket=Yo});var Tu=C(Fn=>{"use strict";Object.defineProperty(Fn,"__esModule",{value:!0});Fn.Fetch=void 0;var Gb=Fo(),Zo=class extends Gb.Polling{doPoll(){this._fetch().then(r=>{if(!r.ok)return this.onError("fetch read error",r.status,r);r.text().then(e=>this.onData(e))}).catch(r=>{this.onError("fetch read error",r)})}doWrite(r,e){this._fetch(r).then(t=>{if(!t.ok)return this.onError("fetch write error",t.status,t);e()}).catch(t=>{this.onError("fetch write error",t)})}_fetch(r){var e;let t=r!==void 0,n=new Headers(this.opts.extraHeaders);return t&&n.set("content-type","text/plain;charset=UTF-8"),(e=this.socket._cookieJar)===null||e===void 0||e.appendCookies(n),fetch(this.uri(),{method:t?"POST":"GET",body:t?r:null,headers:n,credentials:this.opts.withCredentials?"include":"omit"}).then(s=>{var o;return(o=this.socket._cookieJar)===null||o===void 0||o.parseCookies(s.headers.getSetCookie()),s})}};Fn.Fetch=Zo});var Ru=C(R=>{"use strict";Object.defineProperty(R,"__esModule",{value:!0});R.WebTransport=R.WebSocket=R.NodeWebSocket=R.XHR=R.NodeXHR=R.Fetch=R.nextTick=R.parse=R.installTimerFunctions=R.transports=R.TransportError=R.Transport=R.protocol=R.SocketWithUpgrade=R.SocketWithoutUpgrade=R.Socket=void 0;var Pu=Xo();Object.defineProperty(R,"Socket",{enumerable:!0,get:function(){return Pu.Socket}});var Au=Xo();Object.defineProperty(R,"SocketWithoutUpgrade",{enumerable:!0,get:function(){return Au.SocketWithoutUpgrade}});Object.defineProperty(R,"SocketWithUpgrade",{enumerable:!0,get:function(){return Au.SocketWithUpgrade}});R.protocol=Pu.Socket.protocol;var Lu=Vi();Object.defineProperty(R,"Transport",{enumerable:!0,get:function(){return Lu.Transport}});Object.defineProperty(R,"TransportError",{enumerable:!0,get:function(){return Lu.TransportError}});var Qb=Vo();Object.defineProperty(R,"transports",{enumerable:!0,get:function(){return Qb.transports}});var Yb=St();Object.defineProperty(R,"installTimerFunctions",{enumerable:!0,get:function(){return Yb.installTimerFunctions}});var Xb=Ko();Object.defineProperty(R,"parse",{enumerable:!0,get:function(){return Xb.parse}});var Zb=Ct();Object.defineProperty(R,"nextTick",{enumerable:!0,get:function(){return Zb.nextTick}});var Jb=Tu();Object.defineProperty(R,"Fetch",{enumerable:!0,get:function(){return Jb.Fetch}});var eg=Rn();Object.defineProperty(R,"NodeXHR",{enumerable:!0,get:function(){return eg.XHR}});var tg=Rn();Object.defineProperty(R,"XHR",{enumerable:!0,get:function(){return tg.XHR}});var ig=In();Object.defineProperty(R,"NodeWebSocket",{enumerable:!0,get:function(){return ig.WS}});var rg=In();Object.defineProperty(R,"WebSocket",{enumerable:!0,get:function(){return rg.WS}});var ng=Uo();Object.defineProperty(R,"WebTransport",{enumerable:!0,get:function(){return ng.WT}})});var Mu=C(Ue=>{"use strict";Object.defineProperty(Ue,"__esModule",{value:!0});Ue.TimeoutError=void 0;Ue.singletonPromise=sg;Ue.timeoutPromise=og;Ue.timeoutFunction=ag;Ue.createPromiseDebouncer=lg;Ue.createMapPromiseDebouncer=cg;function sg(i,r,e=0){if(i?.promise)return i;let t=r();return i?i.promise=t:i={promise:t,cacheDuration:e},t.finally(()=>setTimeout(()=>i.promise=void 0,i.cacheDuration)),i}var Gi=class extends Error{promise;constructor(r){super("Operation Timed Out"),this.promise=r}};Ue.TimeoutError=Gi;function og(i,r){return new Promise((e,t)=>{let n=setTimeout(()=>t(new Gi(r)),i);r.then(s=>{clearTimeout(n),e(s)}).catch(s=>{clearTimeout(n),t(s)})})}function ag(i,r){return new Promise((e,t)=>{let n=!1,s=r(()=>n),o=setTimeout(()=>{n=!0,t(new Gi(s))},i);s.then(a=>{clearTimeout(o),e(a)}).catch(a=>{clearTimeout(o),t(a)})})}function lg(){let i;return r=>(i||(i=r().finally(()=>i=void 0)),i)}function cg(){let i=new Map;return(r,e,t)=>{let n=JSON.stringify(r),s=i.get(n);return s||(s=t().finally(()=>{if(!e){i.delete(n);return}setTimeout(()=>i.delete(n),e)}),i.set(n,s)),s}}});var Te=C(st=>{"use strict";Object.defineProperty(st,"__esModule",{value:!0});st.RpcPeer=st.RPCResultError=void 0;st.startPeriodicGarbageCollection=Iu;st.getEvalSource=dg;function Iu(){globalThis.gc||console.warn("rpc peer garbage collection not available: global.gc is not exposed.");let i;try{i=globalThis}catch{}let r=0;return setInterval(()=>{let e=Date.now(),t=e-r,n=Y.remotesCreated;Y.remotesCreated=0;let s=Y.remotesCollected;Y.remotesCollected=0,(n||s||t>5*60*1e3)&&(r=e,i?.gc?.())},1e4)}var Dn=class i{peer;entry;constructorName;proxyProps;proxyOneWayMethods;static iteratorMethods=new Set(["next","throw","return"]);constructor(r,e,t,n,s){this.peer=r,this.entry=e,this.constructorName=t,this.proxyProps=n,this.proxyOneWayMethods=s}toPrimitive(){let r=this.peer;return`RpcProxy-${r.selfName}:${r.peerName}: ${this.constructorName}`}get(r,e,t){if(e===Symbol.asyncIterator)return this.proxyProps?.[Symbol.asyncIterator.toString()]?()=>new Proxy(()=>{},this):void 0;if(i.iteratorMethods.has(e?.toString())){let s=this.proxyProps?.[Symbol.asyncIterator.toString()]?.[e];if(s)return new Proxy(()=>s,this)}if(e===Y.PROPERTY_PROXY_ID)return this.entry.id;if(e==="__proxy_constructor")return this.constructorName;if(e===Y.PROPERTY_PROXY_PEER)return this.peer;if(e===Y.PROPERTY_PROXY_PROPERTIES)return this.proxyProps;if(e===Y.PROPERTY_PROXY_ONEWAY_METHODS)return this.proxyOneWayMethods;if(e===Y.PROPERTY_JSON_DISABLE_SERIALIZATION||e===Y.PROPERTY_JSON_COPY_SERIALIZE_CHILDREN||e==="then"||e==="constructor")return;if(this.proxyProps?.[e]!==void 0)return this.proxyProps?.[e];let n=Y.handleFunctionInvocations(this,r,e,t);return n||new Proxy(()=>e,this)}set(r,e,t,n){return e===Y.finalizerIdSymbol?this.entry.finalizerId=t:(this.proxyProps||={},this.proxyProps[e]=t),!0}apply(r,e,t){let n=r()||null,s=this.proxyOneWayMethods?.includes?.(n);if(Object.isFrozen(this.peer.pendingResults))return s?Promise.resolve():Promise.reject(new Ee(this.peer,"RpcPeer has been killed (apply) "+r()));let o=[],a={};for(let d of t||[])o.push(this.peer.serialize(d,a));let l={type:"apply",id:void 0,proxyId:this.entry.id,args:o,method:n};if(s)return l.oneway=!0,n===null&&delete l.method,this.peer.send(l,void 0,a),Promise.resolve();let p=this.peer.createPendingResult(n,(d,f)=>{l.id=d,this.peer.send(l,f,a)}),h=this.proxyProps?.[Symbol.asyncIterator.toString()];return!h||n!==h.next&&n!==h.return?p:p.then(d=>n===h.return?{done:!0,value:void 0}:{value:d,done:!1}).catch(d=>{if(d.name==="StopAsyncIteration")return{done:!0,value:void 0};throw d})}},Ee=class extends Error{cause;constructor(r,e,t,n){super(`${e}
+${r.selfName}:${r.peerName}`),this.cause=t,n?.name&&(this.name=n?.name),n?.stack&&(this.stack=`${t?.stack||n.stack}
+${r.peerName}:${r.selfName}`)}};st.RPCResultError=Ee;try{let i=FinalizationRegistry}catch{window.WeakRef=class{target;constructor(e){this.target=e}deref(){return this.target}},window.FinalizationRegistry=class{register(){}}}var Y=class i{selfName;peerName;send;params={};pendingResults={};localProxied=new Map;localProxyMap=new Map;remoteWeakProxies={};finalizers=new FinalizationRegistry(r=>this.finalize(r));nameDeserializerMap=new Map;onProxyTypeSerialization=new Map;onProxySerialization;constructorSerializerMap=new Map;transportSafeArgumentTypes=i.getDefaultTransportSafeArgumentTypes();killed;killedSafe;killedDeferred;tags={};yieldedAsyncIterators=new Set;static finalizerIdSymbol=Symbol("rpcFinalizerId");static remotesCollected=0;static remotesCreated=0;static activeRpcPeer;static isRpcProxy(r){return!!r?.[i.PROPERTY_PROXY_ID]}static getDefaultTransportSafeArgumentTypes(){let r=new Set;return r.add(Number.name),r.add(String.name),r.add(Object.name),r.add(Boolean.name),r.add(Array.name),r}static handleFunctionInvocations(r,e,t,n){if(t==="apply")return(s,o)=>r.apply(e,r,o);if(t==="call")return(s,...o)=>r.apply(e,r,o);if(t==="toString"||t===Symbol.toPrimitive)return(s,...o)=>r.toPrimitive()}static getIteratorNext(r){return r[Symbol.asyncIterator]?r[this.PROPERTY_PROXY_PROPERTIES]?.[Symbol.asyncIterator.toString()]?.next||"next":void 0}static prepareProxyProperties(r){let e=r?.[i.PROPERTY_PROXY_PROPERTIES];return r[Symbol.asyncIterator]&&(e||={},e[Symbol.asyncIterator.toString()]||(e[Symbol.asyncIterator.toString()]={next:"next",throw:"throw",return:"return"})),e}static RANDOM_DIGITS="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";static RPC_RESULT_ERROR_NAME="RPCResultError";static PROPERTY_PROXY_ID="__proxy_id";static PROPERTY_PROXY_PEER="__proxy_peer";static PROPERTY_PROXY_ONEWAY_METHODS="__proxy_oneway_methods";static PROPERTY_JSON_DISABLE_SERIALIZATION="__json_disable_serialization";static PROPERTY_PROXY_PROPERTIES="__proxy_props";static PROPERTY_JSON_COPY_SERIALIZE_CHILDREN="__json_copy_serialize_children";static PROBED_PROPERTIES=new Set(["then","constructor","__proxy_id","__proxy_constructor",i.PROPERTY_PROXY_PEER,i.PROPERTY_PROXY_ONEWAY_METHODS,i.PROPERTY_JSON_DISABLE_SERIALIZATION,i.PROPERTY_PROXY_PROPERTIES,i.PROPERTY_JSON_COPY_SERIALIZE_CHILDREN]);constructor(r,e,t){this.selfName=r,this.peerName=e,this.send=t,this.killed=new Promise((n,s)=>{this.killedDeferred={resolve:n,reject:s,method:void 0}}).catch(n=>n.message||"Unknown Error"),this.killedSafe=this.killed.then(()=>{}).catch(()=>{})}static isTransportSafe(r){return r?!r[Symbol.asyncIterator]&&!r[i.PROPERTY_JSON_DISABLE_SERIALIZATION]&&this.getDefaultTransportSafeArgumentTypes().has(r.constructor?.name):!0}isTransportSafe(r){return r?!r[Symbol.asyncIterator]&&!r[i.PROPERTY_JSON_DISABLE_SERIALIZATION]&&this.transportSafeArgumentTypes.has(r.constructor?.name):!0}static generateId(){return[...new Array(8)].map(()=>i.RANDOM_DIGITS.charAt(Math.floor(Math.random()*i.RANDOM_DIGITS.length))).join("")}createPendingResult(r,e){if(Object.isFrozen(this.pendingResults))return Promise.reject(new Ee(this,"RpcPeer has been killed (createPendingResult)"));let t=new Promise((n,s)=>{let o=i.generateId();this.pendingResults[o]={resolve:n,reject:s,method:r},e(o,a=>s(new Ee(this,a.message,a)))});return t.catch(()=>{}),t}kill(r){if(Object.isFrozen(this.pendingResults))return;let e=new Ee(this,r||"peer was killed");this.killedDeferred.reject(e);for(let t of Object.values(this.pendingResults))t.reject(e);for(let t of this.yieldedAsyncIterators)t.throw(e).catch(()=>{});this.yieldedAsyncIterators.clear(),this.pendingResults=Object.freeze({}),this.params=Object.freeze({}),this.remoteWeakProxies=Object.freeze({}),this.localProxyMap.clear(),this.localProxied.clear()}addSerializer(r,e,t){this.nameDeserializerMap.set(e,t),this.constructorSerializerMap.set(r,e)}finalize(r){i.remotesCollected++,delete this.remoteWeakProxies[r.id];let e={__local_proxy_id:r.id,__local_proxy_finalizer_id:r.finalizerId,type:"finalize"};this.send(e)}async getParam(r){return this.createPendingResult("getParam",(e,t)=>{let n={id:e,type:"param",param:r};this.send(n,t)})}createErrorResult(r,e){return r.result=this.serializeError(e),r.throw=!0,r}deserialize(r,e){if(!r)return r;let t=r[i.PROPERTY_JSON_COPY_SERIALIZE_CHILDREN];if(t){if(Array.isArray(t)){let m=[];for(let b of t)m.push(this.deserialize(b,e));return m}let f={};for(let[m,b]of Object.entries(r))f[m]=this.deserialize(b,e);return f}let{__remote_proxy_id:n,__remote_proxy_finalizer_id:s,__local_proxy_id:o,__remote_constructor_name:a,__serialized_value:l,__remote_proxy_props:p,__remote_proxy_oneway_methods:h}=r;if(a===i.RPC_RESULT_ERROR_NAME)return this.deserializeError(l);if(n){let f=this.remoteWeakProxies[n]?.deref();f||(f=this.newProxy(n,a,p,h)),f[i.finalizerIdSymbol]=s;let m=this.nameDeserializerMap.get(a);return m?m.deserialize(f,e):f}if(o){let f=this.localProxyMap.get(o);if(!f)throw new Ee(this,`invalid local proxy id ${o}`);return f}let d=this.nameDeserializerMap.get(a);return d?d.deserialize(l,e):r}deserializeError(r){let{name:e,stack:t,message:n}=r;return new Ee(this,n,void 0,{name:e,stack:t})}serializeError(r){let e={stack:r.stack||"[no stack]",name:r.name||"[no name]",message:r.message||"[no message]"};return{__remote_constructor_name:i.RPC_RESULT_ERROR_NAME,__remote_proxy_id:void 0,__remote_proxy_finalizer_id:void 0,__remote_proxy_oneway_methods:void 0,__remote_proxy_props:void 0,__serialized_value:e}}serialize(r,e){if(r?.[i.PROPERTY_JSON_COPY_SERIALIZE_CHILDREN]===!0){if(Array.isArray(r)){let f=[];for(let m of r)f.push(this.serialize(m,e));return{[i.PROPERTY_JSON_COPY_SERIALIZE_CHILDREN]:f}}let d={};for(let[f,m]of Object.entries(r))d[f]=this.serialize(m,e);return d}if(this.isTransportSafe(r))return r;let t=r.__proxy_constructor||r.constructor?.name?.toString();if(r instanceof Error)return this.serializeError(r);let n=this.constructorSerializerMap.get(r.constructor);if(n){t=n;let d=this.nameDeserializerMap.get(n);if(!d)throw new Error("serializer not found for "+n);let f=d.serialize(r,e);return{__remote_proxy_id:void 0,__remote_proxy_finalizer_id:void 0,__remote_constructor_name:t,__remote_proxy_props:i.prepareProxyProperties(r),__remote_proxy_oneway_methods:r?.[i.PROPERTY_PROXY_ONEWAY_METHODS],__serialized_value:f}}let s=this.localProxied.get(r);if(s){let{proxyId:d,properties:f}=this.onProxySerialization?.(r)||{proxyId:s.id,properties:i.prepareProxyProperties(r)};if(d!==s.id)throw new Error("onProxySerialization proxy id mismatch");let m=i.generateId();return s.finalizerId=m,{__remote_proxy_id:d,__remote_proxy_finalizer_id:m,__remote_constructor_name:t,__remote_proxy_props:f,__remote_proxy_oneway_methods:r?.[i.PROPERTY_PROXY_ONEWAY_METHODS]}}let{__proxy_id:o,__proxy_peer:a}=r;if(o&&a===this)return{__local_proxy_id:o};this.onProxyTypeSerialization.get(t)?.(r);let{proxyId:l,properties:p}=this.onProxySerialization?.(r)||{proxyId:i.generateId(),properties:i.prepareProxyProperties(r)};return s={id:l,finalizerId:l},this.localProxied.set(r,s),this.localProxyMap.set(l,r),{__remote_proxy_id:l,__remote_proxy_finalizer_id:l,__remote_constructor_name:t,__remote_proxy_props:p,__remote_proxy_oneway_methods:r?.[i.PROPERTY_PROXY_ONEWAY_METHODS]}}newProxy(r,e,t,n){i.remotesCreated++;let s={id:r,finalizerId:void 0},o=new Dn(this,s,e,t,n),a=e==="Function"||e==="AsyncFunction"?function(){}:o,l=new Proxy(a,o),p=new WeakRef(l);return this.remoteWeakProxies[r]=p,this.finalizers.register(o,s),l}handleMessage(r,e){try{i.activeRpcPeer=this,this.handleMessageInternal(r,e)}finally{i.activeRpcPeer=void 0}}sendResult(r,e){this.send(r,t=>{this.send(this.createErrorResult(r,t),void 0,e)},e)}async handleMessageInternal(r,e){if(!Object.isFrozen(this.pendingResults))try{switch(r.type){case"param":{let t=r,n={},s;try{s={type:"result",id:t.id,result:this.serialize(this.params[t.param],n)}}catch(o){this.createErrorResult(s,o)}this.sendResult(s,n);break}case"apply":{let t=r,n={type:"result",id:t.id||""},s={};try{let o=this.localProxyMap.get(t.proxyId);if(!o)throw new Error(`proxy id ${t.proxyId} not found`);let a=[];for(let p of t.args||[])a.push(this.deserialize(p,e));let l;if(t.method){if(!o[t.method])throw new Error(`target ${o?.constructor?.name} does not have method ${t.method}`);let h=i.getIteratorNext(o)===t.method;if(h&&this.yieldedAsyncIterators.delete(o),l=await o[t.method](...a),h){if(l.done)throw{name:"StopAsyncIteration",message:void 0};Object.isFrozen(this.pendingResults)?o.throw(new Ee(this,"RpcPeer has been killed (yield)")).catch(()=>{}):this.yieldedAsyncIterators.add(o),l=l.value}}else l=await o(...a);n.result=this.serialize(l,s)}catch(o){this.createErrorResult(n,o)}t.oneway||this.sendResult(n,s);break}case"result":{let t=r,n=this.pendingResults[t.id];if(delete this.pendingResults[t.id],!n)throw new Error(`unknown result ${t.id}`);let s=this.deserialize(t.result,e);t.throw?n.reject(s):n.resolve(s);break}case"finalize":{let t=r,n=this.localProxyMap.get(t.__local_proxy_id);if(n){let s=this.localProxied.get(n);if(t.__local_proxy_finalizer_id&&t.__local_proxy_finalizer_id!==s?.finalizerId)break;this.localProxyMap.delete(t.__local_proxy_id),this.localProxied.delete(n)}break}default:throw new Error(`unknown rpc message type ${r.type}`)}}catch(t){console.error("unhandled rpc error",this.peerName,t);return}}};st.RpcPeer=Y;function dg(){return`
     (() => {
-        ${Ss}
+        ${Dn}
 
         ${Y}
 
-        ${fp}
+        ${Iu}
 
         return {
             startPeriodicGarbageCollection,
@@ -14,9 +14,9 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
             RpcProxy,
         };
     })();
-    `}});var mp=C(Es=>{"use strict";Object.defineProperty(Es,"__esModule",{value:!0});Es.MediaObject=void 0;var Rb=Ee(),Ho=class{mimeType;data;__proxy_props;constructor(r,e,i){this.mimeType=r,this.data=e,this.__proxy_props={},i||={},i.mimeType=r,i.convert||=null,i.toMimeTypes||=null;for(let[s,n]of Object.entries(i))Rb.RpcPeer.isTransportSafe(n)&&(this.__proxy_props[s]=n),this[s]=n}async getData(){return Promise.resolve(this.data)}};Es.MediaObject=Ho});var $t=C(k=>{"use strict";Object.defineProperty(k,"__esModule",{value:!0});k.ScryptedMimeTypes=k.ScryptedInterface=k.MediaPlayerState=k.SecuritySystemObstruction=k.SecuritySystemMode=k.AirQuality=k.AirPurifierMode=k.AirPurifierStatus=k.ChargeState=k.LockState=k.PanTiltZoomMovement=k.ThermostatMode=k.TemperatureUnit=k.FanMode=k.HumidityMode=k.ScryptedDeviceType=k.ScryptedInterfaceDescriptors=k.ScryptedInterfaceMethod=k.ScryptedInterfaceProperty=k.DeviceBase=k.TYPES_VERSION=void 0;k.TYPES_VERSION="0.5.55";var Do=class{};k.DeviceBase=Do;var bp;(function(t){t.id="id",t.info="info",t.interfaces="interfaces",t.mixins="mixins",t.name="name",t.nativeId="nativeId",t.pluginId="pluginId",t.providedInterfaces="providedInterfaces",t.providedName="providedName",t.providedRoom="providedRoom",t.providedType="providedType",t.providerId="providerId",t.room="room",t.type="type",t.scryptedRuntimeArguments="scryptedRuntimeArguments",t.on="on",t.brightness="brightness",t.colorTemperature="colorTemperature",t.rgb="rgb",t.hsv="hsv",t.buttons="buttons",t.sensors="sensors",t.running="running",t.paused="paused",t.docked="docked",t.temperatureSetting="temperatureSetting",t.temperature="temperature",t.temperatureUnit="temperatureUnit",t.humidity="humidity",t.resolution="resolution",t.audioVolumes="audioVolumes",t.recordingActive="recordingActive",t.ptzCapabilities="ptzCapabilities",t.lockState="lockState",t.entryOpen="entryOpen",t.batteryLevel="batteryLevel",t.chargeState="chargeState",t.online="online",t.fromMimeType="fromMimeType",t.toMimeType="toMimeType",t.converters="converters",t.binaryState="binaryState",t.tampered="tampered",t.sleeping="sleeping",t.powerDetected="powerDetected",t.audioDetected="audioDetected",t.motionDetected="motionDetected",t.ambientLight="ambientLight",t.occupied="occupied",t.flooded="flooded",t.ultraviolet="ultraviolet",t.luminance="luminance",t.position="position",t.securitySystemState="securitySystemState",t.pm10Density="pm10Density",t.pm25Density="pm25Density",t.vocDensity="vocDensity",t.noxDensity="noxDensity",t.co2ppm="co2ppm",t.airQuality="airQuality",t.airPurifierState="airPurifierState",t.filterChangeIndication="filterChangeIndication",t.filterLifeLevel="filterLifeLevel",t.humiditySetting="humiditySetting",t.fan="fan",t.applicationInfo="applicationInfo",t.chatCompletionCapabilities="chatCompletionCapabilities",t.systemDevice="systemDevice"})(bp||(k.ScryptedInterfaceProperty=bp={}));var gp;(function(t){t.listen="listen",t.probe="probe",t.setMixins="setMixins",t.setName="setName",t.setRoom="setRoom",t.setType="setType",t.getPluginJson="getPluginJson",t.turnOff="turnOff",t.turnOn="turnOn",t.setBrightness="setBrightness",t.getTemperatureMaxK="getTemperatureMaxK",t.getTemperatureMinK="getTemperatureMinK",t.setColorTemperature="setColorTemperature",t.setRgb="setRgb",t.setHsv="setHsv",t.pressButton="pressButton",t.sendNotification="sendNotification",t.start="start",t.stop="stop",t.pause="pause",t.resume="resume",t.dock="dock",t.setTemperature="setTemperature",t.setTemperatureUnit="setTemperatureUnit",t.getPictureOptions="getPictureOptions",t.takePicture="takePicture",t.getAudioStream="getAudioStream",t.setAudioVolumes="setAudioVolumes",t.startDisplay="startDisplay",t.stopDisplay="stopDisplay",t.getVideoStream="getVideoStream",t.getVideoStreamOptions="getVideoStreamOptions",t.getPrivacyMasks="getPrivacyMasks",t.setPrivacyMasks="setPrivacyMasks",t.getVideoTextOverlays="getVideoTextOverlays",t.setVideoTextOverlay="setVideoTextOverlay",t.getRecordingStream="getRecordingStream",t.getRecordingStreamCurrentTime="getRecordingStreamCurrentTime",t.getRecordingStreamOptions="getRecordingStreamOptions",t.getRecordingStreamThumbnail="getRecordingStreamThumbnail",t.deleteRecordingStream="deleteRecordingStream",t.setRecordingActive="setRecordingActive",t.ptzCommand="ptzCommand",t.getRecordedEvents="getRecordedEvents",t.getVideoClip="getVideoClip",t.getVideoClips="getVideoClips",t.getVideoClipThumbnail="getVideoClipThumbnail",t.removeVideoClips="removeVideoClips",t.setVideoStreamOptions="setVideoStreamOptions",t.startIntercom="startIntercom",t.stopIntercom="stopIntercom",t.lock="lock",t.unlock="unlock",t.addPassword="addPassword",t.getPasswords="getPasswords",t.removePassword="removePassword",t.activate="activate",t.deactivate="deactivate",t.isReversible="isReversible",t.closeEntry="closeEntry",t.openEntry="openEntry",t.getDevice="getDevice",t.releaseDevice="releaseDevice",t.adoptDevice="adoptDevice",t.discoverDevices="discoverDevices",t.createDevice="createDevice",t.getCreateDeviceSettings="getCreateDeviceSettings",t.reboot="reboot",t.getRefreshFrequency="getRefreshFrequency",t.refresh="refresh",t.getMediaStatus="getMediaStatus",t.load="load",t.seek="seek",t.skipNext="skipNext",t.skipPrevious="skipPrevious",t.convert="convert",t.convertMedia="convertMedia",t.getSettings="getSettings",t.putSetting="putSetting",t.armSecuritySystem="armSecuritySystem",t.disarmSecuritySystem="disarmSecuritySystem",t.setAirPurifierState="setAirPurifierState",t.getReadmeMarkdown="getReadmeMarkdown",t.getOauthUrl="getOauthUrl",t.onOauthCallback="onOauthCallback",t.canMixin="canMixin",t.getMixin="getMixin",t.releaseMixin="releaseMixin",t.onRequest="onRequest",t.onConnection="onConnection",t.onPush="onPush",t.run="run",t.eval="eval",t.loadScripts="loadScripts",t.saveScript="saveScript",t.forkInterface="forkInterface",t.getDetectionInput="getDetectionInput",t.getObjectTypes="getObjectTypes",t.detectObjects="detectObjects",t.generateObjectDetections="generateObjectDetections",t.getDetectionModel="getDetectionModel",t.setHumidity="setHumidity",t.setFan="setFan",t.startRTCSignalingSession="startRTCSignalingSession",t.createRTCSignalingSession="createRTCSignalingSession",t.getScryptedUserAccessControl="getScryptedUserAccessControl",t.generateVideoFrames="generateVideoFrames",t.connectStream="connectStream",t.getTTYSettings="getTTYSettings",t.getChatCompletion="getChatCompletion",t.streamChatCompletion="streamChatCompletion",t.getTextEmbedding="getTextEmbedding",t.getImageEmbedding="getImageEmbedding",t.callLLMTool="callLLMTool",t.getLLMTools="getLLMTools"})(gp||(k.ScryptedInterfaceMethod=gp={}));k.ScryptedInterfaceDescriptors={ScryptedDevice:{name:"ScryptedDevice",methods:["listen","probe","setMixins","setName","setRoom","setType"],properties:["id","info","interfaces","mixins","name","nativeId","pluginId","providedInterfaces","providedName","providedRoom","providedType","providerId","room","type"]},ScryptedPlugin:{name:"ScryptedPlugin",methods:["getPluginJson"],properties:[]},ScryptedPluginRuntime:{name:"ScryptedPluginRuntime",methods:[],properties:["scryptedRuntimeArguments"]},OnOff:{name:"OnOff",methods:["turnOff","turnOn"],properties:["on"]},Brightness:{name:"Brightness",methods:["setBrightness"],properties:["brightness"]},ColorSettingTemperature:{name:"ColorSettingTemperature",methods:["getTemperatureMaxK","getTemperatureMinK","setColorTemperature"],properties:["colorTemperature"]},ColorSettingRgb:{name:"ColorSettingRgb",methods:["setRgb"],properties:["rgb"]},ColorSettingHsv:{name:"ColorSettingHsv",methods:["setHsv"],properties:["hsv"]},Buttons:{name:"Buttons",methods:[],properties:["buttons"]},PressButtons:{name:"PressButtons",methods:["pressButton"],properties:[]},Sensors:{name:"Sensors",methods:[],properties:["sensors"]},Notifier:{name:"Notifier",methods:["sendNotification"],properties:[]},StartStop:{name:"StartStop",methods:["start","stop"],properties:["running"]},Pause:{name:"Pause",methods:["pause","resume"],properties:["paused"]},Dock:{name:"Dock",methods:["dock"],properties:["docked"]},TemperatureSetting:{name:"TemperatureSetting",methods:["setTemperature"],properties:["temperatureSetting"]},Thermometer:{name:"Thermometer",methods:["setTemperatureUnit"],properties:["temperature","temperatureUnit"]},HumiditySensor:{name:"HumiditySensor",methods:[],properties:["humidity"]},Camera:{name:"Camera",methods:["getPictureOptions","takePicture"],properties:[]},Resolution:{name:"Resolution",methods:[],properties:["resolution"]},Microphone:{name:"Microphone",methods:["getAudioStream"],properties:[]},AudioVolumeControl:{name:"AudioVolumeControl",methods:["setAudioVolumes"],properties:["audioVolumes"]},Display:{name:"Display",methods:["startDisplay","stopDisplay"],properties:[]},VideoCamera:{name:"VideoCamera",methods:["getVideoStream","getVideoStreamOptions"],properties:[]},VideoCameraMask:{name:"VideoCameraMask",methods:["getPrivacyMasks","setPrivacyMasks"],properties:[]},VideoTextOverlays:{name:"VideoTextOverlays",methods:["getVideoTextOverlays","setVideoTextOverlay"],properties:[]},VideoRecorder:{name:"VideoRecorder",methods:["getRecordingStream","getRecordingStreamCurrentTime","getRecordingStreamOptions","getRecordingStreamThumbnail"],properties:["recordingActive"]},VideoRecorderManagement:{name:"VideoRecorderManagement",methods:["deleteRecordingStream","setRecordingActive"],properties:[]},PanTiltZoom:{name:"PanTiltZoom",methods:["ptzCommand"],properties:["ptzCapabilities"]},EventRecorder:{name:"EventRecorder",methods:["getRecordedEvents"],properties:[]},VideoClips:{name:"VideoClips",methods:["getVideoClip","getVideoClips","getVideoClipThumbnail","removeVideoClips"],properties:[]},VideoCameraConfiguration:{name:"VideoCameraConfiguration",methods:["setVideoStreamOptions"],properties:[]},Intercom:{name:"Intercom",methods:["startIntercom","stopIntercom"],properties:[]},Lock:{name:"Lock",methods:["lock","unlock"],properties:["lockState"]},PasswordStore:{name:"PasswordStore",methods:["addPassword","getPasswords","removePassword"],properties:[]},Scene:{name:"Scene",methods:["activate","deactivate","isReversible"],properties:[]},Entry:{name:"Entry",methods:["closeEntry","openEntry"],properties:[]},EntrySensor:{name:"EntrySensor",methods:[],properties:["entryOpen"]},DeviceProvider:{name:"DeviceProvider",methods:["getDevice","releaseDevice"],properties:[]},DeviceDiscovery:{name:"DeviceDiscovery",methods:["adoptDevice","discoverDevices"],properties:[]},DeviceCreator:{name:"DeviceCreator",methods:["createDevice","getCreateDeviceSettings"],properties:[]},Battery:{name:"Battery",methods:[],properties:["batteryLevel"]},Charger:{name:"Charger",methods:[],properties:["chargeState"]},Reboot:{name:"Reboot",methods:["reboot"],properties:[]},Refresh:{name:"Refresh",methods:["getRefreshFrequency","refresh"],properties:[]},MediaPlayer:{name:"MediaPlayer",methods:["getMediaStatus","load","seek","skipNext","skipPrevious"],properties:[]},Online:{name:"Online",methods:[],properties:["online"]},BufferConverter:{name:"BufferConverter",methods:["convert"],properties:["fromMimeType","toMimeType"]},MediaConverter:{name:"MediaConverter",methods:["convertMedia"],properties:["converters"]},Settings:{name:"Settings",methods:["getSettings","putSetting"],properties:[]},BinarySensor:{name:"BinarySensor",methods:[],properties:["binaryState"]},TamperSensor:{name:"TamperSensor",methods:[],properties:["tampered"]},Sleep:{name:"Sleep",methods:[],properties:["sleeping"]},PowerSensor:{name:"PowerSensor",methods:[],properties:["powerDetected"]},AudioSensor:{name:"AudioSensor",methods:[],properties:["audioDetected"]},MotionSensor:{name:"MotionSensor",methods:[],properties:["motionDetected"]},AmbientLightSensor:{name:"AmbientLightSensor",methods:[],properties:["ambientLight"]},OccupancySensor:{name:"OccupancySensor",methods:[],properties:["occupied"]},FloodSensor:{name:"FloodSensor",methods:[],properties:["flooded"]},UltravioletSensor:{name:"UltravioletSensor",methods:[],properties:["ultraviolet"]},LuminanceSensor:{name:"LuminanceSensor",methods:[],properties:["luminance"]},PositionSensor:{name:"PositionSensor",methods:[],properties:["position"]},SecuritySystem:{name:"SecuritySystem",methods:["armSecuritySystem","disarmSecuritySystem"],properties:["securitySystemState"]},PM10Sensor:{name:"PM10Sensor",methods:[],properties:["pm10Density"]},PM25Sensor:{name:"PM25Sensor",methods:[],properties:["pm25Density"]},VOCSensor:{name:"VOCSensor",methods:[],properties:["vocDensity"]},NOXSensor:{name:"NOXSensor",methods:[],properties:["noxDensity"]},CO2Sensor:{name:"CO2Sensor",methods:[],properties:["co2ppm"]},AirQualitySensor:{name:"AirQualitySensor",methods:[],properties:["airQuality"]},AirPurifier:{name:"AirPurifier",methods:["setAirPurifierState"],properties:["airPurifierState"]},FilterMaintenance:{name:"FilterMaintenance",methods:[],properties:["filterChangeIndication","filterLifeLevel"]},Readme:{name:"Readme",methods:["getReadmeMarkdown"],properties:[]},OauthClient:{name:"OauthClient",methods:["getOauthUrl","onOauthCallback"],properties:[]},MixinProvider:{name:"MixinProvider",methods:["canMixin","getMixin","releaseMixin"],properties:[]},HttpRequestHandler:{name:"HttpRequestHandler",methods:["onRequest"],properties:[]},EngineIOHandler:{name:"EngineIOHandler",methods:["onConnection"],properties:[]},PushHandler:{name:"PushHandler",methods:["onPush"],properties:[]},Program:{name:"Program",methods:["run"],properties:[]},Scriptable:{name:"Scriptable",methods:["eval","loadScripts","saveScript"],properties:[]},ClusterForkInterface:{name:"ClusterForkInterface",methods:["forkInterface"],properties:[]},ObjectDetector:{name:"ObjectDetector",methods:["getDetectionInput","getObjectTypes"],properties:[]},ObjectDetection:{name:"ObjectDetection",methods:["detectObjects","generateObjectDetections","getDetectionModel"],properties:[]},ObjectDetectionPreview:{name:"ObjectDetectionPreview",methods:[],properties:[]},ObjectDetectionGenerator:{name:"ObjectDetectionGenerator",methods:[],properties:[]},HumiditySetting:{name:"HumiditySetting",methods:["setHumidity"],properties:["humiditySetting"]},Fan:{name:"Fan",methods:["setFan"],properties:["fan"]},RTCSignalingChannel:{name:"RTCSignalingChannel",methods:["startRTCSignalingSession"],properties:[]},RTCSignalingClient:{name:"RTCSignalingClient",methods:["createRTCSignalingSession"],properties:[]},LauncherApplication:{name:"LauncherApplication",methods:[],properties:["applicationInfo"]},ScryptedUser:{name:"ScryptedUser",methods:["getScryptedUserAccessControl"],properties:[]},VideoFrameGenerator:{name:"VideoFrameGenerator",methods:["generateVideoFrames"],properties:[]},StreamService:{name:"StreamService",methods:["connectStream"],properties:[]},TTY:{name:"TTY",methods:[],properties:[]},TTYSettings:{name:"TTYSettings",methods:["getTTYSettings"],properties:[]},ChatCompletion:{name:"ChatCompletion",methods:["getChatCompletion","streamChatCompletion"],properties:["chatCompletionCapabilities"]},TextEmbedding:{name:"TextEmbedding",methods:["getTextEmbedding"],properties:[]},ImageEmbedding:{name:"ImageEmbedding",methods:["getImageEmbedding"],properties:[]},LLMTools:{name:"LLMTools",methods:["callLLMTool","getLLMTools"],properties:[]},ScryptedSystemDevice:{name:"ScryptedSystemDevice",methods:[],properties:["systemDevice"]},ScryptedDeviceCreator:{name:"ScryptedDeviceCreator",methods:[],properties:[]},ScryptedSettings:{name:"ScryptedSettings",methods:[],properties:[]}};var _p;(function(t){t.Builtin="Builtin",t.Internal="Internal",t.Camera="Camera",t.Fan="Fan",t.Light="Light",t.Switch="Switch",t.Outlet="Outlet",t.Sensor="Sensor",t.Scene="Scene",t.Program="Program",t.Automation="Automation",t.Vacuum="Vacuum",t.Notifier="Notifier",t.Thermostat="Thermostat",t.Lock="Lock",t.PasswordControl="PasswordControl",t.Display="Display",t.SmartDisplay="SmartDisplay",t.Speaker="Speaker",t.SmartSpeaker="SmartSpeaker",t.RemoteDesktop="RemoteDesktop",t.Event="Event",t.Entry="Entry",t.Garage="Garage",t.DeviceProvider="DeviceProvider",t.DataSource="DataSource",t.API="API",t.Buttons="Buttons",t.Doorbell="Doorbell",t.Irrigation="Irrigation",t.Valve="Valve",t.Person="Person",t.SecuritySystem="SecuritySystem",t.WindowCovering="WindowCovering",t.Siren="Siren",t.AirPurifier="AirPurifier",t.Internet="Internet",t.Network="Network",t.Bridge="Bridge",t.LLM="LLM",t.Unknown="Unknown"})(_p||(k.ScryptedDeviceType=_p={}));var vp;(function(t){t.Humidify="Humidify",t.Dehumidify="Dehumidify",t.Auto="Auto",t.Off="Off"})(vp||(k.HumidityMode=vp={}));var yp;(function(t){t.Auto="Auto",t.Manual="Manual"})(yp||(k.FanMode=yp={}));var xp;(function(t){t.C="C",t.F="F"})(xp||(k.TemperatureUnit=xp={}));var wp;(function(t){t.Off="Off",t.Cool="Cool",t.Heat="Heat",t.HeatCool="HeatCool",t.Auto="Auto",t.FanOnly="FanOnly",t.Purifier="Purifier",t.Eco="Eco",t.Dry="Dry",t.On="On"})(wp||(k.ThermostatMode=wp={}));var kp;(function(t){t.Absolute="Absolute",t.Relative="Relative",t.Continuous="Continuous",t.Preset="Preset",t.Home="Home"})(kp||(k.PanTiltZoomMovement=kp={}));var $p;(function(t){t.Locked="Locked",t.Unlocked="Unlocked",t.Jammed="Jammed"})($p||(k.LockState=$p={}));var Cp;(function(t){t.Trickle="trickle",t.Charging="charging",t.NotCharging="not-charging"})(Cp||(k.ChargeState=Cp={}));var Sp;(function(t){t.Inactive="Inactive",t.Idle="Idle",t.Active="Active",t.ActiveNightMode="ActiveNightMode"})(Sp||(k.AirPurifierStatus=Sp={}));var Ep;(function(t){t.Manual="Manual",t.Automatic="Automatic"})(Ep||(k.AirPurifierMode=Ep={}));var Tp;(function(t){t.Unknown="Unknown",t.Excellent="Excellent",t.Good="Good",t.Fair="Fair",t.Inferior="Inferior",t.Poor="Poor"})(Tp||(k.AirQuality=Tp={}));var Pp;(function(t){t.Disarmed="Disarmed",t.HomeArmed="HomeArmed",t.AwayArmed="AwayArmed",t.NightArmed="NightArmed"})(Pp||(k.SecuritySystemMode=Pp={}));var Ap;(function(t){t.Sensor="Sensor",t.Occupied="Occupied",t.Time="Time",t.Error="Error"})(Ap||(k.SecuritySystemObstruction=Ap={}));var Rp;(function(t){t.Idle="Idle",t.Playing="Playing",t.Paused="Paused",t.Buffering="Buffering"})(Rp||(k.MediaPlayerState=Rp={}));var Mp;(function(t){t.ScryptedDevice="ScryptedDevice",t.ScryptedPlugin="ScryptedPlugin",t.ScryptedPluginRuntime="ScryptedPluginRuntime",t.OnOff="OnOff",t.Brightness="Brightness",t.ColorSettingTemperature="ColorSettingTemperature",t.ColorSettingRgb="ColorSettingRgb",t.ColorSettingHsv="ColorSettingHsv",t.Buttons="Buttons",t.PressButtons="PressButtons",t.Sensors="Sensors",t.Notifier="Notifier",t.StartStop="StartStop",t.Pause="Pause",t.Dock="Dock",t.TemperatureSetting="TemperatureSetting",t.Thermometer="Thermometer",t.HumiditySensor="HumiditySensor",t.Camera="Camera",t.Resolution="Resolution",t.Microphone="Microphone",t.AudioVolumeControl="AudioVolumeControl",t.Display="Display",t.VideoCamera="VideoCamera",t.VideoCameraMask="VideoCameraMask",t.VideoTextOverlays="VideoTextOverlays",t.VideoRecorder="VideoRecorder",t.VideoRecorderManagement="VideoRecorderManagement",t.PanTiltZoom="PanTiltZoom",t.EventRecorder="EventRecorder",t.VideoClips="VideoClips",t.VideoCameraConfiguration="VideoCameraConfiguration",t.Intercom="Intercom",t.Lock="Lock",t.PasswordStore="PasswordStore",t.Scene="Scene",t.Entry="Entry",t.EntrySensor="EntrySensor",t.DeviceProvider="DeviceProvider",t.DeviceDiscovery="DeviceDiscovery",t.DeviceCreator="DeviceCreator",t.Battery="Battery",t.Charger="Charger",t.Reboot="Reboot",t.Refresh="Refresh",t.MediaPlayer="MediaPlayer",t.Online="Online",t.BufferConverter="BufferConverter",t.MediaConverter="MediaConverter",t.Settings="Settings",t.BinarySensor="BinarySensor",t.TamperSensor="TamperSensor",t.Sleep="Sleep",t.PowerSensor="PowerSensor",t.AudioSensor="AudioSensor",t.MotionSensor="MotionSensor",t.AmbientLightSensor="AmbientLightSensor",t.OccupancySensor="OccupancySensor",t.FloodSensor="FloodSensor",t.UltravioletSensor="UltravioletSensor",t.LuminanceSensor="LuminanceSensor",t.PositionSensor="PositionSensor",t.SecuritySystem="SecuritySystem",t.PM10Sensor="PM10Sensor",t.PM25Sensor="PM25Sensor",t.VOCSensor="VOCSensor",t.NOXSensor="NOXSensor",t.CO2Sensor="CO2Sensor",t.AirQualitySensor="AirQualitySensor",t.AirPurifier="AirPurifier",t.FilterMaintenance="FilterMaintenance",t.Readme="Readme",t.OauthClient="OauthClient",t.MixinProvider="MixinProvider",t.HttpRequestHandler="HttpRequestHandler",t.EngineIOHandler="EngineIOHandler",t.PushHandler="PushHandler",t.Program="Program",t.Scriptable="Scriptable",t.ClusterForkInterface="ClusterForkInterface",t.ObjectDetector="ObjectDetector",t.ObjectDetection="ObjectDetection",t.ObjectDetectionPreview="ObjectDetectionPreview",t.ObjectDetectionGenerator="ObjectDetectionGenerator",t.HumiditySetting="HumiditySetting",t.Fan="Fan",t.RTCSignalingChannel="RTCSignalingChannel",t.RTCSignalingClient="RTCSignalingClient",t.LauncherApplication="LauncherApplication",t.ScryptedUser="ScryptedUser",t.VideoFrameGenerator="VideoFrameGenerator",t.StreamService="StreamService",t.TTY="TTY",t.TTYSettings="TTYSettings",t.ChatCompletion="ChatCompletion",t.TextEmbedding="TextEmbedding",t.ImageEmbedding="ImageEmbedding",t.LLMTools="LLMTools",t.ScryptedSystemDevice="ScryptedSystemDevice",t.ScryptedDeviceCreator="ScryptedDeviceCreator",t.ScryptedSettings="ScryptedSettings"})(Mp||(k.ScryptedInterface=Mp={}));var Lp;(function(t){t.Url="text/x-uri",t.InsecureLocalUrl="text/x-insecure-local-uri",t.LocalUrl="text/x-local-uri",t.ServerId="text/x-server-id",t.PushEndpoint="text/x-push-endpoint",t.SchemePrefix="x-scrypted/x-scrypted-scheme-",t.MediaStreamUrl="text/x-media-url",t.MediaObject="x-scrypted/x-scrypted-media-object",t.RequestMediaObject="x-scrypted/x-scrypted-request-media-object",t.RequestMediaStream="x-scrypted/x-scrypted-request-stream",t.MediaStreamFeedback="x-scrypted/x-media-stream-feedback",t.FFmpegInput="x-scrypted/x-ffmpeg-input",t.FFmpegTranscodeStream="x-scrypted/x-ffmpeg-transcode-stream",t.RTCSignalingChannel="x-scrypted/x-scrypted-rtc-signaling-channel",t.RTCSignalingSession="x-scrypted/x-scrypted-rtc-signaling-session",t.RTCConnectionManagement="x-scrypted/x-scrypted-rtc-connection-management",t.Image="x-scrypted/x-scrypted-image"})(Lp||(k.ScryptedMimeTypes=Lp={}))});var zo=C(ni=>{"use strict";Object.defineProperty(ni,"__esModule",{value:!0});ni.SidebandBufferSerializer=ni.BufferSerializer=void 0;var Ts=class{serialize(r){return console.warn("Using slow buffer serialization. Ensure the peer supports SidebandBufferSerializer."),r.toString("base64")}deserialize(r){return console.warn("Using slow buffer deserialization. Ensure the peer supports SidebandBufferSerializer."),Buffer.from(r,"base64")}};ni.BufferSerializer=Ts;var Fo=class{bufferSerializer=new Ts;serialize(r,e){if(!e)return this.bufferSerializer.serialize(r);let i=e.buffers=e.buffers||[];return i.push(r),i.length-1}deserialize(r,e){return e?.buffers?e.buffers[r]:this.bufferSerializer.deserialize(r)}};ni.SidebandBufferSerializer=Fo});var jo=C(ge=>{"use strict";Object.defineProperty(ge,"__esModule",{value:!0});ge.propertyInterfaces=ge.allInterfaceProperties=void 0;ge.getPropertyInterfaces=Ip;ge.getInterfaceMethods=Op;ge.getInterfaceProperties=Hp;ge.isValidInterfaceMethod=Mb;ge.isValidInterfaceProperty=Lb;var No=$t();ge.allInterfaceProperties=[].concat(...Object.values(No.ScryptedInterfaceDescriptors).map(t=>t.properties));function Ip(t){let r={};for(let e of Object.values(t))for(let i of e.properties)r[i]=e.name;return r}ge.propertyInterfaces=Ip(No.ScryptedInterfaceDescriptors);function Op(t,r){return Object.values(t).filter(e=>r.has(e.name)).map(e=>e.methods).flat()}function Hp(t,r){return Object.values(t).filter(e=>r.has(e.name)).map(e=>e.properties).flat()}function Mb(t,r,e){return Op(t,r).includes(e)||t[No.ScryptedInterface.ScryptedDevice].methods.includes(e)}function Lb(t,r,e){return Hp(t,new Set(r)).includes(e)}});var Dp=C(qo=>{"use strict";Object.defineProperty(qo,"__esModule",{value:!0});qo.checkProperty=Hb;var oi=$t(),Ib=Ee(),Ob=jo();function Hb(t,r){if(t===oi.ScryptedInterfaceProperty.id)throw new Error("id is read only");if(t===oi.ScryptedInterfaceProperty.nativeId)throw new Error("nativeId is read only");if(t===oi.ScryptedInterfaceProperty.mixins)throw new Error("mixins is read only");if(t===oi.ScryptedInterfaceProperty.interfaces)throw new Error("interfaces is a read only post-mixin computed property, use providedInterfaces");if(Ib.RpcPeer.isRpcProxy(r))throw new Error("value must be a primitive type");if(Ob.propertyInterfaces[t.toString()]===oi.ScryptedInterface.ScryptedDevice&&t!==oi.ScryptedInterfaceProperty.info)throw new Error(`${t.toString()} can not be set. Use DeviceManager.onDevicesChanges or DeviceManager.onDeviceDiscovered to update the device description.`)}});var Fp=C(it=>{"use strict";Object.defineProperty(it,"__esModule",{value:!0});it.StorageImpl=it.DeviceManagerImpl=it.DeviceStateProxyHandler=void 0;var Db=Ee(),Fb=Dp(),Bo=class{console;nativeId;api;logger;constructor(r,e,i){this.console=i,this.api=r,this.nativeId=e}async ensureLogger(){return this.logger||(this.logger=this.api.getLogger(this.nativeId)),await this.logger}async log(r,e){(await this.ensureLogger()).log(r,e)}a(r){this.log("a",r)}async clear(){(await this.ensureLogger()).clear()}async clearAlert(r){(await this.ensureLogger()).clearAlert(r)}async clearAlerts(){(await this.ensureLogger()).clearAlerts()}d(r){this.log("d",r)}e(r){this.log("e",r)}i(r){this.log("i",r)}v(r){this.log("v",r)}w(r){this.log("w",r)}},Bi=class{deviceManager;id;setState;constructor(r,e,i){this.deviceManager=r,this.id=e,this.setState=i}get(r,e,i){return e==="id"?this.id:e===Db.RpcPeer.PROPERTY_PROXY_PROPERTIES?{id:this.id}:e==="setState"?this.setState:this.deviceManager.systemManager.state[this.id][e]?.value}set(r,e,i,s){return(0,Fb.checkProperty)(e.toString(),i),this.deviceManager.systemManager.state[this.id][e]={value:i},this.setState(e.toString(),i),!0}};it.DeviceStateProxyHandler=Bi;var Uo=class{systemManager;getDeviceConsole;getMixinConsole;api;nativeIds=new Map;deviceStorage=new Map;mixinStorage=new Map;constructor(r,e,i){this.systemManager=r,this.getDeviceConsole=e,this.getMixinConsole=i}async requestRestart(){return this.api.requestRestart()}getDeviceLogger(r){return new Bo(this.api,r,this.getDeviceConsole?.(r)||console)}getDeviceState(r){let e=new Bi(this,this.nativeIds.get(r).id,(i,s)=>this.api.setState(r,i,s));return new Proxy(e,e)}createDeviceState(r,e){let i=new Bi(this,r,e);return new Proxy(i,i)}getDeviceStorage(r){let e=this.deviceStorage.get(r);return e||(e=new Ui(this,r),this.deviceStorage.set(r,e)),e}getMixinStorage(r,e){let i=this.mixinStorage.get(e);i||(i=new Map,this.mixinStorage.set(e,i));let s=i.get(r);return s||(s=new Ui(this,e,`mixin:${r}:`),i.set(r,s)),s}pruneMixinStorage(){for(let r of this.nativeIds.keys()){let e=this.nativeIds.get(r).storage;for(let i of Object.keys(e)){if(!i.startsWith("mixin:"))continue;let[,s]=i.split(":");s&&!this.systemManager.state[s]&&delete e[i]}}}async onMixinEvent(r,e,i,s){return this.api.onMixinEvent(r,e,i,s)}getNativeIds(){return Array.from(this.nativeIds.keys())}async onDeviceDiscovered(r){return this.api.onDeviceDiscovered(r)}async onDeviceRemoved(r){return this.api.onDeviceRemoved(r)}async onDeviceEvent(r,e,i){return this.api.onDeviceEvent(r,e,i)}async onDevicesChanged(r){return this.api.onDevicesChanged(r)}};it.DeviceManagerImpl=Uo;function Ps(t){return t===null?"null":t===void 0?"undefined":t.toString()}var Ui=class t{deviceManager;nativeId;prefix;api;static allowedMethods=["length","clear","getItem","setItem","key","removeItem"];static indexedHandler={get(r,e){let i=e.toString();if(t.allowedMethods.includes(i)){let s=r[i];return i==="length"?s:s.bind(r)}return r.getItem(Ps(e))},set(r,e,i){return r.setItem(Ps(e),i),!0}};constructor(r,e,i){return this.deviceManager=r,this.nativeId=e,this.prefix=i,this.deviceManager=r,this.api=r.api,this.nativeId=e,this.prefix||(this.prefix=""),new Proxy(this,t.indexedHandler)}get storage(){return this.deviceManager.nativeIds.get(this.nativeId).storage}get length(){return Object.keys(this.storage).filter(r=>r.startsWith(this.prefix)).length}clear(){if(!this.prefix)this.deviceManager.nativeIds.get(this.nativeId).storage={};else{let r=this.storage;Object.keys(this.storage).filter(e=>e.startsWith(this.prefix)).forEach(e=>delete r[e])}this.api.setStorage(this.nativeId,this.storage)}getItem(r){return this.storage[this.prefix+r]}key(r){return this.prefix?Object.keys(this.storage).filter(e=>e.startsWith(this.prefix))[r].substring(this.prefix.length):Object.keys(this.storage)[r]}removeItem(r){delete this.storage[this.prefix+r],this.api.setStorage(this.nativeId,this.storage)}setItem(r,e){r=Ps(r),e=Ps(e),this.storage[this.prefix+r]!==e&&(this.storage[this.prefix+r]=e,this.api.setStorage(this.nativeId,this.storage))}};it.StorageImpl=Ui});var zp=C(As=>{"use strict";Object.defineProperty(As,"__esModule",{value:!0});As.EndpointManagerImpl=void 0;var ai=$t(),Vo=class{deviceManager;api;pluginId;mediaManager;getEndpoint(r){if(!r)return this.pluginId;let e=this.deviceManager.nativeIds.get(r)?.id;if(!e)throw new Error("invalid nativeId "+r);return r?e:this.pluginId}async getUrlSafeIp(){let r=await this.api.getComponent("SCRYPTED_IP_ADDRESS");return r?.includes(":")?`[${r}]`:r}async getAuthenticatedPath(r){return this.getPath(r)}async getInsecurePublicLocalEndpoint(r){return this.getLocalEndpoint(r,{insecure:!0,public:!0})}async getPublicCloudEndpoint(r){return this.getCloudEndpoint(r,{public:!0})}async getPublicLocalEndpoint(r){return this.getLocalEndpoint(r,{public:!0})}async getPublicPushEndpoint(r){let e=await this.mediaManager.createMediaObject(Buffer.from(this.getEndpoint(r)),ai.ScryptedMimeTypes.PushEndpoint);return this.mediaManager.convertMediaObjectToUrl(e,ai.ScryptedMimeTypes.PushEndpoint)}async getPath(r,e){return`/endpoint/${this.getEndpoint(r)}/${e?.public?"public/":""}`}async getLocalEndpoint(r,e){let i=e?.insecure?"http":"https",s=await this.api.getComponent(e?.insecure?"SCRYPTED_INSECURE_PORT":"SCRYPTED_SECURE_PORT"),n=await this.getPath(r,e);return`${i}://${await this.getUrlSafeIp()}:${s}${n}`}async getCloudEndpoint(r,e){let i=await this.getLocalEndpoint(r,e),s=await this.mediaManager.createMediaObject(Buffer.from(i),ai.ScryptedMimeTypes.LocalUrl);return this.mediaManager.convertMediaObjectToUrl(s,ai.ScryptedMimeTypes.LocalUrl)}async getCloudPushEndpoint(r){let e=await this.mediaManager.createMediaObject(Buffer.from(this.getEndpoint(r)),ai.ScryptedMimeTypes.PushEndpoint);return this.mediaManager.convertMediaObjectToUrl(e,ai.ScryptedMimeTypes.PushEndpoint)}async setLocalAddresses(r){return(await this.api.getComponent("addresses")).setLocalAddresses(r)}async getLocalAddresses(){return await(await this.api.getComponent("addresses")).getLocalAddresses()}async setAccessControlAllowOrigin(r){let e=this;return(await this.deviceManager.systemManager.getComponent("setAccessControlAllowOrigin"))(r)}};As.EndpointManagerImpl=Vo});var Np=C(Ct=>{"use strict";Object.defineProperty(Ct,"__esModule",{value:!0});Ct.WebSocketSerializer=Ct.WebSocketConnection=void 0;Ct.createWebSocketClass=zb;var Wo=Ee(),Ko=class{events={};dispatchEvent(r){let e=this.events[r.type];if(e)for(let i of e)i(r)}addEventListener(r,e){let i=this.events[r];i||(i=this.events[r]=[]),i.push(e)}removeEventListener(r,e){let i=this.events[r];if(!i)return;let s=i.indexOf(e);s>-1&&i.splice(s,1)}};function Rs(t,r){Object.defineProperty(t,"on"+r,{get:function(){throw new Error(`${r} is write only`)},set:function(e){this.events[r]=[e]}})}function zb(t){class r extends Ko{connection;_url;_protocols;readyState;constructor(i,s){super(),this.connection=i,this._url=i.url,this._protocols=s,this.readyState=0,t(i,{connect:(n,o)=>{if(n!=null){this.dispatchEvent({type:"error",message:n.toString()});return}this.readyState=1,this.dispatchEvent({type:"open"})},end:()=>{this.readyState=3,this.dispatchEvent({type:"close",reason:"closed"})},error:n=>{this.readyState=3,this.dispatchEvent({type:"error",message:n.toString()})},data:n=>{this.dispatchEvent({type:"message",data:n,source:this})}})}send(i){this.connection.send(i)}get url(){return this._url}get extensions(){return""}close(i){this.connection.close(i)}}return Rs(r.prototype,"close"),Rs(r.prototype,"error"),Rs(r.prototype,"message"),Rs(r.prototype,"open"),r}var Yo=class{url;websocketMethods;[Wo.RpcPeer.PROPERTY_PROXY_PROPERTIES];[Wo.RpcPeer.PROPERTY_PROXY_ONEWAY_METHODS]=["send","close"];constructor(r,e){this.url=r,this.websocketMethods=e,this[Wo.RpcPeer.PROPERTY_PROXY_PROPERTIES]={url:r}}send(r){return this.websocketMethods.send(r)}close(r){return this.websocketMethods.close(r)}};Ct.WebSocketConnection=Yo;var Go=class{WebSocket;serialize(r,e){throw new Error("WebSocketSerializer should only be used for deserialization.")}deserialize(r,e){if(this.WebSocket)return new this.WebSocket(r)}};Ct.WebSocketSerializer=Go});var qp=C(St=>{"use strict";Object.defineProperty(St,"__esModule",{value:!0});St.EventRegistry=St.EventListenerRegisterImpl=void 0;St.getMixinEventName=jp;var Nb=$t(),Vi=class{removeListener;constructor(r){this.removeListener=r}};St.EventListenerRegisterImpl=Vi;function jp(t){let{event:r,mixinId:e}=t||{};return!r&&typeof t=="string"&&(r=t),r||(r=void 0),e?`${r}-mixin-${e}`:r}var jb=new Set([Nb.ScryptedInterface.ScryptedDevice,"Logger"]),Qo=class{systemListeners=new Set;listeners={};listen(r){let e=this.systemListeners;return e.add(r),new Vi(()=>{e.delete(r),r=void 0})}listenDevice(r,e,i){let s=jp(e),n=`${r}#${s}`,o=this.listeners[n];return o||(o=new Set,this.listeners[n]=o),o.add(i),new Vi(()=>{o.delete(i),i=void 0})}notify(r,e,i,s,n,o){let{changed:a,mixinId:l}=o||{};if(s&&!a)return!1;let u={eventId:void 0,eventInterface:i,eventTime:e,property:s,mixinId:l};return this.notifyEventDetails(r,u,n)}notifyEventDetails(r,e,i,s){if(e.eventId||=Math.random().toString(36).substring(2),s||=e.eventInterface,e.property&&!e.mixinId||jb.has(s))for(let a of this.systemListeners)a(r,e,i);let n=this.listeners[`${r}#${s}`];if(n)for(let a of n)a(e,i);let o=this.listeners[`${r}#undefined`];if(o)for(let a of o)a(e,i);return!0}};St.EventRegistry=Qo});var Up=C(Ms=>{"use strict";Object.defineProperty(Ms,"__esModule",{value:!0});Ms.SystemManagerImpl=void 0;var J=$t(),qb=qp(),Xo=Ee(),Et=jo();function Bb(t,r){let e=new Zo(t,r);return new Proxy(e,e)}var Zo=class{id;systemManager;customProperties;device;constructor(r,e){this.id=r,this.systemManager=e}toPrimitive(){return`ScryptedDevice-${this.id}`}ownKeys(r){let e=new Set(this.systemManager.state[this.id].interfaces.value),i=(0,Et.getInterfaceMethods)(this.systemManager.descriptors||J.ScryptedInterfaceDescriptors,e),s=(0,Et.getInterfaceProperties)(this.systemManager.descriptors||J.ScryptedInterfaceDescriptors,e);return[...i,...s]}getOwnPropertyDescriptor(r,e){let i=new Set(this.systemManager.state[this.id].interfaces.value),s=(0,Et.getInterfaceMethods)(this.systemManager.descriptors||J.ScryptedInterfaceDescriptors,i),n=e.toString();if(s.includes(n))return{configurable:!0};if((0,Et.getInterfaceProperties)(this.systemManager.descriptors||J.ScryptedInterfaceDescriptors,i).includes(n))return{configurable:!0,value:this.systemManager.state[this.id][n]?.value}}deleteProperty(r,e){let i=e.toString();return Object.keys(J.ScryptedInterfaceProperty).includes(i)?!1:(this.customProperties||=new Map,this.customProperties.set(e,void 0),!0)}set(r,e,i,s){let n=e.toString();return Object.keys(J.ScryptedInterfaceProperty).includes(n)?!1:(this.customProperties||=new Map,this.customProperties.set(e,i),!0)}get(r,e,i){if(e==="id")return this.id;if(this.customProperties?.has(e))return this.customProperties.get(e);let s=Xo.RpcPeer.handleFunctionInvocations(this,r,e,i);if(s)return s;let n=new Set(this.systemManager.state[this.id].interfaces?.value||[]),o=e.toString();if(this.systemManager.propertyInterfaces?.[o]||Et.propertyInterfaces[o])return this.systemManager.state[this.id]?.[e]?.value;if((0,Et.isValidInterfaceMethod)(this.systemManager.descriptors||J.ScryptedInterfaceDescriptors,n,o))return J.ScryptedInterfaceDescriptors[J.ScryptedInterface.ScryptedDevice].methods.includes(o)?this[e].bind(this):new Proxy(()=>e,this)}ensureDevice(){return this.device||(this.device=this.systemManager.api.getDeviceById(this.id)),this.device}async apply(r,e,i){let s=r();return(await this.ensureDevice())[s](...i)}listen(r,e){return this.systemManager.listenDevice(this.id,r,e)}async setName(r){return this.systemManager.api.setDeviceProperty(this.id,J.ScryptedInterfaceProperty.name,r)}async setRoom(r){return this.systemManager.api.setDeviceProperty(this.id,J.ScryptedInterfaceProperty.room,r)}async setType(r){return this.systemManager.api.setDeviceProperty(this.id,J.ScryptedInterfaceProperty.type,r)}async setMixins(r){await(await this.systemManager.getComponent("plugins")).setMixins(this.id,r)}async probe(){return this.apply(()=>"probe",void 0,[])}},Jo=class{promise;constructor(r){this.promise=r}async removeListener(){try{let r=await this.promise;this.promise=void 0,r?.removeListener()}catch(r){console.error("removeListener",r)}}};function Bp(t){let r=t,e=r[Xo.RpcPeer.PROPERTY_PROXY_ONEWAY_METHODS]||[];return e.includes(null)||e.push(null),r[Xo.RpcPeer.PROPERTY_PROXY_ONEWAY_METHODS]=e,t}var ea=class{api;state;deviceProxies={};log;events=new qb.EventRegistry;typesVersion;descriptors;propertyInterfaces;getDeviceState(r){return this.state[r]}getSystemState(){return this.state}getDeviceById(r,e){let i;if(this.state[r]){if(e!=null)return;i=r}else for(let n of Object.keys(this.state)){let o=this.state[n];if(o&&o[J.ScryptedInterfaceProperty.pluginId]?.value===r&&o[J.ScryptedInterfaceProperty.nativeId]?.value==e){i=n;break}}if(!i)return;let s=this.deviceProxies[i];return s||(s=this.deviceProxies[i]=Bb(i,this)),s}getDeviceByName(r){for(let e of Object.keys(this.state)){let i=this.state[e];if(i.interfaces?.value?.includes(J.ScryptedInterface.ScryptedPlugin)&&i.pluginId?.value===r)return this.getDeviceById(e);if(i.name.value===r)return this.getDeviceById(e)}}listen(r){return this.events.listen(Bp((e,i,s)=>r(this.getDeviceById(e),i,s)))}listenDevice(r,e,i){let{watch:s}=e||{};return s?this.events.listenDevice(r,e,(n,o)=>i(this.getDeviceById(r),n,o)):new Jo(this.api.listenDevice(r,e,Bp((n,o)=>i(this.getDeviceById(r),n,o))))}async removeDevice(r){return this.api.removeDevice(r)}getComponent(r){return this.api.getComponent(r)}setScryptedInterfaceDescriptors(r,e){return this.typesVersion=r,this.descriptors=e,this.propertyInterfaces=(0,Et.getPropertyInterfaces)(e),this.api.setScryptedInterfaceDescriptors(r,e)}};Ms.SystemManagerImpl=ea});var Vp=C(Ls=>{"use strict";Object.defineProperty(Ls,"__esModule",{value:!0});Ls.ClusterManagerImpl=void 0;var ta=class{clusterMode;api;clusterWorkerId;clusterServicePromise;constructor(r,e,i){this.clusterMode=r,this.api=e,this.clusterWorkerId=i}getClusterWorkerId(){return this.clusterWorkerId}getClusterAddress(){return process.env.SCRYPTED_CLUSTER_ADDRESS}getClusterMode(){return this.clusterMode}async getClusterWorkers(){return(await this.getClusterService()).getClusterWorkers()}getClusterService(){return this.clusterServicePromise||=this.api.getComponent("cluster-fork"),this.clusterServicePromise}};Ls.ClusterManagerImpl=ta});var Yp=C(Is=>{"use strict";Object.defineProperty(Is,"__esModule",{value:!0});Is.setupPluginRemote=Kb;Is.attachPluginRemote=Yb;var li=$t(),ra=Ee(),Kp=zo(),Wp=Fp(),Ub=zp(),ia=Np(),Vb=Up(),Wb=Vp();async function Kb(t,r,e,i,s){try{t.constructorSerializerMap.get(Buffer)||t.addSerializer(Buffer,"Buffer",new Kp.BufferSerializer);let o=await(await t.getParam("getRemote"))(r,e,i),a=t.tags.acl,l=(h,p)=>{if(p=p||s()[h],a&&p){p=Object.assign({},p);for(let m of Object.keys(p))a.shouldRejectProperty(h,m)&&delete p[m];let f=p.interfaces?.value;f&&(f=f.filter(m=>!a.shouldRejectInterface(h,m)),p.interfaces={value:f})}return p},u=()=>{let h=s();if(a){h=Object.assign({},h);for(let p of Object.keys(h)){if(a.shouldRejectDevice(p)){delete h[p];continue}h[p]=l(p,h[p])}}return h};return await o.setSystemState(u()),r.listen((h,p,f)=>{if(!a?.shouldRejectEvent(p.property===li.ScryptedInterfaceProperty.id?f:h,p)){if(p.eventInterface===li.ScryptedInterface.ScryptedDevice){p.property===li.ScryptedInterfaceProperty.id?o.updateDeviceState(f,void 0):o.updateDeviceState(h,l(h));return}p.property&&!p.mixinId?o.notify(h,p,s()[h]?.[p.property]).catch(()=>{}):o.notify(h,p,f).catch(()=>{})}}),o}catch(n){throw new ra.RPCResultError(t,"error while retrieving PluginRemote",n)}}function Yb(t,r){let{createMediaManager:e,getServicePort:i,getDeviceConsole:s,getMixinConsole:n}=r||{};t.constructorSerializerMap.get(Buffer)||t.addSerializer(Buffer,"Buffer",new Kp.BufferSerializer);let o={},a=new ia.WebSocketSerializer;t.addSerializer(ia.WebSocketConnection,"WebSocketConnection",a);let l,u=new Promise(h=>l=h);return t.params.getRemote=async(h,p,f)=>{a.WebSocket=(0,ia.createWebSocketClass)((w,E)=>{let{url:L}=w;if(L.startsWith("io://")||L.startsWith("ws://")){let j=L.substring(5);o[j]=E,E.connect(void 0,{close:N=>w.close(N),send:N=>w.send(N)})}else throw new Error("unsupported websocket")}),h=await r?.onGetRemote?.(h,p)||h;let m=new Vb.SystemManagerImpl,b=new Wp.DeviceManagerImpl(m,s,n),y=new Ub.EndpointManagerImpl,_=new Wb.ClusterManagerImpl(void 0,h,void 0),$=await h.getMediaManager();$||(t.params.createMediaManager=async()=>e(m,b));let D=$||await e(m,b);t.params.mediaManager=D,m.api=h,b.api=h;let z=b.getDeviceLogger(void 0);m.log=z;let R={systemManager:m,deviceManager:b,endpointManager:y,mediaManager:D,clusterManager:_,log:z,pluginHostAPI:h,pluginRemoteAPI:void 0,serverVersion:f?.serverVersion,connect:void 0,fork:void 0,connectRPCObject:void 0};delete t.params.getRemote,y.api=h,y.deviceManager=b,y.mediaManager=D,y.pluginId=p;let V=new Wp.StorageImpl(b,void 0),G={[ra.RpcPeer.PROPERTY_JSON_DISABLE_SERIALIZATION]:!0,[ra.RpcPeer.PROPERTY_PROXY_ONEWAY_METHODS]:["notify","updateDeviceState","setSystemState","ioEvent","setNativeId"],getServicePort:i,async createDeviceState(w,E){return b.createDeviceState(w,E)},async ioEvent(w,E,L){let j=o[w];if(j)switch(E){case"message":j.data(L);break;case"close":j.end(),delete o[w];break}},async setNativeId(w,E,L){w===null&&(w=void 0),E?b.nativeIds.set(w?.toString(),{id:E,storage:L}):b.nativeIds.delete(w)},async updateDeviceState(w,E){E?(m.state[w]=E,m.events.notify(w,void 0,li.ScryptedInterface.ScryptedDevice,void 0,E,{changed:!0})):(delete m.state[w],m.events.notify(void 0,void 0,li.ScryptedInterface.ScryptedDevice,li.ScryptedInterfaceProperty.id,w,{changed:!0}))},async notify(w,E,L,j,N,At){if(typeof E=="number"){let le=E,ce=L;if(j){let de=m.state?.[w];if(!de){z.w(`state not found for ${w}`);return}de[j]=N,m.events.notify(w,le,ce,j,N.value,{changed:At})}else m.events.notify(w,le,ce,j,N,{changed:At})}else{let le=E,ce=L;if(le.property&&!le.mixinId){let de=m.state?.[w];if(!de){z.w(`state not found for ${w}`);return}de[le.property]=ce,m.events.notifyEventDetails(w,le,ce.value)}else m.events.notifyEventDetails(w,le,ce)}},async setSystemState(w){m.state=w,b.pruneMixinStorage(),l(R)},async loadZip(w,E,L){let j={__filename:void 0,deviceManager:b,systemManager:m,mediaManager:D,endpointManager:y,localStorage:V,pluginHostAPI:h,WebSocket:function(N){if(typeof N=="string")throw new Error("unsupported websocket");return N},pluginRuntimeAPI:R};j.pluginRuntimeAPI=R;try{return await r.onLoadZip(R,j,w,E,L)}catch(N){throw console.error("plugin start/fork failed",N),N}}};return R.pluginRemoteAPI=G,G},u}});var na=C(ci=>{"use strict";Object.defineProperty(ci,"__esModule",{value:!0});ci.createDuplexRpcPeer=Xb;ci.createRpcSerializer=Gp;ci.createRpcDuplexSerializer=sa;ci.createDataChannelSerializer=Zb;var Gb=zo(),Qb=Ee();function Xb(t,r,e,i){let s=sa(i),n=new Qb.RpcPeer(t,r,(o,a,l)=>{try{s.sendMessage(o,a,l)}catch(u){a?.(u),e.destroy()}});return s.setupRpcPeer(n),e.on("data",o=>s.onData(o)),e.on("close",s.onDisconnected),e.on("error",s.onDisconnected),n}function Gp(t){let r,{sendMessageBuffer:e,sendMessageFinish:i}=t,s=!0,n=()=>{s=!1,r.kill("connection closed.")},o=(f,m,b)=>{if(!s){m?.(new Error("peer disconnected"));return}let y=b?.buffers;if(y)for(let _ of y)e(_);i(f)},a;return{kill:f=>{r.kill(f)},sendMessage:o,setupRpcPeer:f=>{r=f,r.addSerializer(Buffer,"Buffer",new Gb.SidebandBufferSerializer),r.constructorSerializerMap.set(Uint8Array,"Buffer")},onMessageBuffer:f=>{a=a||{},a.buffers||=[],a.buffers.push(f)},onMessageFinish:f=>{let m=a;a=void 0,r.handleMessage(f,m)},onDisconnected:n}}function sa(t){let r=(p,f)=>{let m=Buffer.alloc(5);m.writeUInt32BE(f.length+1,0),m.writeUInt8(p,4),t.write(Buffer.concat([m,f]))},e=p=>f=>r(p,f),i=e(1),s=e(0),n=Gp({sendMessageBuffer:i,sendMessageFinish:p=>s(Buffer.from(JSON.stringify(p)))}),o,a,l,u;return{onData:p=>{for(;p.length;){if(!a){if(o?o=Buffer.concat([o,p]):o=p,o.length<5)return;p=o.slice(5);let b=o.readUInt32BE(0)-1;u=o.readUInt8(4),p.length>=b&&u===0?(a=p.length===b?p:p.slice(0,b),l=b,p=p.slice(b)):(a=Buffer.alloc(b),l=0),o=void 0}let f=a.length-l;if(f){let b=p.slice(0,f);p=p.slice(f),a.set(b,l),l+=b.length}if(l!==a.length)return;let m=a;if(a=void 0,u===0)try{let b=JSON.parse(m.toString());n.onMessageFinish(b)}catch(b){n.kill("message parse failure "+b.message)}else n.onMessageBuffer(m)}},setupRpcPeer:n.setupRpcPeer,sendMessage:n.sendMessage,onDisconnected:n.onDisconnected}}function Zb(t){let r;function i(){if(!r||r.length===0)return;let a=r;r=void 0;for(let l of a){let u=0;for(;u<l.length;){let h=l.length-u,p=Math.min(h,16384),f=l.subarray(u,u+p);t.send(f),u+=p}}}function s(a){let l=!!r;r||(r=[]),r.push(a),l||setTimeout(()=>i(),0)}return sa({write:a=>{s(a)}})}});var Qp=C((v0,Jb)=>{Jb.exports={name:"@scrypted/client",version:"1.3.26",description:"",main:"dist/packages/client/src/index.js",scripts:{prebuild:"rimraf dist",build:"tsc --outDir dist",prepublishOnly:"npm run build",test:'echo "Error: no test specified" && exit 1'},author:"",license:"ISC",devDependencies:{"@types/ip":"^1.1.3","@types/node":"^24.0.10","@types/ws":"^8.18.1","ts-node":"^10.9.2",typescript:"^5.8.3"},peerDependencies:{"@scrypted/types":"^0.5.44"},dependencies:{"engine.io-client":"^6.6.3","follow-redirects":"^1.15.9",rimraf:"^6.0.1"}}});var Jp=C(Wi=>{"use strict";Object.defineProperty(Wi,"__esModule",{value:!0});Wi.isIPV4Address=Xp;Wi.isIPV6Address=Zp;Wi.isIPAddress=ig;var eg=/^(\d{1,3}\.){3,3}\d{1,3}$/,tg=/^(::)?(((\d{1,3}\.){3}(\d{1,3}){1})?([0-9a-f]){0,4}:{0,2}){1,8}(::)?$/i;function Xp(t){return eg.test(t)}function Zp(t){return tg.test(t)}function ig(t){return Xp(t)||Zp(t)}});var oa=C(se=>{"use strict";Object.defineProperty(se,"__esModule",{value:!0});se.fetchStatusCodeOk=eu;se.checkStatus=tu;se.getFetchMethod=iu;se.getHttpFetchAccept=ru;se.hasHeader=Os;se.removeHeader=su;se.setHeader=Hs;se.setDefaultHttpFetchAccept=nu;se.createHeadersArray=ou;se.createStringOrBufferBody=au;se.domFetchParseIncomingMessage=lu;se.domFetch=rg;function eu(t){return t>=200&&t<=299}function tu(t){if(!eu(t))throw new Error(`http response statusCode ${t}`);return!0}function iu(t){return t.method||(t.body?"POST":"GET")}function ru(t){switch(t){case"json":return"application/json";case"text":return"text/plain"}}function Os(t,r){return r=r.toLowerCase(),t.find(([e])=>e.toLowerCase()===r)}function su(t,r){r=r.toLowerCase();let e=t.filter(([i,s])=>i.toLowerCase()!==r);t.length=0,e.forEach(i=>t.push(i))}function Hs(t,r,e){su(t,r),t.push([r,e])}function nu(t,r){if(Os(t,"Accept"))return;let e=ru(r);e&&Hs(t,"Accept",e)}function ou(t){let r=[];if(!t)return r;if(t instanceof Headers){for(let[e,i]of t.entries())r.push([e,i]);return r}if(t instanceof Array){for(let[e,i]of t)r.push([e,i]);return r}for(let e of Object.keys(t)){let i=t[e];r.push([e,i])}return r}function au(t,r){let e;return typeof r=="object"?(r=JSON.stringify(r),e="application/json"):typeof r=="string"&&(e="text/plain"),e&&!Os(t,"Content-Type")&&Hs(t,"Content-Type",e),Os(t,"Content-Length")||(r=Buffer.from(r),Hs(t,"Content-Length",r.length.toString())),r}async function lu(t,r){switch(r){case"json":return t.json();case"text":return t.text();case"readable":return t}return new Uint8Array(await t.arrayBuffer())}async function rg(t){let r=ou(t.headers);nu(r,t.responseType);let{body:e}=t;e&&!(e instanceof ReadableStream)&&(e=au(r,e));let i,s;t.timeout&&(i=new AbortController,s=setTimeout(()=>i.abort(),t.timeout),t.signal?.addEventListener("abort",()=>i.abort(t.signal?.reason)));try{let{url:n}=t,o=await fetch(n,{method:iu(t),credentials:t.withCredentials?"include":void 0,headers:r,signal:i?.signal||t.signal,body:e});if(t?.checkStatusCode===void 0||t?.checkStatusCode)try{if(!(typeof t?.checkStatusCode=="function"?t.checkStatusCode:tu)(o.status))throw new Error(`http response statusCode ${o.status}`)}catch(a){throw o.arrayBuffer().catch(()=>{}),a}return{statusCode:o.status,headers:o.headers,body:await lu(o,t.responseType)}}finally{clearTimeout(s)}}});var Tt={};oh(Tt,{default:()=>sg});var sg,Pt=nh(()=>{"use strict";sg={}});var pu=C(Yi=>{"use strict";Object.defineProperty(Yi,"__esModule",{value:!0});Yi.getHttpFetchParser=cu;Yi.httpFetchParseIncomingMessage=du;Yi.httpFetch=cg;var Ki=oa();async function Ds(t){let r=[];t.on("data",i=>r.push(i));let{once:e}=(Pt(),Lt(Tt));return await e(t,"end"),Buffer.concat(r)}var ng={async parse(t){return(await Ds(t)).toString()}},og={async parse(t){return JSON.parse((await Ds(t)).toString())}},ag={async parse(t){return Ds(t)}},lg={async parse(t){return t}};function cu(t){switch(t){case"json":return og;case"text":return ng;case"readable":return lg}return ag}function du(t,r){return cu(r).parse(t)}async function cg(t){let r=(0,Ki.createHeadersArray)(t.headers);(0,Ki.setDefaultHttpFetchAccept)(r,t.responseType);let{once:e}=(Pt(),Lt(Tt)),{PassThrough:i,Readable:s}=(Pt(),Lt(Tt)),{http:n,https:o}=(Pt(),Lt(Tt)),{url:a}=t,u=a.toString().startsWith("https:")?o:n,{body:h}=t;if(h&&!(h instanceof s)){let _=new i;_.write(Buffer.from((0,Ki.createStringOrBufferBody)(r,h))),_.end(),h=_}let p,f;t.timeout&&(p=new AbortController,f=setTimeout(()=>p.abort(),t.timeout),t.signal?.addEventListener("abort",()=>p.abort(t.signal?.reason)));let m=p?.signal||t.signal;m?.addEventListener("abort",()=>y.destroy(new Error(t.signal?.reason||"abort")));let b={};for(let[_,$]of r)b[_]?b[_].push($):b[_]=[$];let y=u.request(a,{method:(0,Ki.getFetchMethod)(t),rejectUnauthorized:t.rejectUnauthorized,family:t.family,headers:b,signal:m,timeout:t.timeout});h?h.pipe(y):y.end();try{let[_]=await e(y,"response");if(t?.checkStatusCode===void 0||t?.checkStatusCode)try{let D=typeof t?.checkStatusCode=="function"?t.checkStatusCode:Ki.checkStatus;if(!_.statusCode||!D(_.statusCode))throw new Error(`http response statusCode ${_.statusCode}`)}catch(D){throw Ds(_).catch(()=>{}),D}let $=new Headers;for(let[D,z]of Object.entries(_.headers))for(let R of typeof z=="string"?[z]:z)$.append(D,R);return{statusCode:_.statusCode,headers:$,body:await du(_,t.responseType)}}finally{clearTimeout(f)}}});var mu=C(F=>{"use strict";var dg=F&&F.__createBinding||(Object.create?function(t,r,e,i){i===void 0&&(i=e);var s=Object.getOwnPropertyDescriptor(r,e);(!s||("get"in s?!r.__esModule:s.writable||s.configurable))&&(s={enumerable:!0,get:function(){return r[e]}}),Object.defineProperty(t,i,s)}:function(t,r,e,i){i===void 0&&(i=e),t[i]=r[e]}),pg=F&&F.__setModuleDefault||(Object.create?function(t,r){Object.defineProperty(t,"default",{enumerable:!0,value:r})}:function(t,r){t.default=r}),pa=F&&F.__importStar||function(){var t=function(r){return t=Object.getOwnPropertyNames||function(e){var i=[];for(var s in e)Object.prototype.hasOwnProperty.call(e,s)&&(i[i.length]=s);return i},t(r)};return function(r){if(r&&r.__esModule)return r;var e={};if(r!=null)for(var i=t(r),s=0;s<i.length;s++)i[s]!=="default"&&dg(e,r,i[s]);return pg(e,r),e}}(),ug=F&&F.__importDefault||function(t){return t&&t.__esModule?t:{default:t}};Object.defineProperty(F,"__esModule",{value:!0});F.ScryptedClientLoginError=F.rpc_serializer=F.rpc=void 0;F.logoutScryptedClient=wg;F.getCurrentBaseUrl=kg;F.loginScryptedClient=fu;F.checkScryptedClientLogin=da;F.redirectScryptedLogin=$g;F.combineBaseUrl=Xi;F.redirectScryptedLogout=Cg;F.connectScryptedClient=Sg;var aa=pa(up()),hg=hp(),fg=mp(),mg=Yp(),ca=Ee(),uu=na(),bg=ug(Qp()),gg=Jp(),_g=oa(),vg=pu();F.rpc=pa(Ee());F.rpc_serializer=pa(na());var Gi;try{throw new Error}catch{Gi=_g.domFetch}var yg=ca.RpcPeer.generateId();function la(t,r){return new Promise((e,i)=>{let s=a=>{o(),i(a)},n=(...a)=>{o(),e(a)},o=()=>{t.removeListener("error",s),t.removeListener(r,n)};t.once("error",s),t.once(r,n)})}function hu(){return globalThis.navigator?.userAgent.includes("InstalledApp")}function xg(){return globalThis.matchMedia?.("(display-mode: standalone)").matches||hu()}async function wg(t){let r=Xi(t,"logout");return(await Gi({url:r,withCredentials:!0,responseType:"json",rejectUnauthorized:!1})).body}function kg(){let t=new URL(window.location.href);t.search="",t.hash="";let e=window.location.pathname.split("/"),i=e.findIndex(n=>n==="endpoint");if(i===-1)return;let s=e.slice(0,i);return s.push(""),t.pathname=s.join("/"),t.toString()}async function fu(t){let{baseUrl:r,username:e,password:i,change_password:s,maxAge:n}=t;!n&&xg()&&(n=365*24*60*60*1e3);let o=Xi(r,"login"),a=await Gi({url:o,body:{username:e,password:i,change_password:s,maxAge:n},rejectUnauthorized:!1,withCredentials:!0,responseType:"json"});if(a.statusCode!==200)throw new Error("status "+a.statusCode);let{body:l}=a;return{error:l.error,authorization:l.authorization,queryToken:l.queryToken,token:l.token,addresses:l.addresses,externalAddresses:l.externalAddresses,hostname:l.hostname,scryptedCloud:a.headers.get("x-scrypted-cloud")==="true",directAddress:a.headers.get("x-scrypted-direct-address"),cloudAddress:a.headers.get("x-scrypted-cloud-address"),serverId:a.headers.get("x-scrypted-server-id")}}async function da(t){let{baseUrl:r}=t||{},e=Xi(r,"login"),i=new Headers;if(t?.previousLoginResult?.queryToken){let o=t?.previousLoginResult.username+":"+t.previousLoginResult.token,a=Buffer.from(o).toString("base64");i.set("Authorization",`Basic ${a}`)}let s=await Gi({url:e,withCredentials:!0,headers:i,rejectUnauthorized:!1,responseType:"json"}),{body:n}=s;return{baseUrl:r,hostname:n.hostname,redirect:n.redirect,username:n.username,expiration:n.expiration,hasLogin:!!n.hasLogin,error:n.error,authorization:n.authorization,queryToken:n.queryToken,token:n.token,addresses:n.addresses,externalAddresses:n.externalAddresses,scryptedCloud:s.headers.get("x-scrypted-cloud")==="true",directAddress:s.headers.get("x-scrypted-direct-address"),cloudAddress:s.headers.get("x-scrypted-cloud-address"),serverId:s.headers.get("x-scrypted-server-id")}}var Qi=class extends Error{result;constructor(r){super(r.error),this.result=r}};F.ScryptedClientLoginError=Qi;function $g(t){let{baseUrl:r,redirect:e}=t||{};if(e=e||"/endpoint/@scrypted/core/public/",r){let s=new URL(e,r);s.searchParams.set("redirect_uri",window.location.href),e=s.toString()}else e=`${e}?redirect_uri=${encodeURIComponent(window.location.href)}`;let i=e;console.log("redirect_uri",i),globalThis.location.href=i}function Xi(t,r){return t?new URL(r,t).toString():"/"+r}async function Cg(t){globalThis.location.href=Xi(t,"logout")}async function Sg(t){let r=Date.now(),{baseUrl:e,pluginId:i,clientName:s,username:n,password:o}=t,a,l,u,h,p,f,m,b,y,_;console.log("@scrypted/client",bg.default.version);let $={},z=!globalThis.navigator?.userAgent.includes("Chrome")||hu(),R=!1;if(n&&o){let S=await fu(t);S.authorization&&($.Authorization=S.authorization),u=S.addresses,h=S.externalAddresses,p=S.scryptedCloud,f=S.directAddress,m=S.cloudAddress,a=S.authorization,l=S.queryToken,y=S.token,b=S.hostname,_=S.serverId,console.log("login result",Date.now()-r,S)}else{let ne=function(B){if(B.error||B.redirect)throw new Qi(B);if(!B.authorization||!B.username||!B.queryToken)throw console.error(B),new Error("malformed login result");return B},S=new Set;if(t?.previousLoginResult?.token){for(let B of[...t?.previousLoginResult?.localAddresses||[],t?.previousLoginResult?.directAddress])B&&(z||t.direct)&&S.add(B);for(let B of[...t?.previousLoginResult?.externalAddresses||[],t?.previousLoginResult?.cloudAddress])B&&S.add(B)}let _e=[...S].map(B=>da({baseUrl:B,previousLoginResult:t?.previousLoginResult}).then(ne)),tr=da({baseUrl:e,previousLoginResult:t?.previousLoginResult}).then(ne);_e.push(tr);let q;try{q=await Promise.any(_e),R||=q.baseUrl!==e}catch{q=await tr}if(R&&console.log("Found direct login. Allowing alternate addresses."),q.error||q.redirect)throw new Qi(q);u=q.addresses,h=q.externalAddresses,p=q.scryptedCloud,f=q.directAddress,m=q.cloudAddress,n=q.username,a=q.authorization,l=q.queryToken,y=q.token,b=q.hostname,_=q.serverId,console.log("login checked",Date.now()-r,q)}let V,G=`endpoint/${i}/engine.io/api`,w=e?new URL(G,e).pathname:"/"+G,E=Math.random().toString(36).substring(3,10),L={path:w,query:{cacheBust:E},withCredentials:!0,extraHeaders:$,rejectUnauthorized:!1,transports:t?.transports},j=e||`${globalThis.location.protocol}//${globalThis.location.host}`,N=[],At=z;R||=p,(R&&t.local===void 0&&At||t.local)&&u&&N.push(...u);let le=f&&(z||!(0,gg.isIPAddress)(f));if((R&&t.direct===void 0&&le||t.direct)&&f&&N.push(f),R&&t.direct===void 0||t.direct){m&&N.push(m);for(let S of h||[])N.push(S)}let ce=!!N.length;console.log({tryLocalAddressess:ce});let de={...L,extraHeaders:{...L.extraHeaders}};de.extraHeaders.Authorization||=a;let pi=[],Ji=[];if(ce)for(let S of new Set(N)){console.log("trying",S);let ne=new aa.Socket(S,de);pi.push(ne),Ji.push((async()=>(await la(ne,"open"),{connectionType:"http-direct",ready:ne,address:S}))())}let Bu=[...Ji];Ji.push((async()=>{let S=ce?1e3:0;if(console.log("waiting",S),S)try{let _e=Promise.any(Bu);await(0,hg.timeoutPromise)(S,_e),console.log("found direct connection, aborting scrypted cloud connection");return}catch{}let ne=new aa.Socket(j,L);return pi.push(ne),await la(ne,"open"),{ready:ne,address:j,connectionType:p?"http-cloud":"http"}})());let Uu=Promise.any(Ji),{ready:Oa,connectionType:Ha,address:er,rpcPeer:qe}=await Uu;console.log("connected",Ha,er),V=Oa,pi=pi.filter(S=>S!==Oa),pi.forEach(S=>{try{S.close()}catch{}});try{if(!qe){let I=(0,uu.createRpcSerializer)({sendMessageBuffer:O=>V.send(O),sendMessageFinish:O=>V.send(JSON.stringify(O))});qe=new ca.RpcPeer(s||"engine.io-client","api",(O,Q,ve)=>{try{I.sendMessage(O,Q,ve)}catch(rr){Q?.(rr)}}),V.on("message",O=>{O.constructor===Buffer||O.constructor===ArrayBuffer?I.onMessageBuffer(Buffer.from(O)):I.onMessageFinish(JSON.parse(O))}),I.setupRpcPeer(qe)}let S=await(0,mg.attachPluginRemote)(qe,void 0),{serverVersion:ne,systemManager:_e,deviceManager:tr,endpointManager:q,mediaManager:B,clusterManager:Vu}=S;console.log("api attached",Date.now()-r),B.createMediaObject=async(I,O,Q)=>new fg.MediaObject(O,I,Q);let[Wu]=await Promise.all([(async()=>{try{return!!await _e.getComponent("info")}catch{}return!1})()]);console.log("api initialized",Date.now()-r);let Ku=Object.keys(_e.getSystemState()).map(I=>_e.getDeviceById(I)).find(I=>I.pluginId==="@scrypted/core"&&I.nativeId===`user:${n}`),ir=new Map,Yu=new FinalizationRegistry(I=>{I.kill("object finalized")}),Gu=(I,O)=>{if(!O?.dedicatedTransport){let ve=ir.get(I.port);if(ve)return ve}let Q=(async()=>{let ve="engine.io/connectRPCObject",sr={path:new URL(ve,er).pathname,query:{cacheBust:E,clusterObject:JSON.stringify(I),...l},withCredentials:!0,extraHeaders:$,rejectUnauthorized:!1,transports:t?.transports},Te=new aa.Socket(er,sr),Rt=!1,Be,pe,ye,Fa=()=>{Be&&(clearTimeout(Be),Be=void 0),pe&&(clearTimeout(pe),pe=void 0)},za=O?.dedicatedTransport?.receiveTimeout?()=>{Be&&clearTimeout(Be),Be=setTimeout(()=>{ye&&ye.kill("receive timeout")},O.dedicatedTransport.receiveTimeout)}:void 0,Ys=O?.dedicatedTransport?.sendTimeout?()=>{pe&&clearTimeout(pe),pe=setTimeout(()=>{ye&&ye.kill("send timeout")},O.dedicatedTransport.sendTimeout)}:void 0;Te.on("close",()=>{if(ye?.kill("socket closed"),O?.dedicatedTransport||ir.delete(I.port),!Rt)throw new Error("peer disconnected before setup completed")});try{await la(Te,"open");let Mt=(0,uu.createRpcDuplexSerializer)({write:ui=>{Ys?.(),Te.send(ui)}});return Te.on("message",ui=>{za?.(),Mt.onData(Buffer.from(ui))}),ye=new ca.RpcPeer(s||"engine.io-client","cluster-proxy",(ui,Na,Zu)=>{try{Ys?.(),Mt.sendMessage(ui,Na,Zu)}catch(Ju){Na?.(Ju)}}),ye.killedSafe.finally(()=>{Fa(),Te.close()}),Mt.setupRpcPeer(ye),ye.tags.localPort=yg,Rt=!0,za?.(),Ys?.(),ye}catch(Mt){throw Fa(),console.error("failure ipc connect",Mt),Te.close(),Mt}})();return O?.dedicatedTransport||ir.set(I.port,Q),Q},Qu=async(I,O)=>{let Q=await ir.get(O);return Q?.remoteWeakProxies?Object.values(Q.remoteWeakProxies).find(ve=>ve.deref()?.__cluster?.proxyId==I)?.deref():null},Xu=async(I,O)=>{let Q=I?.__cluster;if(!Q)return I;let{port:ve,proxyId:rr}=Q,sr=await Qu(rr,ve);if(sr)return sr;try{let Rt=await Gu(Q,O),Be=await Rt.getParam("connectRPCObject");try{let pe=await Be(Q);if(!pe)throw new Error("ipc object not found?");return O?.dedicatedTransport&&Yu.register(pe,Rt),pe}catch(pe){throw O?.dedicatedTransport&&Rt.kill("connectRPCObject failed"),pe}}catch(Te){return console.error("failure ipc",Te),I}},Da={userId:Ku?.id,serverVersion:ne,username:n,pluginRemoteAPI:void 0,address:er,connectionType:Ha,admin:Wu,systemManager:_e,clusterManager:Vu,deviceManager:tr,endpointManager:q,mediaManager:B,disconnect(){qe.kill("disconnect requested")},pluginHostAPI:void 0,rpcPeer:qe,loginResult:{username:n,token:y,directAddress:f,localAddresses:u,externalAddresses:h,scryptedCloud:p,queryToken:l,authorization:a,cloudAddress:m,hostname:b,serverId:_},connectRPCObject:Xu,fork:void 0,connect:void 0};return V.on("close",()=>{qe.kill("socket closed")}),qe.killed.finally(()=>{V.close(),Da.onClose?.()}),Da}catch(S){throw V.close(),S}}});var or=globalThis,ar=or.ShadowRoot&&(or.ShadyCSS===void 0||or.ShadyCSS.nativeShadow)&&"adoptedStyleSheets"in Document.prototype&&"replace"in CSSStyleSheet.prototype,Gs=Symbol(),qa=new WeakMap,hi=class{constructor(r,e,i){if(this._$cssResult$=!0,i!==Gs)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=r,this.t=e}get styleSheet(){let r=this.o,e=this.t;if(ar&&r===void 0){let i=e!==void 0&&e.length===1;i&&(r=qa.get(e)),r===void 0&&((this.o=r=new CSSStyleSheet).replaceSync(this.cssText),i&&qa.set(e,r))}return r}toString(){return this.cssText}},K=t=>new hi(typeof t=="string"?t:t+"",void 0,Gs),x=(t,...r)=>{let e=t.length===1?t[0]:r.reduce((i,s,n)=>i+(o=>{if(o._$cssResult$===!0)return o.cssText;if(typeof o=="number")return o;throw Error("Value passed to 'css' function must be a 'css' function result: "+o+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(s)+t[n+1],t[0]);return new hi(e,t,Gs)},Ba=(t,r)=>{if(ar)t.adoptedStyleSheets=r.map(e=>e instanceof CSSStyleSheet?e:e.styleSheet);else for(let e of r){let i=document.createElement("style"),s=or.litNonce;s!==void 0&&i.setAttribute("nonce",s),i.textContent=e.cssText,t.appendChild(i)}},Qs=ar?t=>t:t=>t instanceof CSSStyleSheet?(r=>{let e="";for(let i of r.cssRules)e+=i.cssText;return K(e)})(t):t;var{is:lh,defineProperty:ch,getOwnPropertyDescriptor:dh,getOwnPropertyNames:ph,getOwnPropertySymbols:uh,getPrototypeOf:hh}=Object,lr=globalThis,Ua=lr.trustedTypes,fh=Ua?Ua.emptyScript:"",mh=lr.reactiveElementPolyfillSupport,fi=(t,r)=>t,Xs={toAttribute(t,r){switch(r){case Boolean:t=t?fh:null;break;case Object:case Array:t=t==null?t:JSON.stringify(t)}return t},fromAttribute(t,r){let e=t;switch(r){case Boolean:e=t!==null;break;case Number:e=t===null?null:Number(t);break;case Object:case Array:try{e=JSON.parse(t)}catch{e=null}}return e}},Wa=(t,r)=>!lh(t,r),Va={attribute:!0,type:String,converter:Xs,reflect:!1,useDefault:!1,hasChanged:Wa};Symbol.metadata??=Symbol("metadata"),lr.litPropertyMetadata??=new WeakMap;var Pe=class extends HTMLElement{static addInitializer(r){this._$Ei(),(this.l??=[]).push(r)}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(r,e=Va){if(e.state&&(e.attribute=!1),this._$Ei(),this.prototype.hasOwnProperty(r)&&((e=Object.create(e)).wrapped=!0),this.elementProperties.set(r,e),!e.noAccessor){let i=Symbol(),s=this.getPropertyDescriptor(r,i,e);s!==void 0&&ch(this.prototype,r,s)}}static getPropertyDescriptor(r,e,i){let{get:s,set:n}=dh(this.prototype,r)??{get(){return this[e]},set(o){this[e]=o}};return{get:s,set(o){let a=s?.call(this);n?.call(this,o),this.requestUpdate(r,a,i)},configurable:!0,enumerable:!0}}static getPropertyOptions(r){return this.elementProperties.get(r)??Va}static _$Ei(){if(this.hasOwnProperty(fi("elementProperties")))return;let r=hh(this);r.finalize(),r.l!==void 0&&(this.l=[...r.l]),this.elementProperties=new Map(r.elementProperties)}static finalize(){if(this.hasOwnProperty(fi("finalized")))return;if(this.finalized=!0,this._$Ei(),this.hasOwnProperty(fi("properties"))){let e=this.properties,i=[...ph(e),...uh(e)];for(let s of i)this.createProperty(s,e[s])}let r=this[Symbol.metadata];if(r!==null){let e=litPropertyMetadata.get(r);if(e!==void 0)for(let[i,s]of e)this.elementProperties.set(i,s)}this._$Eh=new Map;for(let[e,i]of this.elementProperties){let s=this._$Eu(e,i);s!==void 0&&this._$Eh.set(s,e)}this.elementStyles=this.finalizeStyles(this.styles)}static finalizeStyles(r){let e=[];if(Array.isArray(r)){let i=new Set(r.flat(1/0).reverse());for(let s of i)e.unshift(Qs(s))}else r!==void 0&&e.push(Qs(r));return e}static _$Eu(r,e){let i=e.attribute;return i===!1?void 0:typeof i=="string"?i:typeof r=="string"?r.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=!1,this.hasUpdated=!1,this._$Em=null,this._$Ev()}_$Ev(){this._$ES=new Promise(r=>this.enableUpdating=r),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(r=>r(this))}addController(r){(this._$EO??=new Set).add(r),this.renderRoot!==void 0&&this.isConnected&&r.hostConnected?.()}removeController(r){this._$EO?.delete(r)}_$E_(){let r=new Map,e=this.constructor.elementProperties;for(let i of e.keys())this.hasOwnProperty(i)&&(r.set(i,this[i]),delete this[i]);r.size>0&&(this._$Ep=r)}createRenderRoot(){let r=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return Ba(r,this.constructor.elementStyles),r}connectedCallback(){this.renderRoot??=this.createRenderRoot(),this.enableUpdating(!0),this._$EO?.forEach(r=>r.hostConnected?.())}enableUpdating(r){}disconnectedCallback(){this._$EO?.forEach(r=>r.hostDisconnected?.())}attributeChangedCallback(r,e,i){this._$AK(r,i)}_$ET(r,e){let i=this.constructor.elementProperties.get(r),s=this.constructor._$Eu(r,i);if(s!==void 0&&i.reflect===!0){let n=(i.converter?.toAttribute!==void 0?i.converter:Xs).toAttribute(e,i.type);this._$Em=r,n==null?this.removeAttribute(s):this.setAttribute(s,n),this._$Em=null}}_$AK(r,e){let i=this.constructor,s=i._$Eh.get(r);if(s!==void 0&&this._$Em!==s){let n=i.getPropertyOptions(s),o=typeof n.converter=="function"?{fromAttribute:n.converter}:n.converter?.fromAttribute!==void 0?n.converter:Xs;this._$Em=s;let a=o.fromAttribute(e,n.type);this[s]=a??this._$Ej?.get(s)??a,this._$Em=null}}requestUpdate(r,e,i,s=!1,n){if(r!==void 0){let o=this.constructor;if(s===!1&&(n=this[r]),i??=o.getPropertyOptions(r),!((i.hasChanged??Wa)(n,e)||i.useDefault&&i.reflect&&n===this._$Ej?.get(r)&&!this.hasAttribute(o._$Eu(r,i))))return;this.C(r,e,i)}this.isUpdatePending===!1&&(this._$ES=this._$EP())}C(r,e,{useDefault:i,reflect:s,wrapped:n},o){i&&!(this._$Ej??=new Map).has(r)&&(this._$Ej.set(r,o??e??this[r]),n!==!0||o!==void 0)||(this._$AL.has(r)||(this.hasUpdated||i||(e=void 0),this._$AL.set(r,e)),s===!0&&this._$Em!==r&&(this._$Eq??=new Set).add(r))}async _$EP(){this.isUpdatePending=!0;try{await this._$ES}catch(e){Promise.reject(e)}let r=this.scheduleUpdate();return r!=null&&await r,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??=this.createRenderRoot(),this._$Ep){for(let[s,n]of this._$Ep)this[s]=n;this._$Ep=void 0}let i=this.constructor.elementProperties;if(i.size>0)for(let[s,n]of i){let{wrapped:o}=n,a=this[s];o!==!0||this._$AL.has(s)||a===void 0||this.C(s,void 0,n,a)}}let r=!1,e=this._$AL;try{r=this.shouldUpdate(e),r?(this.willUpdate(e),this._$EO?.forEach(i=>i.hostUpdate?.()),this.update(e)):this._$EM()}catch(i){throw r=!1,this._$EM(),i}r&&this._$AE(e)}willUpdate(r){}_$AE(r){this._$EO?.forEach(e=>e.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=!0,this.firstUpdated(r)),this.updated(r)}_$EM(){this._$AL=new Map,this.isUpdatePending=!1}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(r){return!0}update(r){this._$Eq&&=this._$Eq.forEach(e=>this._$ET(e,this[e])),this._$EM()}updated(r){}firstUpdated(r){}};Pe.elementStyles=[],Pe.shadowRootOptions={mode:"open"},Pe[fi("elementProperties")]=new Map,Pe[fi("finalized")]=new Map,mh?.({ReactiveElement:Pe}),(lr.reactiveElementVersions??=[]).push("2.1.2");var Js=globalThis,Ka=t=>t,cr=Js.trustedTypes,Ya=cr?cr.createPolicy("lit-html",{createHTML:t=>t}):void 0,en="$lit$",Ae=`lit$${Math.random().toFixed(9).slice(2)}$`,tn="?"+Ae,bh=`<${tn}>`,ot=document,bi=()=>ot.createComment(""),gi=t=>t===null||typeof t!="object"&&typeof t!="function",rn=Array.isArray,el=t=>rn(t)||typeof t?.[Symbol.iterator]=="function",Zs=`[ 	
-\f\r]`,mi=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,Ga=/-->/g,Qa=/>/g,st=RegExp(`>|${Zs}(?:([^\\s"'>=/]+)(${Zs}*=${Zs}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`,"g"),Xa=/'/g,Za=/"/g,tl=/^(?:script|style|textarea|title)$/i,sn=t=>(r,...e)=>({_$litType$:t,strings:r,values:e}),c=sn(1),H=sn(2),T_=sn(3),Re=Symbol.for("lit-noChange"),d=Symbol.for("lit-nothing"),Ja=new WeakMap,nt=ot.createTreeWalker(ot,129);function il(t,r){if(!rn(t)||!t.hasOwnProperty("raw"))throw Error("invalid template strings array");return Ya!==void 0?Ya.createHTML(r):r}var rl=(t,r)=>{let e=t.length-1,i=[],s,n=r===2?"<svg>":r===3?"<math>":"",o=mi;for(let a=0;a<e;a++){let l=t[a],u,h,p=-1,f=0;for(;f<l.length&&(o.lastIndex=f,h=o.exec(l),h!==null);)f=o.lastIndex,o===mi?h[1]==="!--"?o=Ga:h[1]!==void 0?o=Qa:h[2]!==void 0?(tl.test(h[2])&&(s=RegExp("</"+h[2],"g")),o=st):h[3]!==void 0&&(o=st):o===st?h[0]===">"?(o=s??mi,p=-1):h[1]===void 0?p=-2:(p=o.lastIndex-h[2].length,u=h[1],o=h[3]===void 0?st:h[3]==='"'?Za:Xa):o===Za||o===Xa?o=st:o===Ga||o===Qa?o=mi:(o=st,s=void 0);let m=o===st&&t[a+1].startsWith("/>")?" ":"";n+=o===mi?l+bh:p>=0?(i.push(u),l.slice(0,p)+en+l.slice(p)+Ae+m):l+Ae+(p===-2?a:m)}return[il(t,n+(t[e]||"<?>")+(r===2?"</svg>":r===3?"</math>":"")),i]},_i=class t{constructor({strings:r,_$litType$:e},i){let s;this.parts=[];let n=0,o=0,a=r.length-1,l=this.parts,[u,h]=rl(r,e);if(this.el=t.createElement(u,i),nt.currentNode=this.el.content,e===2||e===3){let p=this.el.content.firstChild;p.replaceWith(...p.childNodes)}for(;(s=nt.nextNode())!==null&&l.length<a;){if(s.nodeType===1){if(s.hasAttributes())for(let p of s.getAttributeNames())if(p.endsWith(en)){let f=h[o++],m=s.getAttribute(p).split(Ae),b=/([.?@])?(.*)/.exec(f);l.push({type:1,index:n,name:b[2],strings:m,ctor:b[1]==="."?pr:b[1]==="?"?ur:b[1]==="@"?hr:lt}),s.removeAttribute(p)}else p.startsWith(Ae)&&(l.push({type:6,index:n}),s.removeAttribute(p));if(tl.test(s.tagName)){let p=s.textContent.split(Ae),f=p.length-1;if(f>0){s.textContent=cr?cr.emptyScript:"";for(let m=0;m<f;m++)s.append(p[m],bi()),nt.nextNode(),l.push({type:2,index:++n});s.append(p[f],bi())}}}else if(s.nodeType===8)if(s.data===tn)l.push({type:2,index:n});else{let p=-1;for(;(p=s.data.indexOf(Ae,p+1))!==-1;)l.push({type:7,index:n}),p+=Ae.length-1}n++}}static createElement(r,e){let i=ot.createElement("template");return i.innerHTML=r,i}};function at(t,r,e=t,i){if(r===Re)return r;let s=i!==void 0?e._$Co?.[i]:e._$Cl,n=gi(r)?void 0:r._$litDirective$;return s?.constructor!==n&&(s?._$AO?.(!1),n===void 0?s=void 0:(s=new n(t),s._$AT(t,e,i)),i!==void 0?(e._$Co??=[])[i]=s:e._$Cl=s),s!==void 0&&(r=at(t,s._$AS(t,r.values),s,i)),r}var dr=class{constructor(r,e){this._$AV=[],this._$AN=void 0,this._$AD=r,this._$AM=e}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(r){let{el:{content:e},parts:i}=this._$AD,s=(r?.creationScope??ot).importNode(e,!0);nt.currentNode=s;let n=nt.nextNode(),o=0,a=0,l=i[0];for(;l!==void 0;){if(o===l.index){let u;l.type===2?u=new It(n,n.nextSibling,this,r):l.type===1?u=new l.ctor(n,l.name,l.strings,this,r):l.type===6&&(u=new fr(n,this,r)),this._$AV.push(u),l=i[++a]}o!==l?.index&&(n=nt.nextNode(),o++)}return nt.currentNode=ot,s}p(r){let e=0;for(let i of this._$AV)i!==void 0&&(i.strings!==void 0?(i._$AI(r,i,e),e+=i.strings.length-2):i._$AI(r[e])),e++}},It=class t{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(r,e,i,s){this.type=2,this._$AH=d,this._$AN=void 0,this._$AA=r,this._$AB=e,this._$AM=i,this.options=s,this._$Cv=s?.isConnected??!0}get parentNode(){let r=this._$AA.parentNode,e=this._$AM;return e!==void 0&&r?.nodeType===11&&(r=e.parentNode),r}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(r,e=this){r=at(this,r,e),gi(r)?r===d||r==null||r===""?(this._$AH!==d&&this._$AR(),this._$AH=d):r!==this._$AH&&r!==Re&&this._(r):r._$litType$!==void 0?this.$(r):r.nodeType!==void 0?this.T(r):el(r)?this.k(r):this._(r)}O(r){return this._$AA.parentNode.insertBefore(r,this._$AB)}T(r){this._$AH!==r&&(this._$AR(),this._$AH=this.O(r))}_(r){this._$AH!==d&&gi(this._$AH)?this._$AA.nextSibling.data=r:this.T(ot.createTextNode(r)),this._$AH=r}$(r){let{values:e,_$litType$:i}=r,s=typeof i=="number"?this._$AC(r):(i.el===void 0&&(i.el=_i.createElement(il(i.h,i.h[0]),this.options)),i);if(this._$AH?._$AD===s)this._$AH.p(e);else{let n=new dr(s,this),o=n.u(this.options);n.p(e),this.T(o),this._$AH=n}}_$AC(r){let e=Ja.get(r.strings);return e===void 0&&Ja.set(r.strings,e=new _i(r)),e}k(r){rn(this._$AH)||(this._$AH=[],this._$AR());let e=this._$AH,i,s=0;for(let n of r)s===e.length?e.push(i=new t(this.O(bi()),this.O(bi()),this,this.options)):i=e[s],i._$AI(n),s++;s<e.length&&(this._$AR(i&&i._$AB.nextSibling,s),e.length=s)}_$AR(r=this._$AA.nextSibling,e){for(this._$AP?.(!1,!0,e);r!==this._$AB;){let i=Ka(r).nextSibling;Ka(r).remove(),r=i}}setConnected(r){this._$AM===void 0&&(this._$Cv=r,this._$AP?.(r))}},lt=class{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(r,e,i,s,n){this.type=1,this._$AH=d,this._$AN=void 0,this.element=r,this.name=e,this._$AM=s,this.options=n,i.length>2||i[0]!==""||i[1]!==""?(this._$AH=Array(i.length-1).fill(new String),this.strings=i):this._$AH=d}_$AI(r,e=this,i,s){let n=this.strings,o=!1;if(n===void 0)r=at(this,r,e,0),o=!gi(r)||r!==this._$AH&&r!==Re,o&&(this._$AH=r);else{let a=r,l,u;for(r=n[0],l=0;l<n.length-1;l++)u=at(this,a[i+l],e,l),u===Re&&(u=this._$AH[l]),o||=!gi(u)||u!==this._$AH[l],u===d?r=d:r!==d&&(r+=(u??"")+n[l+1]),this._$AH[l]=u}o&&!s&&this.j(r)}j(r){r===d?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,r??"")}},pr=class extends lt{constructor(){super(...arguments),this.type=3}j(r){this.element[this.name]=r===d?void 0:r}},ur=class extends lt{constructor(){super(...arguments),this.type=4}j(r){this.element.toggleAttribute(this.name,!!r&&r!==d)}},hr=class extends lt{constructor(r,e,i,s,n){super(r,e,i,s,n),this.type=5}_$AI(r,e=this){if((r=at(this,r,e,0)??d)===Re)return;let i=this._$AH,s=r===d&&i!==d||r.capture!==i.capture||r.once!==i.once||r.passive!==i.passive,n=r!==d&&(i===d||s);s&&this.element.removeEventListener(this.name,this,i),n&&this.element.addEventListener(this.name,this,r),this._$AH=r}handleEvent(r){typeof this._$AH=="function"?this._$AH.call(this.options?.host??this.element,r):this._$AH.handleEvent(r)}},fr=class{constructor(r,e,i){this.element=r,this.type=6,this._$AN=void 0,this._$AM=e,this.options=i}get _$AU(){return this._$AM._$AU}_$AI(r){at(this,r)}},sl={M:en,P:Ae,A:tn,C:1,L:rl,R:dr,D:el,V:at,I:It,H:lt,N:ur,U:hr,B:pr,F:fr},gh=Js.litHtmlPolyfillSupport;gh?.(_i,It),(Js.litHtmlVersions??=[]).push("3.3.3");var nl=(t,r,e)=>{let i=e?.renderBefore??r,s=i._$litPart$;if(s===void 0){let n=e?.renderBefore??null;i._$litPart$=s=new It(r.insertBefore(bi(),n),n,void 0,e??{})}return s._$AI(t),s};var nn=globalThis,v=class extends Pe{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0}createRenderRoot(){let r=super.createRenderRoot();return this.renderOptions.renderBefore??=r.firstChild,r}update(r){let e=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(r),this._$Do=nl(e,this.renderRoot,this.renderOptions)}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(!0)}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(!1)}render(){return Re}};v._$litElement$=!0,v.finalized=!0,nn.litElementHydrateSupport?.({LitElement:v});var _h=nn.litElementPolyfillSupport;_h?.({LitElement:v});(nn.litElementVersions??=[]).push("4.2.2");var vh={feeding:{domain:"binary_sensor",translationKeys:["feeding"],idSuffixes:["_feeding"]},eating:{domain:"binary_sensor",translationKeys:["eating"],idSuffixes:["_eating"]},bowlFill:{domain:"sensor",translationKeys:["bowl_fill","bowl_fill_1"],idSuffixes:["_bowl_fill","_bowl_fill_1","_bowl_fill_hopper_1"]},hopperLevel1:{domain:"sensor",translationKeys:["hopper_1_level"],idSuffixes:["_hopper_1_level"]},hopperLevel2:{domain:"sensor",translationKeys:["hopper_2_level"],idSuffixes:["_hopper_2_level"]},hopperRemaining1:{domain:"sensor",translationKeys:["hopper_1_remaining"],idSuffixes:["_hopper_1_remaining"]},hopperRemaining2:{domain:"sensor",translationKeys:["hopper_2_remaining"],idSuffixes:["_hopper_2_remaining"]},markFullHopper1:{domain:"button",translationKeys:["hopper_1_full"],idSuffixes:["_hopper_1_full"]},markFullHopper2:{domain:"button",translationKeys:["hopper_2_full"],idSuffixes:["_hopper_2_full"]},markFullBoth:{domain:"button",translationKeys:["hopper_full"],idSuffixes:["_hopper_full"]},hopperDivider:{domain:"switch",translationKeys:["hopper_divider"],idSuffixes:["_hopper_divider"]},hopperFood1:{domain:"text",translationKeys:["hopper_1_food"],idSuffixes:["_hopper_1_food"]},hopperFood2:{domain:"text",translationKeys:["hopper_2_food"],idSuffixes:["_hopper_2_food"]},desiccantDays:{domain:"sensor",translationKeys:["desiccant_days","desiccant_left"],idSuffixes:["_desiccant_days","_desiccant_left"]},schedule:{domain:"sensor",translationKeys:["schedule"],idSuffixes:["_schedule"]},feedButton:{domain:"button",translationKeys:["feed"],idSuffixes:["_feed"]},feedButtonHopper1:{domain:"button",translationKeys:["feed_hopper_1"],idSuffixes:["_feed_hopper_1"]},feedButtonHopper2:{domain:"button",translationKeys:["feed_hopper_2"],idSuffixes:["_feed_hopper_2"]},cancelFeedButton:{domain:"button",translationKeys:["cancel_feed"],idSuffixes:["_cancel_feed"]},callCatsButton:{domain:"button",translationKeys:["call_cats"],idSuffixes:["_call_cats"]},feedAmount:{domain:"number",translationKeys:["feed_amount"],idSuffixes:["_feed_amount"]},feedAmountHopper1:{domain:"number",translationKeys:["feed_amount_hopper_1"],idSuffixes:["_feed_amount_hopper_1"]},feedAmountHopper2:{domain:"number",translationKeys:["feed_amount_hopper_2"],idSuffixes:["_feed_amount_hopper_2"]},cloudSwitch:{domain:"switch",translationKeys:["cloud","petkit_cloud"],idSuffixes:["_cloud","_petkit_cloud"]},stackSelect:{domain:"select",translationKeys:["stack"],idSuffixes:["_stack"]},cloudConnection:{domain:"sensor",translationKeys:["cloud_connection"],idSuffixes:["_cloud_connection"]},nightVisionSwitch:{domain:"switch",translationKeys:["night","night_vision"],idSuffixes:["_night","_night_vision"]},statusLedSwitch:{domain:"switch",translationKeys:["light","status_led"],idSuffixes:["_light","_status_led"]},microphoneSwitch:{domain:"switch",translationKeys:["microphone"],idSuffixes:["_microphone"]},lastSeenPet:{domain:"sensor",translationKeys:["last_seen_pet"],idSuffixes:["_last_seen_pet"]},dishBefore:{domain:"image",translationKeys:["dish_before"],idSuffixes:["_dish_before"]},dishAfter:{domain:"image",translationKeys:["dish_after"],idSuffixes:["_dish_after"]},wifiNetwork:{domain:"sensor",translationKeys:["wifi_network","wifi","rssi"],idSuffixes:["_wifi_network","_wifi","_rssi"]},lastDetection:{domain:"sensor",translationKeys:["last_detection"],idSuffixes:["_last_detection"]},detectionsToday:{domain:"sensor",translationKeys:["detections_today"],idSuffixes:["_detections_today"]},lastDetectionImage:{domain:"image",translationKeys:["last_detection"],idSuffixes:["_last_detection"]},detectionOverlaySwitch:{domain:"switch",translationKeys:["detection_overlay"],idSuffixes:["_detection_overlay"]}};function mr(t){return t.slice(0,t.indexOf("."))}function on(t){return t.slice(t.indexOf(".")+1)}function yh(t,r){if(mr(t.entity_id)!==r.domain)return!1;if(t.translation_key&&r.translationKeys.includes(t.translation_key))return!0;let e=on(t.entity_id);return r.idSuffixes.some(i=>e.endsWith(i))}function xh(t){let r=t.name??t.original_name;if(r)return r.replace(/\s+present$/i,"").trim()||r;let s=on(t.entity_id).replace(/_present$/,"").split("_").filter(Boolean).pop();return s?s[0].toUpperCase()+s.slice(1):"Cat"}function wh(t){return mr(t.entity_id)!=="binary_sensor"?!1:t.translation_key==="present"||t.translation_key?.endsWith("_present")?!0:on(t.entity_id).endsWith("_present")}function Ue(t,r){let e={deviceId:r,catPresence:[]},i=Object.values(t).filter(s=>s.device_id===r&&!s.disabled_by);for(let s of i){if(mr(s.entity_id)==="camera"&&!e.camera){e.camera=s.entity_id;continue}if(mr(s.entity_id)==="media_player"&&!e.speaker){e.speaker=s.entity_id;continue}if(wh(s)){e.catPresence.push({entityId:s.entity_id,name:xh(s)});continue}for(let n of Object.entries(vh)){let[o,a]=n;if(!e[o]&&yh(s,a)){e[o]=s.entity_id;break}}}return e.catPresence.sort((s,n)=>s.name.localeCompare(n.name)),e}function Ot(t,r){if(!r)return;let e=t[r];return e?.config_entry_id??e?.config_entries?.[0]}function ol(t,r){let e=i=>i===void 0||i==="unavailable"||i==="unknown";return t.length===0||t.every(e)?"unreachable":r==="on"?"dispensing":"idle"}function an(t,r){return t==="unreachable"?"Feeder unreachable. Check that kibbled is running":t==="dispensing"?"Dispensing\u2026":r?`Fed ${r}`:"Ready to feed"}function br(t,r){let e=Math.floor(Math.max(0,r.getTime()-t.getTime())/6e4);if(e<1)return{unit:"now",value:0};if(e<60)return{unit:"minutes",value:e};let i=Math.floor(e/60);return i<24?{unit:"hours",value:i}:{unit:"days",value:Math.floor(i/24)}}function al(t,r){let e=br(t,r);if(e.unit==="now")return"just now";let i=e.unit==="minutes"?"m":e.unit==="hours"?"h":"d";return`${e.value}${i} ago`}function Ht(t,r){let e=br(t,r);if(e.unit==="now")return"just now";let i=e.unit==="minutes"?"min":e.unit==="hours"?"h":"d";return`${e.value} ${i} ago`}var Me={setTimeout:(t,r)=>globalThis.setTimeout(t,r),clearTimeout:t=>globalThis.clearTimeout(t),now:()=>Date.now()},ct=[1e3,2e3,5e3,1e4,3e4],dt=15e3;function Dt(t,r=ct){let e=Math.min(Math.max(0,Math.floor(t)),r.length-1);return r[e]}function gr(t){return t&&typeof t=="object"&&"code"in t&&typeof t.code=="string"?t.code:null}function vi(t,r,e=Me){return new Promise((i,s)=>{let n=e.setTimeout(()=>s({code:"timeout",message:"Kibble took too long to answer."}),r);t.then(o=>{e.clearTimeout(n),i(o)},o=>{e.clearTimeout(n),s(o)})})}var kh={data:null,error:null,loading:!1,reconnecting:!1},X=class{constructor(r,e={}){this._lastWatched=null;this._requestId=0;this._state=kh;this._failures=0;this._retryHandle=null;this._lastRun=null;this._onChange=r,this._options=e,this._timers=e.timers??Me}get state(){return this._state}sync(r,e){r!==this._lastWatched&&(this._lastWatched=r,this.refresh(e))}refresh(r){this._lastRun=r,this._failures=0,this._cancelRetry(),this._start(r,{error:null,reconnecting:!1})}retryNow(){this._lastRun&&this.refresh(this._lastRun)}patch(r){this._state.data!==null&&(this._state={...this._state,data:r(this._state.data)},this._onChange())}dispose(){this._requestId++,this._cancelRetry()}_start(r,e){let i=++this._requestId;this._state={...this._state,loading:!0,...e},this._onChange();let s;try{s=r()}catch(o){s=Promise.reject(o)}let n=this._options.timeoutMs;n&&(s=vi(s,n,this._timers)),s.then(o=>{i===this._requestId&&(this._failures=0,this._state={data:o,error:null,loading:!1,reconnecting:!1},this._onChange())},o=>{if(i!==this._requestId)return;let a=this._options.retry;this._state={...this._state,error:U(o),loading:!1,reconnecting:!!a&&this._state.data!==null},this._onChange(),a&&this._scheduleRetry(r,a)})}_scheduleRetry(r,e){let i=Dt(this._failures++,e);this._cancelRetry(),this._retryHandle=this._timers.setTimeout(()=>{this._retryHandle=null,this._start(r,{error:this._state.error,reconnecting:this._state.reconnecting})},i)}_cancelRetry(){this._retryHandle!==null&&(this._timers.clearTimeout(this._retryHandle),this._retryHandle=null)}};function ll(t,r){return r.filter(e=>!!e).map(e=>`${e}=${t.states[e]?.state??""}`).join("|")}function U(t){if(t instanceof Error)return t.message;if(t&&typeof t=="object"&&"message"in t){let r=t.message;if(typeof r=="string"&&r)return r}return"Something went wrong."}function vr(t){let r=t?.attributes?.entries;if(!Array.isArray(r))return[];let e=Number(t?.attributes?.skip_max);if(!(e>0))return r;let i=cl.get(r);if(i&&i.skipMax===e)return i.list;let s=r.map(n=>({...n,skip_max:e}));return cl.set(r,{skipMax:e,list:s}),s}var cl=new WeakMap;function pt(t){let r=/^(\d{1,2}):(\d{2})$/.exec(t.trim());if(!r)throw new Error(`Invalid schedule time "${t}"`);let e=Number(r[1]),i=Number(r[2]);if(e>23||i>59)throw new Error(`Invalid schedule time "${t}"`);return e*60+i}function $h(t,r){let e=r.getHours()*60+r.getMinutes(),i=null;for(let s of t){if(!s.enabled)continue;let n=s.next_fire?new Date(s.next_fire):null,o=n&&n.getTime()>=r.getTime()-6e4?n:null,a=o?Math.max(0,Math.ceil((o.getTime()-r.getTime())/6e4)):((pt(s.time)-e)%1440+1440)%1440;(i===null||a<i.minutesUntil)&&(i={entry:s,minutesUntil:a,at:o})}return i}function ft(t,r){let e=pt(t);return new Date(2e3,0,1,Math.floor(e/60),e%60).toLocaleTimeString(r,{hour:"numeric",minute:"2-digit"})}var Ch=["zero","one","two","three","four","five","six","seven","eight","nine","ten"];function dl(t,r,e){if(t.length===0)return"No schedule set";let i=$h(t,r);if(!i)return"All feeds paused";let s=t.filter(l=>l.enabled),n=Ch[s.length]??String(s.length),o=i.at&&xi(i.at,r,e)!=="today"?un(i.at,r,e):ft(i.entry.time,e),a=s.reduce((l,u)=>l+(u.skip_left??0),0);return`Next feed ${o}, ${n} a day${a>0?`, skipping ${a}`:""}`}var ut=20;function Sh(t){return t===1?"1 portion":`${t} portions`}function ht(t,r){let e=r?.trim();return e||`Hopper ${t}`}function pl(t){return t.amount_l+t.amount_r}function ul(t){return t?.trim()||"Portions"}function yr(t,r,e,i){if(r)return Sh(pl(t));let s=[];return t.amount_l>0&&s.push(`${ht(1,e)} ${t.amount_l}`),t.amount_r>0&&s.push(`${ht(2,i)} ${t.amount_r}`),s.length>0?s.join(" + "):"No food"}function hl(t){return[...t].sort((r,e)=>pt(r.time)-pt(e.time))}var cn={time:"12:00",amount_l:1,amount_r:0};function fl(t,r){let e=t.time.padStart(5,"0");return r?{time:e,amount_l:Math.min(pl(t),ut),amount_r:0}:{time:e,amount_l:t.amount_l,amount_r:t.amount_r}}function ml(t,r,e,i){return i?{...t,amount_l:e,amount_r:0}:{...t,[r]:e}}function dn(t){if(!/^\d{1,2}:\d{2}$/.test(t.time.trim()))return"Pick a time";try{pt(t.time)}catch{return"Pick a time"}for(let r of[t.amount_l,t.amount_r])if(!Number.isInteger(r)||r<0||r>ut)return`Portions go from 0 to ${ut}`;return t.amount_l===0&&t.amount_r===0?"Pick at least one portion":null}function ln(t){let r=pt(t),e=String(Math.floor(r/60)).padStart(2,"0"),i=String(r%60).padStart(2,"0");return`${e}:${i}:00`}function bl(t,r){return{device_id:t,time:ln(r.time),hopper1_g:r.amount_l,hopper2_g:r.amount_r,enabled:!0}}function gl(t,r,e){if(!t.some(i=>i.id===r))throw new Error("That feed was removed meanwhile. Reopen the schedule and try again.");return t.map(i=>i.id===r?{entry_id:i.id,time:ln(e.time),hopper1_g:e.amount_l,hopper2_g:e.amount_r,enabled:i.enabled}:{entry_id:i.id,time:ln(i.time),hopper1_g:i.amount_l,hopper2_g:i.amount_r,enabled:i.enabled})}function xr(t){if(typeof t=="string"&&t.trim())return t.trim();if(typeof t=="object"&&t!==null){let r=t.message;if(typeof r=="string"&&r.trim())return r.trim()}return"Home Assistant did not accept the change"}var Eh=864e5;function pn(t,r){return Math.round((Date.UTC(r.getFullYear(),r.getMonth(),r.getDate())-Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()))/Eh)}function yi(t,r){let e=new Date(t);return e.setDate(e.getDate()+r),e}function _l(t){let r=String(t.getMonth()+1).padStart(2,"0"),e=String(t.getDate()).padStart(2,"0");return`${t.getFullYear()}-${r}-${e}`}function vl(t){let r=/^(\d{4})-(\d{2})-(\d{2})$/.exec(t.trim());if(!r)return null;let e=new Date(Number(r[1]),Number(r[2])-1,Number(r[3]));return _l(e)===t.trim()?e:null}function xi(t,r,e){let i=pn(r,t);return i===0?"today":i===1?"tomorrow":i>1&&i<7?t.toLocaleDateString(e,{weekday:"short"}):t.toLocaleDateString(e,{month:"short",day:"numeric"})}function un(t,r,e){return`${xi(t,r,e)} at ${t.toLocaleTimeString(e,{hour:"numeric",minute:"2-digit"})}`}function Ft(t){return t.skip_left&&t.skip_left>0?t.skip_left:0}function yl(t){return!t.skip_max||t.skip_max<=0?{kind:"unsupported"}:t.enabled?{kind:"ready",max:t.skip_max}:{kind:"paused"}}function hn(t,r){for(let s of[t.skipping?.[0],Ft(t)===0?t.next_fire:null]){let n=s?new Date(s):null;if(n&&!Number.isNaN(n.getTime()))return n}let e=pt(t.time),i=new Date(r);return i.setHours(Math.floor(e/60),e%60,0,0),i.getTime()<r.getTime()?yi(i,1):i}function _r(t,r){return _l(yi(t,r))}function xl(t,r){let e=Ft(t)||1;return{mode:"count",count:e,until:_r(hn(t,r),e)}}function wr(t,r,e){let i=t.mode==="count"?t.count:(()=>{let s=vl(t.until);return s?pn(r,s):NaN})();return Number.isInteger(i)&&i>=1&&i<=e?i:null}function wl(t,r,e){if(wr(t,r,e)!==null)return null;if(t.mode==="count")return`Skip from 1 to ${e} feeds`;let i=vl(t.until);return i?pn(r,i)<1?"Pick a day after the next feed":`Pick a date within ${e} days of the next feed`:"Pick the date feeding starts again"}function kl(t,r){return{min:_r(t,1),max:_r(t,r)}}function $l(t,r,e,i){if(r===t.mode)return t;let s=wr(t,e,i);return s===null?{...t,mode:r}:{mode:r,count:s,until:_r(e,s)}}function Th(t){return t.length<2?t[0]??"":`${t.slice(0,-1).join(", ")} and ${t[t.length-1]}`}function fn(t,r,e,i,s){let n=yi(t,r-1);return`Skips ${r<=3?`${Th(Array.from({length:r},(a,l)=>xi(yi(t,l),e,i)))} at ${Ph(t,i)}`:`${r} feeds, from ${xi(t,e,i)} to ${xi(n,e,i)}`}. Feeds again ${un(s??yi(t,r),e,i)}.`}function Ph(t,r){return t.toLocaleTimeString(r,{hour:"numeric",minute:"2-digit"})}function mn(t,r,e){let i=Ft(t);if(!t.enabled||i===0)return null;let s=t.next_fire?new Date(t.next_fire):null;return{title:i===1?"Skipping the next feed":`Skipping the next ${i} feeds`,detail:s&&!Number.isNaN(s.getTime())?`Feeds again ${un(s,r,e)}`:null}}function Cl(t,r,e){return e.mode==="count"?{device_id:t,entry_id:r,count:e.count}:{device_id:t,entry_id:r,until:e.until}}function Sl(t,r){return{device_id:t,entry_id:r,count:0}}var xe=class{constructor(){this._urls=new Map;this._refs=new Map;this._pending=new Set;this._waiters=new Map}acquire(r,e,i){let s=e.id;this._refs.set(s,(this._refs.get(s)??0)+1);let n=this._urls.get(s);if(n!==void 0)return n;let o=this._waiters.get(s)??new Set;return o.add(i),this._waiters.set(s,o),this._pending.has(s)||(this._pending.add(s),this._fetch(r,e.url).then(a=>{this._pending.delete(s);let l=this._waiters.get(s);this._waiters.delete(s),a&&(this._refs.get(s)??0)>0?this._urls.set(s,a):a&&URL.revokeObjectURL(a);for(let u of l??[])u(a)})),null}release(r){let e=(this._refs.get(r)??0)-1;if(e>0){this._refs.set(r,e);return}this._refs.delete(r),queueMicrotask(()=>{(this._refs.get(r)??0)>0||this._evictIfOverCap()})}_evictIfOverCap(){if(!(this._urls.size<=200))for(let[r,e]of this._urls){if(this._urls.size<=200)break;(this._refs.get(r)??0)>0||(this._urls.delete(r),URL.revokeObjectURL(e))}}async _fetch(r,e){if(!r.fetchWithAuth)return null;try{let i=await r.fetchWithAuth(e);if(!i.ok)return null;let s=await i.blob();return URL.createObjectURL(s)}catch{return null}}dispose(){for(let r of this._urls.values())URL.revokeObjectURL(r);this._urls.clear(),this._refs.clear(),this._pending.clear(),this._waiters.clear()}},Ve=class{constructor(){this._acquiredId=null;this._cache=null;this._url=null;this._failed=!1}get url(){return this._url}get failed(){return this._failed}retry(r,e,i,s){this._release(),this._url=null,this._failed=!1,this.sync(r,e,i,s)}sync(r,e,i,s){if((i?.id??null)!==this._acquiredId&&(this._release(),this._url=null,this._failed=!1),!i||!r||!e||this._acquiredId===i.id)return;this._acquiredId=i.id,this._cache=e;let o=i.id,a=e.acquire(r,i,l=>{this._acquiredId===o&&(this._url=l,this._failed=l===null,s())});a!==null&&(this._url=a)}_release(){this._acquiredId&&this._cache&&this._cache.release(this._acquiredId),this._acquiredId=null,this._cache=null}dispose(){this._release(),this._url=null,this._failed=!1}};var Ah={cog:"M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z",cloudCheck:"M13 19C13 19.34 13.04 19.67 13.09 20H6.5C5 20 3.69 19.5 2.61 18.43C1.54 17.38 1 16.09 1 14.58C1 13.28 1.39 12.12 2.17 11.1S4 9.43 5.25 9.15C5.67 7.62 6.5 6.38 7.75 5.43S10.42 4 12 4C13.95 4 15.6 4.68 16.96 6.04C18.32 7.4 19 9.05 19 11C20.15 11.13 21.1 11.63 21.86 12.5C22.37 13.07 22.7 13.71 22.86 14.42C21.82 13.54 20.5 13 19 13C18.89 13 18.79 13 18.68 13C18.62 13 18.56 13 18.5 13H17V11C17 9.62 16.5 8.44 15.54 7.46C14.56 6.5 13.38 6 12 6S9.44 6.5 8.46 7.46C7.5 8.44 7 9.62 7 11H6.5C5.53 11 4.71 11.34 4.03 12.03C3.34 12.71 3 13.53 3 14.5S3.34 16.29 4.03 17C4.71 17.66 5.53 18 6.5 18H13.09C13.04 18.33 13 18.66 13 19M17.75 19.43L16.16 17.84L15 19L17.75 22L22.5 17.25L21.34 15.84L17.75 19.43Z",cloudLock:"M6.5 18H13V20H6.5C5 20 3.69 19.5 2.61 18.43C1.54 17.38 1 16.09 1 14.58C1 13.28 1.39 12.12 2.17 11.1S4 9.43 5.25 9.15C5.67 7.62 6.5 6.38 7.75 5.43S10.42 4 12 4C13.95 4 15.6 4.68 16.96 6.04C18.08 7.16 18.73 8.5 18.93 10C18.23 10 17.56 10.19 16.95 10.46C16.84 9.31 16.38 8.31 15.54 7.46C14.56 6.5 13.38 6 12 6S9.44 6.5 8.46 7.46C7.5 8.44 7 9.62 7 11H6.5C5.53 11 4.71 11.34 4.03 12.03C3.34 12.71 3 13.53 3 14.5S3.34 16.29 4.03 17C4.71 17.66 5.53 18 6.5 18M23 17.3V20.8C23 21.4 22.4 22 21.7 22H16.2C15.6 22 15 21.4 15 20.7V17.2C15 16.6 15.6 16 16.2 16V14.5C16.2 13.1 17.6 12 19 12S21.8 13.1 21.8 14.5V16C22.4 16 23 16.6 23 17.3M20.5 14.5C20.5 13.7 19.8 13.2 19 13.2S17.5 13.7 17.5 14.5V16H20.5V14.5Z",cloudAlert:"M21.86 12.5C21.1 11.63 20.15 11.13 19 11C19 9.05 18.32 7.4 16.96 6.04C15.6 4.68 13.95 4 12 4C10.42 4 9 4.47 7.75 5.43S5.67 7.62 5.25 9.15C4 9.43 2.96 10.08 2.17 11.1S1 13.28 1 14.58C1 16.09 1.54 17.38 2.61 18.43C3.69 19.5 5 20 6.5 20H18.5C19.75 20 20.81 19.56 21.69 18.69C22.56 17.81 23 16.75 23 15.5C23 14.35 22.62 13.35 21.86 12.5M20.27 17.27C19.79 17.76 19.2 18 18.5 18H6.5C5.53 18 4.71 17.66 4.03 17C3.34 16.29 3 15.47 3 14.5S3.34 12.71 4.03 12.03C4.71 11.34 5.53 11 6.5 11H7C7 9.62 7.5 8.44 8.46 7.46C9.44 6.5 10.62 6 12 6S14.56 6.5 15.54 7.46C16.5 8.44 17 9.62 17 11V13H18.5C19.2 13 19.79 13.24 20.27 13.73S21 14.8 21 15.5 20.76 16.79 20.27 17.27M11 15H13V17H11V15M11 7H13V13H11V7Z",cloudQuestion:"M21.86 12.5C21.1 11.63 20.15 11.13 19 11C19 9.05 18.32 7.4 16.96 6.04C15.6 4.68 13.95 4 12 4C10.42 4 9 4.47 7.75 5.43S5.67 7.62 5.25 9.15C4 9.43 2.96 10.08 2.17 11.1S1 13.28 1 14.58C1 16.09 1.54 17.38 2.61 18.43C3.69 19.5 5 20 6.5 20H18.5C19.75 20 20.81 19.56 21.69 18.69C22.56 17.81 23 16.75 23 15.5C23 14.35 22.62 13.35 21.86 12.5M20.27 17.27C19.79 17.76 19.2 18 18.5 18H6.5C5.53 18 4.71 17.66 4.03 17C3.34 16.29 3 15.47 3 14.5S3.34 12.71 4.03 12.03C4.71 11.34 5.53 11 6.5 11H7C7 9.62 7.5 8.44 8.46 7.46C9.44 6.5 10.62 6 12 6S14.56 6.5 15.54 7.46C16.5 8.44 17 9.62 17 11V13H18.5C19.2 13 19.79 13.24 20.27 13.73S21 14.8 21 15.5 20.76 16.79 20.27 17.27M11 15H13V17H11V15M14.43 8.68C14.97 9.13 15.24 9.75 15.24 10.5C15.24 11 15.09 11.41 14.8 11.82C14.5 12.21 14.13 12.5 13.67 12.75C13.41 12.91 13.24 13.07 13.15 13.26C13.06 13.45 13 13.69 13 14H11C11 13.45 11.11 13.08 11.3 12.82C11.5 12.56 11.85 12.25 12.37 11.91C12.63 11.75 12.84 11.56 13 11.32C13.15 11.09 13.23 10.81 13.23 10.5C13.23 10.18 13.14 9.94 12.96 9.76C12.78 9.56 12.5 9.47 12.2 9.47C11.93 9.47 11.71 9.55 11.5 9.7C11.35 9.85 11.25 10.08 11.25 10.39H9.28C9.23 9.64 9.5 9 10.06 8.59C10.6 8.2 11.31 8 12.2 8C13.14 8 13.89 8.23 14.43 8.68Z",airFilter:"M19,18.31V20A2,2 0 0,1 17,22H7A2,2 0 0,1 5,20V16.3C4.54,16.12 3.95,16 3,16A1,1 0 0,1 2,15A1,1 0 0,1 3,14C3.82,14 4.47,14.08 5,14.21V12.3C4.54,12.12 3.95,12 3,12A1,1 0 0,1 2,11A1,1 0 0,1 3,10C3.82,10 4.47,10.08 5,10.21V8.3C4.54,8.12 3.95,8 3,8A1,1 0 0,1 2,7A1,1 0 0,1 3,6C3.82,6 4.47,6.08 5,6.21V4A2,2 0 0,1 7,2H17A2,2 0 0,1 19,4V6.16C20.78,6.47 21.54,7.13 21.71,7.29C22.1,7.68 22.1,8.32 21.71,8.71C21.32,9.1 20.8,9.09 20.29,8.71V8.71C20.29,8.71 19.25,8 17,8C15.74,8 14.91,8.41 13.95,8.9C12.91,9.41 11.74,10 10,10C9.64,10 9.31,10 9,9.96V7.95C9.3,8 9.63,8 10,8C11.26,8 12.09,7.59 13.05,7.11C14.09,6.59 15.27,6 17,6V4H7V20H17V18C18.5,18 18.97,18.29 19,18.31M17,10C15.27,10 14.09,10.59 13.05,11.11C12.09,11.59 11.26,12 10,12C9.63,12 9.3,12 9,11.95V13.96C9.31,14 9.64,14 10,14C11.74,14 12.91,13.41 13.95,12.9C14.91,12.42 15.74,12 17,12C19.25,12 20.29,12.71 20.29,12.71V12.71C20.8,13.1 21.32,13.1 21.71,12.71C22.1,12.32 22.1,11.69 21.71,11.29C21.5,11.08 20.25,10 17,10M17,14C15.27,14 14.09,14.59 13.05,15.11C12.09,15.59 11.26,16 10,16C9.63,16 9.3,16 9,15.95V17.96C9.31,18 9.64,18 10,18C11.74,18 12.91,17.41 13.95,16.9C14.91,16.42 15.74,16 17,16C19.25,16 20.29,16.71 20.29,16.71V16.71C20.8,17.1 21.32,17.1 21.71,16.71C22.1,16.32 22.1,15.69 21.71,15.29C21.5,15.08 20.25,14 17,14Z",wifi:"M12,21L15.6,16.2C14.6,15.45 13.35,15 12,15C10.65,15 9.4,15.45 8.4,16.2L12,21M12,3C7.95,3 4.21,4.34 1.2,6.6L3,9C5.5,7.12 8.62,6 12,6C15.38,6 18.5,7.12 21,9L22.8,6.6C19.79,4.34 16.05,3 12,3M12,9C9.3,9 6.81,9.89 4.8,11.4L6.6,13.8C8.1,12.67 9.97,12 12,12C14.03,12 15.9,12.67 17.4,13.8L19.2,11.4C17.19,9.89 14.7,9 12,9Z",chevronDown:"M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z",close:"M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z",fullscreen:"M5,5H10V7H7V10H5V5M14,5H19V10H17V7H14V5M17,14H19V19H14V17H17V14M10,17V19H5V14H7V17H10Z",fullscreenExit:"M14,14H19V16H16V19H14V14M5,14H10V19H8V16H5V14M8,5H10V10H5V8H8V5M19,8V10H14V5H16V8H19Z",weatherNight:"M17.75,4.09L15.22,6.03L16.13,9.09L13.5,7.28L10.87,9.09L11.78,6.03L9.25,4.09L12.44,4L13.5,1L14.56,4L17.75,4.09M21.25,11L19.61,12.25L20.2,14.23L18.5,13.06L16.8,14.23L17.39,12.25L15.75,11L17.81,10.95L18.5,9L19.19,10.95L21.25,11M18.97,15.95C19.8,15.87 20.69,17.05 20.16,17.8C19.84,18.25 19.5,18.67 19.08,19.07C15.17,23 8.84,23 4.94,19.07C1.03,15.17 1.03,8.83 4.94,4.93C5.34,4.53 5.76,4.17 6.21,3.85C6.96,3.32 8.14,4.21 8.06,5.04C7.79,7.9 8.75,10.87 10.95,13.06C13.14,15.26 16.1,16.22 18.97,15.95M17.33,17.97C14.5,17.81 11.7,16.64 9.53,14.5C7.36,12.31 6.2,9.5 6.04,6.68C3.23,9.82 3.34,14.64 6.35,17.66C9.37,20.67 14.19,20.78 17.33,17.97Z",ledOn:"M11,0V4H13V0H11M18.3,2.29L15.24,5.29L16.64,6.71L19.7,3.71L18.3,2.29M5.71,2.29L4.29,3.71L7.29,6.71L8.71,5.29L5.71,2.29M12,6A4,4 0 0,0 8,10V16H6V18H9V23H11V18H13V23H15V18H18V16H16V10A4,4 0 0,0 12,6M2,9V11H6V9H2M18,9V11H22V9H18Z",microphone:"M12,2A3,3 0 0,1 15,5V11A3,3 0 0,1 12,14A3,3 0 0,1 9,11V5A3,3 0 0,1 12,2M19,11C19,14.53 16.39,17.44 13,17.93V21H11V17.93C7.61,17.44 5,14.53 5,11H7A5,5 0 0,0 12,16A5,5 0 0,0 17,11H19Z",microphoneOff:"M19,11C19,12.19 18.66,13.3 18.1,14.28L16.87,13.05C17.14,12.43 17.3,11.74 17.3,11H19M15,11.16L9,5.18V5A3,3 0 0,1 12,2A3,3 0 0,1 15,5V11L15,11.16M4.27,3L21,19.73L19.73,21L15.54,16.81C14.77,17.27 13.91,17.58 13,17.72V21H11V17.72C7.72,17.23 5,14.41 5,11H6.7C6.7,14 9.24,16.1 12,16.1C12.81,16.1 13.6,15.91 14.31,15.58L12.65,13.92L12,14A3,3 0 0,1 9,11V10.28L3,4.27L4.27,3Z",volumeOff:"M12,4L9.91,6.09L12,8.18M4.27,3L3,4.27L7.73,9H3V15H7L12,20V13.27L16.25,17.53C15.58,18.04 14.83,18.46 14,18.7V20.77C15.38,20.45 16.63,19.82 17.68,18.96L19.73,21L21,19.73L12,10.73M19,12C19,12.94 18.8,13.82 18.46,14.64L19.97,16.15C20.62,14.91 21,13.5 21,12C21,7.72 18,4.14 14,3.23V5.29C16.89,6.15 19,8.83 19,12M16.5,12C16.5,10.23 15.5,8.71 14,7.97V10.18L16.45,12.63C16.5,12.43 16.5,12.21 16.5,12Z",volumeHigh:"M14,3.23V5.29C16.89,6.15 19,8.83 19,12C19,15.17 16.89,17.84 14,18.7V20.77C18,19.86 21,16.28 21,12C21,7.72 18,4.14 14,3.23M16.5,12C16.5,10.23 15.5,8.71 14,7.97V16C15.5,15.29 16.5,13.76 16.5,12M3,9V15H7L12,20V4L7,9H3Z",openInNew:"M14,3V5H17.59L7.76,14.83L9.17,16.24L19,6.41V10H21V3M19,19H5V5H12V3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V12H19V19Z",speaker:"M12,12A3,3 0 0,0 9,15A3,3 0 0,0 12,18A3,3 0 0,0 15,15A3,3 0 0,0 12,12M12,20A5,5 0 0,1 7,15A5,5 0 0,1 12,10A5,5 0 0,1 17,15A5,5 0 0,1 12,20M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8C10.89,8 10,7.1 10,6C10,4.89 10.89,4 12,4M17,2H7C5.89,2 5,2.89 5,4V20A2,2 0 0,0 7,22H17A2,2 0 0,0 19,20V4C19,2.89 18.1,2 17,2Z",refresh:"M17.65,6.35C16.2,4.9 14.21,4 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C15.73,20 18.84,17.45 19.73,14H17.65C16.83,16.33 14.61,18 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6C13.66,6 15.14,6.69 16.22,7.78L13,11H20V4L17.65,6.35Z",check:"M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z",dotsVertical:"M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z",helpCircle:"M11,18H13V16H11V18M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,6C9.79,6 8,7.79 8,10H10A2,2 0 0,1 12,8A2,2 0 0,1 14,10C14,12 11,11.75 11,15H13C13,12.75 16,12.5 16,10A4,4 0 0,0 12,6Z",eye:"M12,9A3,3 0 0,1 15,12A3,3 0 0,1 12,15A3,3 0 0,1 9,12A3,3 0 0,1 12,9M12,4.5C17,4.5 21.27,7.61 23,12C21.27,16.39 17,19.5 12,19.5C7,19.5 2.73,16.39 1,12C2.73,7.61 7,4.5 12,4.5M3.18,12C4.83,15.36 8.24,17.5 12,17.5C15.76,17.5 19.17,15.36 20.82,12C19.17,8.64 15.76,6.5 12,6.5C8.24,6.5 4.83,8.64 3.18,12Z",eyeOff:"M2,5.27L3.28,4L20,20.72L18.73,22L15.65,18.92C14.5,19.3 13.28,19.5 12,19.5C7,19.5 2.73,16.39 1,12C1.69,10.24 2.79,8.69 4.19,7.46L2,5.27M12,9A3,3 0 0,1 15,12C15,12.35 14.94,12.69 14.83,13L11,9.17C11.31,9.06 11.65,9 12,9M12,4.5C17,4.5 21.27,7.61 23,12C22.18,14.08 20.79,15.88 19,17.19L17.58,15.76C18.94,14.82 20.06,13.54 20.82,12C19.17,8.64 15.76,6.5 12,6.5C10.91,6.5 9.84,6.68 8.84,7L7.3,5.47C8.74,4.85 10.33,4.5 12,4.5M3.18,12C4.83,15.36 8.24,17.5 12,17.5C12.69,17.5 13.37,17.43 14,17.29L11.72,15C10.29,14.85 9.15,13.71 9,12.28L5.6,8.87C4.61,9.72 3.78,10.78 3.18,12Z",deleteOutline:"M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19M8,9H16V19H8V9M15.5,4L14.5,3H9.5L8.5,4H5V6H19V4H15.5Z",undo:"M12.5,8C9.85,8 7.45,9 5.6,10.6L2,7V16H11L7.38,12.38C8.77,11.22 10.54,10.5 12.5,10.5C16.04,10.5 19.05,12.81 20.1,16L22.47,15.22C21.08,11.03 17.15,8 12.5,8Z",plus:"M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z",calendarArrowRight:"M19 3H18V1H16V3H8V1H6V3H5C3.89 3 3 3.89 3 5V19C3 20.1 3.89 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.89 20.1 3 19 3M19 19H5V8H19V19M12 17V15H8V12H12V10L16 13.5L12 17Z",cat:"M12,8L10.67,8.09C9.81,7.07 7.4,4.5 5,4.5C5,4.5 3.03,7.46 4.96,11.41C4.41,12.24 4.07,12.67 4,13.66L2.07,13.95L2.28,14.93L4.04,14.67L4.18,15.38L2.61,16.32L3.08,17.21L4.53,16.32C5.68,18.76 8.59,20 12,20C15.41,20 18.32,18.76 19.47,16.32L20.92,17.21L21.39,16.32L19.82,15.38L19.96,14.67L21.72,14.93L21.93,13.95L20,13.66C19.93,12.67 19.59,12.24 19.04,11.41C20.97,7.46 19,4.5 19,4.5C16.6,4.5 14.19,7.07 13.33,8.09L12,8M9,11A1,1 0 0,1 10,12A1,1 0 0,1 9,13A1,1 0 0,1 8,12A1,1 0 0,1 9,11M15,11A1,1 0 0,1 16,12A1,1 0 0,1 15,13A1,1 0 0,1 14,12A1,1 0 0,1 15,11M11,14H13L12.3,15.39C12.5,16.03 13.06,16.5 13.75,16.5A1.5,1.5 0 0,0 15.25,15H15.75A2,2 0 0,1 13.75,17C13,17 12.35,16.59 12,16V16H12C11.65,16.59 11,17 10.25,17A2,2 0 0,1 8.25,15H8.75A1.5,1.5 0 0,0 10.25,16.5C10.94,16.5 11.5,16.03 11.7,15.39L11,14Z",play:"M8,5.14V19.14L19,12.14L8,5.14Z",flash:"M7,2V13H10V22L17,10H13L17,2H7Z",cancel:"M12 2C17.5 2 22 6.5 22 12S17.5 22 12 22 2 17.5 2 12 6.5 2 12 2M12 4C10.1 4 8.4 4.6 7.1 5.7L18.3 16.9C19.3 15.5 20 13.8 20 12C20 7.6 16.4 4 12 4M16.9 18.3L5.7 7.1C4.6 8.4 4 10.1 4 12C4 16.4 7.6 20 12 20C13.9 20 15.6 19.4 16.9 18.3Z",imageBroken:"M21,5V11.59L18,8.58L14,12.59L10,8.59L6,12.59L3,9.58V5A2,2 0 0,1 5,3H19A2,2 0 0,1 21,5M18,11.42L21,14.43V19A2,2 0 0,1 19,21H5A2,2 0 0,1 3,19V12.42L6,15.41L10,11.41L14,15.41",chevronLeft:"M15.41,16.58L10.83,12L15.41,7.41L14,6L8,12L14,18L15.41,16.58Z",chevronRight:"M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z",arrowExpand:"M10,21V19H6.41L10.91,14.5L9.5,13.09L5,17.59V14H3V21H10M14.5,10.91L19,6.41V10H21V3H14V5H17.59L13.09,9.5L14.5,10.91Z",arrowCollapse:"M19.5,3.09L15,7.59V4H13V11H20V9H16.41L20.91,4.5L19.5,3.09M4,13V15H7.59L3.09,19.5L4.5,20.91L9,16.41V20H11V13H4Z",imageMultiple:"M21,17H7V3H21M21,1H7A2,2 0 0,0 5,3V17A2,2 0 0,0 7,19H21A2,2 0 0,0 23,17V3A2,2 0 0,0 21,1M3,5H1V21A2,2 0 0,0 3,23H19V21H3M15.96,10.29L13.21,13.83L11.25,11.47L8.5,15H19.5L15.96,10.29Z"};function g(t){return H`<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d=${Ah[t]}></path></svg>`}var El="0.29.5";var kr="#43A96A",Pl="#2F8551",$r="#10301D",Al="#F4A452",Cr="#DE8A3A",Rl="#3A2C28",Ml="#E5484D",Tl=["#3FA7A0","#9A5B9E","#7FA05A","#4F86C6"];function W(t){let r=Tl.length;return Tl[(t%r+r)%r]}function Ll(){return typeof window<"u"&&window.matchMedia?.("(prefers-reduced-motion: reduce)").matches===!0}function _n(t){return t==="empty"||t==="low"||t==="ok"?t:null}function vn(t){if(!t)return null;let r=t.state,e=r==="unknown"||r==="unavailable"||r===""?null:Number(r),i=t.attributes??{};return{portions:e!=null&&Number.isFinite(e)?e:null,fullAt:typeof i.full_at=="string"?i.full_at:null,portionsSinceFull:typeof i.portions_since_full=="number"?i.portions_since_full:null,fullToLow:typeof i.full_to_low=="number"?i.full_to_low:null}}var Sr=.34,gn={empty:0,low:.2,ok:.64};function Il(t,r){let e=br(t,r);if(e.unit==="now")return"just now";let i=e.unit==="minutes"?"minute":e.unit==="hours"?"hour":"day";return`${e.value} ${i}${e.value===1?"":"s"} ago`}function Mh(t){if(!t)return null;let r=new Date(t);return Number.isNaN(r.getTime())?null:r}var Lh=30;function Ih(t,r){let i=1-(t??0)/(Lh*r);return Math.max(gn.ok,Math.min(1,i))}function Oh(t,r){let e=r>0?Math.max(0,Math.min(1,t/r)):0;return Sr+(1-Sr)*e}function bn(t,r,e,i=new Date){let s=t===null?2:1,n=Mh(e?.fullAt??null),o=e?.portionsSinceFull??null,a=o!=null&&o>0?`, ${o} portion${o===1?"":"s"} since`:"",l=n?`Filled ${Il(n,i)}${a}`:null;if(r===null)return{index:t,level:null,tone:"unknown",headline:"Unknown",fillFraction:null,detail:null};if(r==="low"||r==="empty")return{index:t,level:r,tone:r,headline:r==="low"?"Low":"Empty",fillFraction:gn[r],detail:l};if(e?.portions!=null&&e.fullToLow!=null&&e.fullToLow>0){let{portions:u,fullToLow:h}=e,p=Math.round(u),f=`About ${p} portion${p===1?"":"s"} left`;return{index:t,level:r,tone:"ok",headline:`About ${p} left`,fillFraction:Oh(u,h),detail:n?`${f} \xB7 filled ${Il(n,i)}`:f}}return n?{index:t,level:r,tone:"ok",headline:`Filled ${al(n,i)}`,fillFraction:Ih(o,s),detail:l}:{index:t,level:r,tone:"ok",headline:"Stocked",fillFraction:gn.ok,detail:null}}function Ol(t){return t.index===null?"Hopper":`Hopper ${t.index}`}function zt(t){if(!t||t.state==="unavailable"||t.state==="unknown")return null;let r=t.state.trim();return r.length>0?r:null}function wi(t,r,e){return t===1?r:t===2?e:null}function mt(t,r){if(t.index===null)return Ol(t);let e=r?.trim();return e||Ol(t)}function Er(t,r=null){let e=mt(t,r);if(t.tone==="unknown")return`${e}: level unknown`;let i=`${e}: ${t.headline}`;return t.detail?`${i}. ${t.detail}`:i}var Hl={empty:0,low:1,ok:2};function Dl(t,r){return t==null||r==null?null:t+r}function Hh(t,r,e,i){let s=[t,r].filter(l=>l!==null),n=s.length===0?null:s.reduce((l,u)=>Hl[l]<=Hl[u]?l:u);if(!e&&!i)return{level:n,remaining:null};let o=[e?.fullAt,i?.fullAt].filter(l=>typeof l=="string"),a=[e?.portionsSinceFull,i?.portionsSinceFull].filter(l=>typeof l=="number");return{level:n,remaining:{portions:Dl(e?.portions??null,i?.portions??null),fullAt:o.length?o.reduce((l,u)=>Date.parse(l)>=Date.parse(u)?l:u):null,portionsSinceFull:a.length?a.reduce((l,u)=>l+u,0):null,fullToLow:Dl(e?.fullToLow??null,i?.fullToLow??null)}}}function Tr(t,r,e,i,s,n=new Date){if(!t)return[bn(1,r,i,n),bn(2,e,s,n)];let{level:o,remaining:a}=Hh(r,e,i,s);return[bn(null,o,a,n)]}var Dh={"choose-hopper":{start:"confirm-empty"},"confirm-empty":{"empty-confirmed":"collecting"},collecting:{capture:"collecting","review-full":"mark-full"},"mark-full":{"full-marked":"offer-inherit"},"offer-inherit":{"inherit-resolved":"done"},done:{restart:"choose-hopper"}};function Le(t,r){return Dh[t][r]??t}function Fl(t){return t.some(r=>r.portions>0)}function zl(t,r){let e=t[t.length-1];return!e||r.score>=e.score?null:{previousPortions:e.portions,previousScore:e.score,newScore:r.score}}function ki(t){if(!t)return{kind:"never",inheritedFromDisplay:null,measuredAt:null,note:null,finished:!1};let r=typeof t.source=="object"?t.source.inherited_from:null;return{kind:r!==null?"inherited":"measured",inheritedFromDisplay:r!==null?r+1:null,measuredAt:t.measured_at,note:t.note||null,finished:t.full_portions!=null}}function Nl(t,r){if(!t||t.full_portions==null||t.full_score==null)return null;let e=[...t.points].sort((s,n)=>s.portions-n.portions),i=e[0];if(!i)return null;if(r<=i.score)return 0;if(r>=t.full_score)return 100;for(let s=1;s<e.length;s+=1){let n=e[s-1],o=e[s];if(r>o.score)continue;let a=o.score-n.score,l=a<=0?0:(r-n.score)/a,h=(n.portions+l*(o.portions-n.portions))/t.full_portions*100;return Math.max(0,Math.min(100,h))}return 100}function jl(t){return t?t.hoppers[0]??t.hoppers[1]??null:null}function ql(t,r){return t??(r?"1":"both")}var Bl=300,Ul=250,oe=70,ae=160,he=16,Ie=116,bt=24,zh=132,Ar=160,xn=150,Lr=182,Ql=72,Nh=7,wn=238,Rr=5,jh=6e4,Oe={top:"#f0b774",mid:"#c9853f",deep:"#8e5424",hi:"#ffe1b8"},We={top:"#f6e7cc",mid:"#dcc19a",deep:"#b3916a",hi:"#fffaf0"},Vl={frosted:{name:"Frosted glass",body:["#1f2835","#141a23"],stroke:"#ffffff26",sheen:.1,chute:["#8b98a6","#4d5864"],bowl:["#262f3b","#11161d"],rim:"#c3ccd6",light:!1},ceramic:{name:"Soft ceramic",body:["#ffffff","#e7edf3"],stroke:"#1a253122",sheen:.45,chute:["#c9d2db","#9aa7b4"],bowl:["#ffffff","#dfe6ee"],rim:"#ffffff",light:!0}},Pr={ok:"var(--kibble-feed, #43a96a)",low:"var(--kibble-amber-dark, #de8a3a)",empty:"var(--error-color, #db4437)",unknown:"var(--secondary-text-color, #8b98a6)"};function qh(t,r,e,i){let s=[0,120,240].map(n=>{let o=(n+i)*Math.PI/180;return H`<circle cx=${(t+Math.cos(o)*e*.55).toFixed(1)} cy=${(r+Math.sin(o)*e*.55).toFixed(1)} r=${(e*.62).toFixed(1)} />`});return H`<g>${s}</g>`}function Bh(){return H`
+    `}});var Ou=C(zn=>{"use strict";Object.defineProperty(zn,"__esModule",{value:!0});zn.MediaObject=void 0;var ug=Te(),Jo=class{mimeType;data;__proxy_props;constructor(r,e,t){this.mimeType=r,this.data=e,this.__proxy_props={},t||={},t.mimeType=r,t.convert||=null,t.toMimeTypes||=null;for(let[n,s]of Object.entries(t))ug.RpcPeer.isTransportSafe(s)&&(this.__proxy_props[n]=s),this[n]=s}async getData(){return Promise.resolve(this.data)}};zn.MediaObject=Jo});var At=C($=>{"use strict";Object.defineProperty($,"__esModule",{value:!0});$.ScryptedMimeTypes=$.ScryptedInterface=$.MediaPlayerState=$.SecuritySystemObstruction=$.SecuritySystemMode=$.AirQuality=$.AirPurifierMode=$.AirPurifierStatus=$.ChargeState=$.LockState=$.PanTiltZoomMovement=$.ThermostatMode=$.TemperatureUnit=$.FanMode=$.HumidityMode=$.ScryptedDeviceType=$.ScryptedInterfaceDescriptors=$.ScryptedInterfaceMethod=$.ScryptedInterfaceProperty=$.DeviceBase=$.TYPES_VERSION=void 0;$.TYPES_VERSION="0.5.55";var ea=class{};$.DeviceBase=ea;var Hu;(function(i){i.id="id",i.info="info",i.interfaces="interfaces",i.mixins="mixins",i.name="name",i.nativeId="nativeId",i.pluginId="pluginId",i.providedInterfaces="providedInterfaces",i.providedName="providedName",i.providedRoom="providedRoom",i.providedType="providedType",i.providerId="providerId",i.room="room",i.type="type",i.scryptedRuntimeArguments="scryptedRuntimeArguments",i.on="on",i.brightness="brightness",i.colorTemperature="colorTemperature",i.rgb="rgb",i.hsv="hsv",i.buttons="buttons",i.sensors="sensors",i.running="running",i.paused="paused",i.docked="docked",i.temperatureSetting="temperatureSetting",i.temperature="temperature",i.temperatureUnit="temperatureUnit",i.humidity="humidity",i.resolution="resolution",i.audioVolumes="audioVolumes",i.recordingActive="recordingActive",i.ptzCapabilities="ptzCapabilities",i.lockState="lockState",i.entryOpen="entryOpen",i.batteryLevel="batteryLevel",i.chargeState="chargeState",i.online="online",i.fromMimeType="fromMimeType",i.toMimeType="toMimeType",i.converters="converters",i.binaryState="binaryState",i.tampered="tampered",i.sleeping="sleeping",i.powerDetected="powerDetected",i.audioDetected="audioDetected",i.motionDetected="motionDetected",i.ambientLight="ambientLight",i.occupied="occupied",i.flooded="flooded",i.ultraviolet="ultraviolet",i.luminance="luminance",i.position="position",i.securitySystemState="securitySystemState",i.pm10Density="pm10Density",i.pm25Density="pm25Density",i.vocDensity="vocDensity",i.noxDensity="noxDensity",i.co2ppm="co2ppm",i.airQuality="airQuality",i.airPurifierState="airPurifierState",i.filterChangeIndication="filterChangeIndication",i.filterLifeLevel="filterLifeLevel",i.humiditySetting="humiditySetting",i.fan="fan",i.applicationInfo="applicationInfo",i.chatCompletionCapabilities="chatCompletionCapabilities",i.systemDevice="systemDevice"})(Hu||($.ScryptedInterfaceProperty=Hu={}));var Fu;(function(i){i.listen="listen",i.probe="probe",i.setMixins="setMixins",i.setName="setName",i.setRoom="setRoom",i.setType="setType",i.getPluginJson="getPluginJson",i.turnOff="turnOff",i.turnOn="turnOn",i.setBrightness="setBrightness",i.getTemperatureMaxK="getTemperatureMaxK",i.getTemperatureMinK="getTemperatureMinK",i.setColorTemperature="setColorTemperature",i.setRgb="setRgb",i.setHsv="setHsv",i.pressButton="pressButton",i.sendNotification="sendNotification",i.start="start",i.stop="stop",i.pause="pause",i.resume="resume",i.dock="dock",i.setTemperature="setTemperature",i.setTemperatureUnit="setTemperatureUnit",i.getPictureOptions="getPictureOptions",i.takePicture="takePicture",i.getAudioStream="getAudioStream",i.setAudioVolumes="setAudioVolumes",i.startDisplay="startDisplay",i.stopDisplay="stopDisplay",i.getVideoStream="getVideoStream",i.getVideoStreamOptions="getVideoStreamOptions",i.getPrivacyMasks="getPrivacyMasks",i.setPrivacyMasks="setPrivacyMasks",i.getVideoTextOverlays="getVideoTextOverlays",i.setVideoTextOverlay="setVideoTextOverlay",i.getRecordingStream="getRecordingStream",i.getRecordingStreamCurrentTime="getRecordingStreamCurrentTime",i.getRecordingStreamOptions="getRecordingStreamOptions",i.getRecordingStreamThumbnail="getRecordingStreamThumbnail",i.deleteRecordingStream="deleteRecordingStream",i.setRecordingActive="setRecordingActive",i.ptzCommand="ptzCommand",i.getRecordedEvents="getRecordedEvents",i.getVideoClip="getVideoClip",i.getVideoClips="getVideoClips",i.getVideoClipThumbnail="getVideoClipThumbnail",i.removeVideoClips="removeVideoClips",i.setVideoStreamOptions="setVideoStreamOptions",i.startIntercom="startIntercom",i.stopIntercom="stopIntercom",i.lock="lock",i.unlock="unlock",i.addPassword="addPassword",i.getPasswords="getPasswords",i.removePassword="removePassword",i.activate="activate",i.deactivate="deactivate",i.isReversible="isReversible",i.closeEntry="closeEntry",i.openEntry="openEntry",i.getDevice="getDevice",i.releaseDevice="releaseDevice",i.adoptDevice="adoptDevice",i.discoverDevices="discoverDevices",i.createDevice="createDevice",i.getCreateDeviceSettings="getCreateDeviceSettings",i.reboot="reboot",i.getRefreshFrequency="getRefreshFrequency",i.refresh="refresh",i.getMediaStatus="getMediaStatus",i.load="load",i.seek="seek",i.skipNext="skipNext",i.skipPrevious="skipPrevious",i.convert="convert",i.convertMedia="convertMedia",i.getSettings="getSettings",i.putSetting="putSetting",i.armSecuritySystem="armSecuritySystem",i.disarmSecuritySystem="disarmSecuritySystem",i.setAirPurifierState="setAirPurifierState",i.getReadmeMarkdown="getReadmeMarkdown",i.getOauthUrl="getOauthUrl",i.onOauthCallback="onOauthCallback",i.canMixin="canMixin",i.getMixin="getMixin",i.releaseMixin="releaseMixin",i.onRequest="onRequest",i.onConnection="onConnection",i.onPush="onPush",i.run="run",i.eval="eval",i.loadScripts="loadScripts",i.saveScript="saveScript",i.forkInterface="forkInterface",i.getDetectionInput="getDetectionInput",i.getObjectTypes="getObjectTypes",i.detectObjects="detectObjects",i.generateObjectDetections="generateObjectDetections",i.getDetectionModel="getDetectionModel",i.setHumidity="setHumidity",i.setFan="setFan",i.startRTCSignalingSession="startRTCSignalingSession",i.createRTCSignalingSession="createRTCSignalingSession",i.getScryptedUserAccessControl="getScryptedUserAccessControl",i.generateVideoFrames="generateVideoFrames",i.connectStream="connectStream",i.getTTYSettings="getTTYSettings",i.getChatCompletion="getChatCompletion",i.streamChatCompletion="streamChatCompletion",i.getTextEmbedding="getTextEmbedding",i.getImageEmbedding="getImageEmbedding",i.callLLMTool="callLLMTool",i.getLLMTools="getLLMTools"})(Fu||($.ScryptedInterfaceMethod=Fu={}));$.ScryptedInterfaceDescriptors={ScryptedDevice:{name:"ScryptedDevice",methods:["listen","probe","setMixins","setName","setRoom","setType"],properties:["id","info","interfaces","mixins","name","nativeId","pluginId","providedInterfaces","providedName","providedRoom","providedType","providerId","room","type"]},ScryptedPlugin:{name:"ScryptedPlugin",methods:["getPluginJson"],properties:[]},ScryptedPluginRuntime:{name:"ScryptedPluginRuntime",methods:[],properties:["scryptedRuntimeArguments"]},OnOff:{name:"OnOff",methods:["turnOff","turnOn"],properties:["on"]},Brightness:{name:"Brightness",methods:["setBrightness"],properties:["brightness"]},ColorSettingTemperature:{name:"ColorSettingTemperature",methods:["getTemperatureMaxK","getTemperatureMinK","setColorTemperature"],properties:["colorTemperature"]},ColorSettingRgb:{name:"ColorSettingRgb",methods:["setRgb"],properties:["rgb"]},ColorSettingHsv:{name:"ColorSettingHsv",methods:["setHsv"],properties:["hsv"]},Buttons:{name:"Buttons",methods:[],properties:["buttons"]},PressButtons:{name:"PressButtons",methods:["pressButton"],properties:[]},Sensors:{name:"Sensors",methods:[],properties:["sensors"]},Notifier:{name:"Notifier",methods:["sendNotification"],properties:[]},StartStop:{name:"StartStop",methods:["start","stop"],properties:["running"]},Pause:{name:"Pause",methods:["pause","resume"],properties:["paused"]},Dock:{name:"Dock",methods:["dock"],properties:["docked"]},TemperatureSetting:{name:"TemperatureSetting",methods:["setTemperature"],properties:["temperatureSetting"]},Thermometer:{name:"Thermometer",methods:["setTemperatureUnit"],properties:["temperature","temperatureUnit"]},HumiditySensor:{name:"HumiditySensor",methods:[],properties:["humidity"]},Camera:{name:"Camera",methods:["getPictureOptions","takePicture"],properties:[]},Resolution:{name:"Resolution",methods:[],properties:["resolution"]},Microphone:{name:"Microphone",methods:["getAudioStream"],properties:[]},AudioVolumeControl:{name:"AudioVolumeControl",methods:["setAudioVolumes"],properties:["audioVolumes"]},Display:{name:"Display",methods:["startDisplay","stopDisplay"],properties:[]},VideoCamera:{name:"VideoCamera",methods:["getVideoStream","getVideoStreamOptions"],properties:[]},VideoCameraMask:{name:"VideoCameraMask",methods:["getPrivacyMasks","setPrivacyMasks"],properties:[]},VideoTextOverlays:{name:"VideoTextOverlays",methods:["getVideoTextOverlays","setVideoTextOverlay"],properties:[]},VideoRecorder:{name:"VideoRecorder",methods:["getRecordingStream","getRecordingStreamCurrentTime","getRecordingStreamOptions","getRecordingStreamThumbnail"],properties:["recordingActive"]},VideoRecorderManagement:{name:"VideoRecorderManagement",methods:["deleteRecordingStream","setRecordingActive"],properties:[]},PanTiltZoom:{name:"PanTiltZoom",methods:["ptzCommand"],properties:["ptzCapabilities"]},EventRecorder:{name:"EventRecorder",methods:["getRecordedEvents"],properties:[]},VideoClips:{name:"VideoClips",methods:["getVideoClip","getVideoClips","getVideoClipThumbnail","removeVideoClips"],properties:[]},VideoCameraConfiguration:{name:"VideoCameraConfiguration",methods:["setVideoStreamOptions"],properties:[]},Intercom:{name:"Intercom",methods:["startIntercom","stopIntercom"],properties:[]},Lock:{name:"Lock",methods:["lock","unlock"],properties:["lockState"]},PasswordStore:{name:"PasswordStore",methods:["addPassword","getPasswords","removePassword"],properties:[]},Scene:{name:"Scene",methods:["activate","deactivate","isReversible"],properties:[]},Entry:{name:"Entry",methods:["closeEntry","openEntry"],properties:[]},EntrySensor:{name:"EntrySensor",methods:[],properties:["entryOpen"]},DeviceProvider:{name:"DeviceProvider",methods:["getDevice","releaseDevice"],properties:[]},DeviceDiscovery:{name:"DeviceDiscovery",methods:["adoptDevice","discoverDevices"],properties:[]},DeviceCreator:{name:"DeviceCreator",methods:["createDevice","getCreateDeviceSettings"],properties:[]},Battery:{name:"Battery",methods:[],properties:["batteryLevel"]},Charger:{name:"Charger",methods:[],properties:["chargeState"]},Reboot:{name:"Reboot",methods:["reboot"],properties:[]},Refresh:{name:"Refresh",methods:["getRefreshFrequency","refresh"],properties:[]},MediaPlayer:{name:"MediaPlayer",methods:["getMediaStatus","load","seek","skipNext","skipPrevious"],properties:[]},Online:{name:"Online",methods:[],properties:["online"]},BufferConverter:{name:"BufferConverter",methods:["convert"],properties:["fromMimeType","toMimeType"]},MediaConverter:{name:"MediaConverter",methods:["convertMedia"],properties:["converters"]},Settings:{name:"Settings",methods:["getSettings","putSetting"],properties:[]},BinarySensor:{name:"BinarySensor",methods:[],properties:["binaryState"]},TamperSensor:{name:"TamperSensor",methods:[],properties:["tampered"]},Sleep:{name:"Sleep",methods:[],properties:["sleeping"]},PowerSensor:{name:"PowerSensor",methods:[],properties:["powerDetected"]},AudioSensor:{name:"AudioSensor",methods:[],properties:["audioDetected"]},MotionSensor:{name:"MotionSensor",methods:[],properties:["motionDetected"]},AmbientLightSensor:{name:"AmbientLightSensor",methods:[],properties:["ambientLight"]},OccupancySensor:{name:"OccupancySensor",methods:[],properties:["occupied"]},FloodSensor:{name:"FloodSensor",methods:[],properties:["flooded"]},UltravioletSensor:{name:"UltravioletSensor",methods:[],properties:["ultraviolet"]},LuminanceSensor:{name:"LuminanceSensor",methods:[],properties:["luminance"]},PositionSensor:{name:"PositionSensor",methods:[],properties:["position"]},SecuritySystem:{name:"SecuritySystem",methods:["armSecuritySystem","disarmSecuritySystem"],properties:["securitySystemState"]},PM10Sensor:{name:"PM10Sensor",methods:[],properties:["pm10Density"]},PM25Sensor:{name:"PM25Sensor",methods:[],properties:["pm25Density"]},VOCSensor:{name:"VOCSensor",methods:[],properties:["vocDensity"]},NOXSensor:{name:"NOXSensor",methods:[],properties:["noxDensity"]},CO2Sensor:{name:"CO2Sensor",methods:[],properties:["co2ppm"]},AirQualitySensor:{name:"AirQualitySensor",methods:[],properties:["airQuality"]},AirPurifier:{name:"AirPurifier",methods:["setAirPurifierState"],properties:["airPurifierState"]},FilterMaintenance:{name:"FilterMaintenance",methods:[],properties:["filterChangeIndication","filterLifeLevel"]},Readme:{name:"Readme",methods:["getReadmeMarkdown"],properties:[]},OauthClient:{name:"OauthClient",methods:["getOauthUrl","onOauthCallback"],properties:[]},MixinProvider:{name:"MixinProvider",methods:["canMixin","getMixin","releaseMixin"],properties:[]},HttpRequestHandler:{name:"HttpRequestHandler",methods:["onRequest"],properties:[]},EngineIOHandler:{name:"EngineIOHandler",methods:["onConnection"],properties:[]},PushHandler:{name:"PushHandler",methods:["onPush"],properties:[]},Program:{name:"Program",methods:["run"],properties:[]},Scriptable:{name:"Scriptable",methods:["eval","loadScripts","saveScript"],properties:[]},ClusterForkInterface:{name:"ClusterForkInterface",methods:["forkInterface"],properties:[]},ObjectDetector:{name:"ObjectDetector",methods:["getDetectionInput","getObjectTypes"],properties:[]},ObjectDetection:{name:"ObjectDetection",methods:["detectObjects","generateObjectDetections","getDetectionModel"],properties:[]},ObjectDetectionPreview:{name:"ObjectDetectionPreview",methods:[],properties:[]},ObjectDetectionGenerator:{name:"ObjectDetectionGenerator",methods:[],properties:[]},HumiditySetting:{name:"HumiditySetting",methods:["setHumidity"],properties:["humiditySetting"]},Fan:{name:"Fan",methods:["setFan"],properties:["fan"]},RTCSignalingChannel:{name:"RTCSignalingChannel",methods:["startRTCSignalingSession"],properties:[]},RTCSignalingClient:{name:"RTCSignalingClient",methods:["createRTCSignalingSession"],properties:[]},LauncherApplication:{name:"LauncherApplication",methods:[],properties:["applicationInfo"]},ScryptedUser:{name:"ScryptedUser",methods:["getScryptedUserAccessControl"],properties:[]},VideoFrameGenerator:{name:"VideoFrameGenerator",methods:["generateVideoFrames"],properties:[]},StreamService:{name:"StreamService",methods:["connectStream"],properties:[]},TTY:{name:"TTY",methods:[],properties:[]},TTYSettings:{name:"TTYSettings",methods:["getTTYSettings"],properties:[]},ChatCompletion:{name:"ChatCompletion",methods:["getChatCompletion","streamChatCompletion"],properties:["chatCompletionCapabilities"]},TextEmbedding:{name:"TextEmbedding",methods:["getTextEmbedding"],properties:[]},ImageEmbedding:{name:"ImageEmbedding",methods:["getImageEmbedding"],properties:[]},LLMTools:{name:"LLMTools",methods:["callLLMTool","getLLMTools"],properties:[]},ScryptedSystemDevice:{name:"ScryptedSystemDevice",methods:[],properties:["systemDevice"]},ScryptedDeviceCreator:{name:"ScryptedDeviceCreator",methods:[],properties:[]},ScryptedSettings:{name:"ScryptedSettings",methods:[],properties:[]}};var Du;(function(i){i.Builtin="Builtin",i.Internal="Internal",i.Camera="Camera",i.Fan="Fan",i.Light="Light",i.Switch="Switch",i.Outlet="Outlet",i.Sensor="Sensor",i.Scene="Scene",i.Program="Program",i.Automation="Automation",i.Vacuum="Vacuum",i.Notifier="Notifier",i.Thermostat="Thermostat",i.Lock="Lock",i.PasswordControl="PasswordControl",i.Display="Display",i.SmartDisplay="SmartDisplay",i.Speaker="Speaker",i.SmartSpeaker="SmartSpeaker",i.RemoteDesktop="RemoteDesktop",i.Event="Event",i.Entry="Entry",i.Garage="Garage",i.DeviceProvider="DeviceProvider",i.DataSource="DataSource",i.API="API",i.Buttons="Buttons",i.Doorbell="Doorbell",i.Irrigation="Irrigation",i.Valve="Valve",i.Person="Person",i.SecuritySystem="SecuritySystem",i.WindowCovering="WindowCovering",i.Siren="Siren",i.AirPurifier="AirPurifier",i.Internet="Internet",i.Network="Network",i.Bridge="Bridge",i.LLM="LLM",i.Unknown="Unknown"})(Du||($.ScryptedDeviceType=Du={}));var zu;(function(i){i.Humidify="Humidify",i.Dehumidify="Dehumidify",i.Auto="Auto",i.Off="Off"})(zu||($.HumidityMode=zu={}));var Nu;(function(i){i.Auto="Auto",i.Manual="Manual"})(Nu||($.FanMode=Nu={}));var Bu;(function(i){i.C="C",i.F="F"})(Bu||($.TemperatureUnit=Bu={}));var ju;(function(i){i.Off="Off",i.Cool="Cool",i.Heat="Heat",i.HeatCool="HeatCool",i.Auto="Auto",i.FanOnly="FanOnly",i.Purifier="Purifier",i.Eco="Eco",i.Dry="Dry",i.On="On"})(ju||($.ThermostatMode=ju={}));var qu;(function(i){i.Absolute="Absolute",i.Relative="Relative",i.Continuous="Continuous",i.Preset="Preset",i.Home="Home"})(qu||($.PanTiltZoomMovement=qu={}));var Uu;(function(i){i.Locked="Locked",i.Unlocked="Unlocked",i.Jammed="Jammed"})(Uu||($.LockState=Uu={}));var Vu;(function(i){i.Trickle="trickle",i.Charging="charging",i.NotCharging="not-charging"})(Vu||($.ChargeState=Vu={}));var Wu;(function(i){i.Inactive="Inactive",i.Idle="Idle",i.Active="Active",i.ActiveNightMode="ActiveNightMode"})(Wu||($.AirPurifierStatus=Wu={}));var Ku;(function(i){i.Manual="Manual",i.Automatic="Automatic"})(Ku||($.AirPurifierMode=Ku={}));var Gu;(function(i){i.Unknown="Unknown",i.Excellent="Excellent",i.Good="Good",i.Fair="Fair",i.Inferior="Inferior",i.Poor="Poor"})(Gu||($.AirQuality=Gu={}));var Qu;(function(i){i.Disarmed="Disarmed",i.HomeArmed="HomeArmed",i.AwayArmed="AwayArmed",i.NightArmed="NightArmed"})(Qu||($.SecuritySystemMode=Qu={}));var Yu;(function(i){i.Sensor="Sensor",i.Occupied="Occupied",i.Time="Time",i.Error="Error"})(Yu||($.SecuritySystemObstruction=Yu={}));var Xu;(function(i){i.Idle="Idle",i.Playing="Playing",i.Paused="Paused",i.Buffering="Buffering"})(Xu||($.MediaPlayerState=Xu={}));var Zu;(function(i){i.ScryptedDevice="ScryptedDevice",i.ScryptedPlugin="ScryptedPlugin",i.ScryptedPluginRuntime="ScryptedPluginRuntime",i.OnOff="OnOff",i.Brightness="Brightness",i.ColorSettingTemperature="ColorSettingTemperature",i.ColorSettingRgb="ColorSettingRgb",i.ColorSettingHsv="ColorSettingHsv",i.Buttons="Buttons",i.PressButtons="PressButtons",i.Sensors="Sensors",i.Notifier="Notifier",i.StartStop="StartStop",i.Pause="Pause",i.Dock="Dock",i.TemperatureSetting="TemperatureSetting",i.Thermometer="Thermometer",i.HumiditySensor="HumiditySensor",i.Camera="Camera",i.Resolution="Resolution",i.Microphone="Microphone",i.AudioVolumeControl="AudioVolumeControl",i.Display="Display",i.VideoCamera="VideoCamera",i.VideoCameraMask="VideoCameraMask",i.VideoTextOverlays="VideoTextOverlays",i.VideoRecorder="VideoRecorder",i.VideoRecorderManagement="VideoRecorderManagement",i.PanTiltZoom="PanTiltZoom",i.EventRecorder="EventRecorder",i.VideoClips="VideoClips",i.VideoCameraConfiguration="VideoCameraConfiguration",i.Intercom="Intercom",i.Lock="Lock",i.PasswordStore="PasswordStore",i.Scene="Scene",i.Entry="Entry",i.EntrySensor="EntrySensor",i.DeviceProvider="DeviceProvider",i.DeviceDiscovery="DeviceDiscovery",i.DeviceCreator="DeviceCreator",i.Battery="Battery",i.Charger="Charger",i.Reboot="Reboot",i.Refresh="Refresh",i.MediaPlayer="MediaPlayer",i.Online="Online",i.BufferConverter="BufferConverter",i.MediaConverter="MediaConverter",i.Settings="Settings",i.BinarySensor="BinarySensor",i.TamperSensor="TamperSensor",i.Sleep="Sleep",i.PowerSensor="PowerSensor",i.AudioSensor="AudioSensor",i.MotionSensor="MotionSensor",i.AmbientLightSensor="AmbientLightSensor",i.OccupancySensor="OccupancySensor",i.FloodSensor="FloodSensor",i.UltravioletSensor="UltravioletSensor",i.LuminanceSensor="LuminanceSensor",i.PositionSensor="PositionSensor",i.SecuritySystem="SecuritySystem",i.PM10Sensor="PM10Sensor",i.PM25Sensor="PM25Sensor",i.VOCSensor="VOCSensor",i.NOXSensor="NOXSensor",i.CO2Sensor="CO2Sensor",i.AirQualitySensor="AirQualitySensor",i.AirPurifier="AirPurifier",i.FilterMaintenance="FilterMaintenance",i.Readme="Readme",i.OauthClient="OauthClient",i.MixinProvider="MixinProvider",i.HttpRequestHandler="HttpRequestHandler",i.EngineIOHandler="EngineIOHandler",i.PushHandler="PushHandler",i.Program="Program",i.Scriptable="Scriptable",i.ClusterForkInterface="ClusterForkInterface",i.ObjectDetector="ObjectDetector",i.ObjectDetection="ObjectDetection",i.ObjectDetectionPreview="ObjectDetectionPreview",i.ObjectDetectionGenerator="ObjectDetectionGenerator",i.HumiditySetting="HumiditySetting",i.Fan="Fan",i.RTCSignalingChannel="RTCSignalingChannel",i.RTCSignalingClient="RTCSignalingClient",i.LauncherApplication="LauncherApplication",i.ScryptedUser="ScryptedUser",i.VideoFrameGenerator="VideoFrameGenerator",i.StreamService="StreamService",i.TTY="TTY",i.TTYSettings="TTYSettings",i.ChatCompletion="ChatCompletion",i.TextEmbedding="TextEmbedding",i.ImageEmbedding="ImageEmbedding",i.LLMTools="LLMTools",i.ScryptedSystemDevice="ScryptedSystemDevice",i.ScryptedDeviceCreator="ScryptedDeviceCreator",i.ScryptedSettings="ScryptedSettings"})(Zu||($.ScryptedInterface=Zu={}));var Ju;(function(i){i.Url="text/x-uri",i.InsecureLocalUrl="text/x-insecure-local-uri",i.LocalUrl="text/x-local-uri",i.ServerId="text/x-server-id",i.PushEndpoint="text/x-push-endpoint",i.SchemePrefix="x-scrypted/x-scrypted-scheme-",i.MediaStreamUrl="text/x-media-url",i.MediaObject="x-scrypted/x-scrypted-media-object",i.RequestMediaObject="x-scrypted/x-scrypted-request-media-object",i.RequestMediaStream="x-scrypted/x-scrypted-request-stream",i.MediaStreamFeedback="x-scrypted/x-media-stream-feedback",i.FFmpegInput="x-scrypted/x-ffmpeg-input",i.FFmpegTranscodeStream="x-scrypted/x-ffmpeg-transcode-stream",i.RTCSignalingChannel="x-scrypted/x-scrypted-rtc-signaling-channel",i.RTCSignalingSession="x-scrypted/x-scrypted-rtc-signaling-session",i.RTCConnectionManagement="x-scrypted/x-scrypted-rtc-connection-management",i.Image="x-scrypted/x-scrypted-image"})(Ju||($.ScryptedMimeTypes=Ju={}))});var ia=C(ui=>{"use strict";Object.defineProperty(ui,"__esModule",{value:!0});ui.SidebandBufferSerializer=ui.BufferSerializer=void 0;var Nn=class{serialize(r){return console.warn("Using slow buffer serialization. Ensure the peer supports SidebandBufferSerializer."),r.toString("base64")}deserialize(r){return console.warn("Using slow buffer deserialization. Ensure the peer supports SidebandBufferSerializer."),Buffer.from(r,"base64")}};ui.BufferSerializer=Nn;var ta=class{bufferSerializer=new Nn;serialize(r,e){if(!e)return this.bufferSerializer.serialize(r);let t=e.buffers=e.buffers||[];return t.push(r),t.length-1}deserialize(r,e){return e?.buffers?e.buffers[r]:this.bufferSerializer.deserialize(r)}};ui.SidebandBufferSerializer=ta});var na=C(ve=>{"use strict";Object.defineProperty(ve,"__esModule",{value:!0});ve.propertyInterfaces=ve.allInterfaceProperties=void 0;ve.getPropertyInterfaces=ep;ve.getInterfaceMethods=tp;ve.getInterfaceProperties=ip;ve.isValidInterfaceMethod=pg;ve.isValidInterfaceProperty=hg;var ra=At();ve.allInterfaceProperties=[].concat(...Object.values(ra.ScryptedInterfaceDescriptors).map(i=>i.properties));function ep(i){let r={};for(let e of Object.values(i))for(let t of e.properties)r[t]=e.name;return r}ve.propertyInterfaces=ep(ra.ScryptedInterfaceDescriptors);function tp(i,r){return Object.values(i).filter(e=>r.has(e.name)).map(e=>e.methods).flat()}function ip(i,r){return Object.values(i).filter(e=>r.has(e.name)).map(e=>e.properties).flat()}function pg(i,r,e){return tp(i,r).includes(e)||i[ra.ScryptedInterface.ScryptedDevice].methods.includes(e)}function hg(i,r,e){return ip(i,new Set(r)).includes(e)}});var rp=C(sa=>{"use strict";Object.defineProperty(sa,"__esModule",{value:!0});sa.checkProperty=bg;var pi=At(),fg=Te(),mg=na();function bg(i,r){if(i===pi.ScryptedInterfaceProperty.id)throw new Error("id is read only");if(i===pi.ScryptedInterfaceProperty.nativeId)throw new Error("nativeId is read only");if(i===pi.ScryptedInterfaceProperty.mixins)throw new Error("mixins is read only");if(i===pi.ScryptedInterfaceProperty.interfaces)throw new Error("interfaces is a read only post-mixin computed property, use providedInterfaces");if(fg.RpcPeer.isRpcProxy(r))throw new Error("value must be a primitive type");if(mg.propertyInterfaces[i.toString()]===pi.ScryptedInterface.ScryptedDevice&&i!==pi.ScryptedInterfaceProperty.info)throw new Error(`${i.toString()} can not be set. Use DeviceManager.onDevicesChanges or DeviceManager.onDeviceDiscovered to update the device description.`)}});var np=C(ot=>{"use strict";Object.defineProperty(ot,"__esModule",{value:!0});ot.StorageImpl=ot.DeviceManagerImpl=ot.DeviceStateProxyHandler=void 0;var gg=Te(),_g=rp(),oa=class{console;nativeId;api;logger;constructor(r,e,t){this.console=t,this.api=r,this.nativeId=e}async ensureLogger(){return this.logger||(this.logger=this.api.getLogger(this.nativeId)),await this.logger}async log(r,e){(await this.ensureLogger()).log(r,e)}a(r){this.log("a",r)}async clear(){(await this.ensureLogger()).clear()}async clearAlert(r){(await this.ensureLogger()).clearAlert(r)}async clearAlerts(){(await this.ensureLogger()).clearAlerts()}d(r){this.log("d",r)}e(r){this.log("e",r)}i(r){this.log("i",r)}v(r){this.log("v",r)}w(r){this.log("w",r)}},Qi=class{deviceManager;id;setState;constructor(r,e,t){this.deviceManager=r,this.id=e,this.setState=t}get(r,e,t){return e==="id"?this.id:e===gg.RpcPeer.PROPERTY_PROXY_PROPERTIES?{id:this.id}:e==="setState"?this.setState:this.deviceManager.systemManager.state[this.id][e]?.value}set(r,e,t,n){return(0,_g.checkProperty)(e.toString(),t),this.deviceManager.systemManager.state[this.id][e]={value:t},this.setState(e.toString(),t),!0}};ot.DeviceStateProxyHandler=Qi;var aa=class{systemManager;getDeviceConsole;getMixinConsole;api;nativeIds=new Map;deviceStorage=new Map;mixinStorage=new Map;constructor(r,e,t){this.systemManager=r,this.getDeviceConsole=e,this.getMixinConsole=t}async requestRestart(){return this.api.requestRestart()}getDeviceLogger(r){return new oa(this.api,r,this.getDeviceConsole?.(r)||console)}getDeviceState(r){let e=new Qi(this,this.nativeIds.get(r).id,(t,n)=>this.api.setState(r,t,n));return new Proxy(e,e)}createDeviceState(r,e){let t=new Qi(this,r,e);return new Proxy(t,t)}getDeviceStorage(r){let e=this.deviceStorage.get(r);return e||(e=new Yi(this,r),this.deviceStorage.set(r,e)),e}getMixinStorage(r,e){let t=this.mixinStorage.get(e);t||(t=new Map,this.mixinStorage.set(e,t));let n=t.get(r);return n||(n=new Yi(this,e,`mixin:${r}:`),t.set(r,n)),n}pruneMixinStorage(){for(let r of this.nativeIds.keys()){let e=this.nativeIds.get(r).storage;for(let t of Object.keys(e)){if(!t.startsWith("mixin:"))continue;let[,n]=t.split(":");n&&!this.systemManager.state[n]&&delete e[t]}}}async onMixinEvent(r,e,t,n){return this.api.onMixinEvent(r,e,t,n)}getNativeIds(){return Array.from(this.nativeIds.keys())}async onDeviceDiscovered(r){return this.api.onDeviceDiscovered(r)}async onDeviceRemoved(r){return this.api.onDeviceRemoved(r)}async onDeviceEvent(r,e,t){return this.api.onDeviceEvent(r,e,t)}async onDevicesChanged(r){return this.api.onDevicesChanged(r)}};ot.DeviceManagerImpl=aa;function Bn(i){return i===null?"null":i===void 0?"undefined":i.toString()}var Yi=class i{deviceManager;nativeId;prefix;api;static allowedMethods=["length","clear","getItem","setItem","key","removeItem"];static indexedHandler={get(r,e){let t=e.toString();if(i.allowedMethods.includes(t)){let n=r[t];return t==="length"?n:n.bind(r)}return r.getItem(Bn(e))},set(r,e,t){return r.setItem(Bn(e),t),!0}};constructor(r,e,t){return this.deviceManager=r,this.nativeId=e,this.prefix=t,this.deviceManager=r,this.api=r.api,this.nativeId=e,this.prefix||(this.prefix=""),new Proxy(this,i.indexedHandler)}get storage(){return this.deviceManager.nativeIds.get(this.nativeId).storage}get length(){return Object.keys(this.storage).filter(r=>r.startsWith(this.prefix)).length}clear(){if(!this.prefix)this.deviceManager.nativeIds.get(this.nativeId).storage={};else{let r=this.storage;Object.keys(this.storage).filter(e=>e.startsWith(this.prefix)).forEach(e=>delete r[e])}this.api.setStorage(this.nativeId,this.storage)}getItem(r){return this.storage[this.prefix+r]}key(r){return this.prefix?Object.keys(this.storage).filter(e=>e.startsWith(this.prefix))[r].substring(this.prefix.length):Object.keys(this.storage)[r]}removeItem(r){delete this.storage[this.prefix+r],this.api.setStorage(this.nativeId,this.storage)}setItem(r,e){r=Bn(r),e=Bn(e),this.storage[this.prefix+r]!==e&&(this.storage[this.prefix+r]=e,this.api.setStorage(this.nativeId,this.storage))}};ot.StorageImpl=Yi});var sp=C(jn=>{"use strict";Object.defineProperty(jn,"__esModule",{value:!0});jn.EndpointManagerImpl=void 0;var hi=At(),la=class{deviceManager;api;pluginId;mediaManager;getEndpoint(r){if(!r)return this.pluginId;let e=this.deviceManager.nativeIds.get(r)?.id;if(!e)throw new Error("invalid nativeId "+r);return r?e:this.pluginId}async getUrlSafeIp(){let r=await this.api.getComponent("SCRYPTED_IP_ADDRESS");return r?.includes(":")?`[${r}]`:r}async getAuthenticatedPath(r){return this.getPath(r)}async getInsecurePublicLocalEndpoint(r){return this.getLocalEndpoint(r,{insecure:!0,public:!0})}async getPublicCloudEndpoint(r){return this.getCloudEndpoint(r,{public:!0})}async getPublicLocalEndpoint(r){return this.getLocalEndpoint(r,{public:!0})}async getPublicPushEndpoint(r){let e=await this.mediaManager.createMediaObject(Buffer.from(this.getEndpoint(r)),hi.ScryptedMimeTypes.PushEndpoint);return this.mediaManager.convertMediaObjectToUrl(e,hi.ScryptedMimeTypes.PushEndpoint)}async getPath(r,e){return`/endpoint/${this.getEndpoint(r)}/${e?.public?"public/":""}`}async getLocalEndpoint(r,e){let t=e?.insecure?"http":"https",n=await this.api.getComponent(e?.insecure?"SCRYPTED_INSECURE_PORT":"SCRYPTED_SECURE_PORT"),s=await this.getPath(r,e);return`${t}://${await this.getUrlSafeIp()}:${n}${s}`}async getCloudEndpoint(r,e){let t=await this.getLocalEndpoint(r,e),n=await this.mediaManager.createMediaObject(Buffer.from(t),hi.ScryptedMimeTypes.LocalUrl);return this.mediaManager.convertMediaObjectToUrl(n,hi.ScryptedMimeTypes.LocalUrl)}async getCloudPushEndpoint(r){let e=await this.mediaManager.createMediaObject(Buffer.from(this.getEndpoint(r)),hi.ScryptedMimeTypes.PushEndpoint);return this.mediaManager.convertMediaObjectToUrl(e,hi.ScryptedMimeTypes.PushEndpoint)}async setLocalAddresses(r){return(await this.api.getComponent("addresses")).setLocalAddresses(r)}async getLocalAddresses(){return await(await this.api.getComponent("addresses")).getLocalAddresses()}async setAccessControlAllowOrigin(r){let e=this;return(await this.deviceManager.systemManager.getComponent("setAccessControlAllowOrigin"))(r)}};jn.EndpointManagerImpl=la});var op=C(Lt=>{"use strict";Object.defineProperty(Lt,"__esModule",{value:!0});Lt.WebSocketSerializer=Lt.WebSocketConnection=void 0;Lt.createWebSocketClass=vg;var ca=Te(),da=class{events={};dispatchEvent(r){let e=this.events[r.type];if(e)for(let t of e)t(r)}addEventListener(r,e){let t=this.events[r];t||(t=this.events[r]=[]),t.push(e)}removeEventListener(r,e){let t=this.events[r];if(!t)return;let n=t.indexOf(e);n>-1&&t.splice(n,1)}};function qn(i,r){Object.defineProperty(i,"on"+r,{get:function(){throw new Error(`${r} is write only`)},set:function(e){this.events[r]=[e]}})}function vg(i){class r extends da{connection;_url;_protocols;readyState;constructor(t,n){super(),this.connection=t,this._url=t.url,this._protocols=n,this.readyState=0,i(t,{connect:(s,o)=>{if(s!=null){this.dispatchEvent({type:"error",message:s.toString()});return}this.readyState=1,this.dispatchEvent({type:"open"})},end:()=>{this.readyState=3,this.dispatchEvent({type:"close",reason:"closed"})},error:s=>{this.readyState=3,this.dispatchEvent({type:"error",message:s.toString()})},data:s=>{this.dispatchEvent({type:"message",data:s,source:this})}})}send(t){this.connection.send(t)}get url(){return this._url}get extensions(){return""}close(t){this.connection.close(t)}}return qn(r.prototype,"close"),qn(r.prototype,"error"),qn(r.prototype,"message"),qn(r.prototype,"open"),r}var ua=class{url;websocketMethods;[ca.RpcPeer.PROPERTY_PROXY_PROPERTIES];[ca.RpcPeer.PROPERTY_PROXY_ONEWAY_METHODS]=["send","close"];constructor(r,e){this.url=r,this.websocketMethods=e,this[ca.RpcPeer.PROPERTY_PROXY_PROPERTIES]={url:r}}send(r){return this.websocketMethods.send(r)}close(r){return this.websocketMethods.close(r)}};Lt.WebSocketConnection=ua;var pa=class{WebSocket;serialize(r,e){throw new Error("WebSocketSerializer should only be used for deserialization.")}deserialize(r,e){if(this.WebSocket)return new this.WebSocket(r)}};Lt.WebSocketSerializer=pa});var lp=C(Rt=>{"use strict";Object.defineProperty(Rt,"__esModule",{value:!0});Rt.EventRegistry=Rt.EventListenerRegisterImpl=void 0;Rt.getMixinEventName=ap;var yg=At(),Xi=class{removeListener;constructor(r){this.removeListener=r}};Rt.EventListenerRegisterImpl=Xi;function ap(i){let{event:r,mixinId:e}=i||{};return!r&&typeof i=="string"&&(r=i),r||(r=void 0),e?`${r}-mixin-${e}`:r}var xg=new Set([yg.ScryptedInterface.ScryptedDevice,"Logger"]),ha=class{systemListeners=new Set;listeners={};listen(r){let e=this.systemListeners;return e.add(r),new Xi(()=>{e.delete(r),r=void 0})}listenDevice(r,e,t){let n=ap(e),s=`${r}#${n}`,o=this.listeners[s];return o||(o=new Set,this.listeners[s]=o),o.add(t),new Xi(()=>{o.delete(t),t=void 0})}notify(r,e,t,n,s,o){let{changed:a,mixinId:l}=o||{};if(n&&!a)return!1;let p={eventId:void 0,eventInterface:t,eventTime:e,property:n,mixinId:l};return this.notifyEventDetails(r,p,s)}notifyEventDetails(r,e,t,n){if(e.eventId||=Math.random().toString(36).substring(2),n||=e.eventInterface,e.property&&!e.mixinId||xg.has(n))for(let a of this.systemListeners)a(r,e,t);let s=this.listeners[`${r}#${n}`];if(s)for(let a of s)a(e,t);let o=this.listeners[`${r}#undefined`];if(o)for(let a of o)a(e,t);return!0}};Rt.EventRegistry=ha});var dp=C(Un=>{"use strict";Object.defineProperty(Un,"__esModule",{value:!0});Un.SystemManagerImpl=void 0;var ee=At(),wg=lp(),fa=Te(),Mt=na();function kg(i,r){let e=new ma(i,r);return new Proxy(e,e)}var ma=class{id;systemManager;customProperties;device;constructor(r,e){this.id=r,this.systemManager=e}toPrimitive(){return`ScryptedDevice-${this.id}`}ownKeys(r){let e=new Set(this.systemManager.state[this.id].interfaces.value),t=(0,Mt.getInterfaceMethods)(this.systemManager.descriptors||ee.ScryptedInterfaceDescriptors,e),n=(0,Mt.getInterfaceProperties)(this.systemManager.descriptors||ee.ScryptedInterfaceDescriptors,e);return[...t,...n]}getOwnPropertyDescriptor(r,e){let t=new Set(this.systemManager.state[this.id].interfaces.value),n=(0,Mt.getInterfaceMethods)(this.systemManager.descriptors||ee.ScryptedInterfaceDescriptors,t),s=e.toString();if(n.includes(s))return{configurable:!0};if((0,Mt.getInterfaceProperties)(this.systemManager.descriptors||ee.ScryptedInterfaceDescriptors,t).includes(s))return{configurable:!0,value:this.systemManager.state[this.id][s]?.value}}deleteProperty(r,e){let t=e.toString();return Object.keys(ee.ScryptedInterfaceProperty).includes(t)?!1:(this.customProperties||=new Map,this.customProperties.set(e,void 0),!0)}set(r,e,t,n){let s=e.toString();return Object.keys(ee.ScryptedInterfaceProperty).includes(s)?!1:(this.customProperties||=new Map,this.customProperties.set(e,t),!0)}get(r,e,t){if(e==="id")return this.id;if(this.customProperties?.has(e))return this.customProperties.get(e);let n=fa.RpcPeer.handleFunctionInvocations(this,r,e,t);if(n)return n;let s=new Set(this.systemManager.state[this.id].interfaces?.value||[]),o=e.toString();if(this.systemManager.propertyInterfaces?.[o]||Mt.propertyInterfaces[o])return this.systemManager.state[this.id]?.[e]?.value;if((0,Mt.isValidInterfaceMethod)(this.systemManager.descriptors||ee.ScryptedInterfaceDescriptors,s,o))return ee.ScryptedInterfaceDescriptors[ee.ScryptedInterface.ScryptedDevice].methods.includes(o)?this[e].bind(this):new Proxy(()=>e,this)}ensureDevice(){return this.device||(this.device=this.systemManager.api.getDeviceById(this.id)),this.device}async apply(r,e,t){let n=r();return(await this.ensureDevice())[n](...t)}listen(r,e){return this.systemManager.listenDevice(this.id,r,e)}async setName(r){return this.systemManager.api.setDeviceProperty(this.id,ee.ScryptedInterfaceProperty.name,r)}async setRoom(r){return this.systemManager.api.setDeviceProperty(this.id,ee.ScryptedInterfaceProperty.room,r)}async setType(r){return this.systemManager.api.setDeviceProperty(this.id,ee.ScryptedInterfaceProperty.type,r)}async setMixins(r){await(await this.systemManager.getComponent("plugins")).setMixins(this.id,r)}async probe(){return this.apply(()=>"probe",void 0,[])}},ba=class{promise;constructor(r){this.promise=r}async removeListener(){try{let r=await this.promise;this.promise=void 0,r?.removeListener()}catch(r){console.error("removeListener",r)}}};function cp(i){let r=i,e=r[fa.RpcPeer.PROPERTY_PROXY_ONEWAY_METHODS]||[];return e.includes(null)||e.push(null),r[fa.RpcPeer.PROPERTY_PROXY_ONEWAY_METHODS]=e,i}var ga=class{api;state;deviceProxies={};log;events=new wg.EventRegistry;typesVersion;descriptors;propertyInterfaces;getDeviceState(r){return this.state[r]}getSystemState(){return this.state}getDeviceById(r,e){let t;if(this.state[r]){if(e!=null)return;t=r}else for(let s of Object.keys(this.state)){let o=this.state[s];if(o&&o[ee.ScryptedInterfaceProperty.pluginId]?.value===r&&o[ee.ScryptedInterfaceProperty.nativeId]?.value==e){t=s;break}}if(!t)return;let n=this.deviceProxies[t];return n||(n=this.deviceProxies[t]=kg(t,this)),n}getDeviceByName(r){for(let e of Object.keys(this.state)){let t=this.state[e];if(t.interfaces?.value?.includes(ee.ScryptedInterface.ScryptedPlugin)&&t.pluginId?.value===r)return this.getDeviceById(e);if(t.name.value===r)return this.getDeviceById(e)}}listen(r){return this.events.listen(cp((e,t,n)=>r(this.getDeviceById(e),t,n)))}listenDevice(r,e,t){let{watch:n}=e||{};return n?this.events.listenDevice(r,e,(s,o)=>t(this.getDeviceById(r),s,o)):new ba(this.api.listenDevice(r,e,cp((s,o)=>t(this.getDeviceById(r),s,o))))}async removeDevice(r){return this.api.removeDevice(r)}getComponent(r){return this.api.getComponent(r)}setScryptedInterfaceDescriptors(r,e){return this.typesVersion=r,this.descriptors=e,this.propertyInterfaces=(0,Mt.getPropertyInterfaces)(e),this.api.setScryptedInterfaceDescriptors(r,e)}};Un.SystemManagerImpl=ga});var up=C(Vn=>{"use strict";Object.defineProperty(Vn,"__esModule",{value:!0});Vn.ClusterManagerImpl=void 0;var _a=class{clusterMode;api;clusterWorkerId;clusterServicePromise;constructor(r,e,t){this.clusterMode=r,this.api=e,this.clusterWorkerId=t}getClusterWorkerId(){return this.clusterWorkerId}getClusterAddress(){return process.env.SCRYPTED_CLUSTER_ADDRESS}getClusterMode(){return this.clusterMode}async getClusterWorkers(){return(await this.getClusterService()).getClusterWorkers()}getClusterService(){return this.clusterServicePromise||=this.api.getComponent("cluster-fork"),this.clusterServicePromise}};Vn.ClusterManagerImpl=_a});var fp=C(Wn=>{"use strict";Object.defineProperty(Wn,"__esModule",{value:!0});Wn.setupPluginRemote=Eg;Wn.attachPluginRemote=Tg;var fi=At(),ya=Te(),hp=ia(),pp=np(),$g=sp(),va=op(),Cg=dp(),Sg=up();async function Eg(i,r,e,t,n){try{i.constructorSerializerMap.get(Buffer)||i.addSerializer(Buffer,"Buffer",new hp.BufferSerializer);let o=await(await i.getParam("getRemote"))(r,e,t),a=i.tags.acl,l=(h,d)=>{if(d=d||n()[h],a&&d){d=Object.assign({},d);for(let m of Object.keys(d))a.shouldRejectProperty(h,m)&&delete d[m];let f=d.interfaces?.value;f&&(f=f.filter(m=>!a.shouldRejectInterface(h,m)),d.interfaces={value:f})}return d},p=()=>{let h=n();if(a){h=Object.assign({},h);for(let d of Object.keys(h)){if(a.shouldRejectDevice(d)){delete h[d];continue}h[d]=l(d,h[d])}}return h};return await o.setSystemState(p()),r.listen((h,d,f)=>{if(!a?.shouldRejectEvent(d.property===fi.ScryptedInterfaceProperty.id?f:h,d)){if(d.eventInterface===fi.ScryptedInterface.ScryptedDevice){d.property===fi.ScryptedInterfaceProperty.id?o.updateDeviceState(f,void 0):o.updateDeviceState(h,l(h));return}d.property&&!d.mixinId?o.notify(h,d,n()[h]?.[d.property]).catch(()=>{}):o.notify(h,d,f).catch(()=>{})}}),o}catch(s){throw new ya.RPCResultError(i,"error while retrieving PluginRemote",s)}}function Tg(i,r){let{createMediaManager:e,getServicePort:t,getDeviceConsole:n,getMixinConsole:s}=r||{};i.constructorSerializerMap.get(Buffer)||i.addSerializer(Buffer,"Buffer",new hp.BufferSerializer);let o={},a=new va.WebSocketSerializer;i.addSerializer(va.WebSocketConnection,"WebSocketConnection",a);let l,p=new Promise(h=>l=h);return i.params.getRemote=async(h,d,f)=>{a.WebSocket=(0,va.createWebSocketClass)((w,E)=>{let{url:O}=w;if(O.startsWith("io://")||O.startsWith("ws://")){let N=O.substring(5);o[N]=E,E.connect(void 0,{close:F=>w.close(F),send:F=>w.send(F)})}else throw new Error("unsupported websocket")}),h=await r?.onGetRemote?.(h,d)||h;let m=new Cg.SystemManagerImpl,b=new pp.DeviceManagerImpl(m,n,s),v=new $g.EndpointManagerImpl,g=new Sg.ClusterManagerImpl(void 0,h,void 0),k=await h.getMediaManager();k||(i.params.createMediaManager=async()=>e(m,b));let T=k||await e(m,b);i.params.mediaManager=T,m.api=h,b.api=h;let S=b.getDeviceLogger(void 0);m.log=S;let M={systemManager:m,deviceManager:b,endpointManager:v,mediaManager:T,clusterManager:g,log:S,pluginHostAPI:h,pluginRemoteAPI:void 0,serverVersion:f?.serverVersion,connect:void 0,fork:void 0,connectRPCObject:void 0};delete i.params.getRemote,v.api=h,v.deviceManager=b,v.mediaManager=T,v.pluginId=d;let j=new pp.StorageImpl(b,void 0),W={[ya.RpcPeer.PROPERTY_JSON_DISABLE_SERIALIZATION]:!0,[ya.RpcPeer.PROPERTY_PROXY_ONEWAY_METHODS]:["notify","updateDeviceState","setSystemState","ioEvent","setNativeId"],getServicePort:t,async createDeviceState(w,E){return b.createDeviceState(w,E)},async ioEvent(w,E,O){let N=o[w];if(N)switch(E){case"message":N.data(O);break;case"close":N.end(),delete o[w];break}},async setNativeId(w,E,O){w===null&&(w=void 0),E?b.nativeIds.set(w?.toString(),{id:E,storage:O}):b.nativeIds.delete(w)},async updateDeviceState(w,E){E?(m.state[w]=E,m.events.notify(w,void 0,fi.ScryptedInterface.ScryptedDevice,void 0,E,{changed:!0})):(delete m.state[w],m.events.notify(void 0,void 0,fi.ScryptedInterface.ScryptedDevice,fi.ScryptedInterfaceProperty.id,w,{changed:!0}))},async notify(w,E,O,N,F,fe){if(typeof E=="number"){let le=E,ce=O;if(N){let de=m.state?.[w];if(!de){S.w(`state not found for ${w}`);return}de[N]=F,m.events.notify(w,le,ce,N,F.value,{changed:fe})}else m.events.notify(w,le,ce,N,F,{changed:fe})}else{let le=E,ce=O;if(le.property&&!le.mixinId){let de=m.state?.[w];if(!de){S.w(`state not found for ${w}`);return}de[le.property]=ce,m.events.notifyEventDetails(w,le,ce.value)}else m.events.notifyEventDetails(w,le,ce)}},async setSystemState(w){m.state=w,b.pruneMixinStorage(),l(M)},async loadZip(w,E,O){let N={__filename:void 0,deviceManager:b,systemManager:m,mediaManager:T,endpointManager:v,localStorage:j,pluginHostAPI:h,WebSocket:function(F){if(typeof F=="string")throw new Error("unsupported websocket");return F},pluginRuntimeAPI:M};N.pluginRuntimeAPI=M;try{return await r.onLoadZip(M,N,w,E,O)}catch(F){throw console.error("plugin start/fork failed",F),F}}};return M.pluginRemoteAPI=W,W},p}});var wa=C(mi=>{"use strict";Object.defineProperty(mi,"__esModule",{value:!0});mi.createDuplexRpcPeer=Lg;mi.createRpcSerializer=mp;mi.createRpcDuplexSerializer=xa;mi.createDataChannelSerializer=Rg;var Pg=ia(),Ag=Te();function Lg(i,r,e,t){let n=xa(t),s=new Ag.RpcPeer(i,r,(o,a,l)=>{try{n.sendMessage(o,a,l)}catch(p){a?.(p),e.destroy()}});return n.setupRpcPeer(s),e.on("data",o=>n.onData(o)),e.on("close",n.onDisconnected),e.on("error",n.onDisconnected),s}function mp(i){let r,{sendMessageBuffer:e,sendMessageFinish:t}=i,n=!0,s=()=>{n=!1,r.kill("connection closed.")},o=(f,m,b)=>{if(!n){m?.(new Error("peer disconnected"));return}let v=b?.buffers;if(v)for(let g of v)e(g);t(f)},a;return{kill:f=>{r.kill(f)},sendMessage:o,setupRpcPeer:f=>{r=f,r.addSerializer(Buffer,"Buffer",new Pg.SidebandBufferSerializer),r.constructorSerializerMap.set(Uint8Array,"Buffer")},onMessageBuffer:f=>{a=a||{},a.buffers||=[],a.buffers.push(f)},onMessageFinish:f=>{let m=a;a=void 0,r.handleMessage(f,m)},onDisconnected:s}}function xa(i){let r=(d,f)=>{let m=Buffer.alloc(5);m.writeUInt32BE(f.length+1,0),m.writeUInt8(d,4),i.write(Buffer.concat([m,f]))},e=d=>f=>r(d,f),t=e(1),n=e(0),s=mp({sendMessageBuffer:t,sendMessageFinish:d=>n(Buffer.from(JSON.stringify(d)))}),o,a,l,p;return{onData:d=>{for(;d.length;){if(!a){if(o?o=Buffer.concat([o,d]):o=d,o.length<5)return;d=o.slice(5);let b=o.readUInt32BE(0)-1;p=o.readUInt8(4),d.length>=b&&p===0?(a=d.length===b?d:d.slice(0,b),l=b,d=d.slice(b)):(a=Buffer.alloc(b),l=0),o=void 0}let f=a.length-l;if(f){let b=d.slice(0,f);d=d.slice(f),a.set(b,l),l+=b.length}if(l!==a.length)return;let m=a;if(a=void 0,p===0)try{let b=JSON.parse(m.toString());s.onMessageFinish(b)}catch(b){s.kill("message parse failure "+b.message)}else s.onMessageBuffer(m)}},setupRpcPeer:s.setupRpcPeer,sendMessage:s.sendMessage,onDisconnected:s.onDisconnected}}function Rg(i){let r;function t(){if(!r||r.length===0)return;let a=r;r=void 0;for(let l of a){let p=0;for(;p<l.length;){let h=l.length-p,d=Math.min(h,16384),f=l.subarray(p,p+d);i.send(f),p+=d}}}function n(a){let l=!!r;r||(r=[]),r.push(a),l||setTimeout(()=>t(),0)}return xa({write:a=>{n(a)}})}});var bp=C((hw,Mg)=>{Mg.exports={name:"@scrypted/client",version:"1.3.26",description:"",main:"dist/packages/client/src/index.js",scripts:{prebuild:"rimraf dist",build:"tsc --outDir dist",prepublishOnly:"npm run build",test:'echo "Error: no test specified" && exit 1'},author:"",license:"ISC",devDependencies:{"@types/ip":"^1.1.3","@types/node":"^24.0.10","@types/ws":"^8.18.1","ts-node":"^10.9.2",typescript:"^5.8.3"},peerDependencies:{"@scrypted/types":"^0.5.44"},dependencies:{"engine.io-client":"^6.6.3","follow-redirects":"^1.15.9",rimraf:"^6.0.1"}}});var vp=C(Zi=>{"use strict";Object.defineProperty(Zi,"__esModule",{value:!0});Zi.isIPV4Address=gp;Zi.isIPV6Address=_p;Zi.isIPAddress=Hg;var Ig=/^(\d{1,3}\.){3,3}\d{1,3}$/,Og=/^(::)?(((\d{1,3}\.){3}(\d{1,3}){1})?([0-9a-f]){0,4}:{0,2}){1,8}(::)?$/i;function gp(i){return Ig.test(i)}function _p(i){return Og.test(i)}function Hg(i){return gp(i)||_p(i)}});var ka=C(ne=>{"use strict";Object.defineProperty(ne,"__esModule",{value:!0});ne.fetchStatusCodeOk=yp;ne.checkStatus=xp;ne.getFetchMethod=wp;ne.getHttpFetchAccept=kp;ne.hasHeader=Kn;ne.removeHeader=$p;ne.setHeader=Gn;ne.setDefaultHttpFetchAccept=Cp;ne.createHeadersArray=Sp;ne.createStringOrBufferBody=Ep;ne.domFetchParseIncomingMessage=Tp;ne.domFetch=Fg;function yp(i){return i>=200&&i<=299}function xp(i){if(!yp(i))throw new Error(`http response statusCode ${i}`);return!0}function wp(i){return i.method||(i.body?"POST":"GET")}function kp(i){switch(i){case"json":return"application/json";case"text":return"text/plain"}}function Kn(i,r){return r=r.toLowerCase(),i.find(([e])=>e.toLowerCase()===r)}function $p(i,r){r=r.toLowerCase();let e=i.filter(([t,n])=>t.toLowerCase()!==r);i.length=0,e.forEach(t=>i.push(t))}function Gn(i,r,e){$p(i,r),i.push([r,e])}function Cp(i,r){if(Kn(i,"Accept"))return;let e=kp(r);e&&Gn(i,"Accept",e)}function Sp(i){let r=[];if(!i)return r;if(i instanceof Headers){for(let[e,t]of i.entries())r.push([e,t]);return r}if(i instanceof Array){for(let[e,t]of i)r.push([e,t]);return r}for(let e of Object.keys(i)){let t=i[e];r.push([e,t])}return r}function Ep(i,r){let e;return typeof r=="object"?(r=JSON.stringify(r),e="application/json"):typeof r=="string"&&(e="text/plain"),e&&!Kn(i,"Content-Type")&&Gn(i,"Content-Type",e),Kn(i,"Content-Length")||(r=Buffer.from(r),Gn(i,"Content-Length",r.length.toString())),r}async function Tp(i,r){switch(r){case"json":return i.json();case"text":return i.text();case"readable":return i}return new Uint8Array(await i.arrayBuffer())}async function Fg(i){let r=Sp(i.headers);Cp(r,i.responseType);let{body:e}=i;e&&!(e instanceof ReadableStream)&&(e=Ep(r,e));let t,n;i.timeout&&(t=new AbortController,n=setTimeout(()=>t.abort(),i.timeout),i.signal?.addEventListener("abort",()=>t.abort(i.signal?.reason)));try{let{url:s}=i,o=await fetch(s,{method:wp(i),credentials:i.withCredentials?"include":void 0,headers:r,signal:t?.signal||i.signal,body:e});if(i?.checkStatusCode===void 0||i?.checkStatusCode)try{if(!(typeof i?.checkStatusCode=="function"?i.checkStatusCode:xp)(o.status))throw new Error(`http response statusCode ${o.status}`)}catch(a){throw o.arrayBuffer().catch(()=>{}),a}return{statusCode:o.status,headers:o.headers,body:await Tp(o,i.responseType)}}finally{clearTimeout(n)}}});var It={};Dh(It,{default:()=>Dg});var Dg,Ot=Fh(()=>{"use strict";Dg={}});var Lp=C(er=>{"use strict";Object.defineProperty(er,"__esModule",{value:!0});er.getHttpFetchParser=Pp;er.httpFetchParseIncomingMessage=Ap;er.httpFetch=qg;var Ji=ka();async function Qn(i){let r=[];i.on("data",t=>r.push(t));let{once:e}=(Ot(),Dt(It));return await e(i,"end"),Buffer.concat(r)}var zg={async parse(i){return(await Qn(i)).toString()}},Ng={async parse(i){return JSON.parse((await Qn(i)).toString())}},Bg={async parse(i){return Qn(i)}},jg={async parse(i){return i}};function Pp(i){switch(i){case"json":return Ng;case"text":return zg;case"readable":return jg}return Bg}function Ap(i,r){return Pp(r).parse(i)}async function qg(i){let r=(0,Ji.createHeadersArray)(i.headers);(0,Ji.setDefaultHttpFetchAccept)(r,i.responseType);let{once:e}=(Ot(),Dt(It)),{PassThrough:t,Readable:n}=(Ot(),Dt(It)),{http:s,https:o}=(Ot(),Dt(It)),{url:a}=i,p=a.toString().startsWith("https:")?o:s,{body:h}=i;if(h&&!(h instanceof n)){let g=new t;g.write(Buffer.from((0,Ji.createStringOrBufferBody)(r,h))),g.end(),h=g}let d,f;i.timeout&&(d=new AbortController,f=setTimeout(()=>d.abort(),i.timeout),i.signal?.addEventListener("abort",()=>d.abort(i.signal?.reason)));let m=d?.signal||i.signal;m?.addEventListener("abort",()=>v.destroy(new Error(i.signal?.reason||"abort")));let b={};for(let[g,k]of r)b[g]?b[g].push(k):b[g]=[k];let v=p.request(a,{method:(0,Ji.getFetchMethod)(i),rejectUnauthorized:i.rejectUnauthorized,family:i.family,headers:b,signal:m,timeout:i.timeout});h?h.pipe(v):v.end();try{let[g]=await e(v,"response");if(i?.checkStatusCode===void 0||i?.checkStatusCode)try{let T=typeof i?.checkStatusCode=="function"?i.checkStatusCode:Ji.checkStatus;if(!g.statusCode||!T(g.statusCode))throw new Error(`http response statusCode ${g.statusCode}`)}catch(T){throw Qn(g).catch(()=>{}),T}let k=new Headers;for(let[T,S]of Object.entries(g.headers))for(let M of typeof S=="string"?[S]:S)k.append(T,M);return{statusCode:g.statusCode,headers:k,body:await Ap(g,i.responseType)}}finally{clearTimeout(f)}}});var Op=C(B=>{"use strict";var Ug=B&&B.__createBinding||(Object.create?function(i,r,e,t){t===void 0&&(t=e);var n=Object.getOwnPropertyDescriptor(r,e);(!n||("get"in n?!r.__esModule:n.writable||n.configurable))&&(n={enumerable:!0,get:function(){return r[e]}}),Object.defineProperty(i,t,n)}:function(i,r,e,t){t===void 0&&(t=e),i[t]=r[e]}),Vg=B&&B.__setModuleDefault||(Object.create?function(i,r){Object.defineProperty(i,"default",{enumerable:!0,value:r})}:function(i,r){i.default=r}),Ta=B&&B.__importStar||function(){var i=function(r){return i=Object.getOwnPropertyNames||function(e){var t=[];for(var n in e)Object.prototype.hasOwnProperty.call(e,n)&&(t[t.length]=n);return t},i(r)};return function(r){if(r&&r.__esModule)return r;var e={};if(r!=null)for(var t=i(r),n=0;n<t.length;n++)t[n]!=="default"&&Ug(e,r,t[n]);return Vg(e,r),e}}(),Wg=B&&B.__importDefault||function(i){return i&&i.__esModule?i:{default:i}};Object.defineProperty(B,"__esModule",{value:!0});B.ScryptedClientLoginError=B.rpc_serializer=B.rpc=void 0;B.logoutScryptedClient=i_;B.getCurrentBaseUrl=r_;B.loginScryptedClient=Ip;B.checkScryptedClientLogin=Ea;B.redirectScryptedLogin=n_;B.combineBaseUrl=rr;B.redirectScryptedLogout=s_;B.connectScryptedClient=o_;var $a=Ta(Ru()),Kg=Mu(),Gg=Ou(),Qg=fp(),Sa=Te(),Rp=wa(),Yg=Wg(bp()),Xg=vp(),Zg=ka(),Jg=Lp();B.rpc=Ta(Te());B.rpc_serializer=Ta(wa());var tr;try{throw new Error}catch{tr=Zg.domFetch}var e_=Sa.RpcPeer.generateId();function Ca(i,r){return new Promise((e,t)=>{let n=a=>{o(),t(a)},s=(...a)=>{o(),e(a)},o=()=>{i.removeListener("error",n),i.removeListener(r,s)};i.once("error",n),i.once(r,s)})}function Mp(){return globalThis.navigator?.userAgent.includes("InstalledApp")}function t_(){return globalThis.matchMedia?.("(display-mode: standalone)").matches||Mp()}async function i_(i){let r=rr(i,"logout");return(await tr({url:r,withCredentials:!0,responseType:"json",rejectUnauthorized:!1})).body}function r_(){let i=new URL(window.location.href);i.search="",i.hash="";let e=window.location.pathname.split("/"),t=e.findIndex(s=>s==="endpoint");if(t===-1)return;let n=e.slice(0,t);return n.push(""),i.pathname=n.join("/"),i.toString()}async function Ip(i){let{baseUrl:r,username:e,password:t,change_password:n,maxAge:s}=i;!s&&t_()&&(s=365*24*60*60*1e3);let o=rr(r,"login"),a=await tr({url:o,body:{username:e,password:t,change_password:n,maxAge:s},rejectUnauthorized:!1,withCredentials:!0,responseType:"json"});if(a.statusCode!==200)throw new Error("status "+a.statusCode);let{body:l}=a;return{error:l.error,authorization:l.authorization,queryToken:l.queryToken,token:l.token,addresses:l.addresses,externalAddresses:l.externalAddresses,hostname:l.hostname,scryptedCloud:a.headers.get("x-scrypted-cloud")==="true",directAddress:a.headers.get("x-scrypted-direct-address"),cloudAddress:a.headers.get("x-scrypted-cloud-address"),serverId:a.headers.get("x-scrypted-server-id")}}async function Ea(i){let{baseUrl:r}=i||{},e=rr(r,"login"),t=new Headers;if(i?.previousLoginResult?.queryToken){let o=i?.previousLoginResult.username+":"+i.previousLoginResult.token,a=Buffer.from(o).toString("base64");t.set("Authorization",`Basic ${a}`)}let n=await tr({url:e,withCredentials:!0,headers:t,rejectUnauthorized:!1,responseType:"json"}),{body:s}=n;return{baseUrl:r,hostname:s.hostname,redirect:s.redirect,username:s.username,expiration:s.expiration,hasLogin:!!s.hasLogin,error:s.error,authorization:s.authorization,queryToken:s.queryToken,token:s.token,addresses:s.addresses,externalAddresses:s.externalAddresses,scryptedCloud:n.headers.get("x-scrypted-cloud")==="true",directAddress:n.headers.get("x-scrypted-direct-address"),cloudAddress:n.headers.get("x-scrypted-cloud-address"),serverId:n.headers.get("x-scrypted-server-id")}}var ir=class extends Error{result;constructor(r){super(r.error),this.result=r}};B.ScryptedClientLoginError=ir;function n_(i){let{baseUrl:r,redirect:e}=i||{};if(e=e||"/endpoint/@scrypted/core/public/",r){let n=new URL(e,r);n.searchParams.set("redirect_uri",window.location.href),e=n.toString()}else e=`${e}?redirect_uri=${encodeURIComponent(window.location.href)}`;let t=e;console.log("redirect_uri",t),globalThis.location.href=t}function rr(i,r){return i?new URL(r,i).toString():"/"+r}async function s_(i){globalThis.location.href=rr(i,"logout")}async function o_(i){let r=Date.now(),{baseUrl:e,pluginId:t,clientName:n,username:s,password:o}=i,a,l,p,h,d,f,m,b,v,g;console.log("@scrypted/client",Yg.default.version);let k={},S=!globalThis.navigator?.userAgent.includes("Chrome")||Mp(),M=!1;if(s&&o){let L=await Ip(i);L.authorization&&(k.Authorization=L.authorization),p=L.addresses,h=L.externalAddresses,d=L.scryptedCloud,f=L.directAddress,m=L.cloudAddress,a=L.authorization,l=L.queryToken,v=L.token,b=L.hostname,g=L.serverId,console.log("login result",Date.now()-r,L)}else{let se=function(U){if(U.error||U.redirect)throw new ir(U);if(!U.authorization||!U.username||!U.queryToken)throw console.error(U),new Error("malformed login result");return U},L=new Set;if(i?.previousLoginResult?.token){for(let U of[...i?.previousLoginResult?.localAddresses||[],i?.previousLoginResult?.directAddress])U&&(S||i.direct)&&L.add(U);for(let U of[...i?.previousLoginResult?.externalAddresses||[],i?.previousLoginResult?.cloudAddress])U&&L.add(U)}let ye=[...L].map(U=>Ea({baseUrl:U,previousLoginResult:i?.previousLoginResult}).then(se)),lr=Ea({baseUrl:e,previousLoginResult:i?.previousLoginResult}).then(se);ye.push(lr);let q;try{q=await Promise.any(ye),M||=q.baseUrl!==e}catch{q=await lr}if(M&&console.log("Found direct login. Allowing alternate addresses."),q.error||q.redirect)throw new ir(q);p=q.addresses,h=q.externalAddresses,d=q.scryptedCloud,f=q.directAddress,m=q.cloudAddress,s=q.username,a=q.authorization,l=q.queryToken,v=q.token,b=q.hostname,g=q.serverId,console.log("login checked",Date.now()-r,q)}let j,W=`endpoint/${t}/engine.io/api`,w=e?new URL(W,e).pathname:"/"+W,E=Math.random().toString(36).substring(3,10),O={path:w,query:{cacheBust:E},withCredentials:!0,extraHeaders:k,rejectUnauthorized:!1,transports:i?.transports},N=e||`${globalThis.location.protocol}//${globalThis.location.host}`,F=[],fe=S;M||=d,(M&&i.local===void 0&&fe||i.local)&&p&&F.push(...p);let le=f&&(S||!(0,Xg.isIPAddress)(f));if((M&&i.direct===void 0&&le||i.direct)&&f&&F.push(f),M&&i.direct===void 0||i.direct){m&&F.push(m);for(let L of h||[])F.push(L)}let ce=!!F.length;console.log({tryLocalAddressess:ce});let de={...O,extraHeaders:{...O.extraHeaders}};de.extraHeaders.Authorization||=a;let gi=[],or=[];if(ce)for(let L of new Set(F)){console.log("trying",L);let se=new $a.Socket(L,de);gi.push(se),or.push((async()=>(await Ca(se,"open"),{connectionType:"http-direct",ready:se,address:L}))())}let xh=[...or];or.push((async()=>{let L=ce?1e3:0;if(console.log("waiting",L),L)try{let ye=Promise.any(xh);await(0,Kg.timeoutPromise)(L,ye),console.log("found direct connection, aborting scrypted cloud connection");return}catch{}let se=new $a.Socket(N,O);return gi.push(se),await Ca(se,"open"),{ready:se,address:N,connectionType:d?"http-cloud":"http"}})());let wh=Promise.any(or),{ready:nl,connectionType:sl,address:ar,rpcPeer:Ve}=await wh;console.log("connected",sl,ar),j=nl,gi=gi.filter(L=>L!==nl),gi.forEach(L=>{try{L.close()}catch{}});try{if(!Ve){let D=(0,Rp.createRpcSerializer)({sendMessageBuffer:z=>j.send(z),sendMessageFinish:z=>j.send(JSON.stringify(z))});Ve=new Sa.RpcPeer(n||"engine.io-client","api",(z,X,xe)=>{try{D.sendMessage(z,X,xe)}catch(dr){X?.(dr)}}),j.on("message",z=>{z.constructor===Buffer||z.constructor===ArrayBuffer?D.onMessageBuffer(Buffer.from(z)):D.onMessageFinish(JSON.parse(z))}),D.setupRpcPeer(Ve)}let L=await(0,Qg.attachPluginRemote)(Ve,void 0),{serverVersion:se,systemManager:ye,deviceManager:lr,endpointManager:q,mediaManager:U,clusterManager:kh}=L;console.log("api attached",Date.now()-r),U.createMediaObject=async(D,z,X)=>new Gg.MediaObject(z,D,X);let[$h]=await Promise.all([(async()=>{try{return!!await ye.getComponent("info")}catch{}return!1})()]);console.log("api initialized",Date.now()-r);let Ch=Object.keys(ye.getSystemState()).map(D=>ye.getDeviceById(D)).find(D=>D.pluginId==="@scrypted/core"&&D.nativeId===`user:${s}`),cr=new Map,Sh=new FinalizationRegistry(D=>{D.kill("object finalized")}),Eh=(D,z)=>{if(!z?.dedicatedTransport){let xe=cr.get(D.port);if(xe)return xe}let X=(async()=>{let xe="engine.io/connectRPCObject",ur={path:new URL(xe,ar).pathname,query:{cacheBust:E,clusterObject:JSON.stringify(D),...l},withCredentials:!0,extraHeaders:k,rejectUnauthorized:!1,transports:i?.transports},Ae=new $a.Socket(ar,ur),Ht=!1,We,ue,we,al=()=>{We&&(clearTimeout(We),We=void 0),ue&&(clearTimeout(ue),ue=void 0)},ll=z?.dedicatedTransport?.receiveTimeout?()=>{We&&clearTimeout(We),We=setTimeout(()=>{we&&we.kill("receive timeout")},z.dedicatedTransport.receiveTimeout)}:void 0,cs=z?.dedicatedTransport?.sendTimeout?()=>{ue&&clearTimeout(ue),ue=setTimeout(()=>{we&&we.kill("send timeout")},z.dedicatedTransport.sendTimeout)}:void 0;Ae.on("close",()=>{if(we?.kill("socket closed"),z?.dedicatedTransport||cr.delete(D.port),!Ht)throw new Error("peer disconnected before setup completed")});try{await Ca(Ae,"open");let Ft=(0,Rp.createRpcDuplexSerializer)({write:_i=>{cs?.(),Ae.send(_i)}});return Ae.on("message",_i=>{ll?.(),Ft.onData(Buffer.from(_i))}),we=new Sa.RpcPeer(n||"engine.io-client","cluster-proxy",(_i,cl,Ah)=>{try{cs?.(),Ft.sendMessage(_i,cl,Ah)}catch(Lh){cl?.(Lh)}}),we.killedSafe.finally(()=>{al(),Ae.close()}),Ft.setupRpcPeer(we),we.tags.localPort=e_,Ht=!0,ll?.(),cs?.(),we}catch(Ft){throw al(),console.error("failure ipc connect",Ft),Ae.close(),Ft}})();return z?.dedicatedTransport||cr.set(D.port,X),X},Th=async(D,z)=>{let X=await cr.get(z);return X?.remoteWeakProxies?Object.values(X.remoteWeakProxies).find(xe=>xe.deref()?.__cluster?.proxyId==D)?.deref():null},Ph=async(D,z)=>{let X=D?.__cluster;if(!X)return D;let{port:xe,proxyId:dr}=X,ur=await Th(dr,xe);if(ur)return ur;try{let Ht=await Eh(X,z),We=await Ht.getParam("connectRPCObject");try{let ue=await We(X);if(!ue)throw new Error("ipc object not found?");return z?.dedicatedTransport&&Sh.register(ue,Ht),ue}catch(ue){throw z?.dedicatedTransport&&Ht.kill("connectRPCObject failed"),ue}}catch(Ae){return console.error("failure ipc",Ae),D}},ol={userId:Ch?.id,serverVersion:se,username:s,pluginRemoteAPI:void 0,address:ar,connectionType:sl,admin:$h,systemManager:ye,clusterManager:kh,deviceManager:lr,endpointManager:q,mediaManager:U,disconnect(){Ve.kill("disconnect requested")},pluginHostAPI:void 0,rpcPeer:Ve,loginResult:{username:s,token:v,directAddress:f,localAddresses:p,externalAddresses:h,scryptedCloud:d,queryToken:l,authorization:a,cloudAddress:m,hostname:b,serverId:g},connectRPCObject:Ph,fork:void 0,connect:void 0};return j.on("close",()=>{Ve.kill("socket closed")}),Ve.killed.finally(()=>{j.close(),ol.onClose?.()}),ol}catch(L){throw j.close(),L}}});var hr=globalThis,fr=hr.ShadowRoot&&(hr.ShadyCSS===void 0||hr.ShadyCSS.nativeShadow)&&"adoptedStyleSheets"in Document.prototype&&"replace"in CSSStyleSheet.prototype,ds=Symbol(),ul=new WeakMap,vi=class{constructor(r,e,t){if(this._$cssResult$=!0,t!==ds)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=r,this.t=e}get styleSheet(){let r=this.o,e=this.t;if(fr&&r===void 0){let t=e!==void 0&&e.length===1;t&&(r=ul.get(e)),r===void 0&&((this.o=r=new CSSStyleSheet).replaceSync(this.cssText),t&&ul.set(e,r))}return r}toString(){return this.cssText}},V=i=>new vi(typeof i=="string"?i:i+"",void 0,ds),x=(i,...r)=>{let e=i.length===1?i[0]:r.reduce((t,n,s)=>t+(o=>{if(o._$cssResult$===!0)return o.cssText;if(typeof o=="number")return o;throw Error("Value passed to 'css' function must be a 'css' function result: "+o+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(n)+i[s+1],i[0]);return new vi(e,i,ds)},pl=(i,r)=>{if(fr)i.adoptedStyleSheets=r.map(e=>e instanceof CSSStyleSheet?e:e.styleSheet);else for(let e of r){let t=document.createElement("style"),n=hr.litNonce;n!==void 0&&t.setAttribute("nonce",n),t.textContent=e.cssText,i.appendChild(t)}},us=fr?i=>i:i=>i instanceof CSSStyleSheet?(r=>{let e="";for(let t of r.cssRules)e+=t.cssText;return V(e)})(i):i;var{is:Nh,defineProperty:Bh,getOwnPropertyDescriptor:jh,getOwnPropertyNames:qh,getOwnPropertySymbols:Uh,getPrototypeOf:Vh}=Object,mr=globalThis,hl=mr.trustedTypes,Wh=hl?hl.emptyScript:"",Kh=mr.reactiveElementPolyfillSupport,yi=(i,r)=>i,ps={toAttribute(i,r){switch(r){case Boolean:i=i?Wh:null;break;case Object:case Array:i=i==null?i:JSON.stringify(i)}return i},fromAttribute(i,r){let e=i;switch(r){case Boolean:e=i!==null;break;case Number:e=i===null?null:Number(i);break;case Object:case Array:try{e=JSON.parse(i)}catch{e=null}}return e}},ml=(i,r)=>!Nh(i,r),fl={attribute:!0,type:String,converter:ps,reflect:!1,useDefault:!1,hasChanged:ml};Symbol.metadata??=Symbol("metadata"),mr.litPropertyMetadata??=new WeakMap;var Le=class extends HTMLElement{static addInitializer(r){this._$Ei(),(this.l??=[]).push(r)}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(r,e=fl){if(e.state&&(e.attribute=!1),this._$Ei(),this.prototype.hasOwnProperty(r)&&((e=Object.create(e)).wrapped=!0),this.elementProperties.set(r,e),!e.noAccessor){let t=Symbol(),n=this.getPropertyDescriptor(r,t,e);n!==void 0&&Bh(this.prototype,r,n)}}static getPropertyDescriptor(r,e,t){let{get:n,set:s}=jh(this.prototype,r)??{get(){return this[e]},set(o){this[e]=o}};return{get:n,set(o){let a=n?.call(this);s?.call(this,o),this.requestUpdate(r,a,t)},configurable:!0,enumerable:!0}}static getPropertyOptions(r){return this.elementProperties.get(r)??fl}static _$Ei(){if(this.hasOwnProperty(yi("elementProperties")))return;let r=Vh(this);r.finalize(),r.l!==void 0&&(this.l=[...r.l]),this.elementProperties=new Map(r.elementProperties)}static finalize(){if(this.hasOwnProperty(yi("finalized")))return;if(this.finalized=!0,this._$Ei(),this.hasOwnProperty(yi("properties"))){let e=this.properties,t=[...qh(e),...Uh(e)];for(let n of t)this.createProperty(n,e[n])}let r=this[Symbol.metadata];if(r!==null){let e=litPropertyMetadata.get(r);if(e!==void 0)for(let[t,n]of e)this.elementProperties.set(t,n)}this._$Eh=new Map;for(let[e,t]of this.elementProperties){let n=this._$Eu(e,t);n!==void 0&&this._$Eh.set(n,e)}this.elementStyles=this.finalizeStyles(this.styles)}static finalizeStyles(r){let e=[];if(Array.isArray(r)){let t=new Set(r.flat(1/0).reverse());for(let n of t)e.unshift(us(n))}else r!==void 0&&e.push(us(r));return e}static _$Eu(r,e){let t=e.attribute;return t===!1?void 0:typeof t=="string"?t:typeof r=="string"?r.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=!1,this.hasUpdated=!1,this._$Em=null,this._$Ev()}_$Ev(){this._$ES=new Promise(r=>this.enableUpdating=r),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(r=>r(this))}addController(r){(this._$EO??=new Set).add(r),this.renderRoot!==void 0&&this.isConnected&&r.hostConnected?.()}removeController(r){this._$EO?.delete(r)}_$E_(){let r=new Map,e=this.constructor.elementProperties;for(let t of e.keys())this.hasOwnProperty(t)&&(r.set(t,this[t]),delete this[t]);r.size>0&&(this._$Ep=r)}createRenderRoot(){let r=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return pl(r,this.constructor.elementStyles),r}connectedCallback(){this.renderRoot??=this.createRenderRoot(),this.enableUpdating(!0),this._$EO?.forEach(r=>r.hostConnected?.())}enableUpdating(r){}disconnectedCallback(){this._$EO?.forEach(r=>r.hostDisconnected?.())}attributeChangedCallback(r,e,t){this._$AK(r,t)}_$ET(r,e){let t=this.constructor.elementProperties.get(r),n=this.constructor._$Eu(r,t);if(n!==void 0&&t.reflect===!0){let s=(t.converter?.toAttribute!==void 0?t.converter:ps).toAttribute(e,t.type);this._$Em=r,s==null?this.removeAttribute(n):this.setAttribute(n,s),this._$Em=null}}_$AK(r,e){let t=this.constructor,n=t._$Eh.get(r);if(n!==void 0&&this._$Em!==n){let s=t.getPropertyOptions(n),o=typeof s.converter=="function"?{fromAttribute:s.converter}:s.converter?.fromAttribute!==void 0?s.converter:ps;this._$Em=n;let a=o.fromAttribute(e,s.type);this[n]=a??this._$Ej?.get(n)??a,this._$Em=null}}requestUpdate(r,e,t,n=!1,s){if(r!==void 0){let o=this.constructor;if(n===!1&&(s=this[r]),t??=o.getPropertyOptions(r),!((t.hasChanged??ml)(s,e)||t.useDefault&&t.reflect&&s===this._$Ej?.get(r)&&!this.hasAttribute(o._$Eu(r,t))))return;this.C(r,e,t)}this.isUpdatePending===!1&&(this._$ES=this._$EP())}C(r,e,{useDefault:t,reflect:n,wrapped:s},o){t&&!(this._$Ej??=new Map).has(r)&&(this._$Ej.set(r,o??e??this[r]),s!==!0||o!==void 0)||(this._$AL.has(r)||(this.hasUpdated||t||(e=void 0),this._$AL.set(r,e)),n===!0&&this._$Em!==r&&(this._$Eq??=new Set).add(r))}async _$EP(){this.isUpdatePending=!0;try{await this._$ES}catch(e){Promise.reject(e)}let r=this.scheduleUpdate();return r!=null&&await r,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??=this.createRenderRoot(),this._$Ep){for(let[n,s]of this._$Ep)this[n]=s;this._$Ep=void 0}let t=this.constructor.elementProperties;if(t.size>0)for(let[n,s]of t){let{wrapped:o}=s,a=this[n];o!==!0||this._$AL.has(n)||a===void 0||this.C(n,void 0,s,a)}}let r=!1,e=this._$AL;try{r=this.shouldUpdate(e),r?(this.willUpdate(e),this._$EO?.forEach(t=>t.hostUpdate?.()),this.update(e)):this._$EM()}catch(t){throw r=!1,this._$EM(),t}r&&this._$AE(e)}willUpdate(r){}_$AE(r){this._$EO?.forEach(e=>e.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=!0,this.firstUpdated(r)),this.updated(r)}_$EM(){this._$AL=new Map,this.isUpdatePending=!1}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(r){return!0}update(r){this._$Eq&&=this._$Eq.forEach(e=>this._$ET(e,this[e])),this._$EM()}updated(r){}firstUpdated(r){}};Le.elementStyles=[],Le.shadowRootOptions={mode:"open"},Le[yi("elementProperties")]=new Map,Le[yi("finalized")]=new Map,Kh?.({ReactiveElement:Le}),(mr.reactiveElementVersions??=[]).push("2.1.2");var fs=globalThis,bl=i=>i,br=fs.trustedTypes,gl=br?br.createPolicy("lit-html",{createHTML:i=>i}):void 0,ms="$lit$",Re=`lit$${Math.random().toFixed(9).slice(2)}$`,bs="?"+Re,Gh=`<${bs}>`,dt=document,wi=()=>dt.createComment(""),ki=i=>i===null||typeof i!="object"&&typeof i!="function",gs=Array.isArray,kl=i=>gs(i)||typeof i?.[Symbol.iterator]=="function",hs=`[ 	
+\f\r]`,xi=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,_l=/-->/g,vl=/>/g,lt=RegExp(`>|${hs}(?:([^\\s"'>=/]+)(${hs}*=${hs}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`,"g"),yl=/'/g,xl=/"/g,$l=/^(?:script|style|textarea|title)$/i,_s=i=>(r,...e)=>({_$litType$:i,strings:r,values:e}),c=_s(1),I=_s(2),wv=_s(3),Me=Symbol.for("lit-noChange"),u=Symbol.for("lit-nothing"),wl=new WeakMap,ct=dt.createTreeWalker(dt,129);function Cl(i,r){if(!gs(i)||!i.hasOwnProperty("raw"))throw Error("invalid template strings array");return gl!==void 0?gl.createHTML(r):r}var Sl=(i,r)=>{let e=i.length-1,t=[],n,s=r===2?"<svg>":r===3?"<math>":"",o=xi;for(let a=0;a<e;a++){let l=i[a],p,h,d=-1,f=0;for(;f<l.length&&(o.lastIndex=f,h=o.exec(l),h!==null);)f=o.lastIndex,o===xi?h[1]==="!--"?o=_l:h[1]!==void 0?o=vl:h[2]!==void 0?($l.test(h[2])&&(n=RegExp("</"+h[2],"g")),o=lt):h[3]!==void 0&&(o=lt):o===lt?h[0]===">"?(o=n??xi,d=-1):h[1]===void 0?d=-2:(d=o.lastIndex-h[2].length,p=h[1],o=h[3]===void 0?lt:h[3]==='"'?xl:yl):o===xl||o===yl?o=lt:o===_l||o===vl?o=xi:(o=lt,n=void 0);let m=o===lt&&i[a+1].startsWith("/>")?" ":"";s+=o===xi?l+Gh:d>=0?(t.push(p),l.slice(0,d)+ms+l.slice(d)+Re+m):l+Re+(d===-2?a:m)}return[Cl(i,s+(i[e]||"<?>")+(r===2?"</svg>":r===3?"</math>":"")),t]},$i=class i{constructor({strings:r,_$litType$:e},t){let n;this.parts=[];let s=0,o=0,a=r.length-1,l=this.parts,[p,h]=Sl(r,e);if(this.el=i.createElement(p,t),ct.currentNode=this.el.content,e===2||e===3){let d=this.el.content.firstChild;d.replaceWith(...d.childNodes)}for(;(n=ct.nextNode())!==null&&l.length<a;){if(n.nodeType===1){if(n.hasAttributes())for(let d of n.getAttributeNames())if(d.endsWith(ms)){let f=h[o++],m=n.getAttribute(d).split(Re),b=/([.?@])?(.*)/.exec(f);l.push({type:1,index:s,name:b[2],strings:m,ctor:b[1]==="."?_r:b[1]==="?"?vr:b[1]==="@"?yr:pt}),n.removeAttribute(d)}else d.startsWith(Re)&&(l.push({type:6,index:s}),n.removeAttribute(d));if($l.test(n.tagName)){let d=n.textContent.split(Re),f=d.length-1;if(f>0){n.textContent=br?br.emptyScript:"";for(let m=0;m<f;m++)n.append(d[m],wi()),ct.nextNode(),l.push({type:2,index:++s});n.append(d[f],wi())}}}else if(n.nodeType===8)if(n.data===bs)l.push({type:2,index:s});else{let d=-1;for(;(d=n.data.indexOf(Re,d+1))!==-1;)l.push({type:7,index:s}),d+=Re.length-1}s++}}static createElement(r,e){let t=dt.createElement("template");return t.innerHTML=r,t}};function ut(i,r,e=i,t){if(r===Me)return r;let n=t!==void 0?e._$Co?.[t]:e._$Cl,s=ki(r)?void 0:r._$litDirective$;return n?.constructor!==s&&(n?._$AO?.(!1),s===void 0?n=void 0:(n=new s(i),n._$AT(i,e,t)),t!==void 0?(e._$Co??=[])[t]=n:e._$Cl=n),n!==void 0&&(r=ut(i,n._$AS(i,r.values),n,t)),r}var gr=class{constructor(r,e){this._$AV=[],this._$AN=void 0,this._$AD=r,this._$AM=e}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(r){let{el:{content:e},parts:t}=this._$AD,n=(r?.creationScope??dt).importNode(e,!0);ct.currentNode=n;let s=ct.nextNode(),o=0,a=0,l=t[0];for(;l!==void 0;){if(o===l.index){let p;l.type===2?p=new zt(s,s.nextSibling,this,r):l.type===1?p=new l.ctor(s,l.name,l.strings,this,r):l.type===6&&(p=new xr(s,this,r)),this._$AV.push(p),l=t[++a]}o!==l?.index&&(s=ct.nextNode(),o++)}return ct.currentNode=dt,n}p(r){let e=0;for(let t of this._$AV)t!==void 0&&(t.strings!==void 0?(t._$AI(r,t,e),e+=t.strings.length-2):t._$AI(r[e])),e++}},zt=class i{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(r,e,t,n){this.type=2,this._$AH=u,this._$AN=void 0,this._$AA=r,this._$AB=e,this._$AM=t,this.options=n,this._$Cv=n?.isConnected??!0}get parentNode(){let r=this._$AA.parentNode,e=this._$AM;return e!==void 0&&r?.nodeType===11&&(r=e.parentNode),r}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(r,e=this){r=ut(this,r,e),ki(r)?r===u||r==null||r===""?(this._$AH!==u&&this._$AR(),this._$AH=u):r!==this._$AH&&r!==Me&&this._(r):r._$litType$!==void 0?this.$(r):r.nodeType!==void 0?this.T(r):kl(r)?this.k(r):this._(r)}O(r){return this._$AA.parentNode.insertBefore(r,this._$AB)}T(r){this._$AH!==r&&(this._$AR(),this._$AH=this.O(r))}_(r){this._$AH!==u&&ki(this._$AH)?this._$AA.nextSibling.data=r:this.T(dt.createTextNode(r)),this._$AH=r}$(r){let{values:e,_$litType$:t}=r,n=typeof t=="number"?this._$AC(r):(t.el===void 0&&(t.el=$i.createElement(Cl(t.h,t.h[0]),this.options)),t);if(this._$AH?._$AD===n)this._$AH.p(e);else{let s=new gr(n,this),o=s.u(this.options);s.p(e),this.T(o),this._$AH=s}}_$AC(r){let e=wl.get(r.strings);return e===void 0&&wl.set(r.strings,e=new $i(r)),e}k(r){gs(this._$AH)||(this._$AH=[],this._$AR());let e=this._$AH,t,n=0;for(let s of r)n===e.length?e.push(t=new i(this.O(wi()),this.O(wi()),this,this.options)):t=e[n],t._$AI(s),n++;n<e.length&&(this._$AR(t&&t._$AB.nextSibling,n),e.length=n)}_$AR(r=this._$AA.nextSibling,e){for(this._$AP?.(!1,!0,e);r!==this._$AB;){let t=bl(r).nextSibling;bl(r).remove(),r=t}}setConnected(r){this._$AM===void 0&&(this._$Cv=r,this._$AP?.(r))}},pt=class{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(r,e,t,n,s){this.type=1,this._$AH=u,this._$AN=void 0,this.element=r,this.name=e,this._$AM=n,this.options=s,t.length>2||t[0]!==""||t[1]!==""?(this._$AH=Array(t.length-1).fill(new String),this.strings=t):this._$AH=u}_$AI(r,e=this,t,n){let s=this.strings,o=!1;if(s===void 0)r=ut(this,r,e,0),o=!ki(r)||r!==this._$AH&&r!==Me,o&&(this._$AH=r);else{let a=r,l,p;for(r=s[0],l=0;l<s.length-1;l++)p=ut(this,a[t+l],e,l),p===Me&&(p=this._$AH[l]),o||=!ki(p)||p!==this._$AH[l],p===u?r=u:r!==u&&(r+=(p??"")+s[l+1]),this._$AH[l]=p}o&&!n&&this.j(r)}j(r){r===u?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,r??"")}},_r=class extends pt{constructor(){super(...arguments),this.type=3}j(r){this.element[this.name]=r===u?void 0:r}},vr=class extends pt{constructor(){super(...arguments),this.type=4}j(r){this.element.toggleAttribute(this.name,!!r&&r!==u)}},yr=class extends pt{constructor(r,e,t,n,s){super(r,e,t,n,s),this.type=5}_$AI(r,e=this){if((r=ut(this,r,e,0)??u)===Me)return;let t=this._$AH,n=r===u&&t!==u||r.capture!==t.capture||r.once!==t.once||r.passive!==t.passive,s=r!==u&&(t===u||n);n&&this.element.removeEventListener(this.name,this,t),s&&this.element.addEventListener(this.name,this,r),this._$AH=r}handleEvent(r){typeof this._$AH=="function"?this._$AH.call(this.options?.host??this.element,r):this._$AH.handleEvent(r)}},xr=class{constructor(r,e,t){this.element=r,this.type=6,this._$AN=void 0,this._$AM=e,this.options=t}get _$AU(){return this._$AM._$AU}_$AI(r){ut(this,r)}},El={M:ms,P:Re,A:bs,C:1,L:Sl,R:gr,D:kl,V:ut,I:zt,H:pt,N:vr,U:yr,B:_r,F:xr},Qh=fs.litHtmlPolyfillSupport;Qh?.($i,zt),(fs.litHtmlVersions??=[]).push("3.3.3");var Tl=(i,r,e)=>{let t=e?.renderBefore??r,n=t._$litPart$;if(n===void 0){let s=e?.renderBefore??null;t._$litPart$=n=new zt(r.insertBefore(wi(),s),s,void 0,e??{})}return n._$AI(i),n};var vs=globalThis,y=class extends Le{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0}createRenderRoot(){let r=super.createRenderRoot();return this.renderOptions.renderBefore??=r.firstChild,r}update(r){let e=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(r),this._$Do=Tl(e,this.renderRoot,this.renderOptions)}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(!0)}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(!1)}render(){return Me}};y._$litElement$=!0,y.finalized=!0,vs.litElementHydrateSupport?.({LitElement:y});var Yh=vs.litElementPolyfillSupport;Yh?.({LitElement:y});(vs.litElementVersions??=[]).push("4.2.2");var Xh={feeding:{domain:"binary_sensor",translationKeys:["feeding"],idSuffixes:["_feeding"]},eating:{domain:"binary_sensor",translationKeys:["eating"],idSuffixes:["_eating"]},bowlFill:{domain:"sensor",translationKeys:["bowl_fill","bowl_fill_1"],idSuffixes:["_bowl_fill","_bowl_fill_1","_bowl_fill_hopper_1"]},hopperLevel1:{domain:"sensor",translationKeys:["hopper_1_level"],idSuffixes:["_hopper_1_level"]},hopperLevel2:{domain:"sensor",translationKeys:["hopper_2_level"],idSuffixes:["_hopper_2_level"]},hopperRemaining1:{domain:"sensor",translationKeys:["hopper_1_remaining"],idSuffixes:["_hopper_1_remaining"]},hopperRemaining2:{domain:"sensor",translationKeys:["hopper_2_remaining"],idSuffixes:["_hopper_2_remaining"]},markFullHopper1:{domain:"button",translationKeys:["hopper_1_full"],idSuffixes:["_hopper_1_full"]},markFullHopper2:{domain:"button",translationKeys:["hopper_2_full"],idSuffixes:["_hopper_2_full"]},markFullBoth:{domain:"button",translationKeys:["hopper_full"],idSuffixes:["_hopper_full"]},hopperDivider:{domain:"switch",translationKeys:["hopper_divider"],idSuffixes:["_hopper_divider"]},hopperFood1:{domain:"text",translationKeys:["hopper_1_food"],idSuffixes:["_hopper_1_food"]},hopperFood2:{domain:"text",translationKeys:["hopper_2_food"],idSuffixes:["_hopper_2_food"]},desiccantDays:{domain:"sensor",translationKeys:["desiccant_days","desiccant_left"],idSuffixes:["_desiccant_days","_desiccant_left"]},schedule:{domain:"sensor",translationKeys:["schedule"],idSuffixes:["_schedule"]},feedButton:{domain:"button",translationKeys:["feed"],idSuffixes:["_feed"]},feedButtonHopper1:{domain:"button",translationKeys:["feed_hopper_1"],idSuffixes:["_feed_hopper_1"]},feedButtonHopper2:{domain:"button",translationKeys:["feed_hopper_2"],idSuffixes:["_feed_hopper_2"]},cancelFeedButton:{domain:"button",translationKeys:["cancel_feed"],idSuffixes:["_cancel_feed"]},callCatsButton:{domain:"button",translationKeys:["call_cats"],idSuffixes:["_call_cats"]},feedAmount:{domain:"number",translationKeys:["feed_amount"],idSuffixes:["_feed_amount"]},feedAmountHopper1:{domain:"number",translationKeys:["feed_amount_hopper_1"],idSuffixes:["_feed_amount_hopper_1"]},feedAmountHopper2:{domain:"number",translationKeys:["feed_amount_hopper_2"],idSuffixes:["_feed_amount_hopper_2"]},cloudSwitch:{domain:"switch",translationKeys:["cloud","petkit_cloud"],idSuffixes:["_cloud","_petkit_cloud"]},stackSelect:{domain:"select",translationKeys:["stack"],idSuffixes:["_stack"]},cloudConnection:{domain:"sensor",translationKeys:["cloud_connection"],idSuffixes:["_cloud_connection"]},nightVisionSwitch:{domain:"switch",translationKeys:["night","night_vision"],idSuffixes:["_night","_night_vision"]},statusLedSwitch:{domain:"switch",translationKeys:["light","status_led"],idSuffixes:["_light","_status_led"]},microphoneSwitch:{domain:"switch",translationKeys:["microphone"],idSuffixes:["_microphone"]},lastSeenPet:{domain:"sensor",translationKeys:["last_seen_pet"],idSuffixes:["_last_seen_pet"]},dishBefore:{domain:"image",translationKeys:["dish_before"],idSuffixes:["_dish_before"]},dishAfter:{domain:"image",translationKeys:["dish_after"],idSuffixes:["_dish_after"]},wifiNetwork:{domain:"sensor",translationKeys:["wifi_network","wifi","rssi"],idSuffixes:["_wifi_network","_wifi","_rssi"]},lastDetection:{domain:"sensor",translationKeys:["last_detection"],idSuffixes:["_last_detection"]},detectionsToday:{domain:"sensor",translationKeys:["detections_today"],idSuffixes:["_detections_today"]},lastDetectionImage:{domain:"image",translationKeys:["last_detection"],idSuffixes:["_last_detection"]},detectionOverlaySwitch:{domain:"switch",translationKeys:["detection_overlay"],idSuffixes:["_detection_overlay"]}};function Ci(i){return i.slice(0,i.indexOf("."))}function ys(i){return i.slice(i.indexOf(".")+1)}function Pl(i,r){if(Ci(i.entity_id)!==r.domain)return!1;if(i.translation_key&&r.translationKeys.includes(i.translation_key))return!0;let e=ys(i.entity_id);return r.idSuffixes.some(t=>e.endsWith(t))}function Zh(i){let r=i.name??i.original_name;if(r)return r.replace(/\s+present$/i,"").trim()||r;let n=ys(i.entity_id).replace(/_present$/,"").split("_").filter(Boolean).pop();return n?n[0].toUpperCase()+n.slice(1):"Cat"}function Jh(i){return Ci(i.entity_id)!=="binary_sensor"?!1:i.translation_key==="present"||i.translation_key?.endsWith("_present")?!0:ys(i.entity_id).endsWith("_present")}function Ke(i,r){let e={deviceId:r,catPresence:[]},t=Object.values(i).filter(n=>n.device_id===r&&!n.disabled_by);for(let n of t){if(Ci(n.entity_id)==="camera"&&!e.camera){e.camera=n.entity_id;continue}if(Ci(n.entity_id)==="media_player"&&!e.speaker){e.speaker=n.entity_id;continue}if(Jh(n)){e.catPresence.push({entityId:n.entity_id,name:Zh(n)});continue}for(let s of Object.entries(Xh)){let[o,a]=s;if(!e[o]&&Pl(n,a)){e[o]=n.entity_id;break}}}return e.catPresence.sort((n,s)=>n.name.localeCompare(s.name)),e}var ef={cleanLevel:{domain:"sensor",translationKeys:["fountain_clean_level"],idSuffixes:["_clean_tank","_fountain_clean_level"]},wasteLevel:{domain:"sensor",translationKeys:["fountain_waste_level"],idSuffixes:["_waste_tank","_fountain_waste_level"]},waterTemp:{domain:"sensor",translationKeys:["fountain_water_temperature"],idSuffixes:["_water_temperature","_fountain_water_temperature"]},activity:{domain:"sensor",translationKeys:["fountain_activity"],idSuffixes:["_activity","_fountain_activity"]},flowMode:{domain:"select",translationKeys:["fountain_flow_mode"],idSuffixes:["_water_flow","_flow_mode","_fountain_flow_mode"]},drinking:{domain:"binary_sensor",translationKeys:["fountain_drinking"],idSuffixes:["_drinking","_fountain_drinking"]},trayInstalled:{domain:"binary_sensor",translationKeys:["fountain_tray_installed"],idSuffixes:["_drinking_tray","_tray_installed","_fountain_tray_installed"]},cleanInstalled:{domain:"binary_sensor",translationKeys:["fountain_clean_tank_installed"],idSuffixes:["_clean_tank_seated","_clean_tank_installed","_fountain_clean_tank_installed"]},wasteInstalled:{domain:"binary_sensor",translationKeys:["fountain_waste_tank_installed"],idSuffixes:["_waste_tank_seated","_waste_tank_installed","_fountain_waste_tank_installed"]},childLock:{domain:"switch",translationKeys:["fountain_child_lock"],idSuffixes:["_child_lock","_fountain_child_lock"]},heaterSwitch:{domain:"switch",translationKeys:["fountain_heater"],idSuffixes:["_water_heater","_fountain_heater"]},heatingBinary:{domain:"binary_sensor",translationKeys:["fountain_heating"],idSuffixes:["_heating","_fountain_heating"]},targetTemp:{domain:"number",translationKeys:["fountain_target_temp"],idSuffixes:["_target_water_temperature","_fountain_target_temp"]},cubeDays:{domain:"sensor",translationKeys:["fountain_cube_days"],idSuffixes:["_fountain_cube_c_remaining","_cube_days","_fountain_cube_days"]},flushButton:{domain:"button",translationKeys:["fountain_flush"],idSuffixes:["_flush_tray","_fountain_flush"]},turboFlushButton:{domain:"button",translationKeys:["fountain_turbo_flush"],idSuffixes:["_turbo_flush","_fountain_turbo_flush"]},drainButton:{domain:"button",translationKeys:["fountain_drain"],idSuffixes:["_manual_tray_drain","_fountain_drain"]},refillButton:{domain:"button",translationKeys:["fountain_refill"],idSuffixes:["_refill_tray","_fountain_refill"]},resetCubeButton:{domain:"button",translationKeys:["fountain_reset_cube"],idSuffixes:["_reset_fountain_cube_c","_fountain_reset_cube"]},resetLiftButton:{domain:"button",translationKeys:["fountain_reset_lift"],idSuffixes:["_reset_flowlift_valve","_fountain_reset_lift"]},resetPumpButton:{domain:"button",translationKeys:["fountain_reset_pump"],idSuffixes:["_reset_circulation_pump","_fountain_reset_pump"]},autoFlush:{domain:"switch",translationKeys:["fountain_auto_flush"],idSuffixes:["_auto_flush","_fountain_auto_flush"]},autoRefill:{domain:"switch",translationKeys:["fountain_auto_refill"],idSuffixes:["_auto_refill","_fountain_auto_refill"]},flushIntensity:{domain:"select",translationKeys:["fountain_flush_intensity"],idSuffixes:["_flush_intensity","_fountain_flush_intensity"]},flushInterval:{domain:"number",translationKeys:["fountain_flush_interval"],idSuffixes:["_auto_flush_interval","_fountain_flush_interval"]},waterChangeCycle:{domain:"number",translationKeys:["fountain_water_change_cycle"],idSuffixes:["_water_change_cycle","_fountain_water_change_cycle"]},lightAssist:{domain:"switch",translationKeys:["fountain_light_assist"],idSuffixes:["_white_fill_light","_fountain_light_assist"]},doNotDisturb:{domain:"switch",translationKeys:["fountain_do_not_disturb"],idSuffixes:["_do_not_disturb","_fountain_do_not_disturb"]},drinkDetection:{domain:"switch",translationKeys:["fountain_drink_detection"],idSuffixes:["_drinking_detection","_fountain_drink_detection"]},statusLeds:{domain:"switch",translationKeys:["light_mode"],idSuffixes:["_status_led_schedule","_light_mode"]},soundEnable:{domain:"switch",translationKeys:["sound_enable"],idSuffixes:["_sound_enabled","_sound_enable"]},microphone:{domain:"switch",translationKeys:["microphone"],idSuffixes:["_microphone"]},cloudSwitch:{domain:"switch",translationKeys:["cloud","petkit_cloud"],idSuffixes:["_cloud","_petkit_cloud"]},nightVision:{domain:"switch",translationKeys:["night","night_vision"],idSuffixes:["_night","_night_vision"]},socTemp:{domain:"sensor",translationKeys:["fountain_soc_temperature"],idSuffixes:["_soc_temperature","_fountain_soc_temperature"]},dcVoltage:{domain:"sensor",translationKeys:["fountain_dc_voltage"],idSuffixes:["_supply_voltage","_fountain_dc_voltage"]},lastSeenPet:{domain:"sensor",translationKeys:["last_seen_pet"],idSuffixes:["_last_seen_pet"]}};function Al(i,r){let e={deviceId:r},t=Object.values(i).filter(n=>n.device_id===r&&!n.disabled_by);for(let n of t){if(Ci(n.entity_id)==="camera"&&!e.camera){e.camera=n.entity_id;continue}for(let[s,o]of Object.entries(ef))if(!e[s]&&Pl(n,o)){e[s]=n.entity_id;break}}return e}function Ge(i,r){if(!r)return;let e=i[r];return e?.config_entry_id??e?.config_entries?.[0]}function Ll(i,r){let e=t=>t===void 0||t==="unavailable"||t==="unknown";return i.length===0||i.every(e)?"unreachable":r==="on"?"dispensing":"idle"}function xs(i,r){return i==="unreachable"?"Feeder unreachable. Check that kibbled is running":i==="dispensing"?"Dispensing\u2026":r?`Fed ${r}`:"Ready to feed"}function wr(i,r){let e=Math.floor(Math.max(0,r.getTime()-i.getTime())/6e4);if(e<1)return{unit:"now",value:0};if(e<60)return{unit:"minutes",value:e};let t=Math.floor(e/60);return t<24?{unit:"hours",value:t}:{unit:"days",value:Math.floor(t/24)}}function Rl(i,r){let e=wr(i,r);if(e.unit==="now")return"just now";let t=e.unit==="minutes"?"m":e.unit==="hours"?"h":"d";return`${e.value}${t} ago`}function Nt(i,r){let e=wr(i,r);if(e.unit==="now")return"just now";let t=e.unit==="minutes"?"min":e.unit==="hours"?"h":"d";return`${e.value} ${t} ago`}var Ie={setTimeout:(i,r)=>globalThis.setTimeout(i,r),clearTimeout:i=>globalThis.clearTimeout(i),now:()=>Date.now()},ht=[1e3,2e3,5e3,1e4,3e4],ft=15e3;function Bt(i,r=ht){let e=Math.min(Math.max(0,Math.floor(i)),r.length-1);return r[e]}function kr(i){return i&&typeof i=="object"&&"code"in i&&typeof i.code=="string"?i.code:null}function Si(i,r,e=Ie){return new Promise((t,n)=>{let s=e.setTimeout(()=>n({code:"timeout",message:"Kibble took too long to answer."}),r);i.then(o=>{e.clearTimeout(s),t(o)},o=>{e.clearTimeout(s),n(o)})})}var tf={data:null,error:null,loading:!1,reconnecting:!1},Z=class{constructor(r,e={}){this._lastWatched=null;this._requestId=0;this._state=tf;this._failures=0;this._retryHandle=null;this._lastRun=null;this._onChange=r,this._options=e,this._timers=e.timers??Ie}get state(){return this._state}sync(r,e){r!==this._lastWatched&&(this._lastWatched=r,this.refresh(e))}refresh(r){this._lastRun=r,this._failures=0,this._cancelRetry(),this._start(r,{error:null,reconnecting:!1})}retryNow(){this._lastRun&&this.refresh(this._lastRun)}patch(r){this._state.data!==null&&(this._state={...this._state,data:r(this._state.data)},this._onChange())}dispose(){this._requestId++,this._cancelRetry()}_start(r,e){let t=++this._requestId;this._state={...this._state,loading:!0,...e},this._onChange();let n;try{n=r()}catch(o){n=Promise.reject(o)}let s=this._options.timeoutMs;s&&(n=Si(n,s,this._timers)),n.then(o=>{t===this._requestId&&(this._failures=0,this._state={data:o,error:null,loading:!1,reconnecting:!1},this._onChange())},o=>{if(t!==this._requestId)return;let a=this._options.retry;this._state={...this._state,error:K(o),loading:!1,reconnecting:!!a&&this._state.data!==null},this._onChange(),a&&this._scheduleRetry(r,a)})}_scheduleRetry(r,e){let t=Bt(this._failures++,e);this._cancelRetry(),this._retryHandle=this._timers.setTimeout(()=>{this._retryHandle=null,this._start(r,{error:this._state.error,reconnecting:this._state.reconnecting})},t)}_cancelRetry(){this._retryHandle!==null&&(this._timers.clearTimeout(this._retryHandle),this._retryHandle=null)}};function Ml(i,r){return r.filter(e=>!!e).map(e=>`${e}=${i.states[e]?.state??""}`).join("|")}function K(i){if(i instanceof Error)return i.message;if(i&&typeof i=="object"&&"message"in i){let r=i.message;if(typeof r=="string"&&r)return r}return"Something went wrong."}function Cr(i){let r=i?.attributes?.entries;if(!Array.isArray(r))return[];let e=Number(i?.attributes?.skip_max);if(!(e>0))return r;let t=Il.get(r);if(t&&t.skipMax===e)return t.list;let n=r.map(s=>({...s,skip_max:e}));return Il.set(r,{skipMax:e,list:n}),n}var Il=new WeakMap;function mt(i){let r=/^(\d{1,2}):(\d{2})$/.exec(i.trim());if(!r)throw new Error(`Invalid schedule time "${i}"`);let e=Number(r[1]),t=Number(r[2]);if(e>23||t>59)throw new Error(`Invalid schedule time "${i}"`);return e*60+t}function rf(i,r){let e=r.getHours()*60+r.getMinutes(),t=null;for(let n of i){if(!n.enabled)continue;let s=n.next_fire?new Date(n.next_fire):null,o=s&&s.getTime()>=r.getTime()-6e4?s:null,a=o?Math.max(0,Math.ceil((o.getTime()-r.getTime())/6e4)):((mt(n.time)-e)%1440+1440)%1440;(t===null||a<t.minutesUntil)&&(t={entry:n,minutesUntil:a,at:o})}return t}function _t(i,r){let e=mt(i);return new Date(2e3,0,1,Math.floor(e/60),e%60).toLocaleTimeString(r,{hour:"numeric",minute:"2-digit"})}var nf=["zero","one","two","three","four","five","six","seven","eight","nine","ten"];function Ol(i,r,e){if(i.length===0)return"No schedule set";let t=rf(i,r);if(!t)return"All feeds paused";let n=i.filter(l=>l.enabled),s=nf[n.length]??String(n.length),o=t.at&&Ti(t.at,r,e)!=="today"?Ss(t.at,r,e):_t(t.entry.time,e),a=n.reduce((l,p)=>l+(p.skip_left??0),0);return`Next feed ${o}, ${s} a day${a>0?`, skipping ${a}`:""}`}var bt=20;function sf(i){return i===1?"1 portion":`${i} portions`}function gt(i,r){let e=r?.trim();return e||`Hopper ${i}`}function Hl(i){return i.amount_l+i.amount_r}function Fl(i){return i?.trim()||"Portions"}function Sr(i,r,e,t){if(r)return sf(Hl(i));let n=[];return i.amount_l>0&&n.push(`${gt(1,e)} ${i.amount_l}`),i.amount_r>0&&n.push(`${gt(2,t)} ${i.amount_r}`),n.length>0?n.join(" + "):"No food"}function Dl(i){return[...i].sort((r,e)=>mt(r.time)-mt(e.time))}var ks={time:"12:00",amount_l:1,amount_r:0};function zl(i,r){let e=i.time.padStart(5,"0");return r?{time:e,amount_l:Math.min(Hl(i),bt),amount_r:0}:{time:e,amount_l:i.amount_l,amount_r:i.amount_r}}function Nl(i,r,e,t){return t?{...i,amount_l:e,amount_r:0}:{...i,[r]:e}}function $s(i){if(!/^\d{1,2}:\d{2}$/.test(i.time.trim()))return"Pick a time";try{mt(i.time)}catch{return"Pick a time"}for(let r of[i.amount_l,i.amount_r])if(!Number.isInteger(r)||r<0||r>bt)return`Portions go from 0 to ${bt}`;return i.amount_l===0&&i.amount_r===0?"Pick at least one portion":null}function ws(i){let r=mt(i),e=String(Math.floor(r/60)).padStart(2,"0"),t=String(r%60).padStart(2,"0");return`${e}:${t}:00`}function Bl(i,r){return{device_id:i,time:ws(r.time),hopper1_g:r.amount_l,hopper2_g:r.amount_r,enabled:!0}}function jl(i,r,e){if(!i.some(t=>t.id===r))throw new Error("That feed was removed meanwhile. Reopen the schedule and try again.");return i.map(t=>t.id===r?{entry_id:t.id,time:ws(e.time),hopper1_g:e.amount_l,hopper2_g:e.amount_r,enabled:t.enabled}:{entry_id:t.id,time:ws(t.time),hopper1_g:t.amount_l,hopper2_g:t.amount_r,enabled:t.enabled})}function Er(i){if(typeof i=="string"&&i.trim())return i.trim();if(typeof i=="object"&&i!==null){let r=i.message;if(typeof r=="string"&&r.trim())return r.trim()}return"Home Assistant did not accept the change"}var of=864e5;function Cs(i,r){return Math.round((Date.UTC(r.getFullYear(),r.getMonth(),r.getDate())-Date.UTC(i.getFullYear(),i.getMonth(),i.getDate()))/of)}function Ei(i,r){let e=new Date(i);return e.setDate(e.getDate()+r),e}function ql(i){let r=String(i.getMonth()+1).padStart(2,"0"),e=String(i.getDate()).padStart(2,"0");return`${i.getFullYear()}-${r}-${e}`}function Ul(i){let r=/^(\d{4})-(\d{2})-(\d{2})$/.exec(i.trim());if(!r)return null;let e=new Date(Number(r[1]),Number(r[2])-1,Number(r[3]));return ql(e)===i.trim()?e:null}function Ti(i,r,e){let t=Cs(r,i);return t===0?"today":t===1?"tomorrow":t>1&&t<7?i.toLocaleDateString(e,{weekday:"short"}):i.toLocaleDateString(e,{month:"short",day:"numeric"})}function Ss(i,r,e){return`${Ti(i,r,e)} at ${i.toLocaleTimeString(e,{hour:"numeric",minute:"2-digit"})}`}function jt(i){return i.skip_left&&i.skip_left>0?i.skip_left:0}function Vl(i){return!i.skip_max||i.skip_max<=0?{kind:"unsupported"}:i.enabled?{kind:"ready",max:i.skip_max}:{kind:"paused"}}function Es(i,r){for(let n of[i.skipping?.[0],jt(i)===0?i.next_fire:null]){let s=n?new Date(n):null;if(s&&!Number.isNaN(s.getTime()))return s}let e=mt(i.time),t=new Date(r);return t.setHours(Math.floor(e/60),e%60,0,0),t.getTime()<r.getTime()?Ei(t,1):t}function $r(i,r){return ql(Ei(i,r))}function Wl(i,r){let e=jt(i)||1;return{mode:"count",count:e,until:$r(Es(i,r),e)}}function Tr(i,r,e){let t=i.mode==="count"?i.count:(()=>{let n=Ul(i.until);return n?Cs(r,n):NaN})();return Number.isInteger(t)&&t>=1&&t<=e?t:null}function Kl(i,r,e){if(Tr(i,r,e)!==null)return null;if(i.mode==="count")return`Skip from 1 to ${e} feeds`;let t=Ul(i.until);return t?Cs(r,t)<1?"Pick a day after the next feed":`Pick a date within ${e} days of the next feed`:"Pick the date feeding starts again"}function Gl(i,r){return{min:$r(i,1),max:$r(i,r)}}function Ql(i,r,e,t){if(r===i.mode)return i;let n=Tr(i,e,t);return n===null?{...i,mode:r}:{mode:r,count:n,until:$r(e,n)}}function af(i){return i.length<2?i[0]??"":`${i.slice(0,-1).join(", ")} and ${i[i.length-1]}`}function Ts(i,r,e,t,n){let s=Ei(i,r-1);return`Skips ${r<=3?`${af(Array.from({length:r},(a,l)=>Ti(Ei(i,l),e,t)))} at ${lf(i,t)}`:`${r} feeds, from ${Ti(i,e,t)} to ${Ti(s,e,t)}`}. Feeds again ${Ss(n??Ei(i,r),e,t)}.`}function lf(i,r){return i.toLocaleTimeString(r,{hour:"numeric",minute:"2-digit"})}function Ps(i,r,e){let t=jt(i);if(!i.enabled||t===0)return null;let n=i.next_fire?new Date(i.next_fire):null;return{title:t===1?"Skipping the next feed":`Skipping the next ${t} feeds`,detail:n&&!Number.isNaN(n.getTime())?`Feeds again ${Ss(n,r,e)}`:null}}function Yl(i,r,e){return e.mode==="count"?{device_id:i,entry_id:r,count:e.count}:{device_id:i,entry_id:r,until:e.until}}function Xl(i,r){return{device_id:i,entry_id:r,count:0}}var pe=class{constructor(){this._urls=new Map;this._refs=new Map;this._pending=new Set;this._waiters=new Map}acquire(r,e,t){let n=e.id;this._refs.set(n,(this._refs.get(n)??0)+1);let s=this._urls.get(n);if(s!==void 0)return s;let o=this._waiters.get(n)??new Set;return o.add(t),this._waiters.set(n,o),this._pending.has(n)||(this._pending.add(n),this._fetch(r,e.url).then(a=>{this._pending.delete(n);let l=this._waiters.get(n);this._waiters.delete(n),a&&(this._refs.get(n)??0)>0?this._urls.set(n,a):a&&URL.revokeObjectURL(a);for(let p of l??[])p(a)})),null}release(r){let e=(this._refs.get(r)??0)-1;if(e>0){this._refs.set(r,e);return}this._refs.delete(r),queueMicrotask(()=>{(this._refs.get(r)??0)>0||this._evictIfOverCap()})}_evictIfOverCap(){if(!(this._urls.size<=200))for(let[r,e]of this._urls){if(this._urls.size<=200)break;(this._refs.get(r)??0)>0||(this._urls.delete(r),URL.revokeObjectURL(e))}}async _fetch(r,e){if(!r.fetchWithAuth)return null;try{let t=await r.fetchWithAuth(e);if(!t.ok)return null;let n=await t.blob();return URL.createObjectURL(n)}catch{return null}}dispose(){for(let r of this._urls.values())URL.revokeObjectURL(r);this._urls.clear(),this._refs.clear(),this._pending.clear(),this._waiters.clear()}},Qe=class{constructor(){this._acquiredId=null;this._cache=null;this._url=null;this._failed=!1}get url(){return this._url}get failed(){return this._failed}retry(r,e,t,n){this._release(),this._url=null,this._failed=!1,this.sync(r,e,t,n)}sync(r,e,t,n){if((t?.id??null)!==this._acquiredId&&(this._release(),this._url=null,this._failed=!1),!t||!r||!e||this._acquiredId===t.id)return;this._acquiredId=t.id,this._cache=e;let o=t.id,a=e.acquire(r,t,l=>{this._acquiredId===o&&(this._url=l,this._failed=l===null,n())});a!==null&&(this._url=a)}_release(){this._acquiredId&&this._cache&&this._cache.release(this._acquiredId),this._acquiredId=null,this._cache=null}dispose(){this._release(),this._url=null,this._failed=!1}};var cf={cog:"M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z",cloudCheck:"M13 19C13 19.34 13.04 19.67 13.09 20H6.5C5 20 3.69 19.5 2.61 18.43C1.54 17.38 1 16.09 1 14.58C1 13.28 1.39 12.12 2.17 11.1S4 9.43 5.25 9.15C5.67 7.62 6.5 6.38 7.75 5.43S10.42 4 12 4C13.95 4 15.6 4.68 16.96 6.04C18.32 7.4 19 9.05 19 11C20.15 11.13 21.1 11.63 21.86 12.5C22.37 13.07 22.7 13.71 22.86 14.42C21.82 13.54 20.5 13 19 13C18.89 13 18.79 13 18.68 13C18.62 13 18.56 13 18.5 13H17V11C17 9.62 16.5 8.44 15.54 7.46C14.56 6.5 13.38 6 12 6S9.44 6.5 8.46 7.46C7.5 8.44 7 9.62 7 11H6.5C5.53 11 4.71 11.34 4.03 12.03C3.34 12.71 3 13.53 3 14.5S3.34 16.29 4.03 17C4.71 17.66 5.53 18 6.5 18H13.09C13.04 18.33 13 18.66 13 19M17.75 19.43L16.16 17.84L15 19L17.75 22L22.5 17.25L21.34 15.84L17.75 19.43Z",cloudLock:"M6.5 18H13V20H6.5C5 20 3.69 19.5 2.61 18.43C1.54 17.38 1 16.09 1 14.58C1 13.28 1.39 12.12 2.17 11.1S4 9.43 5.25 9.15C5.67 7.62 6.5 6.38 7.75 5.43S10.42 4 12 4C13.95 4 15.6 4.68 16.96 6.04C18.08 7.16 18.73 8.5 18.93 10C18.23 10 17.56 10.19 16.95 10.46C16.84 9.31 16.38 8.31 15.54 7.46C14.56 6.5 13.38 6 12 6S9.44 6.5 8.46 7.46C7.5 8.44 7 9.62 7 11H6.5C5.53 11 4.71 11.34 4.03 12.03C3.34 12.71 3 13.53 3 14.5S3.34 16.29 4.03 17C4.71 17.66 5.53 18 6.5 18M23 17.3V20.8C23 21.4 22.4 22 21.7 22H16.2C15.6 22 15 21.4 15 20.7V17.2C15 16.6 15.6 16 16.2 16V14.5C16.2 13.1 17.6 12 19 12S21.8 13.1 21.8 14.5V16C22.4 16 23 16.6 23 17.3M20.5 14.5C20.5 13.7 19.8 13.2 19 13.2S17.5 13.7 17.5 14.5V16H20.5V14.5Z",cloudAlert:"M21.86 12.5C21.1 11.63 20.15 11.13 19 11C19 9.05 18.32 7.4 16.96 6.04C15.6 4.68 13.95 4 12 4C10.42 4 9 4.47 7.75 5.43S5.67 7.62 5.25 9.15C4 9.43 2.96 10.08 2.17 11.1S1 13.28 1 14.58C1 16.09 1.54 17.38 2.61 18.43C3.69 19.5 5 20 6.5 20H18.5C19.75 20 20.81 19.56 21.69 18.69C22.56 17.81 23 16.75 23 15.5C23 14.35 22.62 13.35 21.86 12.5M20.27 17.27C19.79 17.76 19.2 18 18.5 18H6.5C5.53 18 4.71 17.66 4.03 17C3.34 16.29 3 15.47 3 14.5S3.34 12.71 4.03 12.03C4.71 11.34 5.53 11 6.5 11H7C7 9.62 7.5 8.44 8.46 7.46C9.44 6.5 10.62 6 12 6S14.56 6.5 15.54 7.46C16.5 8.44 17 9.62 17 11V13H18.5C19.2 13 19.79 13.24 20.27 13.73S21 14.8 21 15.5 20.76 16.79 20.27 17.27M11 15H13V17H11V15M11 7H13V13H11V7Z",cloudQuestion:"M21.86 12.5C21.1 11.63 20.15 11.13 19 11C19 9.05 18.32 7.4 16.96 6.04C15.6 4.68 13.95 4 12 4C10.42 4 9 4.47 7.75 5.43S5.67 7.62 5.25 9.15C4 9.43 2.96 10.08 2.17 11.1S1 13.28 1 14.58C1 16.09 1.54 17.38 2.61 18.43C3.69 19.5 5 20 6.5 20H18.5C19.75 20 20.81 19.56 21.69 18.69C22.56 17.81 23 16.75 23 15.5C23 14.35 22.62 13.35 21.86 12.5M20.27 17.27C19.79 17.76 19.2 18 18.5 18H6.5C5.53 18 4.71 17.66 4.03 17C3.34 16.29 3 15.47 3 14.5S3.34 12.71 4.03 12.03C4.71 11.34 5.53 11 6.5 11H7C7 9.62 7.5 8.44 8.46 7.46C9.44 6.5 10.62 6 12 6S14.56 6.5 15.54 7.46C16.5 8.44 17 9.62 17 11V13H18.5C19.2 13 19.79 13.24 20.27 13.73S21 14.8 21 15.5 20.76 16.79 20.27 17.27M11 15H13V17H11V15M14.43 8.68C14.97 9.13 15.24 9.75 15.24 10.5C15.24 11 15.09 11.41 14.8 11.82C14.5 12.21 14.13 12.5 13.67 12.75C13.41 12.91 13.24 13.07 13.15 13.26C13.06 13.45 13 13.69 13 14H11C11 13.45 11.11 13.08 11.3 12.82C11.5 12.56 11.85 12.25 12.37 11.91C12.63 11.75 12.84 11.56 13 11.32C13.15 11.09 13.23 10.81 13.23 10.5C13.23 10.18 13.14 9.94 12.96 9.76C12.78 9.56 12.5 9.47 12.2 9.47C11.93 9.47 11.71 9.55 11.5 9.7C11.35 9.85 11.25 10.08 11.25 10.39H9.28C9.23 9.64 9.5 9 10.06 8.59C10.6 8.2 11.31 8 12.2 8C13.14 8 13.89 8.23 14.43 8.68Z",airFilter:"M19,18.31V20A2,2 0 0,1 17,22H7A2,2 0 0,1 5,20V16.3C4.54,16.12 3.95,16 3,16A1,1 0 0,1 2,15A1,1 0 0,1 3,14C3.82,14 4.47,14.08 5,14.21V12.3C4.54,12.12 3.95,12 3,12A1,1 0 0,1 2,11A1,1 0 0,1 3,10C3.82,10 4.47,10.08 5,10.21V8.3C4.54,8.12 3.95,8 3,8A1,1 0 0,1 2,7A1,1 0 0,1 3,6C3.82,6 4.47,6.08 5,6.21V4A2,2 0 0,1 7,2H17A2,2 0 0,1 19,4V6.16C20.78,6.47 21.54,7.13 21.71,7.29C22.1,7.68 22.1,8.32 21.71,8.71C21.32,9.1 20.8,9.09 20.29,8.71V8.71C20.29,8.71 19.25,8 17,8C15.74,8 14.91,8.41 13.95,8.9C12.91,9.41 11.74,10 10,10C9.64,10 9.31,10 9,9.96V7.95C9.3,8 9.63,8 10,8C11.26,8 12.09,7.59 13.05,7.11C14.09,6.59 15.27,6 17,6V4H7V20H17V18C18.5,18 18.97,18.29 19,18.31M17,10C15.27,10 14.09,10.59 13.05,11.11C12.09,11.59 11.26,12 10,12C9.63,12 9.3,12 9,11.95V13.96C9.31,14 9.64,14 10,14C11.74,14 12.91,13.41 13.95,12.9C14.91,12.42 15.74,12 17,12C19.25,12 20.29,12.71 20.29,12.71V12.71C20.8,13.1 21.32,13.1 21.71,12.71C22.1,12.32 22.1,11.69 21.71,11.29C21.5,11.08 20.25,10 17,10M17,14C15.27,14 14.09,14.59 13.05,15.11C12.09,15.59 11.26,16 10,16C9.63,16 9.3,16 9,15.95V17.96C9.31,18 9.64,18 10,18C11.74,18 12.91,17.41 13.95,16.9C14.91,16.42 15.74,16 17,16C19.25,16 20.29,16.71 20.29,16.71V16.71C20.8,17.1 21.32,17.1 21.71,16.71C22.1,16.32 22.1,15.69 21.71,15.29C21.5,15.08 20.25,14 17,14Z",wifi:"M12,21L15.6,16.2C14.6,15.45 13.35,15 12,15C10.65,15 9.4,15.45 8.4,16.2L12,21M12,3C7.95,3 4.21,4.34 1.2,6.6L3,9C5.5,7.12 8.62,6 12,6C15.38,6 18.5,7.12 21,9L22.8,6.6C19.79,4.34 16.05,3 12,3M12,9C9.3,9 6.81,9.89 4.8,11.4L6.6,13.8C8.1,12.67 9.97,12 12,12C14.03,12 15.9,12.67 17.4,13.8L19.2,11.4C17.19,9.89 14.7,9 12,9Z",chevronDown:"M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z",close:"M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z",fullscreen:"M5,5H10V7H7V10H5V5M14,5H19V10H17V7H14V5M17,14H19V19H14V17H17V14M10,17V19H5V14H7V17H10Z",fullscreenExit:"M14,14H19V16H16V19H14V14M5,14H10V19H8V16H5V14M8,5H10V10H5V8H8V5M19,8V10H14V5H16V8H19Z",weatherNight:"M17.75,4.09L15.22,6.03L16.13,9.09L13.5,7.28L10.87,9.09L11.78,6.03L9.25,4.09L12.44,4L13.5,1L14.56,4L17.75,4.09M21.25,11L19.61,12.25L20.2,14.23L18.5,13.06L16.8,14.23L17.39,12.25L15.75,11L17.81,10.95L18.5,9L19.19,10.95L21.25,11M18.97,15.95C19.8,15.87 20.69,17.05 20.16,17.8C19.84,18.25 19.5,18.67 19.08,19.07C15.17,23 8.84,23 4.94,19.07C1.03,15.17 1.03,8.83 4.94,4.93C5.34,4.53 5.76,4.17 6.21,3.85C6.96,3.32 8.14,4.21 8.06,5.04C7.79,7.9 8.75,10.87 10.95,13.06C13.14,15.26 16.1,16.22 18.97,15.95M17.33,17.97C14.5,17.81 11.7,16.64 9.53,14.5C7.36,12.31 6.2,9.5 6.04,6.68C3.23,9.82 3.34,14.64 6.35,17.66C9.37,20.67 14.19,20.78 17.33,17.97Z",ledOn:"M11,0V4H13V0H11M18.3,2.29L15.24,5.29L16.64,6.71L19.7,3.71L18.3,2.29M5.71,2.29L4.29,3.71L7.29,6.71L8.71,5.29L5.71,2.29M12,6A4,4 0 0,0 8,10V16H6V18H9V23H11V18H13V23H15V18H18V16H16V10A4,4 0 0,0 12,6M2,9V11H6V9H2M18,9V11H22V9H18Z",microphone:"M12,2A3,3 0 0,1 15,5V11A3,3 0 0,1 12,14A3,3 0 0,1 9,11V5A3,3 0 0,1 12,2M19,11C19,14.53 16.39,17.44 13,17.93V21H11V17.93C7.61,17.44 5,14.53 5,11H7A5,5 0 0,0 12,16A5,5 0 0,0 17,11H19Z",microphoneOff:"M19,11C19,12.19 18.66,13.3 18.1,14.28L16.87,13.05C17.14,12.43 17.3,11.74 17.3,11H19M15,11.16L9,5.18V5A3,3 0 0,1 12,2A3,3 0 0,1 15,5V11L15,11.16M4.27,3L21,19.73L19.73,21L15.54,16.81C14.77,17.27 13.91,17.58 13,17.72V21H11V17.72C7.72,17.23 5,14.41 5,11H6.7C6.7,14 9.24,16.1 12,16.1C12.81,16.1 13.6,15.91 14.31,15.58L12.65,13.92L12,14A3,3 0 0,1 9,11V10.28L3,4.27L4.27,3Z",volumeOff:"M12,4L9.91,6.09L12,8.18M4.27,3L3,4.27L7.73,9H3V15H7L12,20V13.27L16.25,17.53C15.58,18.04 14.83,18.46 14,18.7V20.77C15.38,20.45 16.63,19.82 17.68,18.96L19.73,21L21,19.73L12,10.73M19,12C19,12.94 18.8,13.82 18.46,14.64L19.97,16.15C20.62,14.91 21,13.5 21,12C21,7.72 18,4.14 14,3.23V5.29C16.89,6.15 19,8.83 19,12M16.5,12C16.5,10.23 15.5,8.71 14,7.97V10.18L16.45,12.63C16.5,12.43 16.5,12.21 16.5,12Z",volumeHigh:"M14,3.23V5.29C16.89,6.15 19,8.83 19,12C19,15.17 16.89,17.84 14,18.7V20.77C18,19.86 21,16.28 21,12C21,7.72 18,4.14 14,3.23M16.5,12C16.5,10.23 15.5,8.71 14,7.97V16C15.5,15.29 16.5,13.76 16.5,12M3,9V15H7L12,20V4L7,9H3Z",openInNew:"M14,3V5H17.59L7.76,14.83L9.17,16.24L19,6.41V10H21V3M19,19H5V5H12V3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V12H19V19Z",speaker:"M12,12A3,3 0 0,0 9,15A3,3 0 0,0 12,18A3,3 0 0,0 15,15A3,3 0 0,0 12,12M12,20A5,5 0 0,1 7,15A5,5 0 0,1 12,10A5,5 0 0,1 17,15A5,5 0 0,1 12,20M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8C10.89,8 10,7.1 10,6C10,4.89 10.89,4 12,4M17,2H7C5.89,2 5,2.89 5,4V20A2,2 0 0,0 7,22H17A2,2 0 0,0 19,20V4C19,2.89 18.1,2 17,2Z",refresh:"M17.65,6.35C16.2,4.9 14.21,4 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C15.73,20 18.84,17.45 19.73,14H17.65C16.83,16.33 14.61,18 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6C13.66,6 15.14,6.69 16.22,7.78L13,11H20V4L17.65,6.35Z",check:"M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z",dotsVertical:"M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z",helpCircle:"M11,18H13V16H11V18M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,6C9.79,6 8,7.79 8,10H10A2,2 0 0,1 12,8A2,2 0 0,1 14,10C14,12 11,11.75 11,15H13C13,12.75 16,12.5 16,10A4,4 0 0,0 12,6Z",eye:"M12,9A3,3 0 0,1 15,12A3,3 0 0,1 12,15A3,3 0 0,1 9,12A3,3 0 0,1 12,9M12,4.5C17,4.5 21.27,7.61 23,12C21.27,16.39 17,19.5 12,19.5C7,19.5 2.73,16.39 1,12C2.73,7.61 7,4.5 12,4.5M3.18,12C4.83,15.36 8.24,17.5 12,17.5C15.76,17.5 19.17,15.36 20.82,12C19.17,8.64 15.76,6.5 12,6.5C8.24,6.5 4.83,8.64 3.18,12Z",eyeOff:"M2,5.27L3.28,4L20,20.72L18.73,22L15.65,18.92C14.5,19.3 13.28,19.5 12,19.5C7,19.5 2.73,16.39 1,12C1.69,10.24 2.79,8.69 4.19,7.46L2,5.27M12,9A3,3 0 0,1 15,12C15,12.35 14.94,12.69 14.83,13L11,9.17C11.31,9.06 11.65,9 12,9M12,4.5C17,4.5 21.27,7.61 23,12C22.18,14.08 20.79,15.88 19,17.19L17.58,15.76C18.94,14.82 20.06,13.54 20.82,12C19.17,8.64 15.76,6.5 12,6.5C10.91,6.5 9.84,6.68 8.84,7L7.3,5.47C8.74,4.85 10.33,4.5 12,4.5M3.18,12C4.83,15.36 8.24,17.5 12,17.5C12.69,17.5 13.37,17.43 14,17.29L11.72,15C10.29,14.85 9.15,13.71 9,12.28L5.6,8.87C4.61,9.72 3.78,10.78 3.18,12Z",deleteOutline:"M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19M8,9H16V19H8V9M15.5,4L14.5,3H9.5L8.5,4H5V6H19V4H15.5Z",undo:"M12.5,8C9.85,8 7.45,9 5.6,10.6L2,7V16H11L7.38,12.38C8.77,11.22 10.54,10.5 12.5,10.5C16.04,10.5 19.05,12.81 20.1,16L22.47,15.22C21.08,11.03 17.15,8 12.5,8Z",plus:"M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z",calendarArrowRight:"M19 3H18V1H16V3H8V1H6V3H5C3.89 3 3 3.89 3 5V19C3 20.1 3.89 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.89 20.1 3 19 3M19 19H5V8H19V19M12 17V15H8V12H12V10L16 13.5L12 17Z",cat:"M12,8L10.67,8.09C9.81,7.07 7.4,4.5 5,4.5C5,4.5 3.03,7.46 4.96,11.41C4.41,12.24 4.07,12.67 4,13.66L2.07,13.95L2.28,14.93L4.04,14.67L4.18,15.38L2.61,16.32L3.08,17.21L4.53,16.32C5.68,18.76 8.59,20 12,20C15.41,20 18.32,18.76 19.47,16.32L20.92,17.21L21.39,16.32L19.82,15.38L19.96,14.67L21.72,14.93L21.93,13.95L20,13.66C19.93,12.67 19.59,12.24 19.04,11.41C20.97,7.46 19,4.5 19,4.5C16.6,4.5 14.19,7.07 13.33,8.09L12,8M9,11A1,1 0 0,1 10,12A1,1 0 0,1 9,13A1,1 0 0,1 8,12A1,1 0 0,1 9,11M15,11A1,1 0 0,1 16,12A1,1 0 0,1 15,13A1,1 0 0,1 14,12A1,1 0 0,1 15,11M11,14H13L12.3,15.39C12.5,16.03 13.06,16.5 13.75,16.5A1.5,1.5 0 0,0 15.25,15H15.75A2,2 0 0,1 13.75,17C13,17 12.35,16.59 12,16V16H12C11.65,16.59 11,17 10.25,17A2,2 0 0,1 8.25,15H8.75A1.5,1.5 0 0,0 10.25,16.5C10.94,16.5 11.5,16.03 11.7,15.39L11,14Z",play:"M8,5.14V19.14L19,12.14L8,5.14Z",flash:"M7,2V13H10V22L17,10H13L17,2H7Z",cancel:"M12 2C17.5 2 22 6.5 22 12S17.5 22 12 22 2 17.5 2 12 6.5 2 12 2M12 4C10.1 4 8.4 4.6 7.1 5.7L18.3 16.9C19.3 15.5 20 13.8 20 12C20 7.6 16.4 4 12 4M16.9 18.3L5.7 7.1C4.6 8.4 4 10.1 4 12C4 16.4 7.6 20 12 20C13.9 20 15.6 19.4 16.9 18.3Z",imageBroken:"M21,5V11.59L18,8.58L14,12.59L10,8.59L6,12.59L3,9.58V5A2,2 0 0,1 5,3H19A2,2 0 0,1 21,5M18,11.42L21,14.43V19A2,2 0 0,1 19,21H5A2,2 0 0,1 3,19V12.42L6,15.41L10,11.41L14,15.41",chevronLeft:"M15.41,16.58L10.83,12L15.41,7.41L14,6L8,12L14,18L15.41,16.58Z",chevronRight:"M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z",arrowExpand:"M10,21V19H6.41L10.91,14.5L9.5,13.09L5,17.59V14H3V21H10M14.5,10.91L19,6.41V10H21V3H14V5H17.59L13.09,9.5L14.5,10.91Z",arrowCollapse:"M19.5,3.09L15,7.59V4H13V11H20V9H16.41L20.91,4.5L19.5,3.09M4,13V15H7.59L3.09,19.5L4.5,20.91L9,16.41V20H11V13H4Z",imageMultiple:"M21,17H7V3H21M21,1H7A2,2 0 0,0 5,3V17A2,2 0 0,0 7,19H21A2,2 0 0,0 23,17V3A2,2 0 0,0 21,1M3,5H1V21A2,2 0 0,0 3,23H19V21H3M15.96,10.29L13.21,13.83L11.25,11.47L8.5,15H19.5L15.96,10.29Z"};function _(i){return I`<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d=${cf[i]}></path></svg>`}var Zl="0.30.0";var Pr="#43A96A",ec="#2F8551",Ar="#10301D",Lr="#F4A452",qt="#DE8A3A",tc="#3A2C28",Rr="#E5484D",Jl=["#3FA7A0","#9A5B9E","#7FA05A","#4F86C6"];function G(i){let r=Jl.length;return Jl[(i%r+r)%r]}function ic(){return typeof window<"u"&&window.matchMedia?.("(prefers-reduced-motion: reduce)").matches===!0}function Rs(i){return i==="empty"||i==="low"||i==="ok"?i:null}function Ms(i){if(!i)return null;let r=i.state,e=r==="unknown"||r==="unavailable"||r===""?null:Number(r),t=i.attributes??{};return{portions:e!=null&&Number.isFinite(e)?e:null,fullAt:typeof t.full_at=="string"?t.full_at:null,portionsSinceFull:typeof t.portions_since_full=="number"?t.portions_since_full:null,fullToLow:typeof t.full_to_low=="number"?t.full_to_low:null}}var Mr=.34,Ls={empty:0,low:.2,ok:.64};function rc(i,r){let e=wr(i,r);if(e.unit==="now")return"just now";let t=e.unit==="minutes"?"minute":e.unit==="hours"?"hour":"day";return`${e.value} ${t}${e.value===1?"":"s"} ago`}function uf(i){if(!i)return null;let r=new Date(i);return Number.isNaN(r.getTime())?null:r}var pf=30;function hf(i,r){let t=1-(i??0)/(pf*r);return Math.max(Ls.ok,Math.min(1,t))}function ff(i,r){let e=r>0?Math.max(0,Math.min(1,i/r)):0;return Mr+(1-Mr)*e}function As(i,r,e,t=new Date){let n=i===null?2:1,s=uf(e?.fullAt??null),o=e?.portionsSinceFull??null,a=o!=null&&o>0?`, ${o} portion${o===1?"":"s"} since`:"",l=s?`Filled ${rc(s,t)}${a}`:null;if(r===null)return{index:i,level:null,tone:"unknown",headline:"Unknown",fillFraction:null,detail:null};if(r==="low"||r==="empty")return{index:i,level:r,tone:r,headline:r==="low"?"Low":"Empty",fillFraction:Ls[r],detail:l};if(e?.portions!=null&&e.fullToLow!=null&&e.fullToLow>0){let{portions:p,fullToLow:h}=e,d=Math.round(p),f=`About ${d} portion${d===1?"":"s"} left`;return{index:i,level:r,tone:"ok",headline:`About ${d} left`,fillFraction:ff(p,h),detail:s?`${f} \xB7 filled ${rc(s,t)}`:f}}return s?{index:i,level:r,tone:"ok",headline:`Filled ${Rl(s,t)}`,fillFraction:hf(o,n),detail:l}:{index:i,level:r,tone:"ok",headline:"Stocked",fillFraction:Ls.ok,detail:null}}function nc(i){return i.index===null?"Hopper":`Hopper ${i.index}`}function Ut(i){if(!i||i.state==="unavailable"||i.state==="unknown")return null;let r=i.state.trim();return r.length>0?r:null}function Pi(i,r,e){return i===1?r:i===2?e:null}function vt(i,r){if(i.index===null)return nc(i);let e=r?.trim();return e||nc(i)}function Ir(i,r=null){let e=vt(i,r);if(i.tone==="unknown")return`${e}: level unknown`;let t=`${e}: ${i.headline}`;return i.detail?`${t}. ${i.detail}`:t}var sc={empty:0,low:1,ok:2};function oc(i,r){return i==null||r==null?null:i+r}function mf(i,r,e,t){let n=[i,r].filter(l=>l!==null),s=n.length===0?null:n.reduce((l,p)=>sc[l]<=sc[p]?l:p);if(!e&&!t)return{level:s,remaining:null};let o=[e?.fullAt,t?.fullAt].filter(l=>typeof l=="string"),a=[e?.portionsSinceFull,t?.portionsSinceFull].filter(l=>typeof l=="number");return{level:s,remaining:{portions:oc(e?.portions??null,t?.portions??null),fullAt:o.length?o.reduce((l,p)=>Date.parse(l)>=Date.parse(p)?l:p):null,portionsSinceFull:a.length?a.reduce((l,p)=>l+p,0):null,fullToLow:oc(e?.fullToLow??null,t?.fullToLow??null)}}}function Or(i,r,e,t,n,s=new Date){if(!i)return[As(1,r,t,s),As(2,e,n,s)];let{level:o,remaining:a}=mf(r,e,t,n);return[As(null,o,a,s)]}var bf={"choose-hopper":{start:"confirm-empty"},"confirm-empty":{"empty-confirmed":"collecting"},collecting:{capture:"collecting","review-full":"mark-full"},"mark-full":{"full-marked":"offer-inherit"},"offer-inherit":{"inherit-resolved":"done"},done:{restart:"choose-hopper"}};function Oe(i,r){return bf[i][r]??i}function ac(i){return i.some(r=>r.portions>0)}function lc(i,r){let e=i[i.length-1];return!e||r.score>=e.score?null:{previousPortions:e.portions,previousScore:e.score,newScore:r.score}}function Ai(i){if(!i)return{kind:"never",inheritedFromDisplay:null,measuredAt:null,note:null,finished:!1};let r=typeof i.source=="object"?i.source.inherited_from:null;return{kind:r!==null?"inherited":"measured",inheritedFromDisplay:r!==null?r+1:null,measuredAt:i.measured_at,note:i.note||null,finished:i.full_portions!=null}}function cc(i,r){if(!i||i.full_portions==null||i.full_score==null)return null;let e=[...i.points].sort((n,s)=>n.portions-s.portions),t=e[0];if(!t)return null;if(r<=t.score)return 0;if(r>=i.full_score)return 100;for(let n=1;n<e.length;n+=1){let s=e[n-1],o=e[n];if(r>o.score)continue;let a=o.score-s.score,l=a<=0?0:(r-s.score)/a,h=(s.portions+l*(o.portions-s.portions))/i.full_portions*100;return Math.max(0,Math.min(100,h))}return 100}function dc(i){return i?i.hoppers[0]??i.hoppers[1]??null:null}function uc(i,r){return i??(r?"1":"both")}var pc=300,hc=250,oe=70,ae=160,me=16,He=116,yt=24,_f=132,Fr=160,Os=150,Nr=182,vc=72,vf=7,Hs=238,Dr=5,yf=6e4,Fe={top:"#f0b774",mid:"#c9853f",deep:"#8e5424",hi:"#ffe1b8"},Ye={top:"#f6e7cc",mid:"#dcc19a",deep:"#b3916a",hi:"#fffaf0"},fc={frosted:{name:"Frosted glass",body:["#1f2835","#141a23"],stroke:"#ffffff26",sheen:.1,chute:["#8b98a6","#4d5864"],bowl:["#262f3b","#11161d"],rim:"#c3ccd6",light:!1},ceramic:{name:"Soft ceramic",body:["#ffffff","#e7edf3"],stroke:"#1a253122",sheen:.45,chute:["#c9d2db","#9aa7b4"],bowl:["#ffffff","#dfe6ee"],rim:"#ffffff",light:!0}},Hr={ok:"var(--kibble-feed, #43a96a)",low:"var(--kibble-amber-dark, #de8a3a)",empty:"var(--error-color, #db4437)",unknown:"var(--secondary-text-color, #8b98a6)"};function xf(i,r,e,t){let n=[0,120,240].map(s=>{let o=(s+t)*Math.PI/180;return I`<circle cx=${(i+Math.cos(o)*e*.55).toFixed(1)} cy=${(r+Math.sin(o)*e*.55).toFixed(1)} r=${(e*.62).toFixed(1)} />`});return I`<g>${n}</g>`}function wf(){return I`
     <pattern id="tex-dot" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(12)">
       <circle cx="2" cy="2" r="1.2" fill="#000" opacity="0.13" />
       <circle cx="5.5" cy="5.5" r="1.2" fill="#fff" opacity="0.09" />
@@ -25,143 +25,143 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
       <path d="M1 2h4M7 6h3M2 7h2" stroke="#6b5234" stroke-width="1.3" stroke-linecap="round" opacity="0.28" />
       <path d="M6 1.5h2" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity="0.35" />
     </pattern>
-  `}function Mr(t,r){return H`
-    <linearGradient id=${t} x1="0" y1="0" x2="0" y2="1">
+  `}function zr(i,r){return I`
+    <linearGradient id=${i} x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color=${r.top} />
       <stop offset="0.55" stop-color=${r.mid} />
       <stop offset="1" stop-color=${r.deep} />
     </linearGradient>
-  `}function Uh(t,r,e,i,s,n,o){let a=i-r;return H`
-    <rect x=${t} y=${r} width=${e} height=${a} fill="url(#${s})" />
-    <rect x=${t} y=${r} width=${e} height=${a} fill="url(#${n})" />
-    <rect x=${t} y=${r} width=${e} height="2" fill=${o} opacity="0.85" />
-  `}function Vh(t,r){let e=r.length===1,i=r.map(s=>s.fraction>.01?Uh(s.x,he+6+(Ie-12)*(1-s.fraction),s.w,he+Ie,s.gradientId,s.textureId,s.food.hi):d);return H`
+  `}function kf(i,r,e,t,n,s,o){let a=t-r;return I`
+    <rect x=${i} y=${r} width=${e} height=${a} fill="url(#${n})" />
+    <rect x=${i} y=${r} width=${e} height=${a} fill="url(#${s})" />
+    <rect x=${i} y=${r} width=${e} height="2" fill=${o} opacity="0.85" />
+  `}function $f(i,r){let e=r.length===1,t=r.map(n=>n.fraction>.01?kf(n.x,me+6+(He-12)*(1-n.fraction),n.w,me+He,n.gradientId,n.textureId,n.food.hi):u);return I`
     <defs>
       <linearGradient id="hopper-body" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color=${t.body[0]} />
-        <stop offset="1" stop-color=${t.body[1]} />
+        <stop offset="0" stop-color=${i.body[0]} />
+        <stop offset="1" stop-color=${i.body[1]} />
       </linearGradient>
       <linearGradient id="hopper-sheen" x1="0" x2="1">
         <stop offset="0" stop-color="#fff" stop-opacity="0" />
-        <stop offset="0.08" stop-color="#fff" stop-opacity=${t.sheen} />
+        <stop offset="0.08" stop-color="#fff" stop-opacity=${i.sheen} />
         <stop offset="0.22" stop-color="#fff" stop-opacity="0" />
         <stop offset="0.85" stop-color="#fff" stop-opacity="0" />
-        <stop offset="0.95" stop-color="#fff" stop-opacity=${t.sheen*.6} />
+        <stop offset="0.95" stop-color="#fff" stop-opacity=${i.sheen*.6} />
         <stop offset="1" stop-color="#fff" stop-opacity="0" />
       </linearGradient>
       <linearGradient id="hopper-inner-shadow" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#000" stop-opacity=${t.light?.06:.35} />
+        <stop offset="0" stop-color="#000" stop-opacity=${i.light?.06:.35} />
         <stop offset="0.12" stop-color="#000" stop-opacity="0" />
         <stop offset="0.88" stop-color="#000" stop-opacity="0" />
-        <stop offset="1" stop-color="#000" stop-opacity=${t.light?.08:.4} />
+        <stop offset="1" stop-color="#000" stop-opacity=${i.light?.08:.4} />
       </linearGradient>
-      ${Bh()}
-      ${Mr("hopper-food-1",Oe)}
-      ${Mr("hopper-food-2",We)}
+      ${wf()}
+      ${zr("hopper-food-1",Fe)}
+      ${zr("hopper-food-2",Ye)}
       <clipPath id="hopper-interior-clip">
-        <rect x=${oe+3} y=${he+3} width=${ae-6} height=${Ie-6} rx=${bt-3} />
+        <rect x=${oe+3} y=${me+3} width=${ae-6} height=${He-6} rx=${yt-3} />
       </clipPath>
       <filter id="hopper-shadow-blur" x="-20%" y="-20%" width="140%" height="140%">
         <feGaussianBlur stdDeviation="3" result="blur" />
         <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
       </filter>
     </defs>
-    <rect x=${oe} y=${he+6} width=${ae} height=${Ie} rx=${bt} fill="#000" opacity=${t.light?.08:.35} filter="url(#hopper-shadow-blur)" />
-    <rect x=${oe} y=${he} width=${ae} height=${Ie} rx=${bt} fill="url(#hopper-body)" />
+    <rect x=${oe} y=${me+6} width=${ae} height=${He} rx=${yt} fill="#000" opacity=${i.light?.08:.35} filter="url(#hopper-shadow-blur)" />
+    <rect x=${oe} y=${me} width=${ae} height=${He} rx=${yt} fill="url(#hopper-body)" />
     <g clip-path="url(#hopper-interior-clip)">
-      ${i}
-      <rect x=${oe} y=${he} width=${ae} height=${Ie} fill="url(#hopper-inner-shadow)" />
+      ${t}
+      <rect x=${oe} y=${me} width=${ae} height=${He} fill="url(#hopper-inner-shadow)" />
     </g>
-    ${e?d:H`<line x1=${oe+ae/2} x2=${oe+ae/2} y1=${he+8} y2=${he+Ie-8} stroke=${t.light?"#1a253140":"#ffffff40"} stroke-width="2" stroke-linecap="round" />`}
-    <rect x=${oe} y=${he} width=${ae} height=${Ie} rx=${bt} fill="url(#hopper-sheen)" />
-    <rect x=${oe+.75} y=${he+.75} width=${ae-1.5} height=${Ie-1.5} rx=${bt} fill="none" stroke=${t.stroke} stroke-width="1.5" />
-    <path d="M${oe+bt} ${he+1.5} H${oe+ae-bt}" stroke="#fff" stroke-opacity=${t.light?.9:.18} stroke-width="1.2" stroke-linecap="round" />
-  `}function Wh(t,r){let e=zh,i=Ar;return H`
+    ${e?u:I`<line x1=${oe+ae/2} x2=${oe+ae/2} y1=${me+8} y2=${me+He-8} stroke=${i.light?"#1a253140":"#ffffff40"} stroke-width="2" stroke-linecap="round" />`}
+    <rect x=${oe} y=${me} width=${ae} height=${He} rx=${yt} fill="url(#hopper-sheen)" />
+    <rect x=${oe+.75} y=${me+.75} width=${ae-1.5} height=${He-1.5} rx=${yt} fill="none" stroke=${i.stroke} stroke-width="1.5" />
+    <path d="M${oe+yt} ${me+1.5} H${oe+ae-yt}" stroke="#fff" stroke-opacity=${i.light?.9:.18} stroke-width="1.2" stroke-linecap="round" />
+  `}function Cf(i,r){let e=_f,t=Fr;return I`
     <defs>
       <linearGradient id="chute-body" x1="0" x2="1">
-        <stop offset="0" stop-color=${t.chute[1]} />
-        <stop offset="0.45" stop-color=${t.chute[0]} />
-        <stop offset="1" stop-color=${t.chute[1]} />
+        <stop offset="0" stop-color=${i.chute[1]} />
+        <stop offset="0.45" stop-color=${i.chute[0]} />
+        <stop offset="1" stop-color=${i.chute[1]} />
       </linearGradient>
     </defs>
     <path
-      d="M104 ${e} L196 ${e} Q192 ${e+4} 170 ${i-6} L163 ${i} L137 ${i} L130 ${i-6} Q108 ${e+4} 104 ${e} Z"
+      d="M104 ${e} L196 ${e} Q192 ${e+4} 170 ${t-6} L163 ${t} L137 ${t} L130 ${t-6} Q108 ${e+4} 104 ${e} Z"
       fill="url(#chute-body)"
-      stroke=${t.light?"#1a253120":"#00000040"}
+      stroke=${i.light?"#1a253120":"#00000040"}
     />
     <rect
       x="139"
-      y=${i-3}
+      y=${t-3}
       width="22"
       height="4"
       rx="2"
-      fill=${r?"#f7c948":t.light?"#6b7886":"#0a0d12"}
+      fill=${r?"#f7c948":i.light?"#6b7886":"#0a0d12"}
       style=${r?"filter:drop-shadow(0 0 6px #f7c948)":""}
     />
-  `}function Xl(t){let r=wn-Rr,e=r-Lr;return r-e*Math.max(0,Math.min(1,t))}function Zl(){let t=xn,r=Lr,e=Ql-Rr,i=wn-Rr;return`M${t-e} ${r} C${t-e+2} ${r+37} ${t-38} ${i} ${t} ${i} C${t+38} ${i} ${t+e-2} ${r+37} ${t+e} ${r} Z`}function Kh(t,r,e){let i=xn,s=Lr,n=Ql,o=Nh,a=wn,l=`M${i-n} ${s} C${i-n+2} ${s+40} ${i-42} ${a} ${i} ${a} C${i+42} ${a} ${i+n-2} ${s+40} ${i+n} ${s} Z`,u=a-Rr,h=Zl(),p=r==null?0:Math.max(0,Math.min(1,r)),f=Math.max(0,Math.min(1,e)),m=Xl(p),b=n*2,y=p>.02,_=y&&f>.01,$=Math.max(0,1-f-.06).toFixed(3),D=Math.min(1,1-f+.06).toFixed(3);return H`
+  `}function yc(i){let r=Hs-Dr,e=r-Nr;return r-e*Math.max(0,Math.min(1,i))}function xc(){let i=Os,r=Nr,e=vc-Dr,t=Hs-Dr;return`M${i-e} ${r} C${i-e+2} ${r+37} ${i-38} ${t} ${i} ${t} C${i+38} ${t} ${i+e-2} ${r+37} ${i+e} ${r} Z`}function Sf(i,r,e){let t=Os,n=Nr,s=vc,o=vf,a=Hs,l=`M${t-s} ${n} C${t-s+2} ${n+40} ${t-42} ${a} ${t} ${a} C${t+42} ${a} ${t+s-2} ${n+40} ${t+s} ${n} Z`,p=a-Dr,h=xc(),d=r==null?0:Math.max(0,Math.min(1,r)),f=Math.max(0,Math.min(1,e)),m=yc(d),b=s*2,v=d>.02,g=v&&f>.01,k=Math.max(0,1-f-.06).toFixed(3),T=Math.min(1,1-f+.06).toFixed(3);return I`
     <defs>
-      ${Mr("bowl-food-1",Oe)}
-      ${Mr("bowl-food-2",We)}
+      ${zr("bowl-food-1",Fe)}
+      ${zr("bowl-food-2",Ye)}
       <clipPath id="bowl-interior-clip"><path d=${h} /></clipPath>
       <linearGradient id="bowl-wall" x1="0" x2="1">
-        <stop offset="0" stop-color=${t.bowl[0]} stop-opacity="0.55" />
-        <stop offset="0.2" stop-color="#fff" stop-opacity=${t.light?.5:.1} />
-        <stop offset="0.45" stop-color=${t.bowl[1]} stop-opacity="0.25" />
-        <stop offset="0.9" stop-color="#fff" stop-opacity=${t.light?.3:.06} />
-        <stop offset="1" stop-color=${t.bowl[0]} stop-opacity="0.55" />
+        <stop offset="0" stop-color=${i.bowl[0]} stop-opacity="0.55" />
+        <stop offset="0.2" stop-color="#fff" stop-opacity=${i.light?.5:.1} />
+        <stop offset="0.45" stop-color=${i.bowl[1]} stop-opacity="0.25" />
+        <stop offset="0.9" stop-color="#fff" stop-opacity=${i.light?.3:.06} />
+        <stop offset="1" stop-color=${i.bowl[0]} stop-opacity="0.55" />
       </linearGradient>
       <linearGradient id="bowl-mix-gradient" x1="0" x2="1">
-        <stop offset=${$} stop-color="#fff" stop-opacity="0" />
-        <stop offset=${D} stop-color="#fff" stop-opacity="1" />
+        <stop offset=${k} stop-color="#fff" stop-opacity="0" />
+        <stop offset=${T} stop-color="#fff" stop-opacity="1" />
       </linearGradient>
       <mask id="bowl-mix-mask" maskContentUnits="userSpaceOnUse">
-        <rect x=${i-n} y=${s-10} width=${b} height=${a-s+20} fill="url(#bowl-mix-gradient)" />
+        <rect x=${t-s} y=${n-10} width=${b} height=${a-n+20} fill="url(#bowl-mix-gradient)" />
       </mask>
     </defs>
-    <ellipse cx=${i} cy=${a+5} rx=${n*.7} ry="5" fill="#000" opacity=${t.light?.1:.4} />
-    <path d=${h} fill=${t.light?"#e9eef3":"#0b0f15"} />
+    <ellipse cx=${t} cy=${a+5} rx=${s*.7} ry="5" fill="#000" opacity=${i.light?.1:.4} />
+    <path d=${h} fill=${i.light?"#e9eef3":"#0b0f15"} />
     <g clip-path="url(#bowl-interior-clip)">
-      ${y?H`
-            <rect x=${i-n} y=${m} width=${b} height=${u-m+2} fill="url(#bowl-food-1)" />
-            <rect x=${i-n} y=${m} width=${b} height=${u-m+2} fill="url(#tex-dot)" />
-            ${_?H`<g mask="url(#bowl-mix-mask)">
-                  <rect x=${i-n} y=${m} width=${b} height=${u-m+2} fill="url(#bowl-food-2)" />
-                  <rect x=${i-n} y=${m} width=${b} height=${u-m+2} fill="url(#tex-fleck)" />
-                </g>`:d}
-            <rect x=${i-n} y=${m} width=${b} height="2" fill="#fff" opacity="0.55" />
-          `:d}
+      ${v?I`
+            <rect x=${t-s} y=${m} width=${b} height=${p-m+2} fill="url(#bowl-food-1)" />
+            <rect x=${t-s} y=${m} width=${b} height=${p-m+2} fill="url(#tex-dot)" />
+            ${g?I`<g mask="url(#bowl-mix-mask)">
+                  <rect x=${t-s} y=${m} width=${b} height=${p-m+2} fill="url(#bowl-food-2)" />
+                  <rect x=${t-s} y=${m} width=${b} height=${p-m+2} fill="url(#tex-fleck)" />
+                </g>`:u}
+            <rect x=${t-s} y=${m} width=${b} height="2" fill="#fff" opacity="0.55" />
+          `:u}
     </g>
-    <path d=${l} fill="url(#bowl-wall)" stroke=${t.light?"#1a253126":"#ffffff30"} stroke-width="1.5" />
-    <ellipse cx=${i} cy=${s} rx=${n} ry=${o} fill="none" stroke=${t.light?"#ffffff":t.rim} stroke-width="2.5" />
-  `}function Yh(t){return t==="1"?[Oe.mid,Oe.top,Oe.deep]:t==="2"?[We.mid,We.top,We.deep]:[Oe.mid,Oe.top,We.mid,We.top]}var Wl=600,Kl=[{dx:-1.3,rotationDeg:-10,phase:0},{dx:1.1,rotationDeg:14,phase:1/3},{dx:-.2,rotationDeg:4,phase:2/3}];function Gh(t,r,e,i,s){let n=r>=3?Kl:Kl.slice(0,2),o=(s-i).toFixed(1),a=n.map((l,u)=>{let p=`--fall-delay:${Math.round(l.phase*Wl)}ms;--fall-duration:${Wl}ms;--fall-to:${o}px;`;return H`<g class="pour-piece" style=${p} fill=${t[u%t.length]}>${qh(e+l.dx,i,3.6,l.rotationDeg)}</g>`});return H`
+    <path d=${l} fill="url(#bowl-wall)" stroke=${i.light?"#1a253126":"#ffffff30"} stroke-width="1.5" />
+    <ellipse cx=${t} cy=${n} rx=${s} ry=${o} fill="none" stroke=${i.light?"#ffffff":i.rim} stroke-width="2.5" />
+  `}function Ef(i){return i==="1"?[Fe.mid,Fe.top,Fe.deep]:i==="2"?[Ye.mid,Ye.top,Ye.deep]:[Fe.mid,Fe.top,Ye.mid,Ye.top]}var mc=600,bc=[{dx:-1.3,rotationDeg:-10,phase:0},{dx:1.1,rotationDeg:14,phase:1/3},{dx:-.2,rotationDeg:4,phase:2/3}];function Tf(i,r,e,t,n){let s=r>=3?bc:bc.slice(0,2),o=(n-t).toFixed(1),a=s.map((l,p)=>{let d=`--fall-delay:${Math.round(l.phase*mc)}ms;--fall-duration:${mc}ms;--fall-to:${o}px;`;return I`<g class="pour-piece" style=${d} fill=${i[p%i.length]}>${xf(e+l.dx,t,3.6,l.rotationDeg)}</g>`});return I`
     <defs>
       <clipPath id="pour-clip">
-        <rect x=${e-6} y=${Ar-4} width="12" height=${Lr-Ar+4} />
-        <path d=${Zl()} />
+        <rect x=${e-6} y=${Fr-4} width="12" height=${Nr-Fr+4} />
+        <path d=${xc()} />
       </clipPath>
     </defs>
     <g class="pour-pieces" clip-path="url(#pour-clip)">${a}</g>
-  `}function Yl(t,r,e){if(t==null)return"Bowl level unknown";let i=r??t*100;return e?`Bowl about ${Math.round(i)}% full`:`Bowl ${Math.round(i)}% full`}function Gl(t,r,e){return t.length===1?`${mt(t[0],null)}: ${t[0].headline}`:t.map(i=>`${mt(i,wi(i.index,r,e))}: ${i.headline}`).join(", ")}function Qh(t,r,e){let i=mt(t,r),s=Er(t,r);return c`
-    <button type="button" class="chip" data-tone=${t.tone} style=${`--chip-c:${Pr[t.tone]}`} aria-label=${s} title=${t.detail??""} @click=${e}>
+  `}function gc(i,r,e){if(i==null)return"Bowl level unknown";let t=r??i*100;return e?`Bowl about ${Math.round(t)}% full`:`Bowl ${Math.round(t)}% full`}function _c(i,r,e){return i.length===1?`${vt(i[0],null)}: ${i[0].headline}`:i.map(t=>`${vt(t,Pi(t.index,r,e))}: ${t.headline}`).join(", ")}function Pf(i,r,e){let t=vt(i,r),n=Ir(i,r);return c`
+    <button type="button" class="chip" data-tone=${i.tone} style=${`--chip-c:${Hr[i.tone]}`} aria-label=${n} title=${i.detail??""} @click=${e}>
       <span class="chip-dot"></span>
-      <span class="chip-name">${i}</span>
-      <span class="chip-word">${t.headline}</span>
+      <span class="chip-name">${t}</span>
+      <span class="chip-word">${i.headline}</span>
     </button>
-  `}var yn=class extends v{constructor(){super();this._wasFeeding=!1;this._dropping=!1;this.fill=null,this.hopperLevel1=null,this.hopperLevel2=null,this.hopperRemaining1=null,this.hopperRemaining2=null,this.singleHopper=!1,this.food1=null,this.food2=null,this.feeding=!1,this.portions=1,this.calibration=null,this.darkMode=!1,this.bowlMix=0,this.pourSource=null}static{this.properties={fill:{type:Number},hopperLevel1:{type:String},hopperLevel2:{type:String},hopperRemaining1:{attribute:!1},hopperRemaining2:{attribute:!1},singleHopper:{type:Boolean},food1:{type:String},food2:{type:String},feeding:{type:Boolean},portions:{type:Number},calibration:{attribute:!1},darkMode:{type:Boolean},bowlMix:{type:Number},pourSource:{attribute:!1},fillSource:{type:String}}}disconnectedCallback(){super.disconnectedCallback(),clearTimeout(this._dropTimer)}_openHopperDetail(){this.dispatchEvent(new CustomEvent("hopper-detail-requested",{bubbles:!0,composed:!0}))}willUpdate(e){e.has("feeding")&&(this.feeding&&!this._wasFeeding?(clearTimeout(this._dropTimer),this._dropping=!0,this._dropTimer=setTimeout(()=>{this._dropping=!1,this.requestUpdate()},jh)):!this.feeding&&this._wasFeeding&&this._dropping&&(clearTimeout(this._dropTimer),this._dropTimer=setTimeout(()=>{this._dropping=!1,this.requestUpdate()},900)),this._wasFeeding=this.feeding)}_compartments(e){if(e.length===1){let n=e[0];return[{x:oe,w:ae,fraction:n.fillFraction??0,food:Oe,gradientId:"hopper-food-1",textureId:"tex-dot",toneColor:Pr[n.tone]}]}let[i,s]=e;return[{x:oe,w:ae/2,fraction:i.fillFraction??0,food:Oe,gradientId:"hopper-food-1",textureId:"tex-dot",toneColor:Pr[i.tone]},{x:oe+ae/2,w:ae/2,fraction:s.fillFraction??0,food:We,gradientId:"hopper-food-2",textureId:"tex-fleck",toneColor:Pr[s.tone]}]}render(){let e=this.darkMode?Vl.frosted:Vl.ceramic,i=Tr(this.singleHopper,this.hopperLevel1,this.hopperLevel2,this.hopperRemaining1,this.hopperRemaining2),s=this._compartments(i),n=this.fill==null?null:Nl(this.calibration,this.fill/100),o=this.fill==null?null:this.fill/100,a=ql(this.pourSource,this.singleHopper),l=Yh(a),u=Ar-2,h=Xl(o??0),p=this.fillSource==="estimate",f=`${Gl(i,this.food1,this.food2)}. ${Yl(o,n,p)}`;return c`
-      <svg class="art" viewBox="0 0 ${Bl} ${Ul}" role="img" aria-label=${f} preserveAspectRatio="xMidYMid meet">
+  `}var Is=class extends y{constructor(){super();this._wasFeeding=!1;this._dropping=!1;this.fill=null,this.hopperLevel1=null,this.hopperLevel2=null,this.hopperRemaining1=null,this.hopperRemaining2=null,this.singleHopper=!1,this.food1=null,this.food2=null,this.feeding=!1,this.portions=1,this.calibration=null,this.darkMode=!1,this.bowlMix=0,this.pourSource=null}static{this.properties={fill:{type:Number},hopperLevel1:{type:String},hopperLevel2:{type:String},hopperRemaining1:{attribute:!1},hopperRemaining2:{attribute:!1},singleHopper:{type:Boolean},food1:{type:String},food2:{type:String},feeding:{type:Boolean},portions:{type:Number},calibration:{attribute:!1},darkMode:{type:Boolean},bowlMix:{type:Number},pourSource:{attribute:!1},fillSource:{type:String}}}disconnectedCallback(){super.disconnectedCallback(),clearTimeout(this._dropTimer)}_openHopperDetail(){this.dispatchEvent(new CustomEvent("hopper-detail-requested",{bubbles:!0,composed:!0}))}willUpdate(e){e.has("feeding")&&(this.feeding&&!this._wasFeeding?(clearTimeout(this._dropTimer),this._dropping=!0,this._dropTimer=setTimeout(()=>{this._dropping=!1,this.requestUpdate()},yf)):!this.feeding&&this._wasFeeding&&this._dropping&&(clearTimeout(this._dropTimer),this._dropTimer=setTimeout(()=>{this._dropping=!1,this.requestUpdate()},900)),this._wasFeeding=this.feeding)}_compartments(e){if(e.length===1){let s=e[0];return[{x:oe,w:ae,fraction:s.fillFraction??0,food:Fe,gradientId:"hopper-food-1",textureId:"tex-dot",toneColor:Hr[s.tone]}]}let[t,n]=e;return[{x:oe,w:ae/2,fraction:t.fillFraction??0,food:Fe,gradientId:"hopper-food-1",textureId:"tex-dot",toneColor:Hr[t.tone]},{x:oe+ae/2,w:ae/2,fraction:n.fillFraction??0,food:Ye,gradientId:"hopper-food-2",textureId:"tex-fleck",toneColor:Hr[n.tone]}]}render(){let e=this.darkMode?fc.frosted:fc.ceramic,t=Or(this.singleHopper,this.hopperLevel1,this.hopperLevel2,this.hopperRemaining1,this.hopperRemaining2),n=this._compartments(t),s=this.fill==null?null:cc(this.calibration,this.fill/100),o=this.fill==null?null:this.fill/100,a=uc(this.pourSource,this.singleHopper),l=Ef(a),p=Fr-2,h=yc(o??0),d=this.fillSource==="estimate",f=`${_c(t,this.food1,this.food2)}. ${gc(o,s,d)}`;return c`
+      <svg class="art" viewBox="0 0 ${pc} ${hc}" role="img" aria-label=${f} preserveAspectRatio="xMidYMid meet">
         <g class="hopper-scene">
-          <title>${Gl(i,this.food1,this.food2)}</title>
-          ${Vh(e,s)}
+          <title>${_c(t,this.food1,this.food2)}</title>
+          ${$f(e,n)}
         </g>
-        ${Wh(e,this.feeding)}
+        ${Cf(e,this.feeding)}
         <g class="bowl-scene">
-          <title>${Yl(o,n,p)}</title>
-          ${Kh(e,o,this.bowlMix)}
+          <title>${gc(o,s,d)}</title>
+          ${Sf(e,o,this.bowlMix)}
         </g>
-        ${this._dropping&&!Ll()?Gh(l,this.portions,xn,u,h):d}
+        ${this._dropping&&!ic()?Tf(l,this.portions,Os,p,h):u}
       </svg>
-      ${n!=null?c`<div class="calibrated" role="status">${Math.round(n)}% full <span class="raw">\u00b7 raw ${Math.round(this.fill)}</span></div>`:d}
-      <div class="chips">${i.map(m=>Qh(m,wi(m.index,this.food1,this.food2),()=>this._openHopperDetail()))}</div>
+      ${s!=null?c`<div class="calibrated" role="status">${Math.round(s)}% full <span class="raw">\u00b7 raw ${Math.round(this.fill)}</span></div>`:u}
+      <div class="chips">${t.map(m=>Pf(m,Pi(m.index,this.food1,this.food2),()=>this._openHopperDetail()))}</div>
     `}static{this.styles=x`
     :host {
       display: flex;
@@ -185,7 +185,7 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
     .art {
       display: block;
       width: 100%;
-      aspect-ratio: ${Bl} / ${Ul};
+      aspect-ratio: ${pc} / ${hc};
       min-height: 0;
       overflow: visible;
     }
@@ -303,7 +303,7 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
         opacity: 0;
       }
     }
-  `}};customElements.define("kibble-bowl",yn);function Jl(t,r){return t>0&&r>0?{hopper:"both",amount:t,amount2:r}:t>0?{hopper:"1",amount:t}:r>0?{hopper:"2",amount:r}:null}function kn(t,r){if(!r)return null;let e=r.detection_areas_hash??"#detection-areas";if(t===e)return"detection-areas";let i=r.calibrate_hash??"#calibrate";return t===i?"calibrate":null}function ec(t,r,e=new Date){if(r)return 0;let i=(e.getTime()-432e5)/1e3;for(let s of t){if(s.kind!=="feed"||s.start<i)continue;let n=s.feed?.sides;if(!n||n.length===0)continue;let o=n.reduce((l,u)=>l+u.portions,0);if(o<=0)continue;return(n.find(l=>l.hopper===2)?.portions??0)/o}return 0}var Ir={phase:"idle",elapsedMs:0},Or={timeoutMs:1e4};function tc(){return{phase:"requesting",elapsedMs:0}}function ic(t,r,e){if(t.phase!=="requesting")return t;let i=t.elapsedMs+r;return i>=e.timeoutMs?{phase:"timeout",elapsedMs:e.timeoutMs}:{phase:"requesting",elapsedMs:i}}function rc(t,r){return r?{phase:"feeding",elapsedMs:0}:t.phase==="feeding"?Ir:t}function $n(){return Ir}var Cn=class extends v{static{this.properties={value:{type:String},options:{attribute:!1},groupLabel:{type:String,attribute:"group-label"},disabled:{type:Boolean},contentFit:{type:Boolean,attribute:"content-fit"}}}constructor(){super(),this.value="",this.options=[],this.groupLabel="",this.disabled=!1,this.contentFit=!1}render(){return c`
+  `}};customElements.define("kibble-bowl",Is);function wc(i,r){return i>0&&r>0?{hopper:"both",amount:i,amount2:r}:i>0?{hopper:"1",amount:i}:r>0?{hopper:"2",amount:r}:null}function Fs(i,r){if(!r)return null;let e=r.detection_areas_hash??"#detection-areas";if(i===e)return"detection-areas";let t=r.calibrate_hash??"#calibrate";return i===t?"calibrate":null}function kc(i,r,e=new Date){if(r)return 0;let t=(e.getTime()-432e5)/1e3;for(let n of i){if(n.kind!=="feed"||n.start<t)continue;let s=n.feed?.sides;if(!s||s.length===0)continue;let o=s.reduce((l,p)=>l+p.portions,0);if(o<=0)continue;return(s.find(l=>l.hopper===2)?.portions??0)/o}return 0}var Br={phase:"idle",elapsedMs:0},jr={timeoutMs:1e4};function $c(){return{phase:"requesting",elapsedMs:0}}function Cc(i,r,e){if(i.phase!=="requesting")return i;let t=i.elapsedMs+r;return t>=e.timeoutMs?{phase:"timeout",elapsedMs:e.timeoutMs}:{phase:"requesting",elapsedMs:t}}function Sc(i,r){return r?{phase:"feeding",elapsedMs:0}:i.phase==="feeding"?Br:i}function Ds(){return Br}var zs=class extends y{static{this.properties={value:{type:String},options:{attribute:!1},groupLabel:{type:String,attribute:"group-label"},disabled:{type:Boolean},contentFit:{type:Boolean,attribute:"content-fit"}}}constructor(){super(),this.value="",this.options=[],this.groupLabel="",this.disabled=!1,this.contentFit=!1}render(){return c`
       <div class="segments" role="radiogroup" aria-label=${this.groupLabel}>
         ${this.options.map(r=>c`
             <button
@@ -397,7 +397,7 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
       outline: 2px solid var(--kibble-feed-dark, #2f8551);
       outline-offset: 2px;
     }
-  `}};customElements.define("kibble-segmented-picker",Cn);var Sn=class extends v{static{this.properties={value:{type:Number},min:{type:Number},max:{type:Number},step:{type:Number},disabled:{type:Boolean},unit:{type:String}}}constructor(){super(),this.value=1,this.min=1,this.max=20,this.step=1,this.disabled=!1,this.unit="portions"}render(){return c`
+  `}};customElements.define("kibble-segmented-picker",zs);var Ns=class extends y{static{this.properties={value:{type:Number},min:{type:Number},max:{type:Number},step:{type:Number},disabled:{type:Boolean},unit:{type:String}}}constructor(){super(),this.value=1,this.min=1,this.max=20,this.step=1,this.disabled=!1,this.unit="portions"}render(){return c`
       <div class="stepper">
         <button type="button" class="step-btn" ?disabled=${this.disabled||this.value<=this.min} @click=${this._decrement} aria-label="Fewer ${this.unit}">
           &minus;
@@ -445,7 +445,7 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
       font-variant-numeric: tabular-nums;
       color: var(--primary-text-color);
     }
-  `}};customElements.define("kibble-stepper",Sn);var{I:Xh}=sl,sc=t=>t;var oc=t=>t.strings===void 0,nc=()=>document.createComment(""),Nt=(t,r,e)=>{let i=t._$AA.parentNode,s=r===void 0?t._$AB:r._$AA;if(e===void 0){let n=i.insertBefore(nc(),s),o=i.insertBefore(nc(),s);e=new Xh(n,o,t,t.options)}else{let n=e._$AB.nextSibling,o=e._$AM,a=o!==t;if(a){let l;e._$AQ?.(t),e._$AM=t,e._$AP!==void 0&&(l=t._$AU)!==o._$AU&&e._$AP(l)}if(n!==s||a){let l=e._$AA;for(;l!==n;){let u=sc(l).nextSibling;sc(i).insertBefore(l,s),l=u}}}return e},Ke=(t,r,e=t)=>(t._$AI(r,e),t),Zh={},ac=(t,r=Zh)=>t._$AH=r,lc=t=>t._$AH,Hr=t=>{t._$AR(),t._$AA.remove()};var Dr={ATTRIBUTE:1,CHILD:2,PROPERTY:3,BOOLEAN_ATTRIBUTE:4,EVENT:5,ELEMENT:6},$i=t=>(...r)=>({_$litDirective$:t,values:r}),jt=class{constructor(r){}get _$AU(){return this._$AM._$AU}_$AT(r,e,i){this._$Ct=r,this._$AM=e,this._$Ci=i}_$AS(r,e){return this.update(r,e)}update(r,e){return this.render(...e)}};var Ci=(t,r)=>{let e=t._$AN;if(e===void 0)return!1;for(let i of e)i._$AO?.(r,!1),Ci(i,r);return!0},Fr=t=>{let r,e;do{if((r=t._$AM)===void 0)break;e=r._$AN,e.delete(t),t=r}while(e?.size===0)},cc=t=>{for(let r;r=t._$AM;t=r){let e=r._$AN;if(e===void 0)r._$AN=e=new Set;else if(e.has(t))break;e.add(t),tf(r)}};function Jh(t){this._$AN!==void 0?(Fr(this),this._$AM=t,cc(this)):this._$AM=t}function ef(t,r=!1,e=0){let i=this._$AH,s=this._$AN;if(s!==void 0&&s.size!==0)if(r)if(Array.isArray(i))for(let n=e;n<i.length;n++)Ci(i[n],!1),Fr(i[n]);else i!=null&&(Ci(i,!1),Fr(i));else Ci(this,t)}var tf=t=>{t.type==Dr.CHILD&&(t._$AP??=ef,t._$AQ??=Jh)},zr=class extends jt{constructor(){super(...arguments),this._$AN=void 0}_$AT(r,e,i){super._$AT(r,e,i),cc(this),this.isConnected=r._$AU}_$AO(r,e=!0){r!==this.isConnected&&(this.isConnected=r,r?this.reconnected?.():this.disconnected?.()),e&&(Ci(this,r),Fr(this))}setValue(r){if(oc(this._$Ct))this._$Ct._$AI(r,this);else{let e=[...this._$Ct._$AH];e[this._$Ci]=r,this._$Ct._$AI(e,this,0)}}disconnected(){}reconnected(){}};var P=()=>new Tn,Tn=class{},En=new WeakMap,A=$i(class extends zr{render(t){return d}update(t,[r]){let e=r!==this.G;return e&&this.rt(void 0),(e||this.lt!==this.ct)&&(this.G=r,this.ht=t.options?.host,this.rt(this.ct=t.element)),d}rt(t){if(this.G!==void 0)if(this.isConnected||(t=void 0),typeof this.G=="function"){let r=this.ht??globalThis,e=En.get(r);e===void 0&&(e=new WeakMap,En.set(r,e)),e.get(this.G)!==void 0&&this.G.call(this.ht,void 0),e.set(this.G,t),t!==void 0&&this.G.call(this.ht,t)}else this.G.value=t}get lt(){return typeof this.G=="function"?En.get(this.ht??globalThis)?.get(this.G):this.G?.value}disconnected(){this.lt===this.ct&&this.rt(void 0)}reconnected(){this.rt(this.ct)}});var Si={phase:"idle",elapsedMs:0,firedStages:[],releaseProgress:0},Nr={durationMs:1500,stageThresholds:[.33,.66,.86],nearCompleteAt:.88,drainMs:300};function dc(){return{phase:"charging",elapsedMs:0,firedStages:[],releaseProgress:0}}function pc(t,r,e){if(t.phase==="charging"){let i=t.elapsedMs+r;return i>=e.durationMs?{phase:"completed",elapsedMs:e.durationMs,firedStages:t.firedStages,releaseProgress:0}:{...t,elapsedMs:i}}if(t.phase==="draining"){let i=t.elapsedMs+r;return i>=e.drainMs?Si:{...t,elapsedMs:i}}return t}function uc(t,r){if(t.phase!=="charging")return t;let e=Math.min(1,t.elapsedMs/r.durationMs);return{phase:"draining",elapsedMs:0,firedStages:[],releaseProgress:e}}function jr(t,r){if(t.phase==="idle")return 0;if(t.phase==="completed")return 1;if(t.phase==="charging")return Math.min(1,t.elapsedMs/r.durationMs);let e=r.drainMs>0?Math.min(1,t.elapsedMs/r.drainMs):1;return t.releaseProgress*(1-e)}function hc(t,r){return t.phase!=="charging"?!1:jr(t,r)>=r.nearCompleteAt}function fc(t,r){if(t.phase!=="charging")return[];let e=jr(t,r),i=[];return r.stageThresholds.forEach((s,n)=>{e>=s&&!t.firedStages.includes(n)&&i.push(n)}),i}function mc(t,r){return r.length===0?t:{...t,firedStages:[...t.firedStages,...r]}}function ee(t){typeof window>"u"||window.dispatchEvent(new CustomEvent("haptic",{detail:t}))}var rf=600,sf=260,nf=450,Ei=6,gc=["#34d3c3","#9b87f5","#f7c948"];function of(t){let r=1-t;return 1-r*r*r}var Pn=class extends v{constructor(){super();this._holdState=Si;this._config=Nr;this._pointerId=null;this._rafId=null;this._lastFrameMs=0;this._reducedMotion=!1;this._completed=!1;this._buttonRef=P();this._tapFlashRef=P();this._shockRef=P();this._ringRef=P();this._triangle1Ref=P();this._triangle2Ref=P();this._dotRefs=Array.from({length:8},()=>P());this._onPointerDown=e=>{if(this.disabled||this._holdState.phase==="charging")return;e.preventDefault();let i=e.currentTarget;try{i.setPointerCapture(e.pointerId),this._pointerId=e.pointerId}catch{}this._begin()};this._onPointerUp=e=>{this._pointerId!==null&&e.pointerId!==this._pointerId||this._release()};this._onKeyDown=e=>{e.key!==" "&&e.key!=="Enter"||e.repeat||this.disabled||this._holdState.phase==="charging"||(e.preventDefault(),this._begin())};this._onKeyUp=e=>{e.key!==" "&&e.key!=="Enter"||this._release()};this._onBlur=()=>{this._release()};this._suppressOsGesture=e=>{e.preventDefault()};this._tapActivate=()=>{this.disabled||(this._prefersReducedMotion()||this._playTapPulse(),this._activate())};this._chargeFrame=e=>{let i=Math.min(48,e-this._lastFrameMs);this._lastFrameMs=e;let s=this._holdState.phase;this._holdState=pc(this._holdState,i,this._config);let n=fc(this._holdState,this._config);if(n.length>0&&(this._holdState=mc(this._holdState,n),this._onStagesCrossed()),this._paintProgress(this._displayProgress()),s!=="completed"&&this._holdState.phase==="completed"){this._onCompleted();return}this._holdState.phase==="charging"||this._holdState.phase==="draining"?this._rafId=requestAnimationFrame(this._chargeFrame):(this._rafId=null,this.requestUpdate())};this.label="Hold to feed",this.variant="feed",this.disabled=!1,this.holdMs=1500,this.pending=!1}static{this.properties={label:{type:String},variant:{type:String},disabled:{type:Boolean},holdMs:{type:Number,attribute:"hold-ms"},pending:{type:Boolean}}}disconnectedCallback(){super.disconnectedCallback(),this._stopChargeLoop(),clearTimeout(this._settleTimer),clearTimeout(this._staticGlowTimer),this._holdState=Si,this._pointerId=null}firstUpdated(){this._paintProgress(0)}updated(e){e.has("disabled")&&this.disabled&&this._release(),e.has("holdMs")&&(this._config={...Nr,durationMs:this._duration()})}_duration(){return Number.isFinite(this.holdMs)&&this.holdMs>0?this.holdMs:1500}_prefersReducedMotion(){return typeof window<"u"&&window.matchMedia?.("(prefers-reduced-motion: reduce)").matches===!0}_emblemTemplate(){let e=this._dotRefs.map((i,s)=>{let n=s/this._dotRefs.length*Math.PI*2,o=(24+Math.cos(n)*21).toFixed(2),a=(24+Math.sin(n)*21).toFixed(2);return H`<circle ${A(i)} class="dot" cx=${o} cy=${a} r="1.8"></circle>`});return H`
+  `}};customElements.define("kibble-stepper",Ns);var{I:Af}=El,Ec=i=>i;var Pc=i=>i.strings===void 0,Tc=()=>document.createComment(""),Vt=(i,r,e)=>{let t=i._$AA.parentNode,n=r===void 0?i._$AB:r._$AA;if(e===void 0){let s=t.insertBefore(Tc(),n),o=t.insertBefore(Tc(),n);e=new Af(s,o,i,i.options)}else{let s=e._$AB.nextSibling,o=e._$AM,a=o!==i;if(a){let l;e._$AQ?.(i),e._$AM=i,e._$AP!==void 0&&(l=i._$AU)!==o._$AU&&e._$AP(l)}if(s!==n||a){let l=e._$AA;for(;l!==s;){let p=Ec(l).nextSibling;Ec(t).insertBefore(l,n),l=p}}}return e},Xe=(i,r,e=i)=>(i._$AI(r,e),i),Lf={},Ac=(i,r=Lf)=>i._$AH=r,Lc=i=>i._$AH,qr=i=>{i._$AR(),i._$AA.remove()};var Ur={ATTRIBUTE:1,CHILD:2,PROPERTY:3,BOOLEAN_ATTRIBUTE:4,EVENT:5,ELEMENT:6},Li=i=>(...r)=>({_$litDirective$:i,values:r}),Wt=class{constructor(r){}get _$AU(){return this._$AM._$AU}_$AT(r,e,t){this._$Ct=r,this._$AM=e,this._$Ci=t}_$AS(r,e){return this.update(r,e)}update(r,e){return this.render(...e)}};var Ri=(i,r)=>{let e=i._$AN;if(e===void 0)return!1;for(let t of e)t._$AO?.(r,!1),Ri(t,r);return!0},Vr=i=>{let r,e;do{if((r=i._$AM)===void 0)break;e=r._$AN,e.delete(i),i=r}while(e?.size===0)},Rc=i=>{for(let r;r=i._$AM;i=r){let e=r._$AN;if(e===void 0)r._$AN=e=new Set;else if(e.has(i))break;e.add(i),If(r)}};function Rf(i){this._$AN!==void 0?(Vr(this),this._$AM=i,Rc(this)):this._$AM=i}function Mf(i,r=!1,e=0){let t=this._$AH,n=this._$AN;if(n!==void 0&&n.size!==0)if(r)if(Array.isArray(t))for(let s=e;s<t.length;s++)Ri(t[s],!1),Vr(t[s]);else t!=null&&(Ri(t,!1),Vr(t));else Ri(this,i)}var If=i=>{i.type==Ur.CHILD&&(i._$AP??=Mf,i._$AQ??=Rf)},Wr=class extends Wt{constructor(){super(...arguments),this._$AN=void 0}_$AT(r,e,t){super._$AT(r,e,t),Rc(this),this.isConnected=r._$AU}_$AO(r,e=!0){r!==this.isConnected&&(this.isConnected=r,r?this.reconnected?.():this.disconnected?.()),e&&(Ri(this,r),Vr(this))}setValue(r){if(Pc(this._$Ct))this._$Ct._$AI(r,this);else{let e=[...this._$Ct._$AH];e[this._$Ci]=r,this._$Ct._$AI(e,this,0)}}disconnected(){}reconnected(){}};var P=()=>new js,js=class{},Bs=new WeakMap,A=Li(class extends Wr{render(i){return u}update(i,[r]){let e=r!==this.G;return e&&this.rt(void 0),(e||this.lt!==this.ct)&&(this.G=r,this.ht=i.options?.host,this.rt(this.ct=i.element)),u}rt(i){if(this.G!==void 0)if(this.isConnected||(i=void 0),typeof this.G=="function"){let r=this.ht??globalThis,e=Bs.get(r);e===void 0&&(e=new WeakMap,Bs.set(r,e)),e.get(this.G)!==void 0&&this.G.call(this.ht,void 0),e.set(this.G,i),i!==void 0&&this.G.call(this.ht,i)}else this.G.value=i}get lt(){return typeof this.G=="function"?Bs.get(this.ht??globalThis)?.get(this.G):this.G?.value}disconnected(){this.lt===this.ct&&this.rt(void 0)}reconnected(){this.rt(this.ct)}});var De={phase:"idle",elapsedMs:0,firedStages:[],releaseProgress:0},xt={durationMs:1500,stageThresholds:[.33,.66,.86],nearCompleteAt:.88,drainMs:300};function Kr(){return{phase:"charging",elapsedMs:0,firedStages:[],releaseProgress:0}}function Gr(i,r,e){if(i.phase==="charging"){let t=i.elapsedMs+r;return t>=e.durationMs?{phase:"completed",elapsedMs:e.durationMs,firedStages:i.firedStages,releaseProgress:0}:{...i,elapsedMs:t}}if(i.phase==="draining"){let t=i.elapsedMs+r;return t>=e.drainMs?De:{...i,elapsedMs:t}}return i}function Qr(i,r){if(i.phase!=="charging")return i;let e=Math.min(1,i.elapsedMs/r.durationMs);return{phase:"draining",elapsedMs:0,firedStages:[],releaseProgress:e}}function Kt(i,r){if(i.phase==="idle")return 0;if(i.phase==="completed")return 1;if(i.phase==="charging")return Math.min(1,i.elapsedMs/r.durationMs);let e=r.drainMs>0?Math.min(1,i.elapsedMs/r.drainMs):1;return i.releaseProgress*(1-e)}function Yr(i,r){return i.phase!=="charging"?!1:Kt(i,r)>=r.nearCompleteAt}function Xr(i,r){if(i.phase!=="charging")return[];let e=Kt(i,r),t=[];return r.stageThresholds.forEach((n,s)=>{e>=n&&!i.firedStages.includes(s)&&t.push(s)}),t}function Zr(i,r){return r.length===0?i:{...i,firedStages:[...i.firedStages,...r]}}function Q(i){typeof window>"u"||window.dispatchEvent(new CustomEvent("haptic",{detail:i}))}var Of=600,Hf=260,Ff=450,Mi=6,Mc=["#34d3c3","#9b87f5","#f7c948"];function Df(i){let r=1-i;return 1-r*r*r}var qs=class extends y{constructor(){super();this._holdState=De;this._config=xt;this._pointerId=null;this._rafId=null;this._lastFrameMs=0;this._reducedMotion=!1;this._completed=!1;this._buttonRef=P();this._tapFlashRef=P();this._shockRef=P();this._ringRef=P();this._triangle1Ref=P();this._triangle2Ref=P();this._dotRefs=Array.from({length:8},()=>P());this._onPointerDown=e=>{if(this.disabled||this._holdState.phase==="charging")return;e.preventDefault();let t=e.currentTarget;try{t.setPointerCapture(e.pointerId),this._pointerId=e.pointerId}catch{}this._begin()};this._onPointerUp=e=>{this._pointerId!==null&&e.pointerId!==this._pointerId||this._release()};this._onKeyDown=e=>{e.key!==" "&&e.key!=="Enter"||e.repeat||this.disabled||this._holdState.phase==="charging"||(e.preventDefault(),this._begin())};this._onKeyUp=e=>{e.key!==" "&&e.key!=="Enter"||this._release()};this._onBlur=()=>{this._release()};this._suppressOsGesture=e=>{e.preventDefault()};this._tapActivate=()=>{this.disabled||(this._prefersReducedMotion()||this._playTapPulse(),this._activate())};this._chargeFrame=e=>{let t=Math.min(48,e-this._lastFrameMs);this._lastFrameMs=e;let n=this._holdState.phase;this._holdState=Gr(this._holdState,t,this._config);let s=Xr(this._holdState,this._config);if(s.length>0&&(this._holdState=Zr(this._holdState,s),this._onStagesCrossed()),this._paintProgress(this._displayProgress()),n!=="completed"&&this._holdState.phase==="completed"){this._onCompleted();return}this._holdState.phase==="charging"||this._holdState.phase==="draining"?this._rafId=requestAnimationFrame(this._chargeFrame):(this._rafId=null,this.requestUpdate())};this.label="Hold to feed",this.variant="feed",this.disabled=!1,this.holdMs=1500,this.pending=!1}static{this.properties={label:{type:String},variant:{type:String},disabled:{type:Boolean},holdMs:{type:Number,attribute:"hold-ms"},pending:{type:Boolean}}}disconnectedCallback(){super.disconnectedCallback(),this._stopChargeLoop(),clearTimeout(this._settleTimer),clearTimeout(this._staticGlowTimer),this._holdState=De,this._pointerId=null}firstUpdated(){this._paintProgress(0)}updated(e){e.has("disabled")&&this.disabled&&this._release(),e.has("holdMs")&&(this._config={...xt,durationMs:this._duration()})}_duration(){return Number.isFinite(this.holdMs)&&this.holdMs>0?this.holdMs:1500}_prefersReducedMotion(){return typeof window<"u"&&window.matchMedia?.("(prefers-reduced-motion: reduce)").matches===!0}_emblemTemplate(){let e=this._dotRefs.map((t,n)=>{let s=n/this._dotRefs.length*Math.PI*2,o=(24+Math.cos(s)*21).toFixed(2),a=(24+Math.sin(s)*21).toFixed(2);return I`<circle ${A(t)} class="dot" cx=${o} cy=${a} r="1.8"></circle>`});return I`
       <svg viewBox="0 0 48 48">
         <circle class="ring-static" cx="24" cy="24" r="21"></circle>
         <g class="spin">
@@ -458,13 +458,13 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
         </g>
         <circle class="core" cx="24" cy="24" r="3"></circle>
       </svg>
-    `}render(){let e=this.variant==="feed",i=this._holdState.phase,s=["button",e?"feed":"cancel",i==="charging"?"holding":"",this._completed?"completed":"",e&&this.pending?"pending":"",this._reducedMotion?"reduced-motion":""].filter(Boolean).join(" "),n=i==="charging"?`${this.label}. Keep holding to continue.`:this.label;return c`
+    `}render(){let e=this.variant==="feed",t=this._holdState.phase,n=["button",e?"feed":"cancel",t==="charging"?"holding":"",this._completed?"completed":"",e&&this.pending?"pending":"",this._reducedMotion?"reduced-motion":""].filter(Boolean).join(" "),s=t==="charging"?`${this.label}. Keep holding to continue.`:this.label;return c`
       <div class="frame">
         <button
           type="button"
           ${A(this._buttonRef)}
-          class=${s}
-          aria-label=${n}
+          class=${n}
+          aria-label=${s}
           ?disabled=${this.disabled}
           @pointerdown=${e?this._onPointerDown:void 0}
           @pointerup=${e?this._onPointerUp:void 0}
@@ -486,13 +486,13 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
                 <span class="flash" aria-hidden="true"></span>
                 <span class="label">
                   <span class="label-text">${this.label}</span>
-                  <span class="label-check" aria-hidden="true">${g("check")}</span>
+                  <span class="label-check" aria-hidden="true">${_("check")}</span>
                 </span>
               `:c`<span class="tap-flash" ${A(this._tapFlashRef)} aria-hidden="true"></span>
                 <span class="label"><span class="label-text">${this.label}</span></span>`}
         </button>
       </div>
-    `}_begin(){this._reducedMotion=this._prefersReducedMotion(),this._config={...Nr,durationMs:this._duration()},this._holdState=dc(),this._completed=!1,clearTimeout(this._settleTimer),this.requestUpdate(),this._paintProgress(0),this._lastFrameMs=performance.now(),this._stopChargeLoop(),this._rafId=requestAnimationFrame(this._chargeFrame)}_release(){this._releasePointerCapture(),this._pointerId=null,this._holdState.phase==="charging"&&(this._holdState=uc(this._holdState,this._config),this.requestUpdate())}_releasePointerCapture(){let e=this._pointerId,i=this._buttonRef.value;if(!(e===null||!i))try{i.hasPointerCapture(e)&&i.releasePointerCapture(e)}catch{}}_playTapPulse(){let e=this._buttonRef.value,i=this._tapFlashRef.value;e?.classList.remove("tap-pulse"),i?.classList.remove("flash-pulse"),e?.offsetWidth,e?.classList.add("tap-pulse"),i?.classList.add("flash-pulse")}_activate(){this.dispatchEvent(new CustomEvent("activate",{bubbles:!0,composed:!0}))}_stopChargeLoop(){this._rafId!=null&&cancelAnimationFrame(this._rafId),this._rafId=null}_displayProgress(){let e=jr(this._holdState,this._config);if(this._holdState.phase!=="draining"||this._config.drainMs<=0)return e;let i=this._holdState.releaseProgress;if(i<=0)return 0;let s=Math.min(1,this._holdState.elapsedMs/this._config.drainMs);return i*(1-of(s))}_tierColor(e){let i=0;for(let s of this._config.stageThresholds)e>=s&&(i+=1);return gc[Math.min(i,gc.length-1)]}_paintProgress(e){let i=this._buttonRef.value;if(!i)return;let s=Math.max(0,Math.min(1,e)),n=this._tierColor(s);i.style.setProperty("--p",s.toFixed(4)),i.style.setProperty("--c",n);let o=hc(this._holdState,this._config)&&!this._reducedMotion;i.classList.toggle("tense",o);let a=(u,h)=>Math.max(0,Math.min(1,(s-u)/(h-u))),l=u=>(100-u*100).toFixed(2);this._ringRef.value?.setAttribute("stroke-dashoffset",l(a(0,.45))),this._triangle1Ref.value?.setAttribute("stroke-dashoffset",l(a(.3,.7))),this._triangle2Ref.value?.setAttribute("stroke-dashoffset",l(a(.6,.95))),this._dotRefs.forEach((u,h)=>{u.value?.classList.toggle("lit",s>=(h+1)/(this._dotRefs.length+1))})}_onStagesCrossed(){ee("light"),this._pulseShock(!1)}_pulseShock(e){let i=this._shockRef.value;if(i){if(clearTimeout(this._staticGlowTimer),i.classList.remove("go","static"),i.classList.toggle("complete",e),i.offsetWidth,this._reducedMotion){i.classList.add("static"),this._staticGlowTimer=window.setTimeout(()=>i.classList.remove("static","complete"),e?nf:sf);return}i.classList.add("go")}}_onCompleted(){this._releasePointerCapture(),this._pointerId=null,this._completed=!0,this.requestUpdate(),ee("success"),this._pulseShock(!0),this._activate(),this._settleTimer=window.setTimeout(()=>{this._completed=!1,this._holdState=Si,this._paintProgress(0),this.requestUpdate()},rf)}static{this.styles=x`
+    `}_begin(){this._reducedMotion=this._prefersReducedMotion(),this._config={...xt,durationMs:this._duration()},this._holdState=Kr(),this._completed=!1,clearTimeout(this._settleTimer),this.requestUpdate(),this._paintProgress(0),this._lastFrameMs=performance.now(),this._stopChargeLoop(),this._rafId=requestAnimationFrame(this._chargeFrame)}_release(){this._releasePointerCapture(),this._pointerId=null,this._holdState.phase==="charging"&&(this._holdState=Qr(this._holdState,this._config),this.requestUpdate())}_releasePointerCapture(){let e=this._pointerId,t=this._buttonRef.value;if(!(e===null||!t))try{t.hasPointerCapture(e)&&t.releasePointerCapture(e)}catch{}}_playTapPulse(){let e=this._buttonRef.value,t=this._tapFlashRef.value;e?.classList.remove("tap-pulse"),t?.classList.remove("flash-pulse"),e?.offsetWidth,e?.classList.add("tap-pulse"),t?.classList.add("flash-pulse")}_activate(){this.dispatchEvent(new CustomEvent("activate",{bubbles:!0,composed:!0}))}_stopChargeLoop(){this._rafId!=null&&cancelAnimationFrame(this._rafId),this._rafId=null}_displayProgress(){let e=Kt(this._holdState,this._config);if(this._holdState.phase!=="draining"||this._config.drainMs<=0)return e;let t=this._holdState.releaseProgress;if(t<=0)return 0;let n=Math.min(1,this._holdState.elapsedMs/this._config.drainMs);return t*(1-Df(n))}_tierColor(e){let t=0;for(let n of this._config.stageThresholds)e>=n&&(t+=1);return Mc[Math.min(t,Mc.length-1)]}_paintProgress(e){let t=this._buttonRef.value;if(!t)return;let n=Math.max(0,Math.min(1,e)),s=this._tierColor(n);t.style.setProperty("--p",n.toFixed(4)),t.style.setProperty("--c",s);let o=Yr(this._holdState,this._config)&&!this._reducedMotion;t.classList.toggle("tense",o);let a=(p,h)=>Math.max(0,Math.min(1,(n-p)/(h-p))),l=p=>(100-p*100).toFixed(2);this._ringRef.value?.setAttribute("stroke-dashoffset",l(a(0,.45))),this._triangle1Ref.value?.setAttribute("stroke-dashoffset",l(a(.3,.7))),this._triangle2Ref.value?.setAttribute("stroke-dashoffset",l(a(.6,.95))),this._dotRefs.forEach((p,h)=>{p.value?.classList.toggle("lit",n>=(h+1)/(this._dotRefs.length+1))})}_onStagesCrossed(){Q("light"),this._pulseShock(!1)}_pulseShock(e){let t=this._shockRef.value;if(t){if(clearTimeout(this._staticGlowTimer),t.classList.remove("go","static"),t.classList.toggle("complete",e),t.offsetWidth,this._reducedMotion){t.classList.add("static"),this._staticGlowTimer=window.setTimeout(()=>t.classList.remove("static","complete"),e?Ff:Hf);return}t.classList.add("go")}}_onCompleted(){this._releasePointerCapture(),this._pointerId=null,this._completed=!0,this.requestUpdate(),Q("success"),this._pulseShock(!0),this._activate(),this._settleTimer=window.setTimeout(()=>{this._completed=!1,this._holdState=De,this._paintProgress(0),this.requestUpdate()},Of)}static{this.styles=x`
     :host {
       display: block;
       /* The pill sits on the card, not floating free of it: base/edge/text all derive from the
@@ -594,11 +594,11 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
     }
     .emblem {
       position: absolute;
-      left: ${Ei}px;
+      left: ${Mi}px;
       top: 50%;
       transform: translateY(-50%);
-      width: calc(var(--kibble-feed-button-height, 56px) - ${Ei*2}px);
-      height: calc(var(--kibble-feed-button-height, 56px) - ${Ei*2}px);
+      width: calc(var(--kibble-feed-button-height, 56px) - ${Mi*2}px);
+      height: calc(var(--kibble-feed-button-height, 56px) - ${Mi*2}px);
       z-index: 2;
       pointer-events: none;
     }
@@ -721,7 +721,7 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
     /* Nudged right of true-centre by the emblem's own footprint, so the text optically balances
      * against it instead of sitting dead-centre and crowding it. Cancel has no emblem. */
     .button.feed .label {
-      padding-left: calc(${Ei}px + (var(--kibble-feed-button-height, 56px) - ${Ei*2}px) + 8px);
+      padding-left: calc(${Mi}px + (var(--kibble-feed-button-height, 56px) - ${Mi*2}px) + 8px);
     }
     .label-text {
       transition: opacity 180ms ease, transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -881,29 +881,29 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
         opacity: 0;
       }
     }
-  `}};customElements.define("kibble-hold-button",Pn);var An=class extends v{constructor(){super();this._openNew=()=>{this._error=null,this._confirmRemove=!1,this._draft={...cn},this._target="new"};this._closeForm=()=>{this._target=null,this._confirmRemove=!1};this._onTimeInput=e=>{this._draft={...this._draft,time:e.target.value}};this._onSubmit=e=>{e.preventDefault(),this._save()};this.entries=[],this.singleHopper=!1,this.food1=null,this.food2=null,this._target=null,this._draft={...cn},this._confirmRemove=!1,this._busy=!1,this._error=null,this._toggling=new Set,this._skipDraft={mode:"count",count:1,until:""},this._skipError=null}static{this.properties={hass:{attribute:!1},entries:{attribute:!1},deviceId:{type:String},singleHopper:{type:Boolean},food1:{type:String},food2:{type:String},_target:{state:!0},_draft:{state:!0},_confirmRemove:{state:!0},_busy:{state:!0},_error:{state:!0},_toggling:{state:!0},_skipDraft:{state:!0},_skipError:{state:!0}}}willUpdate(e){e.has("entries")&&this._target!==null&&this._target!=="new"&&!this.entries.some(i=>i.id===this._target)&&this._closeForm()}render(){let e=hl(this.entries);return c`
-      ${this._error?c`<p class="error" role="alert">${this._error}</p>`:d}
-      ${e.length===0&&this._target!=="new"?c`<p class="empty">No feeds scheduled</p>`:d}
+  `}};customElements.define("kibble-hold-button",qs);var Us=class extends y{constructor(){super();this._openNew=()=>{this._error=null,this._confirmRemove=!1,this._draft={...ks},this._target="new"};this._closeForm=()=>{this._target=null,this._confirmRemove=!1};this._onTimeInput=e=>{this._draft={...this._draft,time:e.target.value}};this._onSubmit=e=>{e.preventDefault(),this._save()};this.entries=[],this.singleHopper=!1,this.food1=null,this.food2=null,this._target=null,this._draft={...ks},this._confirmRemove=!1,this._busy=!1,this._error=null,this._toggling=new Set,this._skipDraft={mode:"count",count:1,until:""},this._skipError=null}static{this.properties={hass:{attribute:!1},entries:{attribute:!1},deviceId:{type:String},singleHopper:{type:Boolean},food1:{type:String},food2:{type:String},_target:{state:!0},_draft:{state:!0},_confirmRemove:{state:!0},_busy:{state:!0},_error:{state:!0},_toggling:{state:!0},_skipDraft:{state:!0},_skipError:{state:!0}}}willUpdate(e){e.has("entries")&&this._target!==null&&this._target!=="new"&&!this.entries.some(t=>t.id===this._target)&&this._closeForm()}render(){let e=Dl(this.entries);return c`
+      ${this._error?c`<p class="error" role="alert">${this._error}</p>`:u}
+      ${e.length===0&&this._target!=="new"?c`<p class="empty">No feeds scheduled</p>`:u}
       <ul class="entries">
-        ${e.map(i=>c`<li>${this._target===i.id?this._renderForm(i):this._renderRow(i)}</li>`)}
+        ${e.map(t=>c`<li>${this._target===t.id?this._renderForm(t):this._renderRow(t)}</li>`)}
       </ul>
       ${this._target==="new"?c`<div class="form-slot">${this._renderForm(null)}</div>`:c`
             <button type="button" class="add" ?disabled=${this._busy||!this.deviceId} @click=${this._openNew}>
-              <span class="add-icon">${g("plus")}</span><span>Add feed</span>
+              <span class="add-icon">${_("plus")}</span><span>Add feed</span>
             </button>
           `}
-    `}_locale(){return this.hass?.locale?.language??this.hass?.language}_renderRow(e){let i=e.enabled?Ft(e):0,s=`${ft(e.time)}, ${yr(e,this.singleHopper,this.food1,this.food2)}, ${e.enabled?"on":"paused"}${i>0?`, skipping the next ${i}`:""}`;return c`
+    `}_locale(){return this.hass?.locale?.language??this.hass?.language}_renderRow(e){let t=e.enabled?jt(e):0,n=`${_t(e.time)}, ${Sr(e,this.singleHopper,this.food1,this.food2)}, ${e.enabled?"on":"paused"}${t>0?`, skipping the next ${t}`:""}`;return c`
       <div class="row ${e.enabled?"":"paused"}">
-        <button type="button" class="row-main ${this.singleHopper?"single":""}" aria-label="Edit feed: ${s}" ?disabled=${this._busy} @click=${()=>this._openEdit(e)}>
-          <span class="time">${ft(e.time)}</span>
-          ${this.singleHopper?this._renderSingleAmount(e):c`${this._renderAmount(ht(1,this.food1),e.amount_l)} ${this._renderAmount(ht(2,this.food2),e.amount_r)}`}
+        <button type="button" class="row-main ${this.singleHopper?"single":""}" aria-label="Edit feed: ${n}" ?disabled=${this._busy} @click=${()=>this._openEdit(e)}>
+          <span class="time">${_t(e.time)}</span>
+          ${this.singleHopper?this._renderSingleAmount(e):c`${this._renderAmount(gt(1,this.food1),e.amount_l)} ${this._renderAmount(gt(2,this.food2),e.amount_r)}`}
         </button>
         <button
           type="button"
           class="switch ${e.enabled?"on":""}"
           role="switch"
           aria-checked=${e.enabled}
-          aria-label="${ft(e.time)} feed ${e.enabled?"on":"paused"}"
+          aria-label="${_t(e.time)} feed ${e.enabled?"on":"paused"}"
           ?disabled=${this._busy||this._toggling.has(e.id)}
           @click=${()=>this._toggle(e)}
         >
@@ -912,60 +912,60 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
         </button>
       </div>
       ${this._renderSkipLine(e)}
-    `}_renderSkipLine(e){let i=mn(e,new Date,this._locale());return i?c`
+    `}_renderSkipLine(e){let t=Ps(e,new Date,this._locale());return t?c`
       <div class="skip-line">
-        <span class="skip-line-icon">${g("calendarArrowRight")}</span>
+        <span class="skip-line-icon">${_("calendarArrowRight")}</span>
         <span class="skip-line-text">
-          <span class="skip-line-title">${i.title}</span>
-          ${i.detail?c`<span class="skip-line-detail">${i.detail}</span>`:d}
+          <span class="skip-line-title">${t.title}</span>
+          ${t.detail?c`<span class="skip-line-detail">${t.detail}</span>`:u}
         </span>
         <button
           type="button"
           class="link-btn"
-          aria-label="Cancel the skip for the ${ft(e.time)} feed"
+          aria-label="Cancel the skip for the ${_t(e.time)} feed"
           ?disabled=${this._busy||this._toggling.has(e.id)}
           @click=${()=>void this._cancelSkip(e,!1)}
         >
           Cancel skip
         </button>
       </div>
-    `:d}_renderAmount(e,i){return c`
-      <span class="amount ${i===0?"zero":""}">
+    `:u}_renderAmount(e,t){return c`
+      <span class="amount ${t===0?"zero":""}">
         <span class="amount-name">${e}</span>
-        <span class="amount-value">${i}</span>
+        <span class="amount-value">${t}</span>
       </span>
-    `}_renderSingleAmount(e){let i=this.food1?.trim();return c`
+    `}_renderSingleAmount(e){let t=this.food1?.trim();return c`
       <span class="amount">
-        ${i?c`<span class="amount-name">${i}</span>`:d}
-        <span class="amount-value">${yr(e,!0)}</span>
+        ${t?c`<span class="amount-name">${t}</span>`:u}
+        <span class="amount-value">${Sr(e,!0)}</span>
       </span>
-    `}_renderForm(e){if(e&&this._confirmRemove)return this._renderRemoveConfirm(e);let i=this._draft,s=dn(i),n=this.singleHopper?ul(this.food1):ht(1,this.food1),o=ht(2,this.food2);return c`
+    `}_renderForm(e){if(e&&this._confirmRemove)return this._renderRemoveConfirm(e);let t=this._draft,n=$s(t),s=this.singleHopper?Fl(this.food1):gt(1,this.food1),o=gt(2,this.food2);return c`
       <form class="form" @submit=${this._onSubmit} novalidate>
         <h3>${e?"Edit feed":"Add feed"}</h3>
         <label class="field">
           <span class="field-label">Time</span>
-          <input type="time" step="60" required .value=${i.time} ?disabled=${this._busy} @input=${this._onTimeInput} />
+          <input type="time" step="60" required .value=${t.time} ?disabled=${this._busy} @input=${this._onTimeInput} />
         </label>
         ${this.singleHopper?c`
               <div class="field">
-                <span class="field-label">${n}</span>
+                <span class="field-label">${s}</span>
                 <kibble-stepper
-                  .value=${i.amount_l}
+                  .value=${t.amount_l}
                   .min=${1}
-                  .max=${ut}
-                  aria-label="${n}"
+                  .max=${bt}
+                  aria-label="${s}"
                   ?disabled=${this._busy}
                   @value-selected=${a=>this._setAmount("amount_l",a)}
                 ></kibble-stepper>
               </div>
             `:c`
               <div class="field">
-                <span class="field-label">${n}</span>
+                <span class="field-label">${s}</span>
                 <kibble-stepper
-                  .value=${i.amount_l}
+                  .value=${t.amount_l}
                   .min=${0}
-                  .max=${ut}
-                  aria-label="${n} portions"
+                  .max=${bt}
+                  aria-label="${s} portions"
                   ?disabled=${this._busy}
                   @value-selected=${a=>this._setAmount("amount_l",a)}
                 ></kibble-stepper>
@@ -973,53 +973,53 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
               <div class="field">
                 <span class="field-label">${o}</span>
                 <kibble-stepper
-                  .value=${i.amount_r}
+                  .value=${t.amount_r}
                   .min=${0}
-                  .max=${ut}
+                  .max=${bt}
                   aria-label="${o} portions"
                   ?disabled=${this._busy}
                   @value-selected=${a=>this._setAmount("amount_r",a)}
                 ></kibble-stepper>
               </div>
             `}
-        ${s?c`<p class="hint" role="status">${s}</p>`:d}
+        ${n?c`<p class="hint" role="status">${n}</p>`:u}
         <div class="actions">
           ${e?c`<button type="button" class="btn danger-text" ?disabled=${this._busy} @click=${()=>this._confirmRemove=!0}>
-                <span class="btn-icon">${g("deleteOutline")}</span><span>Remove</span>
-              </button>`:d}
+                <span class="btn-icon">${_("deleteOutline")}</span><span>Remove</span>
+              </button>`:u}
           <span class="spacer"></span>
           <button type="button" class="btn" ?disabled=${this._busy} @click=${this._closeForm}>Cancel</button>
-          <button type="submit" class="btn primary" ?disabled=${this._busy||s!==null}>${this._busy?"Saving\u2026":"Save"}</button>
+          <button type="submit" class="btn primary" ?disabled=${this._busy||n!==null}>${this._busy?"Saving\u2026":"Save"}</button>
         </div>
-        ${e?this._renderSkip(e):d}
+        ${e?this._renderSkip(e):u}
       </form>
-    `}_renderSkip(e){let i=yl(e);return c`
+    `}_renderSkip(e){let t=Vl(e);return c`
       <section class="skip" aria-labelledby="skip-heading">
         <h4 id="skip-heading">Skip feeds</h4>
-        ${i.kind==="ready"?this._renderSkipControls(e,i.max):i.kind==="paused"?c`<p class="skip-intro">This feed is paused, so it stays off until you turn it on. Turn it on from the list to skip just the next few instead.</p>`:c`<p class="skip-intro">Skipping needs newer Kibble and feeder software. Update both to use it.</p>`}
+        ${t.kind==="ready"?this._renderSkipControls(e,t.max):t.kind==="paused"?c`<p class="skip-intro">This feed is paused, so it stays off until you turn it on. Turn it on from the list to skip just the next few instead.</p>`:c`<p class="skip-intro">Skipping needs newer Kibble and feeder software. Update both to use it.</p>`}
       </section>
-    `}_renderSkipControls(e,i){let s=new Date,n=this._locale(),o=this._skipDraft,a=hn(e,s),l=Ft(e),u=wr(o,a,i),h=wl(o,a,i),p=l>0&&u===l,f=kl(a,i),m=e.next_fire?new Date(e.next_fire):null,b=this._busy?"Skipping\u2026":l>0?"Update skip":u===null?"Skip feeds":u===1?"Skip 1 feed":`Skip ${u} feeds`,y=(_,$)=>c`
-      <label class="seg ${o.mode===_?"on":""}">
+    `}_renderSkipControls(e,t){let n=new Date,s=this._locale(),o=this._skipDraft,a=Es(e,n),l=jt(e),p=Tr(o,a,t),h=Kl(o,a,t),d=l>0&&p===l,f=Gl(a,t),m=e.next_fire?new Date(e.next_fire):null,b=this._busy?"Skipping\u2026":l>0?"Update skip":p===null?"Skip feeds":p===1?"Skip 1 feed":`Skip ${p} feeds`,v=(g,k)=>c`
+      <label class="seg ${o.mode===g?"on":""}">
         <input
           type="radio"
           name="skip-mode"
-          .checked=${o.mode===_}
+          .checked=${o.mode===g}
           ?disabled=${this._busy}
-          @change=${()=>this._skipDraft=$l(this._skipDraft,_,a,i)}
+          @change=${()=>this._skipDraft=Ql(this._skipDraft,g,a,t)}
         />
-        <span>${$}</span>
+        <span>${k}</span>
       </label>
     `;return c`
       ${l>0?c`
             <div class="skip-active" role="status">
-              <span class="skip-active-icon">${g("calendarArrowRight")}</span>
+              <span class="skip-active-icon">${_("calendarArrowRight")}</span>
               <div class="skip-active-text">
-                <strong>${mn(e,s,n)?.title}</strong>
-                <span>${fn(a,l,s,n,m)}</span>
+                <strong>${Ps(e,n,s)?.title}</strong>
+                <span>${Ts(a,l,n,s,m)}</span>
               </div>
             </div>
           `:c`<p class="skip-intro">Leave out the next few of this feed, then it carries on by itself. To keep it off until you decide, use the On or Paused switch instead.</p>`}
-      <div class="segmented" role="radiogroup" aria-label="Choose what to skip by">${y("count","Next feeds")}${y("until","Until a date")}</div>
+      <div class="segmented" role="radiogroup" aria-label="Choose what to skip by">${v("count","Next feeds")}${v("until","Until a date")}</div>
       ${o.mode==="count"?c`
             <div class="field">
               <span class="field-label">Feeds to skip</span>
@@ -1027,10 +1027,10 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
                 unit="feeds"
                 .value=${o.count}
                 .min=${1}
-                .max=${i}
+                .max=${t}
                 aria-label="Feeds to skip"
                 ?disabled=${this._busy}
-                @value-selected=${_=>{_.stopPropagation(),this._skipDraft={...this._skipDraft,count:_.detail.value}}}
+                @value-selected=${g=>{g.stopPropagation(),this._skipDraft={...this._skipDraft,count:g.detail.value}}}
               ></kibble-stepper>
             </div>
           `:c`
@@ -1043,24 +1043,24 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
                 max=${f.max}
                 .value=${o.until}
                 ?disabled=${this._busy}
-                @input=${_=>this._skipDraft={...this._skipDraft,until:_.target.value}}
+                @input=${g=>this._skipDraft={...this._skipDraft,until:g.target.value}}
               />
             </label>
           `}
-      ${h?c`<p class="hint" role="status">${h}</p>`:p||u===null?d:c`<p class="skip-preview" role="status">${fn(a,u,s,n)}</p>`}
-      ${this._skipError?c`<p class="error" role="alert">${this._skipError}</p>`:d}
+      ${h?c`<p class="hint" role="status">${h}</p>`:d||p===null?u:c`<p class="skip-preview" role="status">${Ts(a,p,n,s)}</p>`}
+      ${this._skipError?c`<p class="error" role="alert">${this._skipError}</p>`:u}
       <div class="actions">
-        ${l>0?c`<button type="button" class="btn" ?disabled=${this._busy} @click=${()=>void this._cancelSkip(e,!0)}>Cancel skip</button>`:d}
+        ${l>0?c`<button type="button" class="btn" ?disabled=${this._busy} @click=${()=>void this._cancelSkip(e,!0)}>Cancel skip</button>`:u}
         <span class="spacer"></span>
-        <button type="button" class="btn" ?disabled=${this._busy||h!==null||p} @click=${()=>void this._applySkip(e)}>
-          <span class="btn-icon">${g("calendarArrowRight")}</span><span>${b}</span>
+        <button type="button" class="btn" ?disabled=${this._busy||h!==null||d} @click=${()=>void this._applySkip(e)}>
+          <span class="btn-icon">${_("calendarArrowRight")}</span><span>${b}</span>
         </button>
       </div>
     `}_renderRemoveConfirm(e){return c`
       <div class="form" role="alertdialog" aria-label="Remove this feed?">
-        <h3>Remove the ${ft(e.time)} feed?</h3>
+        <h3>Remove the ${_t(e.time)} feed?</h3>
         <p class="confirm-text">
-          ${yr(e,this.singleHopper,this.food1,this.food2)} will no longer be given at that time. This cannot be undone.
+          ${Sr(e,this.singleHopper,this.food1,this.food2)} will no longer be given at that time. This cannot be undone.
         </p>
         <div class="actions">
           <span class="spacer"></span>
@@ -1070,7 +1070,7 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
           </button>
         </div>
       </div>
-    `}_openEdit(e){this._error=null,this._confirmRemove=!1,this._draft=fl(e,this.singleHopper),this._skipDraft=xl(e,new Date),this._skipError=null,this._target=e.id}_setAmount(e,i){i.stopPropagation(),this._draft=ml(this._draft,e,i.detail.value,this.singleHopper)}async _run(e,i){this._error=null,this._busy=!0;try{return await i(),!0}catch(s){return this._error=`${e}: ${xr(s)}`,!1}finally{this._busy=!1}}async _save(){let e=this._target;if(e===null||dn(this._draft)!==null)return;let i=this.deviceId;if(!i){this._error="Could not save the feed: the feeder was not found";return}let s=this._draft;await this._run("Could not save the feed",()=>e==="new"?this.hass.callService("kibble","schedule_add",bl(i,s)):this.hass.callService("kibble","schedule_set",{device_id:i,entries:gl(this.entries,e,s)}))&&(ee("success"),this._closeForm())}async _remove(e){let i=this.deviceId;if(!i){this._error="Could not remove the feed: the feeder was not found";return}await this._run("Could not remove the feed",()=>this.hass.callService("kibble","schedule_remove",{device_id:i,entry_id:e.id}))&&this._closeForm()}async _toggle(e){let i=this.deviceId;if(i){this._error=null,this._toggling=new Set(this._toggling).add(e.id);try{await this.hass.callService("kibble","schedule_set_enabled",{device_id:i,entry_id:e.id,enabled:!e.enabled})}catch(s){this._error=`Could not ${e.enabled?"pause":"turn on"} the feed: ${xr(s)}`}finally{let s=new Set(this._toggling);s.delete(e.id),this._toggling=s}}}async _runSkip(e,i,s){this._error=null,this._skipError=null,this._busy=!0;try{return await s(),!0}catch(n){let o=`${e}: ${xr(n)}`;return i?this._skipError=o:this._error=o,!1}finally{this._busy=!1}}async _applySkip(e){let i=this.deviceId;if(!i){this._skipError="Could not skip: the feeder was not found";return}let s=this._skipDraft;await this._runSkip("Could not skip",!0,()=>this.hass.callService("kibble","schedule_skip",Cl(i,e.id,s)))&&(ee("success"),this._closeForm())}async _cancelSkip(e,i){let s=this.deviceId;if(!s){this._error="Could not cancel the skip: the feeder was not found";return}await this._runSkip("Could not cancel the skip",i,()=>this.hass.callService("kibble","schedule_skip",Sl(s,e.id)))&&(ee("success"),i&&this._closeForm())}static{this.styles=x`
+    `}_openEdit(e){this._error=null,this._confirmRemove=!1,this._draft=zl(e,this.singleHopper),this._skipDraft=Wl(e,new Date),this._skipError=null,this._target=e.id}_setAmount(e,t){t.stopPropagation(),this._draft=Nl(this._draft,e,t.detail.value,this.singleHopper)}async _run(e,t){this._error=null,this._busy=!0;try{return await t(),!0}catch(n){return this._error=`${e}: ${Er(n)}`,!1}finally{this._busy=!1}}async _save(){let e=this._target;if(e===null||$s(this._draft)!==null)return;let t=this.deviceId;if(!t){this._error="Could not save the feed: the feeder was not found";return}let n=this._draft;await this._run("Could not save the feed",()=>e==="new"?this.hass.callService("kibble","schedule_add",Bl(t,n)):this.hass.callService("kibble","schedule_set",{device_id:t,entries:jl(this.entries,e,n)}))&&(Q("success"),this._closeForm())}async _remove(e){let t=this.deviceId;if(!t){this._error="Could not remove the feed: the feeder was not found";return}await this._run("Could not remove the feed",()=>this.hass.callService("kibble","schedule_remove",{device_id:t,entry_id:e.id}))&&this._closeForm()}async _toggle(e){let t=this.deviceId;if(t){this._error=null,this._toggling=new Set(this._toggling).add(e.id);try{await this.hass.callService("kibble","schedule_set_enabled",{device_id:t,entry_id:e.id,enabled:!e.enabled})}catch(n){this._error=`Could not ${e.enabled?"pause":"turn on"} the feed: ${Er(n)}`}finally{let n=new Set(this._toggling);n.delete(e.id),this._toggling=n}}}async _runSkip(e,t,n){this._error=null,this._skipError=null,this._busy=!0;try{return await n(),!0}catch(s){let o=`${e}: ${Er(s)}`;return t?this._skipError=o:this._error=o,!1}finally{this._busy=!1}}async _applySkip(e){let t=this.deviceId;if(!t){this._skipError="Could not skip: the feeder was not found";return}let n=this._skipDraft;await this._runSkip("Could not skip",!0,()=>this.hass.callService("kibble","schedule_skip",Yl(t,e.id,n)))&&(Q("success"),this._closeForm())}async _cancelSkip(e,t){let n=this.deviceId;if(!n){this._error="Could not cancel the skip: the feeder was not found";return}await this._runSkip("Could not cancel the skip",t,()=>this.hass.callService("kibble","schedule_skip",Xl(n,e.id)))&&(Q("success"),t&&this._closeForm())}static{this.styles=x`
     :host {
       display: block;
     }
@@ -1455,10 +1455,10 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
         transition: none;
       }
     }
-  `}};customElements.define("kibble-schedule-editor",An);var Rn=class extends v{constructor(){super();this._expanded=!1;this.entries=[],this.deviceName="Kibble",this.singleHopper=!1,this.food1=null,this.food2=null}static{this.properties={hass:{attribute:!1},entries:{attribute:!1},deviceName:{type:String},singleHopper:{type:Boolean},deviceId:{type:String},food1:{type:String},food2:{type:String}}}render(){let e=new Date,i=dl(this.entries,e);return c`
+  `}};customElements.define("kibble-schedule-editor",Us);var Vs=class extends y{constructor(){super();this._expanded=!1;this.entries=[],this.deviceName="Kibble",this.singleHopper=!1,this.food1=null,this.food2=null}static{this.properties={hass:{attribute:!1},entries:{attribute:!1},deviceName:{type:String},singleHopper:{type:Boolean},deviceId:{type:String},food1:{type:String},food2:{type:String}}}render(){let e=new Date,t=Ol(this.entries,e);return c`
       <button type="button" class="row" @click=${this._toggle} aria-expanded=${this._expanded}>
-        <span>${i}</span>
-        <span class="chevron ${this._expanded?"open":""}">${g("chevronDown")}</span>
+        <span>${t}</span>
+        <span class="chevron ${this._expanded?"open":""}">${_("chevronDown")}</span>
       </button>
       ${this._expanded?c`<div class="expanded">
             <kibble-schedule-editor
@@ -1469,7 +1469,7 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
               .food1=${this.food1}
               .food2=${this.food2}
             ></kibble-schedule-editor>
-          </div>`:d}
+          </div>`:u}
     `}_toggle(){this._expanded=!this._expanded,this.requestUpdate()}static{this.styles=x`
     :host {
       display: block;
@@ -1499,19 +1499,19 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
     .expanded {
       padding: 0 4px 8px;
     }
-  `}};customElements.define("kibble-schedule-summary",Rn);var af="calibration_busy";function Mn(t){return`${t} portion${t===1?"":"s"}`}function qr(t){return String(Math.round(t*100))}var Ln=class extends v{constructor(){super();this._closeButtonRef=P();this._keydownHandler=e=>{e.key==="Escape"&&this.open&&this._close()};this._loadCalibration=()=>{let e=this.hass?.callWS,i=this.entryId;if(!e||!i){this._loadError="Not connected.";return}this._loading=!0,this._loadError=null,e({type:"kibble/calibration",entry_id:i}).then(s=>{this._calibration=s,this._loading=!1},s=>{this._loadError=U(s),this._loading=!1})};this._confirmEmpty=()=>{if(this._hopper===null)return;let e=this._hopper,i=this._note.trim();this._runAction({action:"begin",hopper:e,...i?{note:i}:{}},this._confirmEmpty,()=>{this._runAction({action:"point",hopper:e,portions:0},this._confirmEmpty,s=>{this._calibration=s,this._regression=null,this._step=Le(this._step,"empty-confirmed")})})};this._capturePoint=()=>{if(this._hopper===null)return;let e=this._hopper,i=this._hopperData(e)?.points??[],s=(i[i.length-1]?.portions??0)+1;this._runAction({action:"point",hopper:e,portions:s},this._capturePoint,n=>{let o=n.hoppers[e]?.points.find(a=>a.portions===s);this._regression=o?zl(i,o):null,this._calibration=n,this._step=Le(this._step,"capture")})};this._confirmMarkFull=()=>{if(this._hopper===null||this._markFullPortions===null)return;let e=this._hopper,i=this._markFullPortions;this._runAction({action:"full",hopper:e,portions:i},this._confirmMarkFull,s=>{this._calibration=s,this._step=this.singleHopper?"done":Le(this._step,"full-marked")})};this._acceptInherit=()=>{if(this._hopper===null)return;let e=this._hopper,i=e===0?1:0;this._runAction({action:"inherit",hopper:i,from:e},this._acceptInherit,s=>{this._calibration=s,this._inheritedTo=i,this._step=Le(this._step,"inherit-resolved")})};this._runClear=()=>{if(this._hopper===null)return;let e=this._hopper;this._runAction({action:"clear",hopper:e},this._runClear,i=>{this._calibration=i})};this._close=()=>{this.dispatchEvent(new CustomEvent("close-requested",{bubbles:!0,composed:!0}))};this.open=!1,this.singleHopper=!1,this.food1=null,this.food2=null,this.entryId=void 0,this._resetWizard()}static{this.properties={hass:{attribute:!1},entryId:{attribute:!1},open:{type:Boolean,reflect:!0},singleHopper:{type:Boolean},food1:{type:String},food2:{type:String},_step:{state:!0},_hopper:{state:!0},_calibration:{state:!0},_loading:{state:!0},_loadError:{state:!0},_note:{state:!0},_busy:{state:!0},_error:{state:!0},_waitingForBowl:{state:!0},_regression:{state:!0},_markFullPortions:{state:!0},_clearConfirmArmed:{state:!0},_inheritedTo:{state:!0}}}connectedCallback(){super.connectedCallback(),window.addEventListener("keydown",this._keydownHandler)}disconnectedCallback(){super.disconnectedCallback(),window.removeEventListener("keydown",this._keydownHandler),clearTimeout(this._clearConfirmTimer)}updated(e){e.has("open")&&this.open&&(this._resetWizard(),this._closeButtonRef.value?.focus(),this._loadCalibration())}_resetWizard(){this._step="choose-hopper",this._hopper=null,this._calibration=null,this._loading=!1,this._loadError=null,this._note="",this._busy=!1,this._error=null,this._waitingForBowl=!1,this._regression=null,this._markFullPortions=null,this._clearConfirmArmed=!1,this._inheritedTo=null}_hopperData(e){return e===null||!this._calibration?null:this._calibration.hoppers[e]}_runAction(e,i,s){let n=this.hass?.callWS,o=this.entryId;!n||!o||(this._busy=!0,this._error=null,this._waitingForBowl=!1,n({type:"kibble/calibration/action",entry_id:o,...e}).then(a=>{this._busy=!1,s(a),this.dispatchEvent(new CustomEvent("calibration-changed",{bubbles:!0,composed:!0}))},a=>{if(this._busy=!1,a?.code===af){this._waitingForBowl=!0;return}this._error={message:U(a),retry:i}}))}_selectHopper(e){this._hopper=e,this._error=null}_beginRequested(){this._note="",this._step=Le(this._step,"start")}_reviewFull(){this._markFullPortions=null,this._step=Le(this._step,"review-full")}_declineInherit(){this._inheritedTo=null,this._step=Le(this._step,"inherit-resolved")}_clearRequested(){if(this._clearConfirmArmed){clearTimeout(this._clearConfirmTimer),this._clearConfirmArmed=!1,this._runClear();return}this._clearConfirmArmed=!0,this._clearConfirmTimer=setTimeout(()=>{this._clearConfirmArmed=!1},3e3)}_restart(){let e=this._hopper===0?1:this._hopper===1?0:null;this._step=Le(this._step,"restart"),this._hopper=e,this._note="",this._markFullPortions=null,this._regression=null,this._inheritedTo=null,this._clearConfirmArmed=!1}render(){return this.open?c`
+  `}};customElements.define("kibble-schedule-summary",Vs);var zf="calibration_busy";function Ws(i){return`${i} portion${i===1?"":"s"}`}function Jr(i){return String(Math.round(i*100))}var Ks=class extends y{constructor(){super();this._closeButtonRef=P();this._keydownHandler=e=>{e.key==="Escape"&&this.open&&this._close()};this._loadCalibration=()=>{let e=this.hass?.callWS,t=this.entryId;if(!e||!t){this._loadError="Not connected.";return}this._loading=!0,this._loadError=null,e({type:"kibble/calibration",entry_id:t}).then(n=>{this._calibration=n,this._loading=!1},n=>{this._loadError=K(n),this._loading=!1})};this._confirmEmpty=()=>{if(this._hopper===null)return;let e=this._hopper,t=this._note.trim();this._runAction({action:"begin",hopper:e,...t?{note:t}:{}},this._confirmEmpty,()=>{this._runAction({action:"point",hopper:e,portions:0},this._confirmEmpty,n=>{this._calibration=n,this._regression=null,this._step=Oe(this._step,"empty-confirmed")})})};this._capturePoint=()=>{if(this._hopper===null)return;let e=this._hopper,t=this._hopperData(e)?.points??[],n=(t[t.length-1]?.portions??0)+1;this._runAction({action:"point",hopper:e,portions:n},this._capturePoint,s=>{let o=s.hoppers[e]?.points.find(a=>a.portions===n);this._regression=o?lc(t,o):null,this._calibration=s,this._step=Oe(this._step,"capture")})};this._confirmMarkFull=()=>{if(this._hopper===null||this._markFullPortions===null)return;let e=this._hopper,t=this._markFullPortions;this._runAction({action:"full",hopper:e,portions:t},this._confirmMarkFull,n=>{this._calibration=n,this._step=this.singleHopper?"done":Oe(this._step,"full-marked")})};this._acceptInherit=()=>{if(this._hopper===null)return;let e=this._hopper,t=e===0?1:0;this._runAction({action:"inherit",hopper:t,from:e},this._acceptInherit,n=>{this._calibration=n,this._inheritedTo=t,this._step=Oe(this._step,"inherit-resolved")})};this._runClear=()=>{if(this._hopper===null)return;let e=this._hopper;this._runAction({action:"clear",hopper:e},this._runClear,t=>{this._calibration=t})};this._close=()=>{this.dispatchEvent(new CustomEvent("close-requested",{bubbles:!0,composed:!0}))};this.open=!1,this.singleHopper=!1,this.food1=null,this.food2=null,this.entryId=void 0,this._resetWizard()}static{this.properties={hass:{attribute:!1},entryId:{attribute:!1},open:{type:Boolean,reflect:!0},singleHopper:{type:Boolean},food1:{type:String},food2:{type:String},_step:{state:!0},_hopper:{state:!0},_calibration:{state:!0},_loading:{state:!0},_loadError:{state:!0},_note:{state:!0},_busy:{state:!0},_error:{state:!0},_waitingForBowl:{state:!0},_regression:{state:!0},_markFullPortions:{state:!0},_clearConfirmArmed:{state:!0},_inheritedTo:{state:!0}}}connectedCallback(){super.connectedCallback(),window.addEventListener("keydown",this._keydownHandler)}disconnectedCallback(){super.disconnectedCallback(),window.removeEventListener("keydown",this._keydownHandler),clearTimeout(this._clearConfirmTimer)}updated(e){e.has("open")&&this.open&&(this._resetWizard(),this._closeButtonRef.value?.focus(),this._loadCalibration())}_resetWizard(){this._step="choose-hopper",this._hopper=null,this._calibration=null,this._loading=!1,this._loadError=null,this._note="",this._busy=!1,this._error=null,this._waitingForBowl=!1,this._regression=null,this._markFullPortions=null,this._clearConfirmArmed=!1,this._inheritedTo=null}_hopperData(e){return e===null||!this._calibration?null:this._calibration.hoppers[e]}_runAction(e,t,n){let s=this.hass?.callWS,o=this.entryId;!s||!o||(this._busy=!0,this._error=null,this._waitingForBowl=!1,s({type:"kibble/calibration/action",entry_id:o,...e}).then(a=>{this._busy=!1,n(a),this.dispatchEvent(new CustomEvent("calibration-changed",{bubbles:!0,composed:!0}))},a=>{if(this._busy=!1,a?.code===zf){this._waitingForBowl=!0;return}this._error={message:K(a),retry:t}}))}_selectHopper(e){this._hopper=e,this._error=null}_beginRequested(){this._note="",this._step=Oe(this._step,"start")}_reviewFull(){this._markFullPortions=null,this._step=Oe(this._step,"review-full")}_declineInherit(){this._inheritedTo=null,this._step=Oe(this._step,"inherit-resolved")}_clearRequested(){if(this._clearConfirmArmed){clearTimeout(this._clearConfirmTimer),this._clearConfirmArmed=!1,this._runClear();return}this._clearConfirmArmed=!0,this._clearConfirmTimer=setTimeout(()=>{this._clearConfirmArmed=!1},3e3)}_restart(){let e=this._hopper===0?1:this._hopper===1?0:null;this._step=Oe(this._step,"restart"),this._hopper=e,this._note="",this._markFullPortions=null,this._regression=null,this._inheritedTo=null,this._clearConfirmArmed=!1}render(){return this.open?c`
       <div class="backdrop" @click=${this._close} role="dialog" aria-modal="true" aria-label="Calibrate bowl">
         <div class="sheet" @click=${e=>e.stopPropagation()}>
           <header>
             <span>Calibrate bowl</span>
-            <button type="button" class="icon-button" ${A(this._closeButtonRef)} @click=${this._close} aria-label="Close">${g("close")}</button>
+            <button type="button" class="icon-button" ${A(this._closeButtonRef)} @click=${this._close} aria-label="Close">${_("close")}</button>
           </header>
           <div class="body">
             ${!this.hass?.callWS||!this.entryId?c`<p class="hint">Calibration isn't available right now.</p>`:this._renderStep()}
           </div>
         </div>
       </div>
-    `:d}_renderStep(){switch(this._step){case"choose-hopper":return this._renderChooseHopper();case"confirm-empty":return this._renderConfirmEmpty();case"collecting":return this._renderCollecting();case"mark-full":return this._renderMarkFull();case"offer-inherit":return this._renderOfferInherit();case"done":return this._renderDone()}}_hopperLabel(e){return this.singleHopper?"Hopper":`Hopper ${e+1}`}_hopperRowLabel(e){let i=this._hopperLabel(e);if(this.singleHopper)return i;let s=(e===0?this.food1:this.food2)?.trim();return s?`${i} \xB7 ${s}`:i}_renderChooseHopper(){if(this._loading)return c`<p class="hint">Loading calibration\u2026</p>`;if(this._loadError)return c`
+    `:u}_renderStep(){switch(this._step){case"choose-hopper":return this._renderChooseHopper();case"confirm-empty":return this._renderConfirmEmpty();case"collecting":return this._renderCollecting();case"mark-full":return this._renderMarkFull();case"offer-inherit":return this._renderOfferInherit();case"done":return this._renderDone()}}_hopperLabel(e){return this.singleHopper?"Hopper":`Hopper ${e+1}`}_hopperRowLabel(e){let t=this._hopperLabel(e);if(this.singleHopper)return t;let n=(e===0?this.food1:this.food2)?.trim();return n?`${t} \xB7 ${n}`:t}_renderChooseHopper(){if(this._loading)return c`<p class="hint">Loading calibration\u2026</p>`;if(this._loadError)return c`
         <div class="error">
           <span>Couldn't load calibration. ${this._loadError}</span>
           <button type="button" @click=${this._loadCalibration}>Try again</button>
@@ -1520,69 +1520,69 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
       <p class="hint">
         ${this.singleHopper?"Dispensing known portions into an empty bowl builds the curve your fill reading is interpreted against.":"Pick a hopper. Each side keeps its own curve, since the two hoppers can hold different food."}
       </p>
-      <div class="hopper-rows">${e.map(i=>this._renderHopperRow(i))}</div>
-      ${this._hopper!==null?this._renderHopperActions(this._hopper):d}
-    `}_renderHopperRow(e){let i=ki(this._hopperData(e));return c`
+      <div class="hopper-rows">${e.map(t=>this._renderHopperRow(t))}</div>
+      ${this._hopper!==null?this._renderHopperActions(this._hopper):u}
+    `}_renderHopperRow(e){let t=Ai(this._hopperData(e));return c`
       <button type="button" class="hopper-row ${this._hopper===e?"selected":""}" @click=${()=>this._selectHopper(e)}>
         <span class="hopper-row-label">${this._hopperRowLabel(e)}</span>
-        <span class="hopper-row-status">${this._statusLine(i)}</span>
-        ${i.note?c`<span class="hopper-row-note">${i.note}</span>`:d}
+        <span class="hopper-row-status">${this._statusLine(t)}</span>
+        ${t.note?c`<span class="hopper-row-note">${t.note}</span>`:u}
       </button>
-    `}_statusLine(e){if(e.kind==="never")return"Never calibrated";let i=e.measuredAt?Ht(new Date(e.measuredAt*1e3),new Date):null,s=e.finished?"":" (unfinished)";return e.kind==="inherited"?`Inherited from Hopper ${e.inheritedFromDisplay}${i?` \xB7 ${i}`:""}${s}`:`Measured${i?` ${i}`:""}${s}`}_renderHopperActions(e){let i=ki(this._hopperData(e)),s=this._hopperLabel(e);return i.kind==="never"?c`<button type="button" class="primary" @click=${()=>this._beginRequested()}>Calibrate ${s}</button>`:c`
+    `}_statusLine(e){if(e.kind==="never")return"Never calibrated";let t=e.measuredAt?Nt(new Date(e.measuredAt*1e3),new Date):null,n=e.finished?"":" (unfinished)";return e.kind==="inherited"?`Inherited from Hopper ${e.inheritedFromDisplay}${t?` \xB7 ${t}`:""}${n}`:`Measured${t?` ${t}`:""}${n}`}_renderHopperActions(e){let t=Ai(this._hopperData(e)),n=this._hopperLabel(e);return t.kind==="never"?c`<button type="button" class="primary" @click=${()=>this._beginRequested()}>Calibrate ${n}</button>`:c`
       <div class="hopper-actions">
         <button type="button" class="danger ${this._clearConfirmArmed?"confirming":""}" ?disabled=${this._busy} @click=${()=>this._clearRequested()}>
           ${this._clearConfirmArmed?"Tap again to clear":"Clear calibration"}
         </button>
-        <button type="button" class="primary" @click=${()=>this._beginRequested()}>Recalibrate ${s}</button>
+        <button type="button" class="primary" @click=${()=>this._beginRequested()}>Recalibrate ${n}</button>
       </div>
       ${this._renderError()}
-    `}_renderConfirmEmpty(){let e=this._hopper;if(e===null)return d;let i=this._hopperLabel(e),s=ki(this._hopperData(e)).kind!=="never";return c`
-      <p class="hint">Make sure ${i}'s side of the bowl is completely empty, then start.</p>
-      ${s?c`<div class="warning">Starting discards ${i}'s existing calibration.</div>`:d}
+    `}_renderConfirmEmpty(){let e=this._hopper;if(e===null)return u;let t=this._hopperLabel(e),n=Ai(this._hopperData(e)).kind!=="never";return c`
+      <p class="hint">Make sure ${t}'s side of the bowl is completely empty, then start.</p>
+      ${n?c`<div class="warning">Starting discards ${t}'s existing calibration.</div>`:u}
       <label class="field">
         <span>What food is this? (optional)</span>
         <input
           type="text"
           .value=${this._note}
           placeholder="e.g. freeze-dried on this side"
-          @input=${n=>{this._note=n.target.value}}
+          @input=${s=>{this._note=s.target.value}}
         />
       </label>
-      ${this._waitingForBowl?this._renderWaitingForBowl():d}
+      ${this._waitingForBowl?this._renderWaitingForBowl():u}
       ${this._renderError()}
       <div class="actions">
         <button type="button" class="primary" ?disabled=${this._busy} @click=${this._confirmEmpty}>${this._busy?"Starting\u2026":"Bowl is empty, start"}</button>
       </div>
-    `}_renderCollecting(){let e=this._hopper;if(e===null)return d;let i=this._hopperData(e)?.points??[];return c`
+    `}_renderCollecting(){let e=this._hopper;if(e===null)return u;let t=this._hopperData(e)?.points??[];return c`
       <p class="hint">Dispense one portion into ${this._hopperLabel(e)}'s side yourself, then capture the reading.</p>
-      ${this._renderCurve(i)}
+      ${this._renderCurve(t)}
       ${this._regression?c`<div class="warning">
-            This step's score (${qr(this._regression.newScore)}) is lower than the previous step's (${qr(this._regression.previousScore)}). A
+            This step's score (${Jr(this._regression.newScore)}) is lower than the previous step's (${Jr(this._regression.previousScore)}). A
             curve that dips can't be interpolated. Recapture this step before continuing.
-          </div>`:d}
-      ${this._waitingForBowl?this._renderWaitingForBowl():d}
+          </div>`:u}
+      ${this._waitingForBowl?this._renderWaitingForBowl():u}
       ${this._renderError()}
       <div class="actions">
-        <button type="button" ?disabled=${this._busy||!Fl(i)} @click=${()=>this._reviewFull()}>This is full</button>
+        <button type="button" ?disabled=${this._busy||!ac(t)} @click=${()=>this._reviewFull()}>This is full</button>
         <button type="button" class="primary" ?disabled=${this._busy} @click=${this._capturePoint}>${this._busy?"Capturing\u2026":"Capture reading"}</button>
       </div>
-    `}_renderCurve(e){return e.length===0?d:c`
+    `}_renderCurve(e){return e.length===0?u:c`
       <ul class="curve">
-        ${e.map((i,s)=>{let n=s>0?e[s-1]:null,o=n!==null&&i.score<n.score;return c`
+        ${e.map((t,n)=>{let s=n>0?e[n-1]:null,o=s!==null&&t.score<s.score;return c`
             <li class="curve-row ${o?"dropped":""}">
-              <span>${Mn(i.portions)}</span>
-              <span class="score">${qr(i.score)}</span>
+              <span>${Ws(t.portions)}</span>
+              <span class="score">${Jr(t.score)}</span>
             </li>
           `})}
       </ul>
-    `}_renderMarkFull(){let e=this._hopper;if(e===null)return d;let i=(this._hopperData(e)?.points??[]).filter(s=>s.portions>0);return c`
+    `}_renderMarkFull(){let e=this._hopper;if(e===null)return u;let t=(this._hopperData(e)?.points??[]).filter(n=>n.portions>0);return c`
       <p class="hint">Which step looked full?</p>
       <ul class="curve selectable">
-        ${i.map(s=>c`
+        ${t.map(n=>c`
             <li>
-              <button type="button" class="curve-choice ${this._markFullPortions===s.portions?"selected":""}" @click=${()=>this._markFullPortions=s.portions}>
-                <span>${Mn(s.portions)}</span>
-                <span class="score">${qr(s.score)}</span>
+              <button type="button" class="curve-choice ${this._markFullPortions===n.portions?"selected":""}" @click=${()=>this._markFullPortions=n.portions}>
+                <span>${Ws(n.portions)}</span>
+                <span class="score">${Jr(n.score)}</span>
               </button>
             </li>
           `)}
@@ -1590,24 +1590,24 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
       ${this._renderError()}
       <div class="actions">
         <button type="button" class="primary" ?disabled=${this._busy||this._markFullPortions===null} @click=${this._confirmMarkFull}>
-          ${this._busy?"Saving\u2026":this._markFullPortions===null?"Mark full":`Mark full at ${Mn(this._markFullPortions)}`}
+          ${this._busy?"Saving\u2026":this._markFullPortions===null?"Mark full":`Mark full at ${Ws(this._markFullPortions)}`}
         </button>
       </div>
-    `}_renderOfferInherit(){let e=this._hopper;if(e===null)return d;let i=e===0?1:0,s=ki(this._hopperData(i)).kind!=="never";return c`
+    `}_renderOfferInherit(){let e=this._hopper;if(e===null)return u;let t=e===0?1:0,n=Ai(this._hopperData(t)).kind!=="never";return c`
       <p class="hint">${this._hopperLabel(e)} is calibrated.</p>
       <p class="hint">
-        Copy this curve to ${this._hopperLabel(i)}? Only do this if it's the same food in both hoppers. This is a shortcut for
-        "same food," not a second measurement.${s?c` This replaces ${this._hopperLabel(i)}'s existing calibration.`:d}
+        Copy this curve to ${this._hopperLabel(t)}? Only do this if it's the same food in both hoppers. This is a shortcut for
+        "same food," not a second measurement.${n?c` This replaces ${this._hopperLabel(t)}'s existing calibration.`:u}
       </p>
       ${this._renderError()}
       <div class="actions">
         <button type="button" ?disabled=${this._busy} @click=${()=>this._declineInherit()}>Not now</button>
-        <button type="button" class="primary" ?disabled=${this._busy} @click=${this._acceptInherit}>${this._busy?"Copying\u2026":`Copy to ${this._hopperLabel(i)}`}</button>
+        <button type="button" class="primary" ?disabled=${this._busy} @click=${this._acceptInherit}>${this._busy?"Copying\u2026":`Copy to ${this._hopperLabel(t)}`}</button>
       </div>
-    `}_renderDone(){let e=this._hopper;return e===null?d:c`
-      <p class="hint">${this._hopperLabel(e)} is calibrated.${this._inheritedTo!==null?c` Copied to ${this._hopperLabel(this._inheritedTo)} too.`:d}</p>
+    `}_renderDone(){let e=this._hopper;return e===null?u:c`
+      <p class="hint">${this._hopperLabel(e)} is calibrated.${this._inheritedTo!==null?c` Copied to ${this._hopperLabel(this._inheritedTo)} too.`:u}</p>
       <div class="actions">
-        ${this.singleHopper?d:c`<button type="button" @click=${()=>this._restart()}>Calibrate the other hopper</button>`}
+        ${this.singleHopper?u:c`<button type="button" @click=${()=>this._restart()}>Calibrate the other hopper</button>`}
         <button type="button" class="primary" @click=${this._close}>Done</button>
       </div>
     `}_renderWaitingForBowl(){let e=this._step==="collecting"?this._capturePoint:this._confirmEmpty;return c`
@@ -1630,7 +1630,7 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
           Try again
         </button>
       </div>
-    `:d}static{this.styles=x`
+    `:u}static{this.styles=x`
     :host {
       display: contents;
     }
@@ -1872,19 +1872,19 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
       padding: 4px 10px;
       font-size: 12px;
     }
-  `}};customElements.define("kibble-calibration-dialog",Ln);function gt(t){return Math.min(1,Math.max(0,t))}function He(t,r,e){return e.width<=0||e.height<=0?{x:0,y:0}:{x:gt((t-e.left)/e.width),y:gt((r-e.top)/e.height)}}function Ti(t,r){return[Math.min(t.x,r.x),Math.min(t.y,r.y),Math.max(t.x,r.x),Math.max(t.y,r.y)]}function Ye(t){return Math.max(0,t[2]-t[0])}function qt(t){return Math.max(0,t[3]-t[1])}function _c(t,r=.01){return Ye(t)>=r&&qt(t)>=r}function Br(t){if(!Array.isArray(t)||t.length!==4)return null;let r=t.map(Number);if(r.some(i=>!Number.isFinite(i)))return null;let e=[r[0],r[1],r[2],r[3]];return e.some(i=>i<0||i>1)||Ye(e)<=0||qt(e)<=0?null:e}function In(t){return Array.isArray(t)?t.flatMap(r=>{let e=Br(r);return e?[e]:[]}):[]}var vc=["nw","n","ne","e","se","s","sw","w"];function Ur(t,r){let[e,i,s,n]=t,o=(e+s)/2,a=(i+n)/2;switch(r){case"nw":return{x:e,y:i};case"n":return{x:o,y:i};case"ne":return{x:s,y:i};case"e":return{x:s,y:a};case"se":return{x:s,y:n};case"s":return{x:o,y:n};case"sw":return{x:e,y:n};case"w":return{x:e,y:a}}}var On=.02;function Hn(t,r,e,i=On){let[s,n,o,a]=t,l=gt(e.x),u=gt(e.y);return(r==="nw"||r==="w"||r==="sw")&&(s=Math.min(l,o-i)),(r==="ne"||r==="e"||r==="se")&&(o=Math.max(l,s+i)),(r==="nw"||r==="n"||r==="ne")&&(n=Math.min(u,a-i)),(r==="sw"||r==="s"||r==="se")&&(a=Math.max(u,n+i)),[s,n,o,a]}function Pi(t,r,e){let i=Ye(t),s=qt(t),n=Math.min(Math.max(t[0]+r,0),Math.max(0,1-i)),o=Math.min(Math.max(t[1]+e,0),Math.max(0,1-s));return[n,o,n+i,o+s]}var Ge=[1/3,2/3,2/3,1];function Vr(t){return String(Math.round(t*1e4)/100)+"%"}function Kr(t){return{left:Vr(t[0]),top:Vr(t[1]),width:Vr(t[2]-t[0]),height:Vr(t[3]-t[1])}}function Bt(t,r){let e=r[2]-r[0],i=r[3]-r[1];if(e<=0||i<=0||t[2]<=t[0]||t[3]<=t[1])return null;let s=Math.max(t[0],r[0]),n=Math.max(t[1],r[1]),o=Math.min(t[2],r[2]),a=Math.min(t[3],r[3]);return o<=s||a<=n?null:[(s-r[0])/e,(n-r[1])/i,(o-r[0])/e,(a-r[1])/i]}function Wr(t,r,e){return Math.min(e,Math.max(r,t))}function lf(t,r,e){return t.left<r.left+r.width+e&&t.left+t.width+e>r.left&&t.top<r.top+r.height+e&&t.top+t.height+e>r.top}function yc(t,r,e,i=4,s=0){let n=Math.max(0,s),o=[...t].sort((l,u)=>l.box[0]+l.box[2]-(u.box[0]+u.box[2])),a=[];for(let l of o){let u=l.height??22,h=Math.max(0,r-l.width),p=Math.max(0,e-u),f=l.box[0]*r,m=l.box[1]*e,b=m-u-i<n,y=Wr(f,0,h),_=Math.max(m+i,n),$=Wr(b?_:m-u-i,0,p),D=new Set([y,0,h]);for(let w of a)D.add(Wr(w.left+w.width+i,0,h)),D.add(Wr(w.left-l.width-i,0,h));let z=[...D].sort((w,E)=>Math.abs(w-y)-Math.abs(E-y)),R=[$],V=u+i;for(let w=V;w<=e;w+=V){let E=$+w,L=$-w;E<=p&&R.push(E),L>=(b?_:n)&&R.push(L)}let G;for(let w of R){for(let E of z){let L={key:l.key,left:E,top:w,flipped:b,width:l.width,height:u};if(!a.some(j=>lf(L,j,i))){G=L;break}}if(G)break}a.push(G??{key:l.key,left:y,top:$,flipped:b,width:l.width,height:u})}return a.map(({key:l,left:u,top:h,flipped:p})=>({key:l,left:u,top:h,flipped:p}))}var cf=1e3,Yr=.01,df=50,pf={nw:"nwse-resize",n:"ns-resize",ne:"nesw-resize",e:"ew-resize",se:"nwse-resize",s:"ns-resize",sw:"nesw-resize",w:"ew-resize"},Dn=class extends v{constructor(){super();this._imageRef=P();this._cancelRef=P();this._imageUrl=null;this._imagePath=null;this._objectUrl=null;this._masks=[];this._bowl=Ge;this._baseline=null;this._selected=null;this._hidden=new Set;this._undoStack=[];this._drawStart=null;this._drawing=null;this._pointerId=null;this._edit=null;this._showDetections=!1;this._visionFrame=null;this._visionTimer=void 0;this._confirmDiscard=!1;this._loading=!1;this._saving=!1;this._error=null;this._loadGeneration=0;this._onImageLoad=()=>{this.requestUpdate()};this._pollVision=()=>{let e=this.hass?.callWS,i=this.entryId;!e||!i||e({type:"kibble/vision/last",entry_id:i}).then(s=>{this._visionFrame=s.frame,this.requestUpdate()},()=>{})};this._toggleDetections=()=>{this._showDetections=!this._showDetections,this._showDetections?(this._pollVision(),this._visionTimer=setInterval(this._pollVision,cf)):this._stopVisionPolling(),this.requestUpdate()};this._onStagePointerDown=e=>{if(this._saving||e.button!==0)return;let i=this._imageRef.value;if(!i)return;let s=He(e.clientX,e.clientY,i.getBoundingClientRect());this._selected=null,this._drawStart=s,this._drawing=[s.x,s.y,s.x,s.y],this._pointerId=e.pointerId,e.currentTarget.setPointerCapture(e.pointerId),e.preventDefault(),this.requestUpdate()};this._onStageMove=e=>{if(this._pointerId!==e.pointerId||!this._drawStart)return;let i=this._imageRef.value;if(!i)return;let s=He(e.clientX,e.clientY,i.getBoundingClientRect());this._drawing=Ti(this._drawStart,s),this.requestUpdate()};this._onStageUp=e=>{if(this._pointerId!==e.pointerId||!this._drawStart)return;let i=this._imageRef.value;if(i){let s=He(e.clientX,e.clientY,i.getBoundingClientRect()),n=Ti(this._drawStart,s);_c(n)&&(this._pushUndo(),this._masks=[...this._masks,n],this._selected={kind:"mask",index:this._masks.length-1})}this._finishStageDraw(e)};this._onStageCancel=e=>{this._pointerId===e.pointerId&&this._finishStageDraw(e)};this._beginMove=(e,i)=>{if(this._saving||e.button!==0)return;e.stopPropagation();let s=this._imageRef.value;if(!s)return;this._pushUndo(),this._selected=i;let n=He(e.clientX,e.clientY,s.getBoundingClientRect());this._edit={pointerId:e.pointerId,target:i,handle:null,start:n,original:this._areaFor(i)},e.currentTarget.setPointerCapture(e.pointerId),e.preventDefault(),this.requestUpdate()};this._beginResize=(e,i,s)=>{if(this._saving||e.button!==0)return;e.stopPropagation();let n=this._imageRef.value;if(!n)return;this._pushUndo(),this._selected=i;let o=He(e.clientX,e.clientY,n.getBoundingClientRect());this._edit={pointerId:e.pointerId,target:i,handle:s,start:o,original:this._areaFor(i)},e.currentTarget.setPointerCapture(e.pointerId),e.preventDefault(),this.requestUpdate()};this._onEditMove=e=>{let i=this._edit;if(!i||i.pointerId!==e.pointerId)return;let s=this._imageRef.value;if(!s)return;let n=He(e.clientX,e.clientY,s.getBoundingClientRect()),o=i.handle?Hn(i.original,i.handle,n):Pi(i.original,n.x-i.start.x,n.y-i.start.y);this._setAreaFor(i.target,o),this.requestUpdate()};this._onEditEnd=e=>{let i=this._edit;if(!i||i.pointerId!==e.pointerId)return;let s=e.currentTarget;s.hasPointerCapture(e.pointerId)&&s.releasePointerCapture(e.pointerId),this._edit=null,this.requestUpdate()};this._selectTarget=e=>{this._selected=e,this.requestUpdate()};this._toggleVisibility=e=>{let i=new Set(this._hidden);i.has(e)?i.delete(e):(i.add(e),this._selected?.kind==="mask"&&this._selected.index===e&&(this._selected=null)),this._hidden=i,this.requestUpdate()};this._deleteMask=e=>{this._pushUndo(),this._masks=this._masks.filter((i,s)=>s!==e),this._hidden=new Set([...this._hidden].filter(i=>i!==e).map(i=>i>e?i-1:i)),this._selected?.kind==="mask"&&(this._selected.index===e?this._selected=null:this._selected.index>e&&(this._selected={kind:"mask",index:this._selected.index-1})),this.requestUpdate()};this._resetBowl=()=>{this._pushUndo(),this._bowl=Ge,this.requestUpdate()};this._undo=()=>{let e=this._undoStack.pop();e&&(this._masks=e.masks,this._bowl=e.bowl,this._selected=null,this.requestUpdate())};this._onKeydown=e=>{if(e.key==="Escape"&&!this._saving){e.preventDefault(),this._requestClose();return}if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="z"&&!this._saving){e.preventDefault(),this._undo();return}if(!this._selected||this._saving)return;let s={ArrowLeft:{x:-Yr,y:0},ArrowRight:{x:Yr,y:0},ArrowUp:{x:0,y:-Yr},ArrowDown:{x:0,y:Yr}}[e.key];if(s){e.preventDefault(),this._pushUndo();let n=this._areaFor(this._selected),o=e.shiftKey?Hn(n,"se",{x:n[2]+s.x,y:n[3]+s.y}):Pi(n,s.x,s.y);this._setAreaFor(this._selected,o),this.requestUpdate();return}(e.key==="Delete"||e.key==="Backspace")&&this._selected.kind==="mask"&&(e.preventDefault(),this._deleteMask(this._selected.index))};this._requestClose=()=>{if(!this._saving){if(this._isDirty()&&!this._confirmDiscard){this._confirmDiscard=!0,this.requestUpdate();return}this._confirmDiscard=!1,this.dispatchEvent(new CustomEvent("close-requested",{bubbles:!0,composed:!0}))}};this._keepEditing=()=>{this._confirmDiscard=!1,this.requestUpdate()};this.open=!1}static{this.properties={hass:{attribute:!1},cameraEntity:{attribute:!1},entryId:{attribute:!1},open:{type:Boolean,reflect:!0}}}disconnectedCallback(){super.disconnectedCallback(),this._revokeObjectUrl(),this._stopVisionPolling()}updated(e){e.has("open")&&this.open&&(this._cancelRef.value?.focus(),this._loadEditor()),e.has("open")&&!this.open&&(this._drawStart=null,this._drawing=null,this._pointerId=null,this._edit=null,this._selected=null,this._confirmDiscard=!1,this._showDetections=!1,this._stopVisionPolling())}render(){if(!this.open)return d;let e=!this._loading&&!this._saving&&!!this.entryId;return c`
+  `}};customElements.define("kibble-calibration-dialog",Ks);function wt(i){return Math.min(1,Math.max(0,i))}function ze(i,r,e){return e.width<=0||e.height<=0?{x:0,y:0}:{x:wt((i-e.left)/e.width),y:wt((r-e.top)/e.height)}}function Oi(i,r){return[Math.min(i.x,r.x),Math.min(i.y,r.y),Math.max(i.x,r.x),Math.max(i.y,r.y)]}function Ze(i){return Math.max(0,i[2]-i[0])}function Gt(i){return Math.max(0,i[3]-i[1])}function Ic(i,r=.01){return Ze(i)>=r&&Gt(i)>=r}function en(i){if(!Array.isArray(i)||i.length!==4)return null;let r=i.map(Number);if(r.some(t=>!Number.isFinite(t)))return null;let e=[r[0],r[1],r[2],r[3]];return e.some(t=>t<0||t>1)||Ze(e)<=0||Gt(e)<=0?null:e}function Gs(i){return Array.isArray(i)?i.flatMap(r=>{let e=en(r);return e?[e]:[]}):[]}var Oc=["nw","n","ne","e","se","s","sw","w"];function tn(i,r){let[e,t,n,s]=i,o=(e+n)/2,a=(t+s)/2;switch(r){case"nw":return{x:e,y:t};case"n":return{x:o,y:t};case"ne":return{x:n,y:t};case"e":return{x:n,y:a};case"se":return{x:n,y:s};case"s":return{x:o,y:s};case"sw":return{x:e,y:s};case"w":return{x:e,y:a}}}var Qs=.02;function Ys(i,r,e,t=Qs){let[n,s,o,a]=i,l=wt(e.x),p=wt(e.y);return(r==="nw"||r==="w"||r==="sw")&&(n=Math.min(l,o-t)),(r==="ne"||r==="e"||r==="se")&&(o=Math.max(l,n+t)),(r==="nw"||r==="n"||r==="ne")&&(s=Math.min(p,a-t)),(r==="sw"||r==="s"||r==="se")&&(a=Math.max(p,s+t)),[n,s,o,a]}function Hi(i,r,e){let t=Ze(i),n=Gt(i),s=Math.min(Math.max(i[0]+r,0),Math.max(0,1-t)),o=Math.min(Math.max(i[1]+e,0),Math.max(0,1-n));return[s,o,s+t,o+n]}var Je=[1/3,2/3,2/3,1];function rn(i){return String(Math.round(i*1e4)/100)+"%"}function sn(i){return{left:rn(i[0]),top:rn(i[1]),width:rn(i[2]-i[0]),height:rn(i[3]-i[1])}}function Qt(i,r){let e=r[2]-r[0],t=r[3]-r[1];if(e<=0||t<=0||i[2]<=i[0]||i[3]<=i[1])return null;let n=Math.max(i[0],r[0]),s=Math.max(i[1],r[1]),o=Math.min(i[2],r[2]),a=Math.min(i[3],r[3]);return o<=n||a<=s?null:[(n-r[0])/e,(s-r[1])/t,(o-r[0])/e,(a-r[1])/t]}function nn(i,r,e){return Math.min(e,Math.max(r,i))}function Nf(i,r,e){return i.left<r.left+r.width+e&&i.left+i.width+e>r.left&&i.top<r.top+r.height+e&&i.top+i.height+e>r.top}function Hc(i,r,e,t=4,n=0){let s=Math.max(0,n),o=[...i].sort((l,p)=>l.box[0]+l.box[2]-(p.box[0]+p.box[2])),a=[];for(let l of o){let p=l.height??22,h=Math.max(0,r-l.width),d=Math.max(0,e-p),f=l.box[0]*r,m=l.box[1]*e,b=m-p-t<s,v=nn(f,0,h),g=Math.max(m+t,s),k=nn(b?g:m-p-t,0,d),T=new Set([v,0,h]);for(let w of a)T.add(nn(w.left+w.width+t,0,h)),T.add(nn(w.left-l.width-t,0,h));let S=[...T].sort((w,E)=>Math.abs(w-v)-Math.abs(E-v)),M=[k],j=p+t;for(let w=j;w<=e;w+=j){let E=k+w,O=k-w;E<=d&&M.push(E),O>=(b?g:s)&&M.push(O)}let W;for(let w of M){for(let E of S){let O={key:l.key,left:E,top:w,flipped:b,width:l.width,height:p};if(!a.some(N=>Nf(O,N,t))){W=O;break}}if(W)break}a.push(W??{key:l.key,left:v,top:k,flipped:b,width:l.width,height:p})}return a.map(({key:l,left:p,top:h,flipped:d})=>({key:l,left:p,top:h,flipped:d}))}var Bf=1e3,on=.01,jf=50,qf={nw:"nwse-resize",n:"ns-resize",ne:"nesw-resize",e:"ew-resize",se:"nwse-resize",s:"ns-resize",sw:"nesw-resize",w:"ew-resize"},Xs=class extends y{constructor(){super();this._imageRef=P();this._cancelRef=P();this._imageUrl=null;this._imagePath=null;this._objectUrl=null;this._masks=[];this._bowl=Je;this._baseline=null;this._selected=null;this._hidden=new Set;this._undoStack=[];this._drawStart=null;this._drawing=null;this._pointerId=null;this._edit=null;this._showDetections=!1;this._visionFrame=null;this._visionTimer=void 0;this._confirmDiscard=!1;this._loading=!1;this._saving=!1;this._error=null;this._loadGeneration=0;this._onImageLoad=()=>{this.requestUpdate()};this._pollVision=()=>{let e=this.hass?.callWS,t=this.entryId;!e||!t||e({type:"kibble/vision/last",entry_id:t}).then(n=>{this._visionFrame=n.frame,this.requestUpdate()},()=>{})};this._toggleDetections=()=>{this._showDetections=!this._showDetections,this._showDetections?(this._pollVision(),this._visionTimer=setInterval(this._pollVision,Bf)):this._stopVisionPolling(),this.requestUpdate()};this._onStagePointerDown=e=>{if(this._saving||e.button!==0)return;let t=this._imageRef.value;if(!t)return;let n=ze(e.clientX,e.clientY,t.getBoundingClientRect());this._selected=null,this._drawStart=n,this._drawing=[n.x,n.y,n.x,n.y],this._pointerId=e.pointerId,e.currentTarget.setPointerCapture(e.pointerId),e.preventDefault(),this.requestUpdate()};this._onStageMove=e=>{if(this._pointerId!==e.pointerId||!this._drawStart)return;let t=this._imageRef.value;if(!t)return;let n=ze(e.clientX,e.clientY,t.getBoundingClientRect());this._drawing=Oi(this._drawStart,n),this.requestUpdate()};this._onStageUp=e=>{if(this._pointerId!==e.pointerId||!this._drawStart)return;let t=this._imageRef.value;if(t){let n=ze(e.clientX,e.clientY,t.getBoundingClientRect()),s=Oi(this._drawStart,n);Ic(s)&&(this._pushUndo(),this._masks=[...this._masks,s],this._selected={kind:"mask",index:this._masks.length-1})}this._finishStageDraw(e)};this._onStageCancel=e=>{this._pointerId===e.pointerId&&this._finishStageDraw(e)};this._beginMove=(e,t)=>{if(this._saving||e.button!==0)return;e.stopPropagation();let n=this._imageRef.value;if(!n)return;this._pushUndo(),this._selected=t;let s=ze(e.clientX,e.clientY,n.getBoundingClientRect());this._edit={pointerId:e.pointerId,target:t,handle:null,start:s,original:this._areaFor(t)},e.currentTarget.setPointerCapture(e.pointerId),e.preventDefault(),this.requestUpdate()};this._beginResize=(e,t,n)=>{if(this._saving||e.button!==0)return;e.stopPropagation();let s=this._imageRef.value;if(!s)return;this._pushUndo(),this._selected=t;let o=ze(e.clientX,e.clientY,s.getBoundingClientRect());this._edit={pointerId:e.pointerId,target:t,handle:n,start:o,original:this._areaFor(t)},e.currentTarget.setPointerCapture(e.pointerId),e.preventDefault(),this.requestUpdate()};this._onEditMove=e=>{let t=this._edit;if(!t||t.pointerId!==e.pointerId)return;let n=this._imageRef.value;if(!n)return;let s=ze(e.clientX,e.clientY,n.getBoundingClientRect()),o=t.handle?Ys(t.original,t.handle,s):Hi(t.original,s.x-t.start.x,s.y-t.start.y);this._setAreaFor(t.target,o),this.requestUpdate()};this._onEditEnd=e=>{let t=this._edit;if(!t||t.pointerId!==e.pointerId)return;let n=e.currentTarget;n.hasPointerCapture(e.pointerId)&&n.releasePointerCapture(e.pointerId),this._edit=null,this.requestUpdate()};this._selectTarget=e=>{this._selected=e,this.requestUpdate()};this._toggleVisibility=e=>{let t=new Set(this._hidden);t.has(e)?t.delete(e):(t.add(e),this._selected?.kind==="mask"&&this._selected.index===e&&(this._selected=null)),this._hidden=t,this.requestUpdate()};this._deleteMask=e=>{this._pushUndo(),this._masks=this._masks.filter((t,n)=>n!==e),this._hidden=new Set([...this._hidden].filter(t=>t!==e).map(t=>t>e?t-1:t)),this._selected?.kind==="mask"&&(this._selected.index===e?this._selected=null:this._selected.index>e&&(this._selected={kind:"mask",index:this._selected.index-1})),this.requestUpdate()};this._resetBowl=()=>{this._pushUndo(),this._bowl=Je,this.requestUpdate()};this._undo=()=>{let e=this._undoStack.pop();e&&(this._masks=e.masks,this._bowl=e.bowl,this._selected=null,this.requestUpdate())};this._onKeydown=e=>{if(e.key==="Escape"&&!this._saving){e.preventDefault(),this._requestClose();return}if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="z"&&!this._saving){e.preventDefault(),this._undo();return}if(!this._selected||this._saving)return;let n={ArrowLeft:{x:-on,y:0},ArrowRight:{x:on,y:0},ArrowUp:{x:0,y:-on},ArrowDown:{x:0,y:on}}[e.key];if(n){e.preventDefault(),this._pushUndo();let s=this._areaFor(this._selected),o=e.shiftKey?Ys(s,"se",{x:s[2]+n.x,y:s[3]+n.y}):Hi(s,n.x,n.y);this._setAreaFor(this._selected,o),this.requestUpdate();return}(e.key==="Delete"||e.key==="Backspace")&&this._selected.kind==="mask"&&(e.preventDefault(),this._deleteMask(this._selected.index))};this._requestClose=()=>{if(!this._saving){if(this._isDirty()&&!this._confirmDiscard){this._confirmDiscard=!0,this.requestUpdate();return}this._confirmDiscard=!1,this.dispatchEvent(new CustomEvent("close-requested",{bubbles:!0,composed:!0}))}};this._keepEditing=()=>{this._confirmDiscard=!1,this.requestUpdate()};this.open=!1}static{this.properties={hass:{attribute:!1},cameraEntity:{attribute:!1},entryId:{attribute:!1},open:{type:Boolean,reflect:!0}}}disconnectedCallback(){super.disconnectedCallback(),this._revokeObjectUrl(),this._stopVisionPolling()}updated(e){e.has("open")&&this.open&&(this._cancelRef.value?.focus(),this._loadEditor()),e.has("open")&&!this.open&&(this._drawStart=null,this._drawing=null,this._pointerId=null,this._edit=null,this._selected=null,this._confirmDiscard=!1,this._showDetections=!1,this._stopVisionPolling())}render(){if(!this.open)return u;let e=!this._loading&&!this._saving&&!!this.entryId;return c`
       <div class="backdrop" @click=${this._requestClose}>
         <section
           class="panel"
           role="dialog"
           aria-modal="true"
           aria-labelledby="detection-areas-title"
-          @click=${i=>i.stopPropagation()}
+          @click=${t=>t.stopPropagation()}
           @keydown=${this._onKeydown}
         >
           <header class="header">
             <h2 id="detection-areas-title">Detection areas</h2>
-            <button type="button" class="icon-button" aria-label="Close" @click=${this._requestClose}>${g("close")}</button>
+            <button type="button" class="icon-button" aria-label="Close" @click=${this._requestClose}>${_("close")}</button>
           </header>
 
           <div class="body">
@@ -1903,7 +1903,7 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
                 ?disabled=${!this._undoStack.length||this._saving}
                 @click=${this._undo}
               >
-                ${g("undo")}Undo
+                ${_("undo")}Undo
               </button>
             </div>
 
@@ -1911,12 +1911,12 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
               ${this._imageUrl?this._renderStage():c`<div class="empty-stage">${this._loading?"Loading camera still\u2026":"Camera still unavailable"}</div>`}
             </div>
 
-            ${this._error?c`<p class="error" role="alert">${this._error}</p>`:d}
+            ${this._error?c`<p class="error" role="alert">${this._error}</p>`:u}
 
             <div class="lists">
               <section class="mask-section">
                 <h3>Ignore masks</h3>
-                ${this._masks.length?c`<ul class="mask-list">${this._masks.map((i,s)=>this._renderMaskRow(i,s))}</ul>`:d}
+                ${this._masks.length?c`<ul class="mask-list">${this._masks.map((t,n)=>this._renderMaskRow(t,n))}</ul>`:u}
               </section>
               <section class="mask-section">
                 <h3>Bowl zone</h3>
@@ -1935,66 +1935,66 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
       <p class="discard-prompt" role="alert">Discard unsaved changes?</p>
       <button type="button" class="quiet-button" @click=${this._keepEditing}>Keep editing</button>
       <button type="button" class="cancel discard" @click=${this._requestClose}>Discard</button>
-    `}_renderStage(){let e=this._selected?this._areaFor(this._selected):null,i=this._stageAspectRatio(),s=`aspect-ratio:${i};width:min(100%, calc(min(60vh, 640px) * ${i}));`;return c`
+    `}_renderStage(){let e=this._selected?this._areaFor(this._selected):null,t=this._stageAspectRatio(),n=`aspect-ratio:${t};width:min(100%, calc(min(60vh, 640px) * ${t}));`;return c`
       <div
         class="stage"
-        style=${s}
+        style=${n}
         @pointerdown=${this._onStagePointerDown}
         @pointermove=${this._onStageMove}
         @pointerup=${this._onStageUp}
         @pointercancel=${this._onStageCancel}
       >
         <img ${A(this._imageRef)} src=${this._imageUrl} alt="Feeder camera still" @load=${this._onImageLoad} />
-        ${this._showDetections?this._renderDetections():d}
-        ${this._masks.length===0?c`<p class="stage-hint" aria-hidden="true">Drag to mask an area</p>`:d}
+        ${this._showDetections?this._renderDetections():u}
+        ${this._masks.length===0?c`<p class="stage-hint" aria-hidden="true">Drag to mask an area</p>`:u}
         ${this._renderShape(this._bowl,{kind:"bowl"},this._selected?.kind==="bowl","bowl","Bowl zone")}
-        ${this._masks.map((n,o)=>{if(this._hidden.has(o))return d;let a=this._selected?.kind==="mask"&&this._selected.index===o;return this._renderShape(n,{kind:"mask",index:o},a,"mask",`Mask ${o+1}`)})}
-        ${this._drawing?this._renderDrawingPreview(this._drawing):d}
-        ${this._selected&&e?vc.map(n=>this._renderHandle(e,this._selected,n)):d}
+        ${this._masks.map((s,o)=>{if(this._hidden.has(o))return u;let a=this._selected?.kind==="mask"&&this._selected.index===o;return this._renderShape(s,{kind:"mask",index:o},a,"mask",`Mask ${o+1}`)})}
+        ${this._drawing?this._renderDrawingPreview(this._drawing):u}
+        ${this._selected&&e?Oc.map(s=>this._renderHandle(e,this._selected,s)):u}
       </div>
-    `}_renderDetections(){return(this._visionFrame?.detections??[]).map(i=>{let s=Kr([i.x1,i.y1,i.x2,i.y2]),n=`left:${s.left};top:${s.top};width:${s.width};height:${s.height};`;return c`<div class="detection ${i.admitted?"":"quiet"}" style=${n}></div>`})}_renderShape(e,i,s,n,o){let a=`left:${e[0]*100}%;top:${e[1]*100}%;width:${Ye(e)*100}%;height:${qt(e)*100}%;`;return c`
-      <div class="shape ${n} ${s?"selected":""}" style=${a}>
+    `}_renderDetections(){return(this._visionFrame?.detections??[]).map(t=>{let n=sn([t.x1,t.y1,t.x2,t.y2]),s=`left:${n.left};top:${n.top};width:${n.width};height:${n.height};`;return c`<div class="detection ${t.admitted?"":"quiet"}" style=${s}></div>`})}_renderShape(e,t,n,s,o){let a=`left:${e[0]*100}%;top:${e[1]*100}%;width:${Ze(e)*100}%;height:${Gt(e)*100}%;`;return c`
+      <div class="shape ${s} ${n?"selected":""}" style=${a}>
         <button
           type="button"
           class="shape-body"
-          aria-label="${o}${s?", selected":""}"
-          @pointerdown=${l=>this._beginMove(l,i)}
+          aria-label="${o}${n?", selected":""}"
+          @pointerdown=${l=>this._beginMove(l,t)}
           @pointermove=${this._onEditMove}
           @pointerup=${this._onEditEnd}
           @pointercancel=${this._onEditEnd}
-          @click=${()=>this._selectTarget(i)}
-          @contextmenu=${l=>this._onShapeContextMenu(l,i)}
+          @click=${()=>this._selectTarget(t)}
+          @contextmenu=${l=>this._onShapeContextMenu(l,t)}
         >
           <span class="shape-tag">${o}</span>
         </button>
       </div>
-    `}_renderHandle(e,i,s){let n=Ur(e,s),o=`left:${n.x*100}%;top:${n.y*100}%;cursor:${pf[s]};`;return c`
+    `}_renderHandle(e,t,n){let s=tn(e,n),o=`left:${s.x*100}%;top:${s.y*100}%;cursor:${qf[n]};`;return c`
       <div
         class="handle"
         style=${o}
         aria-hidden="true"
-        @pointerdown=${a=>this._beginResize(a,i,s)}
+        @pointerdown=${a=>this._beginResize(a,t,n)}
         @pointermove=${this._onEditMove}
         @pointerup=${this._onEditEnd}
         @pointercancel=${this._onEditEnd}
       >
         <span class="handle-dot"></span>
       </div>
-    `}_renderDrawingPreview(e){let i=`left:${e[0]*100}%;top:${e[1]*100}%;width:${Ye(e)*100}%;height:${qt(e)*100}%;`;return c`<div class="shape mask drawing" style=${i}><div class="shape-body"></div></div>`}_renderMaskRow(e,i){let s=this._selected?.kind==="mask"&&this._selected.index===i,n=this._hidden.has(i);return c`
-      <li class="mask-row ${s?"selected":""}">
-        <button type="button" class="mask-row-label" @click=${()=>this._selectTarget({kind:"mask",index:i})}>
-          <span class="swatch exclude"></span>Mask ${i+1}
+    `}_renderDrawingPreview(e){let t=`left:${e[0]*100}%;top:${e[1]*100}%;width:${Ze(e)*100}%;height:${Gt(e)*100}%;`;return c`<div class="shape mask drawing" style=${t}><div class="shape-body"></div></div>`}_renderMaskRow(e,t){let n=this._selected?.kind==="mask"&&this._selected.index===t,s=this._hidden.has(t);return c`
+      <li class="mask-row ${n?"selected":""}">
+        <button type="button" class="mask-row-label" @click=${()=>this._selectTarget({kind:"mask",index:t})}>
+          <span class="swatch exclude"></span>Mask ${t+1}
         </button>
         <button
           type="button"
           class="icon-button"
-          aria-label="${n?"Show":"Hide"} mask ${i+1}"
-          @click=${()=>this._toggleVisibility(i)}
+          aria-label="${s?"Show":"Hide"} mask ${t+1}"
+          @click=${()=>this._toggleVisibility(t)}
         >
-          ${g(n?"eyeOff":"eye")}
+          ${_(s?"eyeOff":"eye")}
         </button>
-        <button type="button" class="icon-button" aria-label="Delete mask ${i+1}" @click=${()=>this._deleteMask(i)}>
-          ${g("deleteOutline")}
+        <button type="button" class="icon-button" aria-label="Delete mask ${t+1}" @click=${()=>this._deleteMask(t)}>
+          ${_("deleteOutline")}
         </button>
       </li>
     `}_renderBowlRow(){let e=this._selected?.kind==="bowl";return c`
@@ -2004,7 +2004,7 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
         </button>
         <button type="button" class="quiet-button" @click=${this._resetBowl}>Reset</button>
       </div>
-    `}async _loadEditor(){let e=++this._loadGeneration;this._error=null,this._selected=null,this._drawing=null,this._undoStack=[],this._hidden=new Set,this._confirmDiscard=!1,this._loading=!0,this.requestUpdate(),await Promise.all([this._loadAreas(),this._loadImage()]),e===this._loadGeneration&&(this._loading=!1,this.requestUpdate())}async _loadAreas(){let e=this.hass?.callWS;if(!e||!this.entryId){this._masks=[],this._bowl=Ge,this._baseline={masks:[],bowl:Ge};return}try{let[i,s]=await Promise.all([e({type:"kibble/vision/areas",entry_id:this.entryId}),e({type:"kibble/vision/bowl",entry_id:this.entryId})]);this._masks=In(i.exclude),this._bowl=Br(s.bowl_roi)??Ge}catch(i){this._error=U(i),this._masks=[],this._bowl=Ge}this._baseline={masks:this._masks,bowl:this._bowl}}async _loadImage(){let e=this.cameraEntity?this.hass?.states[this.cameraEntity]:void 0,i=typeof e?.attributes.entity_picture=="string"?e.attributes.entity_picture:null;if(!(i===this._imagePath&&this._imageUrl)){if(this._imagePath=i,!i){this._imageUrl||this.requestUpdate();return}if(!this.hass.fetchWithAuth){this._imageUrl=i,this.requestUpdate();return}try{let s=await this.hass.fetchWithAuth(i);if(!s.ok)throw new Error("Camera still could not be loaded.");let n=await s.blob(),o=URL.createObjectURL(n);this._revokeObjectUrl(),this._objectUrl=o,this._imageUrl=o}catch(s){this._imageUrl||(this._error=s instanceof Error?s.message:"Camera still could not be loaded.")}this.requestUpdate()}}_stageAspectRatio(){let e=this._imageRef.value;return e&&e.naturalWidth>0&&e.naturalHeight>0?e.naturalWidth/e.naturalHeight:this._visionFrame?.w&&this._visionFrame?.h?this._visionFrame.w/this._visionFrame.h:16/9}_stopVisionPolling(){this._visionTimer!==void 0&&clearInterval(this._visionTimer),this._visionTimer=void 0}_finishStageDraw(e){let i=e.currentTarget;i.hasPointerCapture(e.pointerId)&&i.releasePointerCapture(e.pointerId),this._pointerId=null,this._drawStart=null,this._drawing=null,this.requestUpdate()}_onShapeContextMenu(e,i){e.preventDefault(),i.kind==="mask"&&this._deleteMask(i.index)}_areaFor(e){return e.kind==="bowl"?this._bowl:this._masks[e.index]}_setAreaFor(e,i){e.kind==="bowl"?this._bowl=i:this._masks=this._masks.map((s,n)=>n===e.index?i:s)}_pushUndo(){this._undoStack.push({masks:this._masks,bowl:this._bowl}),this._undoStack.length>df&&this._undoStack.shift()}_isDirty(){if(!this._baseline)return!1;let e=i=>i.map(s=>Math.round(s*1e4)).join(",");return this._masks.length!==this._baseline.masks.length||e(this._bowl)!==e(this._baseline.bowl)?!0:this._masks.some((i,s)=>e(i)!==e(this._baseline.masks[s]))}async _save(){let e=this.hass?.callWS;if(!(!e||!this.entryId)){this._saving=!0,this._error=null,this.requestUpdate();try{try{await e({type:"kibble/vision/areas/set",entry_id:this.entryId,exclude:this._masks})}catch(n){throw new Error(`Could not save masks. ${U(n)}`)}try{await e({type:"kibble/vision/bowl/set",entry_id:this.entryId,bowl_roi:this._bowl})}catch(n){throw new Error(`Masks saved, but the bowl zone failed to save. ${U(n)}`)}let[i,s]=await Promise.all([e({type:"kibble/vision/areas",entry_id:this.entryId}),e({type:"kibble/vision/bowl",entry_id:this.entryId})]);this._masks=In(i.exclude),this._bowl=Br(s.bowl_roi)??Ge,this._baseline={masks:this._masks,bowl:this._bowl},this._undoStack=[],this.dispatchEvent(new CustomEvent("saved",{bubbles:!0,composed:!0}))}catch(i){this._error=i instanceof Error?i.message:"Could not save detection areas."}finally{this._saving=!1,this.requestUpdate()}this._error||this._requestClose()}}_revokeObjectUrl(){this._objectUrl&&URL.revokeObjectURL(this._objectUrl),this._objectUrl=null}static{this.styles=x`
+    `}async _loadEditor(){let e=++this._loadGeneration;this._error=null,this._selected=null,this._drawing=null,this._undoStack=[],this._hidden=new Set,this._confirmDiscard=!1,this._loading=!0,this.requestUpdate(),await Promise.all([this._loadAreas(),this._loadImage()]),e===this._loadGeneration&&(this._loading=!1,this.requestUpdate())}async _loadAreas(){let e=this.hass?.callWS;if(!e||!this.entryId){this._masks=[],this._bowl=Je,this._baseline={masks:[],bowl:Je};return}try{let[t,n]=await Promise.all([e({type:"kibble/vision/areas",entry_id:this.entryId}),e({type:"kibble/vision/bowl",entry_id:this.entryId})]);this._masks=Gs(t.exclude),this._bowl=en(n.bowl_roi)??Je}catch(t){this._error=K(t),this._masks=[],this._bowl=Je}this._baseline={masks:this._masks,bowl:this._bowl}}async _loadImage(){let e=this.cameraEntity?this.hass?.states[this.cameraEntity]:void 0,t=typeof e?.attributes.entity_picture=="string"?e.attributes.entity_picture:null;if(!(t===this._imagePath&&this._imageUrl)){if(this._imagePath=t,!t){this._imageUrl||this.requestUpdate();return}if(!this.hass.fetchWithAuth){this._imageUrl=t,this.requestUpdate();return}try{let n=await this.hass.fetchWithAuth(t);if(!n.ok)throw new Error("Camera still could not be loaded.");let s=await n.blob(),o=URL.createObjectURL(s);this._revokeObjectUrl(),this._objectUrl=o,this._imageUrl=o}catch(n){this._imageUrl||(this._error=n instanceof Error?n.message:"Camera still could not be loaded.")}this.requestUpdate()}}_stageAspectRatio(){let e=this._imageRef.value;return e&&e.naturalWidth>0&&e.naturalHeight>0?e.naturalWidth/e.naturalHeight:this._visionFrame?.w&&this._visionFrame?.h?this._visionFrame.w/this._visionFrame.h:16/9}_stopVisionPolling(){this._visionTimer!==void 0&&clearInterval(this._visionTimer),this._visionTimer=void 0}_finishStageDraw(e){let t=e.currentTarget;t.hasPointerCapture(e.pointerId)&&t.releasePointerCapture(e.pointerId),this._pointerId=null,this._drawStart=null,this._drawing=null,this.requestUpdate()}_onShapeContextMenu(e,t){e.preventDefault(),t.kind==="mask"&&this._deleteMask(t.index)}_areaFor(e){return e.kind==="bowl"?this._bowl:this._masks[e.index]}_setAreaFor(e,t){e.kind==="bowl"?this._bowl=t:this._masks=this._masks.map((n,s)=>s===e.index?t:n)}_pushUndo(){this._undoStack.push({masks:this._masks,bowl:this._bowl}),this._undoStack.length>jf&&this._undoStack.shift()}_isDirty(){if(!this._baseline)return!1;let e=t=>t.map(n=>Math.round(n*1e4)).join(",");return this._masks.length!==this._baseline.masks.length||e(this._bowl)!==e(this._baseline.bowl)?!0:this._masks.some((t,n)=>e(t)!==e(this._baseline.masks[n]))}async _save(){let e=this.hass?.callWS;if(!(!e||!this.entryId)){this._saving=!0,this._error=null,this.requestUpdate();try{try{await e({type:"kibble/vision/areas/set",entry_id:this.entryId,exclude:this._masks})}catch(s){throw new Error(`Could not save masks. ${K(s)}`)}try{await e({type:"kibble/vision/bowl/set",entry_id:this.entryId,bowl_roi:this._bowl})}catch(s){throw new Error(`Masks saved, but the bowl zone failed to save. ${K(s)}`)}let[t,n]=await Promise.all([e({type:"kibble/vision/areas",entry_id:this.entryId}),e({type:"kibble/vision/bowl",entry_id:this.entryId})]);this._masks=Gs(t.exclude),this._bowl=en(n.bowl_roi)??Je,this._baseline={masks:this._masks,bowl:this._bowl},this._undoStack=[],this.dispatchEvent(new CustomEvent("saved",{bubbles:!0,composed:!0}))}catch(t){this._error=t instanceof Error?t.message:"Could not save detection areas."}finally{this._saving=!1,this.requestUpdate()}this._error||this._requestClose()}}_revokeObjectUrl(){this._objectUrl&&URL.revokeObjectURL(this._objectUrl),this._objectUrl=null}static{this.styles=x`
     :host(:not([open])) { display: none; }
     :host {
       position: fixed;
@@ -2216,13 +2216,13 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
       .header, .body, .footer { padding-left: 18px; padding-right: 18px; }
       .lists { grid-template-columns: 1fr; gap: 16px; }
     }
-  `}};customElements.define("kibble-detection-areas-dialog",Dn);function Fn(t){return Number.isNaN(t)?50:Math.min(100,Math.max(0,t))}function xc(t,r){switch(r){case"ArrowLeft":case"ArrowDown":return Fn(t-5);case"ArrowRight":case"ArrowUp":return Fn(t+5);case"Home":return 0;case"End":return 100;default:return null}}function wc(t,r){return r.width<=0?50:Fn((t-r.left)/r.width*100)}function kc(t,r){let e=t||null,i=r||null;return{before:e,after:i,hasPair:e!==null&&i!==null}}var zn=class extends v{constructor(){super();this._frameRef=P();this._beginDrag=e=>{e.preventDefault(),e.currentTarget.setPointerCapture(e.pointerId),this._updateFromPointer(e.clientX)};this._onDrag=e=>{e.buttons!==0&&(e.preventDefault(),this._updateFromPointer(e.clientX))};this._endDrag=e=>{let i=e.currentTarget;i.hasPointerCapture(e.pointerId)&&i.releasePointerCapture(e.pointerId)};this._onHandleKeydown=e=>{let i=xc(this._wipePosition,e.key);i!==null&&(e.preventDefault(),this._wipePosition=i)};this.beforeSrc=null,this.afterSrc=null,this.beforeLabel="Before",this.afterLabel="After",this.caption=null,this.aspect=16/9,this._mode="split",this._wipePosition=50}static{this.properties={beforeSrc:{type:String},afterSrc:{type:String},beforeLabel:{type:String},afterLabel:{type:String},caption:{type:String},aspect:{type:Number},_mode:{state:!0},_wipePosition:{state:!0}}}render(){let e=kc(this.beforeSrc,this.afterSrc);if(!e.before&&!e.after)return d;if(!e.hasPair){let i=e.before??e.after,s=e.before?this.beforeLabel:this.afterLabel;return c`
+  `}};customElements.define("kibble-detection-areas-dialog",Xs);function Zs(i){return Number.isNaN(i)?50:Math.min(100,Math.max(0,i))}function Fc(i,r){switch(r){case"ArrowLeft":case"ArrowDown":return Zs(i-5);case"ArrowRight":case"ArrowUp":return Zs(i+5);case"Home":return 0;case"End":return 100;default:return null}}function Dc(i,r){return r.width<=0?50:Zs((i-r.left)/r.width*100)}function zc(i,r){let e=i||null,t=r||null;return{before:e,after:t,hasPair:e!==null&&t!==null}}var Js=class extends y{constructor(){super();this._frameRef=P();this._beginDrag=e=>{e.preventDefault(),e.currentTarget.setPointerCapture(e.pointerId),this._updateFromPointer(e.clientX)};this._onDrag=e=>{e.buttons!==0&&(e.preventDefault(),this._updateFromPointer(e.clientX))};this._endDrag=e=>{let t=e.currentTarget;t.hasPointerCapture(e.pointerId)&&t.releasePointerCapture(e.pointerId)};this._onHandleKeydown=e=>{let t=Fc(this._wipePosition,e.key);t!==null&&(e.preventDefault(),this._wipePosition=t)};this.beforeSrc=null,this.afterSrc=null,this.beforeLabel="Before",this.afterLabel="After",this.caption=null,this.aspect=16/9,this._mode="split",this._wipePosition=50}static{this.properties={beforeSrc:{type:String},afterSrc:{type:String},beforeLabel:{type:String},afterLabel:{type:String},caption:{type:String},aspect:{type:Number},_mode:{state:!0},_wipePosition:{state:!0}}}render(){let e=zc(this.beforeSrc,this.afterSrc);if(!e.before&&!e.after)return u;if(!e.hasPair){let t=e.before??e.after,n=e.before?this.beforeLabel:this.afterLabel;return c`
         <figure class="tile">
           <div class="frame" style="aspect-ratio: ${this.aspect};">
-            <img src=${i} alt=${s} loading="lazy" />
-            <span class="tag tag-solo">${s}</span>
+            <img src=${t} alt=${n} loading="lazy" />
+            <span class="tag tag-solo">${n}</span>
           </div>
-          ${this.caption?c`<figcaption>${this.caption}</figcaption>`:d}
+          ${this.caption?c`<figcaption>${this.caption}</figcaption>`:u}
         </figure>
       `}return c`
       <figure class="tile">
@@ -2247,9 +2247,9 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
             </button>
           </div>
         </div>
-        ${this.caption?c`<figcaption>${this.caption}</figcaption>`:d}
+        ${this.caption?c`<figcaption>${this.caption}</figcaption>`:u}
       </figure>
-    `}_renderSplit(e,i){return c`
+    `}_renderSplit(e,t){return c`
       <div class="split">
         <div class="half">
           <img src=${e} alt=${this.beforeLabel} loading="lazy" />
@@ -2257,11 +2257,11 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
         </div>
         <div class="divider"></div>
         <div class="half">
-          <img src=${i} alt=${this.afterLabel} loading="lazy" />
+          <img src=${t} alt=${this.afterLabel} loading="lazy" />
           <span class="tag">${this.afterLabel}</span>
         </div>
       </div>
-    `}_renderWipe(e,i){let s=this._wipePosition;return c`
+    `}_renderWipe(e,t){let n=this._wipePosition;return c`
       <div
         class="wipe"
         ${A(this._frameRef)}
@@ -2270,8 +2270,8 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
         @pointerup=${this._endDrag}
         @pointercancel=${this._endDrag}
       >
-        <img class="layer" src=${i} alt=${this.afterLabel} loading="lazy" />
-        <div class="layer clip" style="clip-path: inset(0 ${100-s}% 0 0);">
+        <img class="layer" src=${t} alt=${this.afterLabel} loading="lazy" />
+        <div class="layer clip" style="clip-path: inset(0 ${100-n}% 0 0);">
           <img src=${e} alt=${this.beforeLabel} loading="lazy" />
         </div>
         <span class="tag tag-before">${this.beforeLabel}</span>
@@ -2283,15 +2283,15 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
           aria-label="Reveal before vs after"
           aria-valuemin="0"
           aria-valuemax="100"
-          aria-valuenow=${Math.round(s)}
-          aria-valuetext=${`${Math.round(s)}% ${this.beforeLabel.toLowerCase()}`}
-          style="left: ${s}%;"
+          aria-valuenow=${Math.round(n)}
+          aria-valuetext=${`${Math.round(n)}% ${this.beforeLabel.toLowerCase()}`}
+          style="left: ${n}%;"
           @keydown=${this._onHandleKeydown}
         >
           <span class="grip"></span>
         </div>
       </div>
-    `}_setMode(e){this._mode=e}_updateFromPointer(e){let i=this._frameRef.value?.getBoundingClientRect();i&&(this._wipePosition=wc(e,i))}static{this.styles=x`
+    `}_setMode(e){this._mode=e}_updateFromPointer(e){let t=this._frameRef.value?.getBoundingClientRect();t&&(this._wipePosition=Dc(e,t))}static{this.styles=x`
     :host {
       display: block;
     }
@@ -2451,26 +2451,26 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
       outline: 2px solid #fff;
       outline-offset: -2px;
     }
-  `}};customElements.define("kibble-before-after",zn);var $c=3e3;function Nn(t,r){if(!r)return null;let e=t.states[r];if(!e)return null;let i=Number(e.state);return Number.isNaN(i)?null:{value:i,min:Number(e.attributes.min??1),max:Number(e.attributes.max??20),step:Number(e.attributes.step??1)}}var jn=class extends v{constructor(){super();this._cloudConfirmArmed=!1;this._cloudConfirmTimer=void 0;this._stackConfirmArmed=!1;this._stackConfirmTimer=void 0;this.open=!1,this.singleHopper=!1,this.food1=null,this.food2=null,this._calibrationOpen=!1,this._detectionAreasOpen=!1}static{this.properties={hass:{attribute:!1},entities:{attribute:!1},entryId:{attribute:!1},open:{type:Boolean,reflect:!0},singleHopper:{type:Boolean},food1:{type:String},food2:{type:String},_calibrationOpen:{state:!0},_detectionAreasOpen:{state:!0}}}disconnectedCallback(){super.disconnectedCallback(),clearTimeout(this._cloudConfirmTimer),clearTimeout(this._stackConfirmTimer)}render(){if(!this.open)return d;let e=this.entities;return c`
+  `}};customElements.define("kibble-before-after",Js);var Nc=3e3;function eo(i,r){if(!r)return null;let e=i.states[r];if(!e)return null;let t=Number(e.state);return Number.isNaN(t)?null:{value:t,min:Number(e.attributes.min??1),max:Number(e.attributes.max??20),step:Number(e.attributes.step??1)}}var to=class extends y{constructor(){super();this._cloudConfirmArmed=!1;this._cloudConfirmTimer=void 0;this._stackConfirmArmed=!1;this._stackConfirmTimer=void 0;this.open=!1,this.singleHopper=!1,this.food1=null,this.food2=null,this._calibrationOpen=!1,this._detectionAreasOpen=!1}static{this.properties={hass:{attribute:!1},entities:{attribute:!1},entryId:{attribute:!1},open:{type:Boolean,reflect:!0},singleHopper:{type:Boolean},food1:{type:String},food2:{type:String},_calibrationOpen:{state:!0},_detectionAreasOpen:{state:!0}}}disconnectedCallback(){super.disconnectedCallback(),clearTimeout(this._cloudConfirmTimer),clearTimeout(this._stackConfirmTimer)}render(){if(!this.open)return u;let e=this.entities;return c`
       <div class="backdrop" @click=${this._close}></div>
       <div class="panel" role="dialog" aria-modal="true" aria-label="Kibble settings" @keydown=${this._onKeydown}>
         <header>
           <h2>Settings</h2>
-          <button type="button" class="icon-button" @click=${this._close} aria-label="Close">${g("close")}</button>
+          <button type="button" class="icon-button" @click=${this._close} aria-label="Close">${_("close")}</button>
         </header>
         <div class="body">
-          ${e.feedButtonHopper1||e.feedButtonHopper2?this._renderHopperSection():d}
-          ${e.bowlFill?this._renderCalibrationSection():d}
-          ${e.camera?this._renderCameraSection():d}
-          ${e.feedAmount?this._renderMoreAmountSection():d}
+          ${e.feedButtonHopper1||e.feedButtonHopper2?this._renderHopperSection():u}
+          ${e.bowlFill?this._renderCalibrationSection():u}
+          ${e.camera?this._renderCameraSection():u}
+          ${e.feedAmount?this._renderMoreAmountSection():u}
           ${this._renderToggles()}
-          ${e.cloudSwitch?this._renderCloud():d}
-          ${e.stackSelect?this._renderStack():d}
-          ${e.wifiNetwork?this._renderWifi():d}
-          ${e.dishBefore||e.dishAfter?this._renderDishPhotos():d}
-          ${e.speaker?this._renderSpeaker():d}
+          ${e.cloudSwitch?this._renderCloud():u}
+          ${e.stackSelect?this._renderStack():u}
+          ${e.wifiNetwork?this._renderWifi():u}
+          ${e.dishBefore||e.dishAfter?this._renderDishPhotos():u}
+          ${e.speaker?this._renderSpeaker():u}
           <button type="button" class="device-link" @click=${this._openDevicePage}>
-            Open device page ${g("openInNew")}
+            Open device page ${_("openInNew")}
           </button>
         </div>
       </div>
@@ -2498,12 +2498,12 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
           Detection areas
         </button>
       </section>
-    `}_renderMoreAmountSection(){let e=Nn(this.hass,this.entities.feedAmount);return e?c`
+    `}_renderMoreAmountSection(){let e=eo(this.hass,this.entities.feedAmount);return e?c`
       <section>
         <h3>Feed amount</h3>
         ${this._renderStepper(this.entities.feedAmount,e)}
       </section>
-    `:d}_renderHopperSection(){let{feedAmountHopper1:e,feedAmountHopper2:i,feedButtonHopper1:s,feedButtonHopper2:n}=this.entities;return c`
+    `:u}_renderHopperSection(){let{feedAmountHopper1:e,feedAmountHopper2:t,feedButtonHopper1:n,feedButtonHopper2:s}=this.entities;return c`
       <section>
         <h3>Per-hopper feed</h3>
         <p class="hint">
@@ -2514,17 +2514,17 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
           ${e?c`
                 <div class="hopper">
                   <span class="hopper-label">${this._hopperFeedLabel(1)}</span>
-                  ${this._renderStepper(e,Nn(this.hass,e))}
-                  ${s?c`<kibble-hold-button label="Hold to feed" @activate=${()=>this._pressButton(s)}></kibble-hold-button>`:d}
+                  ${this._renderStepper(e,eo(this.hass,e))}
+                  ${n?c`<kibble-hold-button label="Hold to feed" @activate=${()=>this._pressButton(n)}></kibble-hold-button>`:u}
                 </div>
-              `:d}
-          ${i&&!this.singleHopper?c`
+              `:u}
+          ${t&&!this.singleHopper?c`
                 <div class="hopper">
                   <span class="hopper-label">${this._hopperFeedLabel(2)}</span>
-                  ${this._renderStepper(i,Nn(this.hass,i))}
-                  ${n?c`<kibble-hold-button label="Hold to feed" @activate=${()=>this._pressButton(n)}></kibble-hold-button>`:d}
+                  ${this._renderStepper(t,eo(this.hass,t))}
+                  ${s?c`<kibble-hold-button label="Hold to feed" @activate=${()=>this._pressButton(s)}></kibble-hold-button>`:u}
                 </div>
-              `:d}
+              `:u}
         </div>
       </section>
     `}_hopperFeedLabel(e){return this.singleHopper?"Hopper":(e===1?this.food1:this.food2)??`Hopper ${e}`}_renderCalibrationSection(){return c`
@@ -2532,37 +2532,37 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
         <h3>Bowl calibration</h3>
         <p class="hint">
           Turns the bowl's raw fill reading into a real percentage by dispensing known portions
-          into an empty bowl.${this.singleHopper?d:" Each hopper keeps its own curve."}
+          into an empty bowl.${this.singleHopper?u:" Each hopper keeps its own curve."}
         </p>
         <button type="button" class="cloud-toggle" @click=${this._openCalibration}>Calibrate bowl</button>
       </section>
-    `}_renderStepper(e,i){return i?c`
+    `}_renderStepper(e,t){return t?c`
       <div class="stepper">
-        <button type="button" class="step-btn" ?disabled=${i.value<=i.min} @click=${()=>this._setNumber(e,Math.max(i.min,i.value-i.step))}>
+        <button type="button" class="step-btn" ?disabled=${t.value<=t.min} @click=${()=>this._setNumber(e,Math.max(t.min,t.value-t.step))}>
           &minus;
         </button>
-        <span class="step-value">${i.value}</span>
-        <button type="button" class="step-btn" ?disabled=${i.value>=i.max} @click=${()=>this._setNumber(e,Math.min(i.max,i.value+i.step))}>
+        <span class="step-value">${t.value}</span>
+        <button type="button" class="step-btn" ?disabled=${t.value>=t.max} @click=${()=>this._setNumber(e,Math.min(t.max,t.value+t.step))}>
           &plus;
         </button>
       </div>
-    `:d}_renderToggles(){let i=[{id:this.entities.nightVisionSwitch,icon:"weatherNight",label:"Night vision"},{id:this.entities.statusLedSwitch,icon:"ledOn",label:"Status LED"},{id:this.entities.microphoneSwitch,icon:"microphone",label:"Microphone"}].filter(s=>s.id!==void 0);return i.length===0?d:c`
+    `:u}_renderToggles(){let t=[{id:this.entities.nightVisionSwitch,icon:"weatherNight",label:"Night vision"},{id:this.entities.statusLedSwitch,icon:"ledOn",label:"Status LED"},{id:this.entities.microphoneSwitch,icon:"microphone",label:"Microphone"}].filter(n=>n.id!==void 0);return t.length===0?u:c`
       <section>
         <h3>Device</h3>
-        ${i.map(s=>this._renderToggleRow(s.id,s.icon,s.label))}
+        ${t.map(n=>this._renderToggleRow(n.id,n.icon,n.label))}
       </section>
-    `}_renderToggleRow(e,i,s){let n=this.hass.states[e],o=n?.state==="on",a=!n||n.state==="unavailable";return c`
+    `}_renderToggleRow(e,t,n){let s=this.hass.states[e],o=s?.state==="on",a=!s||s.state==="unavailable";return c`
       <button type="button" class="toggle-row" ?disabled=${a} @click=${()=>this._toggleSwitch(e)}>
-        <span class="toggle-icon">${g(i)}</span>
-        <span class="toggle-label">${s}</span>
+        <span class="toggle-icon">${_(t)}</span>
+        <span class="toggle-label">${n}</span>
         <span class="toggle-pill ${o?"on":""}"><span class="toggle-knob"></span></span>
       </button>
-    `}_renderCloud(){let i=this.hass.states[this.entities.cloudSwitch]?.state==="on",s=this.entities.cloudConnection?this.hass.states[this.entities.cloudConnection]?.state:void 0;return c`
+    `}_renderCloud(){let t=this.hass.states[this.entities.cloudSwitch]?.state==="on",n=this.entities.cloudConnection?this.hass.states[this.entities.cloudConnection]?.state:void 0;return c`
       <section>
         <h3>Petkit cloud</h3>
-        <p class="hint">${s?`Connection: ${s}`:"Turns the feeder's cloud link on or off."}</p>
+        <p class="hint">${n?`Connection: ${n}`:"Turns the feeder's cloud link on or off."}</p>
         <button type="button" class="cloud-toggle ${this._cloudConfirmArmed?"confirming":""}" @click=${this._onCloudToggleClick}>
-          ${this._cloudConfirmArmed?`Tap again to turn ${i?"off":"on"}`:i?"On, tap to turn off":"Off, tap to turn on"}
+          ${this._cloudConfirmArmed?`Tap again to turn ${t?"off":"on"}`:t?"On, tap to turn off":"Off, tap to turn on"}
         </button>
       </section>
     `}_renderWifi(){let e=this.hass.states[this.entities.wifiNetwork];return c`
@@ -2570,16 +2570,16 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
         <h3>Wi-Fi</h3>
         <p class="hint">${e?e.state:"Unavailable"}</p>
       </section>
-    `}_renderDishPhotos(){let e=this.entities.dishBefore?this.hass.states[this.entities.dishBefore]:void 0,i=this.entities.dishAfter?this.hass.states[this.entities.dishAfter]:void 0,s=e&&e.state!=="unavailable",n=i&&i.state!=="unavailable";return!s&&!n?d:c`
+    `}_renderDishPhotos(){let e=this.entities.dishBefore?this.hass.states[this.entities.dishBefore]:void 0,t=this.entities.dishAfter?this.hass.states[this.entities.dishAfter]:void 0,n=e&&e.state!=="unavailable",s=t&&t.state!=="unavailable";return!n&&!s?u:c`
       <section>
         <h3>Last feed</h3>
         <kibble-before-after
-          .beforeSrc=${s?String(e.attributes.entity_picture??""):null}
-          .afterSrc=${n?String(i.attributes.entity_picture??""):null}
+          .beforeSrc=${n?String(e.attributes.entity_picture??""):null}
+          .afterSrc=${s?String(t.attributes.entity_picture??""):null}
           aspect="1.333"
         ></kibble-before-after>
       </section>
-    `}_renderSpeaker(){let e=this.hass.states[this.entities.speaker];if(!e)return d;let i=typeof e.attributes.volume_level=="number"?e.attributes.volume_level:.5;return c`
+    `}_renderSpeaker(){let e=this.hass.states[this.entities.speaker];if(!e)return u;let t=typeof e.attributes.volume_level=="number"?e.attributes.volume_level:.5;return c`
       <section>
         <h3>Speaker</h3>
         <p class="hint">${e.state}</p>
@@ -2588,19 +2588,19 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
           min="0"
           max="1"
           step="0.05"
-          .value=${String(i)}
-          @change=${s=>this.hass.callService("media_player","volume_set",{volume_level:Number(s.target.value)},{entity_id:this.entities.speaker})}
+          .value=${String(t)}
+          @change=${n=>this.hass.callService("media_player","volume_set",{volume_level:Number(n.target.value)},{entity_id:this.entities.speaker})}
         />
       </section>
-    `}_pressButton(e){this.hass.callService("button","press",{},{entity_id:e})}_toggleSwitch(e){this.hass.callService("switch","toggle",{},{entity_id:e})}_setNumber(e,i){this.hass.callService("number","set_value",{value:i},{entity_id:e})}_renderStack(){let e=this.hass.states[this.entities.stackSelect];if(!e||e.state==="unavailable")return d;let i=e.state,s=i==="librefeed"?"vendor":"librefeed",n=o=>o==="librefeed"?"KibbleOS":"Petkit stack";return c`
+    `}_pressButton(e){this.hass.callService("button","press",{},{entity_id:e})}_toggleSwitch(e){this.hass.callService("switch","toggle",{},{entity_id:e})}_setNumber(e,t){this.hass.callService("number","set_value",{value:t},{entity_id:e})}_renderStack(){let e=this.hass.states[this.entities.stackSelect];if(!e||e.state==="unavailable")return u;let t=e.state,n=t==="librefeed"?"vendor":"librefeed",s=o=>o==="librefeed"?"KibbleOS":"Petkit stack";return c`
       <section>
         <h3>Stack</h3>
-        <p class="hint">Running ${n(i)}. Switching reboots the feeder; it is back in about a minute.</p>
+        <p class="hint">Running ${s(t)}. Switching reboots the feeder; it is back in about a minute.</p>
         <button type="button" class="cloud-toggle ${this._stackConfirmArmed?"confirming":""}" @click=${this._onStackClick}>
-          ${this._stackConfirmArmed?`Tap again to boot ${n(s)}`:`Switch to ${n(s)}`}
+          ${this._stackConfirmArmed?`Tap again to boot ${s(n)}`:`Switch to ${s(n)}`}
         </button>
       </section>
-    `}_onStackClick(){let i=this.hass.states[this.entities.stackSelect]?.state==="librefeed"?"vendor":"librefeed";if(this._stackConfirmArmed){clearTimeout(this._stackConfirmTimer),this._stackConfirmArmed=!1,this.hass.callService("select","select_option",{entity_id:this.entities.stackSelect,option:i}),this.requestUpdate();return}this._stackConfirmArmed=!0,this.requestUpdate(),this._stackConfirmTimer=setTimeout(()=>{this._stackConfirmArmed=!1,this.requestUpdate()},$c)}_onCloudToggleClick(){if(this._cloudConfirmArmed){clearTimeout(this._cloudConfirmTimer),this._cloudConfirmArmed=!1,this._toggleSwitch(this.entities.cloudSwitch),this.requestUpdate();return}this._cloudConfirmArmed=!0,this.requestUpdate(),this._cloudConfirmTimer=setTimeout(()=>{this._cloudConfirmArmed=!1,this.requestUpdate()},$c)}_openDevicePage(){let e=this.entities.deviceId;history.pushState(null,"",`/config/devices/device/${e}`),window.dispatchEvent(new CustomEvent("location-changed",{bubbles:!0,composed:!0})),this._close()}_onKeydown(e){e.key==="Escape"&&this._close()}_openCalibration(){this._calibrationOpen=!0}_openDetectionAreas(){this._detectionAreasOpen=!0}_closeDetectionAreas(e){e.stopPropagation(),this._detectionAreasOpen=!1}_closeCalibration(e){e.stopPropagation(),this._calibrationOpen=!1}_close(){this.dispatchEvent(new CustomEvent("close-requested",{bubbles:!0,composed:!0}))}static{this.styles=x`
+    `}_onStackClick(){let t=this.hass.states[this.entities.stackSelect]?.state==="librefeed"?"vendor":"librefeed";if(this._stackConfirmArmed){clearTimeout(this._stackConfirmTimer),this._stackConfirmArmed=!1,this.hass.callService("select","select_option",{entity_id:this.entities.stackSelect,option:t}),this.requestUpdate();return}this._stackConfirmArmed=!0,this.requestUpdate(),this._stackConfirmTimer=setTimeout(()=>{this._stackConfirmArmed=!1,this.requestUpdate()},Nc)}_onCloudToggleClick(){if(this._cloudConfirmArmed){clearTimeout(this._cloudConfirmTimer),this._cloudConfirmArmed=!1,this._toggleSwitch(this.entities.cloudSwitch),this.requestUpdate();return}this._cloudConfirmArmed=!0,this.requestUpdate(),this._cloudConfirmTimer=setTimeout(()=>{this._cloudConfirmArmed=!1,this.requestUpdate()},Nc)}_openDevicePage(){let e=this.entities.deviceId;history.pushState(null,"",`/config/devices/device/${e}`),window.dispatchEvent(new CustomEvent("location-changed",{bubbles:!0,composed:!0})),this._close()}_onKeydown(e){e.key==="Escape"&&this._close()}_openCalibration(){this._calibrationOpen=!0}_openDetectionAreas(){this._detectionAreasOpen=!0}_closeDetectionAreas(e){e.stopPropagation(),this._detectionAreasOpen=!1}_closeCalibration(e){e.stopPropagation(),this._calibrationOpen=!1}_close(){this.dispatchEvent(new CustomEvent("close-requested",{bubbles:!0,composed:!0}))}static{this.styles=x`
     /* When closed, render() returns nothing -- but the HOST still exists, and a host with
        position: fixed and inset: 0 is a full-viewport box that keeps receiving pointer events.
        Without this rule an invisible empty overlay sits on top of Home Assistant and silently
@@ -2799,18 +2799,18 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
       padding: 8px 0;
       align-self: flex-start;
     }
-  `}};customElements.define("kibble-settings-dialog",jn);var hf=46,De=5,Ut=8,_t=34,qn=7,ff=2,Cc=8,mf=7,bf=2,gf=24,_f=48;function Sc(t){let r=`hopper-clip-${t.index??"all"}`,e=t.index===null?_f:gf,i=e+De*2,s=De+(e-Cc)/2,n=(Ut+_t*(1-Sr)).toFixed(1),o=t.fillFraction;return H`
-    <svg class="tank" data-tone=${t.tone} data-wide=${t.index===null} viewBox="0 0 ${i} ${hf}" aria-hidden="true">
+  `}};customElements.define("kibble-settings-dialog",to);var Vf=46,Ne=5,Yt=8,kt=34,io=7,Wf=2,Bc=8,Kf=7,Gf=2,Qf=24,Yf=48;function jc(i){let r=`hopper-clip-${i.index??"all"}`,e=i.index===null?Yf:Qf,t=e+Ne*2,n=Ne+(e-Bc)/2,s=(Yt+kt*(1-Mr)).toFixed(1),o=i.fillFraction;return I`
+    <svg class="tank" data-tone=${i.tone} data-wide=${i.index===null} viewBox="0 0 ${t} ${Vf}" aria-hidden="true">
       <defs>
-        <clipPath id=${r}><rect x=${De} y=${Ut} width=${e} height=${_t} rx=${qn} /></clipPath>
+        <clipPath id=${r}><rect x=${Ne} y=${Yt} width=${e} height=${kt} rx=${io} /></clipPath>
       </defs>
-      <rect class="tank-cap" x=${s} y=${ff} width=${Cc} height=${mf} rx=${bf} />
-      <rect class="tank-body" x=${De} y=${Ut} width=${e} height=${_t} rx=${qn} />
-      ${o!=null&&o>0?H`<g clip-path="url(#${r})"><rect class="tank-fill" x=${De} y=${(Ut+_t*(1-o)).toFixed(1)} width=${e} height=${(_t*o+1).toFixed(1)} /></g>`:""}
-      ${t.tone!=="unknown"?H`<line class="tank-low-line" x1=${De+2} y1=${n} x2=${De+e-2} y2=${n} />`:H`<text class="tank-unknown" x=${De+e/2} y=${Ut+_t/2+1} text-anchor="middle" dominant-baseline="central">\u2013</text>`}
-      <rect class="tank-outline" x=${De} y=${Ut} width=${e} height=${_t} rx=${qn} />
+      <rect class="tank-cap" x=${n} y=${Wf} width=${Bc} height=${Kf} rx=${Gf} />
+      <rect class="tank-body" x=${Ne} y=${Yt} width=${e} height=${kt} rx=${io} />
+      ${o!=null&&o>0?I`<g clip-path="url(#${r})"><rect class="tank-fill" x=${Ne} y=${(Yt+kt*(1-o)).toFixed(1)} width=${e} height=${(kt*o+1).toFixed(1)} /></g>`:""}
+      ${i.tone!=="unknown"?I`<line class="tank-low-line" x1=${Ne+2} y1=${s} x2=${Ne+e-2} y2=${s} />`:I`<text class="tank-unknown" x=${Ne+e/2} y=${Yt+kt/2+1} text-anchor="middle" dominant-baseline="central">\u2013</text>`}
+      <rect class="tank-outline" x=${Ne} y=${Yt} width=${e} height=${kt} rx=${io} />
     </svg>
-  `}var Ec=`
+  `}var qc=`
   /* The undivided tank keeps the compartment's height and doubles its body width. */
   .tank[data-wide="true"] {
     width: 50px;
@@ -2859,16 +2859,16 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
     font-size: 11px;
     font-weight: 700;
   }
-`;var vf=1100,Bn=class extends v{constructor(){super();this._closeButtonRef=P();this._keydownHandler=e=>{e.key==="Escape"&&this.open&&this._close()};this._close=()=>{this.dispatchEvent(new CustomEvent("close-requested",{bubbles:!0,composed:!0}))};this.open=!1,this.hopperLevel1=null,this.hopperLevel2=null,this.hopperRemaining1=null,this.hopperRemaining2=null,this.singleHopper=!1,this.food1=null,this.food2=null,this._confirmed=null}static{this.properties={hass:{attribute:!1},entities:{attribute:!1},open:{type:Boolean,reflect:!0},hopperLevel1:{attribute:!1},hopperLevel2:{attribute:!1},hopperRemaining1:{attribute:!1},hopperRemaining2:{attribute:!1},singleHopper:{type:Boolean},food1:{type:String},food2:{type:String},_confirmed:{state:!0}}}connectedCallback(){super.connectedCallback(),window.addEventListener("keydown",this._keydownHandler)}disconnectedCallback(){super.disconnectedCallback(),window.removeEventListener("keydown",this._keydownHandler),clearTimeout(this._confirmTimer)}updated(e){e.has("open")&&this.open&&(clearTimeout(this._confirmTimer),this._confirmed=null,this._closeButtonRef.value?.focus())}_entityFor(e){return e==="1"?this.entities?.markFullHopper1:e==="2"?this.entities?.markFullHopper2:this.entities?.markFullBoth}_markFull(e){let i=this._entityFor(e);i&&(this.hass.callService("button","press",{},{entity_id:i}),clearTimeout(this._confirmTimer),this._confirmed=e,ee("success"),this._confirmTimer=window.setTimeout(()=>{this._confirmed=null,this.requestUpdate()},vf))}render(){if(!this.open)return d;let e=Tr(this.singleHopper,this.hopperLevel1,this.hopperLevel2,this.hopperRemaining1,this.hopperRemaining2),i=!!(this.entities?.markFullHopper1||this.entities?.markFullHopper2||this.entities?.markFullBoth);return c`
+`;var Xf=1100,ro=class extends y{constructor(){super();this._closeButtonRef=P();this._keydownHandler=e=>{e.key==="Escape"&&this.open&&this._close()};this._close=()=>{this.dispatchEvent(new CustomEvent("close-requested",{bubbles:!0,composed:!0}))};this.open=!1,this.hopperLevel1=null,this.hopperLevel2=null,this.hopperRemaining1=null,this.hopperRemaining2=null,this.singleHopper=!1,this.food1=null,this.food2=null,this._confirmed=null}static{this.properties={hass:{attribute:!1},entities:{attribute:!1},open:{type:Boolean,reflect:!0},hopperLevel1:{attribute:!1},hopperLevel2:{attribute:!1},hopperRemaining1:{attribute:!1},hopperRemaining2:{attribute:!1},singleHopper:{type:Boolean},food1:{type:String},food2:{type:String},_confirmed:{state:!0}}}connectedCallback(){super.connectedCallback(),window.addEventListener("keydown",this._keydownHandler)}disconnectedCallback(){super.disconnectedCallback(),window.removeEventListener("keydown",this._keydownHandler),clearTimeout(this._confirmTimer)}updated(e){e.has("open")&&this.open&&(clearTimeout(this._confirmTimer),this._confirmed=null,this._closeButtonRef.value?.focus())}_entityFor(e){return e==="1"?this.entities?.markFullHopper1:e==="2"?this.entities?.markFullHopper2:this.entities?.markFullBoth}_markFull(e){let t=this._entityFor(e);t&&(this.hass.callService("button","press",{},{entity_id:t}),clearTimeout(this._confirmTimer),this._confirmed=e,Q("success"),this._confirmTimer=window.setTimeout(()=>{this._confirmed=null,this.requestUpdate()},Xf))}render(){if(!this.open)return u;let e=Or(this.singleHopper,this.hopperLevel1,this.hopperLevel2,this.hopperRemaining1,this.hopperRemaining2),t=!!(this.entities?.markFullHopper1||this.entities?.markFullHopper2||this.entities?.markFullBoth);return c`
       <div class="backdrop" @click=${this._close} role="dialog" aria-modal="true" aria-label=${this.singleHopper?"Hopper":"Hoppers"}>
-        <div class="sheet" @click=${s=>s.stopPropagation()}>
+        <div class="sheet" @click=${n=>n.stopPropagation()}>
           <header>
             <span>${this.singleHopper?"Hopper":"Hoppers"}</span>
-            <button type="button" class="icon-button" ${A(this._closeButtonRef)} @click=${this._close} aria-label="Close">${g("close")}</button>
+            <button type="button" class="icon-button" ${A(this._closeButtonRef)} @click=${this._close} aria-label="Close">${_("close")}</button>
           </header>
           <div class="body">
-            ${e.map(s=>this._renderRow(s,wi(s.index,this.food1,this.food2)))}
-            ${i?c`
+            ${e.map(n=>this._renderRow(n,Pi(n.index,this.food1,this.food2)))}
+            ${t?c`
                   <div class="actions">
                     ${this.singleHopper?this._renderMarkButton("both","Mark hopper full",this.entities?.markFullBoth,"primary"):c`
                           ${this._renderMarkButton("1","Mark hopper 1 full",this.entities?.markFullHopper1)}
@@ -2880,27 +2880,27 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
                     Tip: press the small button on the side of the feeder twice to mark
                     ${this.singleHopper?"the hopper":"both hoppers"} full.
                   </p>
-                `:d}
+                `:u}
           </div>
         </div>
       </div>
-    `}_renderRow(e,i){let s=mt(e,i),n=Er(e,i);return c`
-      <div class="hopper-row" data-tone=${e.tone} aria-label=${n}>
-        <span class="hopper-row-glyph">${Sc(e)}</span>
+    `}_renderRow(e,t){let n=vt(e,t),s=Ir(e,t);return c`
+      <div class="hopper-row" data-tone=${e.tone} aria-label=${s}>
+        <span class="hopper-row-glyph">${jc(e)}</span>
         <div class="hopper-row-text">
-          <span class="hopper-row-name">${s}</span>
+          <span class="hopper-row-name">${n}</span>
           <span class="hopper-row-word">${e.tone==="unknown"?"Level unknown":e.headline}</span>
-          ${e.detail?c`<span class="hopper-row-detail">${e.detail}</span>`:d}
+          ${e.detail?c`<span class="hopper-row-detail">${e.detail}</span>`:u}
         </div>
       </div>
-    `}_renderMarkButton(e,i,s,n){let o=this._confirmed===e;return c`
+    `}_renderMarkButton(e,t,n,s){let o=this._confirmed===e;return c`
       <button
         type="button"
-        class="mark-button ${n??""} ${o?"confirmed":""}"
-        ?disabled=${!s||o}
+        class="mark-button ${s??""} ${o?"confirmed":""}"
+        ?disabled=${!n||o}
         @click=${()=>this._markFull(e)}
       >
-        ${o?c`<span class="mark-check">${g("check")}</span><span>Marked full</span>`:i}
+        ${o?c`<span class="mark-check">${_("check")}</span><span>Marked full</span>`:t}
       </button>
     `}static{this.styles=x`
     :host {
@@ -2987,7 +2987,7 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
       overflow: visible;
       flex: none;
     }
-    ${K(Ec)}
+    ${V(qc)}
     .hopper-row-text {
       display: flex;
       flex-direction: column;
@@ -3098,15 +3098,15 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
         opacity: 1;
       }
     }
-  `}};customElements.define("kibble-hopper-sheet",Bn);function Qe(){return H`
+  `}};customElements.define("kibble-hopper-sheet",ro);function et(){return I`
     <svg viewBox="0 0 256 256" fill="currentColor">
       <circle cx="128" cy="128" r="88" />
       <path d="M 45.31 97.9 L 11.26 43.1 Q 10.8 29.65 24.12 27.78 L 84 51.79 Z" />
       <path d="M 172 51.79 L 231.88 27.78 Q 245.2 29.65 244.74 43.1 L 210.69 97.9 Z" />
     </svg>
-  `}function we(t){let r=0;for(let e=0;e<t.length;e++)r=r*31+t.charCodeAt(e)|0;return W(r)}var Un=class extends v{constructor(){super();this._ref=new Ve;this._visible=!1;this._observer=null;this._reportedFailure=null;this.alt="",this.rounded=!1,this.fit="cover",this.eager=!1}static{this.properties={hass:{attribute:!1},asset:{attribute:!1},cache:{attribute:!1},alt:{type:String},rounded:{type:Boolean},fit:{type:String},eager:{type:Boolean}}}connectedCallback(){super.connectedCallback(),this._visible=!1,this._observer=new IntersectionObserver(e=>{e.some(i=>i.isIntersecting)&&this._markVisible()},{rootMargin:"200px"}),this._observer.observe(this),requestAnimationFrame(()=>{if(this._visible||!this.isConnected)return;let e=this.getBoundingClientRect(),i=window.innerHeight||document.documentElement.clientHeight;e.width>0&&e.height>0&&e.bottom>-200&&e.top<i+200&&this._markVisible()})}_markVisible(){this._visible||(this._visible=!0,this._sync(),this.requestUpdate(),this._observer?.disconnect(),this._observer=null)}disconnectedCallback(){super.disconnectedCallback(),this._observer?.disconnect(),this._observer=null,this._ref.dispose()}willUpdate(e){this.eager&&!this._visible&&this._markVisible(),(e.has("asset")||e.has("cache")||e.has("hass"))&&this._sync()}_sync(){this._visible&&this._ref.sync(this.hass,this.cache,this.asset,()=>this.requestUpdate())}updated(){let e=this._ref.failed?this.asset?.id??null:null;e!==this._reportedFailure&&(this._reportedFailure=e,e&&this.dispatchEvent(new CustomEvent("image-failed",{bubbles:!0,composed:!0})))}get failed(){return this._ref.failed}retry(){this._reportedFailure=null,this._ref.retry(this.hass,this.cache,this.asset,()=>this.requestUpdate()),this.requestUpdate()}render(){let e=this._ref.url;return c`
+  `}function ke(i){let r=0;for(let e=0;e<i.length;e++)r=r*31+i.charCodeAt(e)|0;return G(r)}var no=class extends y{constructor(){super();this._ref=new Qe;this._visible=!1;this._observer=null;this._reportedFailure=null;this.alt="",this.rounded=!1,this.fit="cover",this.eager=!1}static{this.properties={hass:{attribute:!1},asset:{attribute:!1},cache:{attribute:!1},alt:{type:String},rounded:{type:Boolean},fit:{type:String},eager:{type:Boolean}}}connectedCallback(){super.connectedCallback(),this._visible=!1,this._observer=new IntersectionObserver(e=>{e.some(t=>t.isIntersecting)&&this._markVisible()},{rootMargin:"200px"}),this._observer.observe(this),requestAnimationFrame(()=>{if(this._visible||!this.isConnected)return;let e=this.getBoundingClientRect(),t=window.innerHeight||document.documentElement.clientHeight;e.width>0&&e.height>0&&e.bottom>-200&&e.top<t+200&&this._markVisible()})}_markVisible(){this._visible||(this._visible=!0,this._sync(),this.requestUpdate(),this._observer?.disconnect(),this._observer=null)}disconnectedCallback(){super.disconnectedCallback(),this._observer?.disconnect(),this._observer=null,this._ref.dispose()}willUpdate(e){this.eager&&!this._visible&&this._markVisible(),(e.has("asset")||e.has("cache")||e.has("hass"))&&this._sync()}_sync(){this._visible&&this._ref.sync(this.hass,this.cache,this.asset,()=>this.requestUpdate())}updated(){let e=this._ref.failed?this.asset?.id??null:null;e!==this._reportedFailure&&(this._reportedFailure=e,e&&this.dispatchEvent(new CustomEvent("image-failed",{bubbles:!0,composed:!0})))}get failed(){return this._ref.failed}retry(){this._reportedFailure=null,this._ref.retry(this.hass,this.cache,this.asset,()=>this.requestUpdate()),this.requestUpdate()}render(){let e=this._ref.url;return c`
       <div class="box ${this.rounded?"rounded":""}">
-        ${e?c`<img src=${e} alt=${this.alt} style="object-fit:${this.fit}" />`:c`<div class="placeholder">${this._ref.failed?g("imageBroken"):d}</div>`}
+        ${e?c`<img src=${e} alt=${this.alt} style="object-fit:${this.fit}" />`:c`<div class="placeholder">${this._ref.failed?_("imageBroken"):u}</div>`}
       </div>
     `}static{this.styles=x`
     :host {
@@ -3155,7 +3155,7 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
     .placeholder svg {
       font-size: min(32px, 40cqmin);
     }
-  `}};customElements.define("kibble-image",Un);var Vn=class extends v{constructor(){super();this._ownCache=new xe;this.name=null,this.colorIndex=null,this.asset=null}static{this.properties={hass:{attribute:!1},name:{type:String},colorIndex:{type:Number,attribute:"color-index"},asset:{attribute:!1},cache:{attribute:!1}}}disconnectedCallback(){super.disconnectedCallback(),this._ownCache.dispose()}render(){if(!this.name)return c`<div class="avatar neutral">${Qe()}</div>`;let e=this.colorIndex!=null?W(this.colorIndex):we(this.name);return c`
+  `}};customElements.define("kibble-image",no);var so=class extends y{constructor(){super();this._ownCache=new pe;this.name=null,this.colorIndex=null,this.asset=null}static{this.properties={hass:{attribute:!1},name:{type:String},colorIndex:{type:Number,attribute:"color-index"},asset:{attribute:!1},cache:{attribute:!1}}}disconnectedCallback(){super.disconnectedCallback(),this._ownCache.dispose()}render(){if(!this.name)return c`<div class="avatar neutral">${et()}</div>`;let e=this.colorIndex!=null?G(this.colorIndex):ke(this.name);return c`
       <div class="avatar" style="--kibble-avatar-color: ${e}">
         ${this.asset?c`<kibble-image rounded .hass=${this.hass} .asset=${this.asset} .cache=${this.cache??this._ownCache} alt=""></kibble-image>`:c`<span class="monogram">${this.name.trim().charAt(0).toUpperCase()}</span>`}
       </div>
@@ -3195,17 +3195,17 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
       line-height: 1;
       user-select: none;
     }
-  `}};customElements.define("kibble-avatar",Vn);var Wn=new EventTarget,Kn="kibble-review-changed";function Tc(t){Wn.dispatchEvent(new CustomEvent(Kn,{detail:{entryId:t}}))}function Vt(t,r){let e=i=>{i.detail.entryId===t()&&r()};return Wn.addEventListener(Kn,e),()=>Wn.removeEventListener(Kn,e)}function Pc(t){return typeof t=="number"&&Number.isFinite(t)?Math.max(0,Math.round(t)):0}function yf(t){if(!t||typeof t!="object")return!1;let{sample:r,visit:e}=t;return typeof r?.uid=="string"&&typeof e?.uid=="string"}async function Gr(t,r,e=null,i=24,s="photos"){let n=await t({type:`kibble/review/${s}`,entry_id:r,limit:i,...e?{cursor:e}:{}});return{items:Array.isArray(n?.items)?n.items.filter(yf):[],remaining:Pc(n?.remaining),visits:Pc(n?.visits),cursor:typeof n?.cursor=="string"&&n.cursor?n.cursor:null,has_more:n?.has_more===!0}}async function Ac(t,r){return(await Gr(t,r,null,1)).remaining}async function Rc(t,r){return(await Gr(t,r,null,1,"doubts")).remaining}function Fe(t,r){let e=typeof t=="number"&&Number.isFinite(t)?Math.round(t):0;return new Intl.NumberFormat(r).format(e)}function te(t,r,e,i){let s=typeof t=="number"&&Number.isFinite(t)?Math.round(t):0;return`${Fe(s,i)} ${Math.abs(s)===1?r:e}`}function Mc(t){return t==="not_a_cat"?"not a cat":t}function Qr(t){let{doubt:r}=t;return r?`You said ${Mc(r.label)}, Kibble thinks ${Mc(r.model_says)}`:null}function xf(t,r){return t.doubt?.label===r}function Lc(t,r){let e={kept:0,changed:0};for(let i of t){let s=r.get(i.sample.uid);s!==void 0&&(xf(i,s)?e.kept++:e.changed++)}return e}function Ic({kept:t,changed:r},e){let i=t+r;if(i===0)return"";let s=i>1?`All ${Fe(i,e)}`:"1";return r===0?`${s} kept`:t===0?`${s} changed`:`${Fe(r,e)} changed, ${Fe(t,e)} kept`}function Oc(t,r){return`${Fe(t,r)} to double-check`}var Hc=1,wf=["not_found","agent_rejected"];function Dc(t){return`kibble:outbox:${t}`}function Fc(t){return t.kind==="photo"?`photo:${t.sampleUid}`:`ate:${t.visitUid}`}function kf(t){let r=gr(t);return r!==null&&wf.includes(r)?r:null}function $f(t){if(!t||typeof t!="object")return!1;let r=t;return r.kind==="photo"?typeof r.sampleUid=="string"&&typeof r.label=="string"&&(r.checked===void 0||typeof r.checked=="boolean"):r.kind==="ate"?typeof r.visitUid=="string"&&Array.isArray(r.ate)&&r.ate.length>0&&r.ate.every(e=>typeof e=="string"):!1}function Cf(t){if(!t)return[];let r;try{r=JSON.parse(t)}catch{return[]}if(!r||typeof r!="object")return[];let e=r;if(e.v!==Hc||!Array.isArray(e.entries))return[];let i=new Map;for(let s of e.entries){if(!s||typeof s!="object")continue;let{seq:n,answer:o}=s;if(typeof n!="number"||!Number.isFinite(n)||!$f(o))continue;let a=Fc(o),l=i.get(a);(!l||l.seq<n)&&i.set(a,{id:a,seq:n,answer:o})}return[...i.values()].sort((s,n)=>s.seq-n.seq)}var Xr=class{constructor(r){this._tries=new Map;this._inFlight=null;this._timer=null;this._disposed=!1;this._drops=[];this._listeners=new Set;this._options=r,this._timers=r.timers??Me;let e=null;try{e=r.storage?.getItem(r.key)??null}catch{e=null}this._entries=Cf(e),this._seq=this._entries.reduce((i,s)=>Math.max(i,s.seq),0)}start(){this._pump()}get size(){return this._entries.length}get entries(){return this._entries}get drops(){return this._drops}clearDrops(){this._drops.length!==0&&(this._drops=[],this._emit({type:"change"}))}pendingLabel(r){let e=this._entries.find(i=>i.id===`photo:${r}`);return e&&e.answer.kind==="photo"?e.answer.label:void 0}pendingReviewLabels(){let r=new Map;for(let e of this._entries)e.answer.kind==="photo"&&e.answer.checked===void 0&&r.set(e.answer.sampleUid,e.answer.label);return r}pendingDoubtLabels(){let r=new Map;for(let e of this._entries)e.answer.kind==="photo"&&e.answer.checked===!0&&r.set(e.answer.sampleUid,e.answer.label);return r}pendingPhotoLabels(){let r=new Map;for(let e of this._entries)e.answer.kind==="photo"&&r.set(e.answer.sampleUid,e.answer.label);return r}subscribe(r){return this._listeners.add(r),()=>this._listeners.delete(r)}enqueue(r){let e=Fc(r);this._entries=[...this._entries.filter(i=>i.id!==e),{id:e,seq:++this._seq,answer:r}],this._persist(),this._emit({type:"change"}),this._pump()}sendNow(){this._entries.length!==0&&(this._tries.clear(),this._emit({type:"change"}),this._pump())}dispose(){this._disposed=!0,this._cancelTimer(),this._listeners.clear()}_emit(r){for(let e of[...this._listeners])e(r)}_persist(){try{this._options.storage?.setItem(this._options.key,JSON.stringify({v:Hc,entries:this._entries.map(({seq:r,answer:e})=>({seq:r,answer:e}))}))}catch{}}_cancelTimer(){this._timer!==null&&(this._timers.clearTimeout(this._timer),this._timer=null)}_pump(){if(this._inFlight||this._disposed)return;this._cancelTimer();let r=this._timers.now(),e=null,i=1/0;for(let o of this._entries){let a=this._tries.get(o.seq)?.retryAt??0;if(a<=r){e=o;break}i=Math.min(i,a)}if(!e){i<1/0&&(this._timer=this._timers.setTimeout(()=>this._pump(),Math.max(0,i-r)));return}let s=e;this._inFlight=s;let n;try{n=this._options.send(s.answer)}catch(o){n=Promise.reject(o)}n.then(o=>this._settled(s,{ok:!0,result:o}),o=>this._settled(s,{ok:!1,err:o}))}_settled(r,e){if(this._inFlight=null,!this._disposed){if(this._entries.some(i=>i.seq===r.seq)){if(e.ok)this._remove(r),this._emit({type:"delivered",answer:r.answer,result:e.result});else{let i=kf(e.err);if(i)this._remove(r),this._drops=[...this._drops,{answer:r.answer,reason:i}],this._emit({type:"dropped",answer:r.answer,reason:i});else{let s=(this._tries.get(r.seq)?.failures??0)+1;this._tries.set(r.seq,{failures:s,retryAt:this._timers.now()+Dt(s-1,this._options.schedule??ct)})}}this._emit({type:"change"})}this._pump()}}_remove(r){this._entries=this._entries.filter(e=>e.seq!==r.seq),this._tries.delete(r.seq),this._persist()}};function Yn(t){return t>0?t===1?"1 answer waiting to send":`${t} answers waiting to send`:""}function Zr(t){if(t.length===0)return"";let r=t.length>1,e=new Set(t.map(({answer:n,reason:o})=>o==="agent_rejected"?"rejected":n.kind==="ate"?"visit":"photo")),i=r?`${t.length} answers could not be saved`:"1 answer could not be saved";if(e.size!==1)return i;let s=[...e][0];return s==="rejected"?`${i}: Kibble did not accept ${r?"them":"it"}`:s==="visit"?`${i}: ${r?"those visits no longer exist":"that visit no longer exists"}`:`${i}: ${r?"those photos no longer exist":"that photo no longer exists"}`}async function zc(t,r,e){if(!t.callWS)throw new Error("Not connected.");return await t.callWS({type:"kibble/sample/label",entry_id:r,sample_uid:e.sampleUid,label:e.label,...e.checked===void 0?{}:{checked:e.checked}})}async function Nc(t,r,e){if(!t.callWS)throw new Error("Not connected.");return(await t.callWS({type:"kibble/session/ate",entry_id:r,uid:e.visitUid,ate:[...e.ate]})).visit}function Ai(){try{return typeof localStorage>"u"?null:localStorage}catch{return null}}function Sf(t,r,e=Me){return async i=>{let s=t();if(!s)throw new Error("Not connected.");if(i.kind==="photo"){let{sample:o,visit:a}=await vi(zc(s,r,{sampleUid:i.sampleUid,label:i.label,checked:i.checked}),dt,e);return{kind:"photo",sample:o,visit:a}}return{kind:"ate",visit:await vi(Nc(s,r,{visitUid:i.visitUid,ate:i.ate}),dt,e)}}}var Gn=new Map,Ef=600,jc=!1;function qc(){for(let t of Gn.values())t.outbox.sendNow()}function Tf(){jc||typeof document>"u"||(jc=!0,document.addEventListener("visibilitychange",()=>{document.visibilityState==="visible"&&qc()}),typeof window<"u"&&window.addEventListener("online",qc))}function Pf(t,r){let e;t.subscribe(i=>{i.type==="delivered"&&(clearTimeout(e),e=setTimeout(()=>Tc(r),Ef))})}function Wt(t,r){let e=t.connected!==!1,i=Gn.get(r);if(i)return i.live.hass=t,e&&!i.live.connected&&i.outbox.sendNow(),i.live.connected=e,i.outbox;let s={hass:t,connected:e},n=new Xr({key:Dc(r),storage:Ai(),send:Sf(()=>s.hass,r)});return Gn.set(r,{outbox:n,live:s}),Pf(n,r),Tf(),n.start(),n}var Bc=(t,r,e)=>{let i=new Map;for(let s=r;s<=e;s++)i.set(t[s],s);return i},Uc=$i(class extends jt{constructor(t){if(super(t),t.type!==Dr.CHILD)throw Error("repeat() can only be used in text expressions")}dt(t,r,e){let i;e===void 0?e=r:r!==void 0&&(i=r);let s=[],n=[],o=0;for(let a of t)s[o]=i?i(a,o):o,n[o]=e(a,o),o++;return{values:n,keys:s}}render(t,r,e){return this.dt(t,r,e).values}update(t,[r,e,i]){let s=lc(t),{values:n,keys:o}=this.dt(r,e,i);if(!Array.isArray(s))return this.ut=o,n;let a=this.ut??=[],l=[],u,h,p=0,f=s.length-1,m=0,b=n.length-1;for(;p<=f&&m<=b;)if(s[p]===null)p++;else if(s[f]===null)f--;else if(a[p]===o[m])l[m]=Ke(s[p],n[m]),p++,m++;else if(a[f]===o[b])l[b]=Ke(s[f],n[b]),f--,b--;else if(a[p]===o[b])l[b]=Ke(s[p],n[b]),Nt(t,l[b+1],s[p]),p++,b--;else if(a[f]===o[m])l[m]=Ke(s[f],n[m]),Nt(t,s[p],s[f]),f--,m++;else if(u===void 0&&(u=Bc(o,m,b),h=Bc(a,p,f)),u.has(a[p]))if(u.has(a[f])){let y=h.get(o[m]),_=y!==void 0?s[y]:null;if(_===null){let $=Nt(t,s[p]);Ke($,n[m]),l[m]=$}else l[m]=Ke(_,n[m]),Nt(t,s[p],_),s[y]=null;m++}else Hr(s[f]),f--;else Hr(s[p]),p++;for(;m<=b;){let y=Nt(t,l[b+1]);Ke(y,n[m]),l[m++]=y}for(;p<=f;){let y=s[p++];y!==null&&Hr(y)}return this.ut=o,ac(t,l),Re}});var Jr=class{constructor(){this._held=new Map}sync(r,e,i){let s=new Map;if(r&&e)for(let n of i)n&&s.set(n.id,n);for(let[n,o]of this._held)s.has(n)&&o===e||(o.release(n),this._held.delete(n));for(let[n,o]of s)this._held.has(n)||(this._held.set(n,e),e.acquire(r,o,()=>{}))}dispose(){for(let[r,e]of this._held)e.release(r);this._held.clear()}};var Vc="Not used for learning";function es(t){let r=t.map(e=>({id:"cat:"+e.name,kind:"cat",cat:e.name,text:e.name,value:e.name,hint:null}));return t.length===2&&r.push({id:"both",kind:"both",cat:null,text:"Both in this photo",value:"both",hint:Vc}),r.push({id:"not_a_cat",kind:"not_a_cat",cat:null,text:"Not a cat",value:"not_a_cat",hint:null}),r.push({id:"skip",kind:"skip",cat:null,text:"Don\u2019t use",value:"skip",hint:Vc}),r.map((e,i)=>({...e,hotkey:i<9?String(i+1):null}))}function Kt(t){return t===null||t==="follow"?null:t==="both"||t==="not_a_cat"||t==="skip"?t:"cat:"+t}var Af=.6;function Ri(t,r){let e=Kt(t.guess);return e!==null&&r.some(i=>i.id===e)?e:null}function Yt(t){if(!t.guess)return null;let r=t.guess_confidence===null||t.guess_confidence>=Af;return t.guess==="not_a_cat"?r?"Probably not a cat":"Maybe not a cat":`${r?"Looks like":"Maybe"} ${t.guess}`}function ts(t){switch(t.review??t.label){case"skip":return{kind:"skip",text:"Not used"};case"both":return{kind:"both",text:"Both cats"};case"not_a_cat":return{kind:"not_a_cat",text:"Not a cat"};default:return null}}function Wc(t,r){let e=new Map,i={total:0,named:[],both:0,notACat:0,skipped:0};for(let n of t)n!=="follow"&&(i.total++,n==="both"?i.both++:n==="not_a_cat"?i.notACat++:n==="skip"?i.skipped++:e.set(n,(e.get(n)??0)+1));let s=[...r,...[...e.keys()].filter(n=>!r.includes(n))];return i.named=s.filter(n=>e.has(n)).map(n=>({cat:n,count:e.get(n)})),i}function Kc(t){let r=t.named.map(({cat:e,count:i})=>({kind:"cat",cat:e,text:e,count:i}));return t.both>0&&r.push({kind:"both",cat:null,text:"Both cats",count:t.both}),t.notACat>0&&r.push({kind:"not_a_cat",cat:null,text:"Not a cat",count:t.notACat}),t.skipped>0&&r.push({kind:"skip",cat:null,text:"Not used",count:t.skipped}),r}function Yc(t,r){return`${te(t,"photo","photos",r)} checked`}function Gc(t){return t.kind==="feed"?null:t.thumb??t.scene??null}function Qc(t){return t.kind!=="feed"&&!t.open&&t.cat===null}function Xc(t){let r=Math.floor(t/60),e=t%60;return r===0?`${e} sec`:e===0?`${r} min`:`${r} min ${e} sec`}function is(t){return t.kind!=="eat"||t.open||t.end==null||t.end<=t.start?null:Xc(t.end-t.start)}function Zc(t,r){return!Number.isFinite(t)||!Number.isFinite(r)||r<=t?null:Xc(Math.floor(r-t))}function Gt(t){return t.open?t.kind==="eat"?"is eating":"is here":t.kind==="eat"?"ate":"came by"}function rs(t){return t.kind==="feed"?Li(t):t.cat?`${t.cat} ${Gt(t)}`:t.kind==="eat"?"Someone is eating":"Someone is here"}function Qn(t){return`${t} portion${t===1?"":"s"}`}function Li(t){let r=t.feed;if(r?.skipped)return"Skipped the scheduled feed";if(!r||r.portions==null)return"Fed";if(r.single||r.sides.length===0)return`Fed ${Qn(r.portions)}`;if(r.sides.length===1){let[s]=r.sides,n=s.food?`of ${s.food}`:`from hopper ${s.hopper}`;return`Fed ${Qn(s.portions)} ${n}`}let[e,i]=r.sides;return e.food&&i.food?`Fed ${e.portions} ${e.food} and ${i.portions} ${i.food}`:e.portions===i.portions?`Fed ${Qn(e.portions)} from each hopper`:`Fed ${e.portions} from hopper ${e.hopper} and ${i.portions} from hopper ${i.hopper}`}function fe(t,r){return new Date(t*1e3).toLocaleTimeString(r,{hour:"numeric",minute:"2-digit"})}function Xn(t,r,e){let i=new Date(t*1e3),s=o=>new Date(o.getFullYear(),o.getMonth(),o.getDate()).getTime(),n=Math.round((s(r)-s(i))/864e5);return n<=0?null:n<7?i.toLocaleDateString(e,{weekday:"short"}):i.toLocaleDateString(e,{month:"short",day:"numeric"})}function Jc(t,r,e){let i=Xn(t,r,e),s=fe(t,e);return i?`${i} ${s}`:s}function ss(t){return t.kind!=="eat"&&t.kind!=="feed"||!t.before||!t.after?null:{before:t.before,after:t.after}}var Rf=5*60;function Mf(t){return t.length<2?t[0]??"":t.length===2?t[0]+" and "+t[1]:t.slice(0,-1).join(", ")+", and "+t[t.length-1]}function ns(t){return[...t].sort((r,e)=>+(e.kind==="eat")-+(r.kind==="eat")||+(r.cat===null)-+(e.cat===null))}function ed(t){let r=ns(t),e=r.map(n=>n.cat??"Who?"),i=r.every(n=>n.kind===r[0]?.kind),s=r.every(n=>n.open===r[0]?.open);if(i&&s&&r[0]?.kind!=="feed"){let n=r[0]?.kind,o=r[0]?.open?n==="eat"?"are eating":"are here":n==="eat"?"ate":"came by";return Mf(e)+" "+o}return r.map((n,o)=>e[o]+" "+Gt(n)).join(", ")}function td(t,r=Date.now()/1e3){let e=new Map;for(let o of t){if(o.session===null||o.session===void 0)continue;let a=e.get(o.session)??[];a.push(o),e.set(o.session,a)}let i=new Map;for(let o of e.values()){let a=[...o].sort((p,f)=>p.start-f.start),l=[],u=Number.NEGATIVE_INFINITY,h=()=>{if(l.length>1){let p=new Set(l.map(_=>_.uid)),f=t.filter(_=>p.has(_.uid)),m=Math.min(...f.map(_=>_.start)),b=Math.max(...f.map(_=>Math.max(_.start,_.end??r))),y={event:f[0],events:f,together:!0,start:m,end:b};for(let _ of f)i.set(_.uid,y)}l=[],u=Number.NEGATIVE_INFINITY};for(let p of a){let f=Math.max(p.start,p.end??r);l.length>0&&p.start>u&&h(),l.push(p),u=Math.max(u,f)}h()}let s=[],n=new Set;for(let o of t){let a=i.get(o.uid);if(a){n.has(a)||(n.add(a),s.push(a));continue}let l=s[s.length-1],u=(l?.event.feed?.skipped??!1)===(o.feed?.skipped??!1);if(l&&!l.together&&l.event.kind===o.kind&&l.event.cat===o.cat&&u&&l.event.start-o.start<=Rf){l.events.push(o);continue}s.push({event:o,events:[o]})}return s.sort((o,a)=>(a.start??a.event.start)-(o.start??o.event.start))}function id(t,r){return`${r} ${t==="eat"?"meal":t==="feed"?"feed":"visit"}${r===1?"":"s"}`}function Mi(t){return`${t.getFullYear()}-${t.getMonth()}-${t.getDate()}`}function Lf(t,r){if(Mi(t)===Mi(r))return"Today";let e=new Date(r.getFullYear(),r.getMonth(),r.getDate()-1);return Mi(t)===Mi(e)?"Yesterday":t.toLocaleDateString(void 0,{weekday:"long",month:"short",day:"numeric"})}function rd(t,r){let e=[],i=null;for(let s of t){let n=new Date((s.start??s.event.start)*1e3),o=Mi(n);o!==i&&(i=o,e.push({label:Lf(n,r),groups:[]})),e[e.length-1].groups.push(s)}return e}var If="clamp(360px, calc(100dvh - 200px), 900px)";function Zn(t){let r=(t??"").trim();return r==="none"?"":`max-height:${r||If}`}var Of=4;function sd(t,r,e){let i=new Set(r),s=[];for(let n of t.items){let o=n.sample.uid;i.has(o)||e.has(o)||(i.add(o),s.push(n))}return s}function nd(t,r){return Math.max(0,t.remaining-r.size)}function Jn(t,r){return{items:sd(t,new Set,r),answers:new Map,history:[],remaining:nd(t,r),cursor:t.cursor,hasMore:t.has_more&&!!t.cursor}}function eo(t,r,e){let i=new Set(t.items.map(s=>s.sample.uid));return{...t,items:[...t.items,...sd(r,i,e)],remaining:nd(r,e),cursor:r.cursor,hasMore:r.has_more&&!!r.cursor}}function to(t){return t.items.filter(r=>!t.answers.has(r.sample.uid))}function me(t){return t.items.find(r=>!t.answers.has(r.sample.uid))??null}function io(t,r){return to(t).slice(1,1+r)}function od(t){return t.hasMore&&to(t).length<=Of}function ro(t){return me(t)===null&&!t.hasMore}function ad(t,r){let e=me(t);if(!e)return t;let i=e.sample.uid;return{...t,answers:new Map(t.answers).set(i,r),history:[...t.history,i],remaining:Math.max(0,t.remaining-1)}}function os(t){let r=t.history[t.history.length-1],e=r===void 0?void 0:t.answers.get(r);return r!==void 0&&e!==void 0?{uid:r,label:e}:null}function ld(t){let r=os(t);if(!r)return t;let e=new Map(t.answers);return e.delete(r.uid),{...t,answers:e,history:t.history.slice(0,-1),remaining:t.remaining+1}}function cd(t){return Math.max(t.remaining,me(t)?1:0)}function dd(t,r){return`${te(t,"photo","photos",r)} left`}function as(t,r,e){return`${Xn(t.start,r,e)??"Today"}, ${fe(t.start,e)}, ${t.kind==="eat"?"meal":"visit"}`}var pd="Another moment from this visit";function Ii(t){let{sample:r,visit:e}=t,i=e.scene_exact??e.in_scene;return{asset:i&&r.scene||e.scene,exact:i}}function ud(t){return{items:to(t),remaining:t.remaining,visits:0,cursor:t.cursor,has_more:t.hasMore}}function hd(t,r,e){if(!t.needs_ate||e.has(t.uid))return null;let i=t.cats.map(s=>s.cat);return i.length>=2?{visitUid:t.uid,cats:i,start:r}:null}function Oi(t){let r=t.map(e=>({id:"ate:"+e,text:e,ate:[e]}));return t.length===2&&r.push({id:"ate:both",text:"Both",ate:[...t]}),r}function so(t,r){if(t.altKey)return null;let e=t.key.length===1?t.key.toLowerCase():t.key;if(t.ctrlKey||t.metaKey)return e==="z"&&!t.repeat?{type:"undo"}:null;if(t.repeat)return null;if(e==="z"||e==="u"||e==="Backspace")return{type:"undo"};if(e==="k")return{type:"keep"};if(e==="s"||e==="ArrowUp"||e==="ArrowDown")return{type:"scene"};let i=r.find(s=>s.hotkey===e);return i?{type:"answer",optionId:i.id}:null}var fd=10,Hf=.5,Df=24;function md(t,r){return Math.abs(t)<fd&&Math.abs(r)<fd?null:Math.abs(t)>Math.abs(r)*1.2}function bd(t){return Math.min(140,Math.max(64,t*.25))}function gd(t,r){return t===0?{side:null,progress:0}:{side:t<0?"left":"right",progress:Math.min(1,Math.abs(t)/bd(r))}}function _d(t,r,e){let i=t<0?"left":"right";return Math.abs(t)>=bd(e)||Math.abs(r)>=Hf&&Math.abs(t)>=Df&&Math.sign(r)===Math.sign(t)?i:null}function vd(t,r){let e=r.filter(i=>i.kind==="cat");return e.length!==2?null:(t==="left"?e[0]:e[1]).id}var Hi=class extends v{static{this.shadowRootOptions={...v.shadowRootOptions,delegatesFocus:!0}}static{this.properties={hass:{attribute:!1},cache:{attribute:!1},label:{type:String},cats:{attribute:!1},icon:{type:String},state:{type:String,reflect:!0},hint:{type:String},caption:{type:String},disabled:{type:Boolean,reflect:!0},busy:{type:Boolean},pop:{type:Boolean}}}constructor(){super(),this.label="",this.cats=[],this.icon=null,this.state="neutral",this.hint=null,this.caption=null,this.disabled=!1,this.busy=!1,this.pop=!1}render(){let r=this.cats.length===1?W(this.cats[0].color):null;return c`
+  `}};customElements.define("kibble-avatar",so);var oo=new EventTarget,ao="kibble-review-changed";function Uc(i){oo.dispatchEvent(new CustomEvent(ao,{detail:{entryId:i}}))}function Xt(i,r){let e=t=>{t.detail.entryId===i()&&r()};return oo.addEventListener(ao,e),()=>oo.removeEventListener(ao,e)}function Vc(i){return typeof i=="number"&&Number.isFinite(i)?Math.max(0,Math.round(i)):0}function Zf(i){if(!i||typeof i!="object")return!1;let{sample:r,visit:e}=i;return typeof r?.uid=="string"&&typeof e?.uid=="string"}async function an(i,r,e=null,t=24,n="photos"){let s=await i({type:`kibble/review/${n}`,entry_id:r,limit:t,...e?{cursor:e}:{}});return{items:Array.isArray(s?.items)?s.items.filter(Zf):[],remaining:Vc(s?.remaining),visits:Vc(s?.visits),cursor:typeof s?.cursor=="string"&&s.cursor?s.cursor:null,has_more:s?.has_more===!0}}async function Wc(i,r){return(await an(i,r,null,1)).remaining}async function Kc(i,r){return(await an(i,r,null,1,"doubts")).remaining}function Be(i,r){let e=typeof i=="number"&&Number.isFinite(i)?Math.round(i):0;return new Intl.NumberFormat(r).format(e)}function te(i,r,e,t){let n=typeof i=="number"&&Number.isFinite(i)?Math.round(i):0;return`${Be(n,t)} ${Math.abs(n)===1?r:e}`}function Gc(i){return i==="not_a_cat"?"not a cat":i}function ln(i){let{doubt:r}=i;return r?`You said ${Gc(r.label)}, Kibble thinks ${Gc(r.model_says)}`:null}function Jf(i,r){return i.doubt?.label===r}function Qc(i,r){let e={kept:0,changed:0};for(let t of i){let n=r.get(t.sample.uid);n!==void 0&&(Jf(t,n)?e.kept++:e.changed++)}return e}function Yc({kept:i,changed:r},e){let t=i+r;if(t===0)return"";let n=t>1?`All ${Be(t,e)}`:"1";return r===0?`${n} kept`:i===0?`${n} changed`:`${Be(r,e)} changed, ${Be(i,e)} kept`}function Xc(i,r){return`${Be(i,r)} to double-check`}var Zc=1,em=["not_found","agent_rejected"];function Jc(i){return`kibble:outbox:${i}`}function ed(i){return i.kind==="photo"?`photo:${i.sampleUid}`:`ate:${i.visitUid}`}function tm(i){let r=kr(i);return r!==null&&em.includes(r)?r:null}function im(i){if(!i||typeof i!="object")return!1;let r=i;return r.kind==="photo"?typeof r.sampleUid=="string"&&typeof r.label=="string"&&(r.checked===void 0||typeof r.checked=="boolean"):r.kind==="ate"?typeof r.visitUid=="string"&&Array.isArray(r.ate)&&r.ate.length>0&&r.ate.every(e=>typeof e=="string"):!1}function rm(i){if(!i)return[];let r;try{r=JSON.parse(i)}catch{return[]}if(!r||typeof r!="object")return[];let e=r;if(e.v!==Zc||!Array.isArray(e.entries))return[];let t=new Map;for(let n of e.entries){if(!n||typeof n!="object")continue;let{seq:s,answer:o}=n;if(typeof s!="number"||!Number.isFinite(s)||!im(o))continue;let a=ed(o),l=t.get(a);(!l||l.seq<s)&&t.set(a,{id:a,seq:s,answer:o})}return[...t.values()].sort((n,s)=>n.seq-s.seq)}var cn=class{constructor(r){this._tries=new Map;this._inFlight=null;this._timer=null;this._disposed=!1;this._drops=[];this._listeners=new Set;this._options=r,this._timers=r.timers??Ie;let e=null;try{e=r.storage?.getItem(r.key)??null}catch{e=null}this._entries=rm(e),this._seq=this._entries.reduce((t,n)=>Math.max(t,n.seq),0)}start(){this._pump()}get size(){return this._entries.length}get entries(){return this._entries}get drops(){return this._drops}clearDrops(){this._drops.length!==0&&(this._drops=[],this._emit({type:"change"}))}pendingLabel(r){let e=this._entries.find(t=>t.id===`photo:${r}`);return e&&e.answer.kind==="photo"?e.answer.label:void 0}pendingReviewLabels(){let r=new Map;for(let e of this._entries)e.answer.kind==="photo"&&e.answer.checked===void 0&&r.set(e.answer.sampleUid,e.answer.label);return r}pendingDoubtLabels(){let r=new Map;for(let e of this._entries)e.answer.kind==="photo"&&e.answer.checked===!0&&r.set(e.answer.sampleUid,e.answer.label);return r}pendingPhotoLabels(){let r=new Map;for(let e of this._entries)e.answer.kind==="photo"&&r.set(e.answer.sampleUid,e.answer.label);return r}subscribe(r){return this._listeners.add(r),()=>this._listeners.delete(r)}enqueue(r){let e=ed(r);this._entries=[...this._entries.filter(t=>t.id!==e),{id:e,seq:++this._seq,answer:r}],this._persist(),this._emit({type:"change"}),this._pump()}sendNow(){this._entries.length!==0&&(this._tries.clear(),this._emit({type:"change"}),this._pump())}dispose(){this._disposed=!0,this._cancelTimer(),this._listeners.clear()}_emit(r){for(let e of[...this._listeners])e(r)}_persist(){try{this._options.storage?.setItem(this._options.key,JSON.stringify({v:Zc,entries:this._entries.map(({seq:r,answer:e})=>({seq:r,answer:e}))}))}catch{}}_cancelTimer(){this._timer!==null&&(this._timers.clearTimeout(this._timer),this._timer=null)}_pump(){if(this._inFlight||this._disposed)return;this._cancelTimer();let r=this._timers.now(),e=null,t=1/0;for(let o of this._entries){let a=this._tries.get(o.seq)?.retryAt??0;if(a<=r){e=o;break}t=Math.min(t,a)}if(!e){t<1/0&&(this._timer=this._timers.setTimeout(()=>this._pump(),Math.max(0,t-r)));return}let n=e;this._inFlight=n;let s;try{s=this._options.send(n.answer)}catch(o){s=Promise.reject(o)}s.then(o=>this._settled(n,{ok:!0,result:o}),o=>this._settled(n,{ok:!1,err:o}))}_settled(r,e){if(this._inFlight=null,!this._disposed){if(this._entries.some(t=>t.seq===r.seq)){if(e.ok)this._remove(r),this._emit({type:"delivered",answer:r.answer,result:e.result});else{let t=tm(e.err);if(t)this._remove(r),this._drops=[...this._drops,{answer:r.answer,reason:t}],this._emit({type:"dropped",answer:r.answer,reason:t});else{let n=(this._tries.get(r.seq)?.failures??0)+1;this._tries.set(r.seq,{failures:n,retryAt:this._timers.now()+Bt(n-1,this._options.schedule??ht)})}}this._emit({type:"change"})}this._pump()}}_remove(r){this._entries=this._entries.filter(e=>e.seq!==r.seq),this._tries.delete(r.seq),this._persist()}};function lo(i){return i>0?i===1?"1 answer waiting to send":`${i} answers waiting to send`:""}function dn(i){if(i.length===0)return"";let r=i.length>1,e=new Set(i.map(({answer:s,reason:o})=>o==="agent_rejected"?"rejected":s.kind==="ate"?"visit":"photo")),t=r?`${i.length} answers could not be saved`:"1 answer could not be saved";if(e.size!==1)return t;let n=[...e][0];return n==="rejected"?`${t}: Kibble did not accept ${r?"them":"it"}`:n==="visit"?`${t}: ${r?"those visits no longer exist":"that visit no longer exists"}`:`${t}: ${r?"those photos no longer exist":"that photo no longer exists"}`}async function td(i,r,e){if(!i.callWS)throw new Error("Not connected.");return await i.callWS({type:"kibble/sample/label",entry_id:r,sample_uid:e.sampleUid,label:e.label,...e.checked===void 0?{}:{checked:e.checked}})}async function id(i,r,e){if(!i.callWS)throw new Error("Not connected.");return(await i.callWS({type:"kibble/session/ate",entry_id:r,uid:e.visitUid,ate:[...e.ate]})).visit}function Fi(){try{return typeof localStorage>"u"?null:localStorage}catch{return null}}function nm(i,r,e=Ie){return async t=>{let n=i();if(!n)throw new Error("Not connected.");if(t.kind==="photo"){let{sample:o,visit:a}=await Si(td(n,r,{sampleUid:t.sampleUid,label:t.label,checked:t.checked}),ft,e);return{kind:"photo",sample:o,visit:a}}return{kind:"ate",visit:await Si(id(n,r,{visitUid:t.visitUid,ate:t.ate}),ft,e)}}}var co=new Map,sm=600,rd=!1;function nd(){for(let i of co.values())i.outbox.sendNow()}function om(){rd||typeof document>"u"||(rd=!0,document.addEventListener("visibilitychange",()=>{document.visibilityState==="visible"&&nd()}),typeof window<"u"&&window.addEventListener("online",nd))}function am(i,r){let e;i.subscribe(t=>{t.type==="delivered"&&(clearTimeout(e),e=setTimeout(()=>Uc(r),sm))})}function Zt(i,r){let e=i.connected!==!1,t=co.get(r);if(t)return t.live.hass=i,e&&!t.live.connected&&t.outbox.sendNow(),t.live.connected=e,t.outbox;let n={hass:i,connected:e},s=new cn({key:Jc(r),storage:Fi(),send:nm(()=>n.hass,r)});return co.set(r,{outbox:s,live:n}),am(s,r),om(),s.start(),s}var sd=(i,r,e)=>{let t=new Map;for(let n=r;n<=e;n++)t.set(i[n],n);return t},od=Li(class extends Wt{constructor(i){if(super(i),i.type!==Ur.CHILD)throw Error("repeat() can only be used in text expressions")}dt(i,r,e){let t;e===void 0?e=r:r!==void 0&&(t=r);let n=[],s=[],o=0;for(let a of i)n[o]=t?t(a,o):o,s[o]=e(a,o),o++;return{values:s,keys:n}}render(i,r,e){return this.dt(i,r,e).values}update(i,[r,e,t]){let n=Lc(i),{values:s,keys:o}=this.dt(r,e,t);if(!Array.isArray(n))return this.ut=o,s;let a=this.ut??=[],l=[],p,h,d=0,f=n.length-1,m=0,b=s.length-1;for(;d<=f&&m<=b;)if(n[d]===null)d++;else if(n[f]===null)f--;else if(a[d]===o[m])l[m]=Xe(n[d],s[m]),d++,m++;else if(a[f]===o[b])l[b]=Xe(n[f],s[b]),f--,b--;else if(a[d]===o[b])l[b]=Xe(n[d],s[b]),Vt(i,l[b+1],n[d]),d++,b--;else if(a[f]===o[m])l[m]=Xe(n[f],s[m]),Vt(i,n[d],n[f]),f--,m++;else if(p===void 0&&(p=sd(o,m,b),h=sd(a,d,f)),p.has(a[d]))if(p.has(a[f])){let v=h.get(o[m]),g=v!==void 0?n[v]:null;if(g===null){let k=Vt(i,n[d]);Xe(k,s[m]),l[m]=k}else l[m]=Xe(g,s[m]),Vt(i,n[d],g),n[v]=null;m++}else qr(n[f]),f--;else qr(n[d]),d++;for(;m<=b;){let v=Vt(i,l[b+1]);Xe(v,s[m]),l[m++]=v}for(;d<=f;){let v=n[d++];v!==null&&qr(v)}return this.ut=o,Ac(i,l),Me}});var un=class{constructor(){this._held=new Map}sync(r,e,t){let n=new Map;if(r&&e)for(let s of t)s&&n.set(s.id,s);for(let[s,o]of this._held)n.has(s)&&o===e||(o.release(s),this._held.delete(s));for(let[s,o]of n)this._held.has(s)||(this._held.set(s,e),e.acquire(r,o,()=>{}))}dispose(){for(let[r,e]of this._held)e.release(r);this._held.clear()}};var ad="Not used for learning";function pn(i){let r=i.map(e=>({id:"cat:"+e.name,kind:"cat",cat:e.name,text:e.name,value:e.name,hint:null}));return i.length===2&&r.push({id:"both",kind:"both",cat:null,text:"Both in this photo",value:"both",hint:ad}),r.push({id:"not_a_cat",kind:"not_a_cat",cat:null,text:"Not a cat",value:"not_a_cat",hint:null}),r.push({id:"skip",kind:"skip",cat:null,text:"Don\u2019t use",value:"skip",hint:ad}),r.map((e,t)=>({...e,hotkey:t<9?String(t+1):null}))}function Jt(i){return i===null||i==="follow"?null:i==="both"||i==="not_a_cat"||i==="skip"?i:"cat:"+i}var lm=.6;function Di(i,r){let e=Jt(i.guess);return e!==null&&r.some(t=>t.id===e)?e:null}function ei(i){if(!i.guess)return null;let r=i.guess_confidence===null||i.guess_confidence>=lm;return i.guess==="not_a_cat"?r?"Probably not a cat":"Maybe not a cat":`${r?"Looks like":"Maybe"} ${i.guess}`}function hn(i){switch(i.review??i.label){case"skip":return{kind:"skip",text:"Not used"};case"both":return{kind:"both",text:"Both cats"};case"not_a_cat":return{kind:"not_a_cat",text:"Not a cat"};default:return null}}function ld(i,r){let e=new Map,t={total:0,named:[],both:0,notACat:0,skipped:0};for(let s of i)s!=="follow"&&(t.total++,s==="both"?t.both++:s==="not_a_cat"?t.notACat++:s==="skip"?t.skipped++:e.set(s,(e.get(s)??0)+1));let n=[...r,...[...e.keys()].filter(s=>!r.includes(s))];return t.named=n.filter(s=>e.has(s)).map(s=>({cat:s,count:e.get(s)})),t}function cd(i){let r=i.named.map(({cat:e,count:t})=>({kind:"cat",cat:e,text:e,count:t}));return i.both>0&&r.push({kind:"both",cat:null,text:"Both cats",count:i.both}),i.notACat>0&&r.push({kind:"not_a_cat",cat:null,text:"Not a cat",count:i.notACat}),i.skipped>0&&r.push({kind:"skip",cat:null,text:"Not used",count:i.skipped}),r}function dd(i,r){return`${te(i,"photo","photos",r)} checked`}function ud(i){return i.kind==="feed"?null:i.thumb??i.scene??null}function pd(i){return i.kind!=="feed"&&!i.open&&i.cat===null}function hd(i){let r=Math.floor(i/60),e=i%60;return r===0?`${e} sec`:e===0?`${r} min`:`${r} min ${e} sec`}function fn(i){return i.kind!=="eat"||i.open||i.end==null||i.end<=i.start?null:hd(i.end-i.start)}function fd(i,r){return!Number.isFinite(i)||!Number.isFinite(r)||r<=i?null:hd(Math.floor(r-i))}function ti(i){return i.open?i.kind==="eat"?"is eating":"is here":i.kind==="eat"?"ate":"came by"}function mn(i){return i.kind==="feed"?zi(i):i.cat?`${i.cat} ${ti(i)}`:i.kind==="eat"?"Someone is eating":"Someone is here"}function uo(i){return`${i} portion${i===1?"":"s"}`}function zi(i){let r=i.feed;if(r?.skipped)return"Skipped the scheduled feed";if(!r||r.portions==null)return"Fed";if(r.single||r.sides.length===0)return`Fed ${uo(r.portions)}`;if(r.sides.length===1){let[n]=r.sides,s=n.food?`of ${n.food}`:`from hopper ${n.hopper}`;return`Fed ${uo(n.portions)} ${s}`}let[e,t]=r.sides;return e.food&&t.food?`Fed ${e.portions} ${e.food} and ${t.portions} ${t.food}`:e.portions===t.portions?`Fed ${uo(e.portions)} from each hopper`:`Fed ${e.portions} from hopper ${e.hopper} and ${t.portions} from hopper ${t.hopper}`}function be(i,r){return new Date(i*1e3).toLocaleTimeString(r,{hour:"numeric",minute:"2-digit"})}function po(i,r,e){let t=new Date(i*1e3),n=o=>new Date(o.getFullYear(),o.getMonth(),o.getDate()).getTime(),s=Math.round((n(r)-n(t))/864e5);return s<=0?null:s<7?t.toLocaleDateString(e,{weekday:"short"}):t.toLocaleDateString(e,{month:"short",day:"numeric"})}function md(i,r,e){let t=po(i,r,e),n=be(i,e);return t?`${t} ${n}`:n}function bn(i){return i.kind!=="eat"&&i.kind!=="feed"||!i.before||!i.after?null:{before:i.before,after:i.after}}var cm=5*60;function dm(i){return i.length<2?i[0]??"":i.length===2?i[0]+" and "+i[1]:i.slice(0,-1).join(", ")+", and "+i[i.length-1]}function gn(i){return[...i].sort((r,e)=>+(e.kind==="eat")-+(r.kind==="eat")||+(r.cat===null)-+(e.cat===null))}function bd(i){let r=gn(i),e=r.map(s=>s.cat??"Who?"),t=r.every(s=>s.kind===r[0]?.kind),n=r.every(s=>s.open===r[0]?.open);if(t&&n&&r[0]?.kind!=="feed"){let s=r[0]?.kind,o=r[0]?.open?s==="eat"?"are eating":"are here":s==="eat"?"ate":"came by";return dm(e)+" "+o}return r.map((s,o)=>e[o]+" "+ti(s)).join(", ")}function gd(i,r=Date.now()/1e3){let e=new Map;for(let o of i){if(o.session===null||o.session===void 0)continue;let a=e.get(o.session)??[];a.push(o),e.set(o.session,a)}let t=new Map;for(let o of e.values()){let a=[...o].sort((d,f)=>d.start-f.start),l=[],p=Number.NEGATIVE_INFINITY,h=()=>{if(l.length>1){let d=new Set(l.map(g=>g.uid)),f=i.filter(g=>d.has(g.uid)),m=Math.min(...f.map(g=>g.start)),b=Math.max(...f.map(g=>Math.max(g.start,g.end??r))),v={event:f[0],events:f,together:!0,start:m,end:b};for(let g of f)t.set(g.uid,v)}l=[],p=Number.NEGATIVE_INFINITY};for(let d of a){let f=Math.max(d.start,d.end??r);l.length>0&&d.start>p&&h(),l.push(d),p=Math.max(p,f)}h()}let n=[],s=new Set;for(let o of i){let a=t.get(o.uid);if(a){s.has(a)||(s.add(a),n.push(a));continue}let l=n[n.length-1],p=(l?.event.feed?.skipped??!1)===(o.feed?.skipped??!1);if(l&&!l.together&&l.event.kind===o.kind&&l.event.cat===o.cat&&p&&l.event.start-o.start<=cm){l.events.push(o);continue}n.push({event:o,events:[o]})}return n.sort((o,a)=>(a.start??a.event.start)-(o.start??o.event.start))}function um(i,r){return`${r} ${i==="eat"?"meal":i==="feed"?"feed":"visit"}${r===1?"":"s"}`}function $t(i){return`${i.getFullYear()}-${i.getMonth()}-${i.getDate()}`}function pm(i,r){if($t(i)===$t(r))return"Today";let e=new Date(r.getFullYear(),r.getMonth(),r.getDate()-1);return $t(i)===$t(e)?"Yesterday":i.toLocaleDateString(void 0,{weekday:"long",month:"short",day:"numeric"})}function _d(i,r){let e=[],t=null;for(let n of i){let s=new Date((n.start??n.event.start)*1e3),o=$t(s);o!==t&&(t=o,e.push({label:pm(s,r),groups:[]})),e[e.length-1].groups.push(n)}return e}var hm="clamp(360px, calc(100dvh - 200px), 900px)";function ho(i){let r=(i??"").trim();return r==="none"?"":`max-height:${r||hm}`}var fm=.25;function vd(i,r){return i==="fountain"||i==="feeder"?i:r&&/eversweet|w7h|fountain/i.test(r)?"fountain":"feeder"}function fo(i){return i===null||!Number.isFinite(i)||i<=0?null:Math.max(2,Math.round(i*fm))}function mo(i){return i.kind!=="eat"||i.open||i.end==null||i.end<=i.start?null:Math.max(1,Math.round(i.end-i.start))}function bo(i,r){return r==="fountain"?i.open?i.kind==="eat"?"is drinking":"is here":i.kind==="eat"?"drank":"came by":ti(i)}function yd(i,r){return r!=="fountain"?mn(i):i.kind==="feed"?"Flushed the tray":i.cat?`${i.cat} ${bo(i,"fountain")}`:i.kind==="eat"?"Someone is drinking":"Someone is here"}function xd(i,r,e){return e==="fountain"?`${r} ${i==="eat"?"drink":i==="feed"?"cycle":"visit"}${r===1?"":"s"}`:um(i,r)}function wd(i,r,e=null){return i.filter(t=>e&&t.cat!==e?!1:r==="cats"?t.kind!=="feed":r==="device"?t.kind==="feed":!0)}function kd(i,r){let e=$t(r),t=new Map;for(let n of i){if(n.kind==="feed"||!n.cat||n.open||$t(new Date(n.start*1e3))!==e)continue;let s=t.get(n.cat)??{cat:n.cat,sessions:0,visits:0,totalSeconds:0,estimatedMl:0};if(n.kind==="eat"){s.sessions+=1;let o=mo(n)??0;s.totalSeconds+=o,s.estimatedMl+=fo(o>0?o:null)??0}else s.visits+=1;t.set(n.cat,s)}return[...t.values()].sort((n,s)=>s.sessions-n.sessions||s.estimatedMl-n.estimatedMl||n.cat.localeCompare(s.cat))}var mm=4;function $d(i,r,e){let t=new Set(r),n=[];for(let s of i.items){let o=s.sample.uid;t.has(o)||e.has(o)||(t.add(o),n.push(s))}return n}function Cd(i,r){return Math.max(0,i.remaining-r.size)}function go(i,r){return{items:$d(i,new Set,r),answers:new Map,history:[],remaining:Cd(i,r),cursor:i.cursor,hasMore:i.has_more&&!!i.cursor}}function _o(i,r,e){let t=new Set(i.items.map(n=>n.sample.uid));return{...i,items:[...i.items,...$d(r,t,e)],remaining:Cd(r,e),cursor:r.cursor,hasMore:r.has_more&&!!r.cursor}}function vo(i){return i.items.filter(r=>!i.answers.has(r.sample.uid))}function ge(i){return i.items.find(r=>!i.answers.has(r.sample.uid))??null}function yo(i,r){return vo(i).slice(1,1+r)}function Sd(i){return i.hasMore&&vo(i).length<=mm}function xo(i){return ge(i)===null&&!i.hasMore}function Ed(i,r){let e=ge(i);if(!e)return i;let t=e.sample.uid;return{...i,answers:new Map(i.answers).set(t,r),history:[...i.history,t],remaining:Math.max(0,i.remaining-1)}}function _n(i){let r=i.history[i.history.length-1],e=r===void 0?void 0:i.answers.get(r);return r!==void 0&&e!==void 0?{uid:r,label:e}:null}function Td(i){let r=_n(i);if(!r)return i;let e=new Map(i.answers);return e.delete(r.uid),{...i,answers:e,history:i.history.slice(0,-1),remaining:i.remaining+1}}function Pd(i){return Math.max(i.remaining,ge(i)?1:0)}function Ad(i,r){return`${te(i,"photo","photos",r)} left`}function vn(i,r,e){return`${po(i.start,r,e)??"Today"}, ${be(i.start,e)}, ${i.kind==="eat"?"meal":"visit"}`}var Ld="Another moment from this visit";function Ni(i){let{sample:r,visit:e}=i,t=e.scene_exact??e.in_scene;return{asset:t&&r.scene||e.scene,exact:t}}function Rd(i){return{items:vo(i),remaining:i.remaining,visits:0,cursor:i.cursor,has_more:i.hasMore}}function Md(i,r,e){if(!i.needs_ate||e.has(i.uid))return null;let t=i.cats.map(n=>n.cat);return t.length>=2?{visitUid:i.uid,cats:t,start:r}:null}function Bi(i){let r=i.map(e=>({id:"ate:"+e,text:e,ate:[e]}));return i.length===2&&r.push({id:"ate:both",text:"Both",ate:[...i]}),r}function wo(i,r){if(i.altKey)return null;let e=i.key.length===1?i.key.toLowerCase():i.key;if(i.ctrlKey||i.metaKey)return e==="z"&&!i.repeat?{type:"undo"}:null;if(i.repeat)return null;if(e==="z"||e==="u"||e==="Backspace")return{type:"undo"};if(e==="k")return{type:"keep"};if(e==="s"||e==="ArrowUp"||e==="ArrowDown")return{type:"scene"};let t=r.find(n=>n.hotkey===e);return t?{type:"answer",optionId:t.id}:null}var Id=10,bm=.5,gm=24;function Od(i,r){return Math.abs(i)<Id&&Math.abs(r)<Id?null:Math.abs(i)>Math.abs(r)*1.2}function Hd(i){return Math.min(140,Math.max(64,i*.25))}function Fd(i,r){return i===0?{side:null,progress:0}:{side:i<0?"left":"right",progress:Math.min(1,Math.abs(i)/Hd(r))}}function Dd(i,r,e){let t=i<0?"left":"right";return Math.abs(i)>=Hd(e)||Math.abs(r)>=bm&&Math.abs(i)>=gm&&Math.sign(r)===Math.sign(i)?t:null}function zd(i,r){let e=r.filter(t=>t.kind==="cat");return e.length!==2?null:(i==="left"?e[0]:e[1]).id}var ji=class extends y{static{this.shadowRootOptions={...y.shadowRootOptions,delegatesFocus:!0}}static{this.properties={hass:{attribute:!1},cache:{attribute:!1},label:{type:String},cats:{attribute:!1},icon:{type:String},state:{type:String,reflect:!0},hint:{type:String},caption:{type:String},disabled:{type:Boolean,reflect:!0},busy:{type:Boolean},pop:{type:Boolean}}}constructor(){super(),this.label="",this.cats=[],this.icon=null,this.state="neutral",this.hint=null,this.caption=null,this.disabled=!1,this.busy=!1,this.pop=!1}render(){let r=this.cats.length===1?G(this.cats[0].color):null;return c`
       <button type="button" class=${this.state} aria-pressed=${this.state==="selected"} ?disabled=${this.disabled} style=${r?`--choice-color:${r}`:""}>
         <span class="picture ${this.cats.length>1?"several":""}">
-          ${this.cats.length?this.cats.slice(0,3).map(e=>c`<kibble-avatar .hass=${this.hass} .name=${e.name} .colorIndex=${e.color} .asset=${e.avatar} .cache=${this.cache}></kibble-avatar>`):c`<span class="glyph">${this.icon?g(this.icon):d}</span>`}
-          ${this.busy?c`<span class="badge spinner">${g("refresh")}</span>`:this.state==="selected"?c`<span class="badge check ${this.pop?"pop":""}">${g("check")}</span>`:d}
+          ${this.cats.length?this.cats.slice(0,3).map(e=>c`<kibble-avatar .hass=${this.hass} .name=${e.name} .colorIndex=${e.color} .asset=${e.avatar} .cache=${this.cache}></kibble-avatar>`):c`<span class="glyph">${this.icon?_(this.icon):u}</span>`}
+          ${this.busy?c`<span class="badge spinner">${_("refresh")}</span>`:this.state==="selected"?c`<span class="badge check ${this.pop?"pop":""}">${_("check")}</span>`:u}
         </span>
         <span class="text">
           <span class="label">${this.label}</span>
-          ${this.caption?c`<span class="caption">${this.caption}</span>`:d}
+          ${this.caption?c`<span class="caption">${this.caption}</span>`:u}
         </span>
-        ${this.hint?c`<kbd aria-hidden="true">${this.hint}</kbd>`:d}
+        ${this.hint?c`<kbd aria-hidden="true">${this.hint}</kbd>`:u}
       </button>
     `}static{this.styles=x`
     :host {
@@ -3396,14 +3396,14 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
         transform: scale(1);
       }
     }
-  `}};customElements.define("kibble-choice",Hi);var no=class extends v{constructor(){super();this._repositionLabels=()=>{let e=this.getBoundingClientRect();if(e.width<=0||e.height<=0)return;let i=[...this.renderRoot.querySelectorAll(".label")],s=this.boxes.flatMap(a=>{let l=a.label??(a.tone==="not-cat"?"Not a cat":null);if(!l)return[];let h=i.find(p=>p.dataset.labelKey===a.key)?.getBoundingClientRect();return[{key:a.key,box:a.box,width:h?.width||Math.max(44,l.length*7+34),height:h?.height||22}]}),n=Object.fromEntries(yc(s,e.width,e.height,4,this.labelSafeTop).map(a=>[a.key,a])),o=Object.keys(n);o.length===Object.keys(this._labelPositions).length&&o.every(a=>{let l=this._labelPositions[a],u=n[a];return l?.left===u?.left&&l?.top===u?.top&&l?.flipped===u?.flipped})||(this._labelPositions=n)};this.boxes=[],this.labelSafeTop=0,this._labelPositions={}}static{this.properties={boxes:{attribute:!1},hass:{attribute:!1},cache:{attribute:!1},labelSafeTop:{attribute:!1},_labelPositions:{state:!0}}}firstUpdated(){this._resizeObserver=new ResizeObserver(()=>this._repositionLabels()),this._resizeObserver.observe(this),this._repositionLabels()}disconnectedCallback(){super.disconnectedCallback(),this._resizeObserver?.disconnect(),this._resizeObserver=void 0}updated(e){(e.has("boxes")||e.has("labelSafeTop"))&&this._repositionLabels()}render(){return c`<div class="overlay" aria-hidden="true">${this.boxes.map(e=>this._renderBox(e))}</div>`}_renderBox(e){let i=Kr(e.box),s=`left:${i.left};top:${i.top};width:${i.width};height:${i.height};--box-color:${e.color??"rgba(255,255,255,.9)"};`,n=e.emphasis??"normal",o=e.label??(e.tone==="not-cat"?"Not a cat":null),a=this._labelPositions[e.key],l=a?`left:${a.left}px;top:${a.top}px;`:`left:${i.left};top:${i.top};`;return c`
-      <div class="box-wrap tone-${e.tone} emphasis-${n}" style=${s}>
+  `}};customElements.define("kibble-choice",ji);var ko=class extends y{constructor(){super();this._repositionLabels=()=>{let e=this.getBoundingClientRect();if(e.width<=0||e.height<=0)return;let t=[...this.renderRoot.querySelectorAll(".label")],n=this.boxes.flatMap(a=>{let l=a.label??(a.tone==="not-cat"?"Not a cat":null);if(!l)return[];let h=t.find(d=>d.dataset.labelKey===a.key)?.getBoundingClientRect();return[{key:a.key,box:a.box,width:h?.width||Math.max(44,l.length*7+34),height:h?.height||22}]}),s=Object.fromEntries(Hc(n,e.width,e.height,4,this.labelSafeTop).map(a=>[a.key,a])),o=Object.keys(s);o.length===Object.keys(this._labelPositions).length&&o.every(a=>{let l=this._labelPositions[a],p=s[a];return l?.left===p?.left&&l?.top===p?.top&&l?.flipped===p?.flipped})||(this._labelPositions=s)};this.boxes=[],this.labelSafeTop=0,this._labelPositions={}}static{this.properties={boxes:{attribute:!1},hass:{attribute:!1},cache:{attribute:!1},labelSafeTop:{attribute:!1},_labelPositions:{state:!0}}}firstUpdated(){this._resizeObserver=new ResizeObserver(()=>this._repositionLabels()),this._resizeObserver.observe(this),this._repositionLabels()}disconnectedCallback(){super.disconnectedCallback(),this._resizeObserver?.disconnect(),this._resizeObserver=void 0}updated(e){(e.has("boxes")||e.has("labelSafeTop"))&&this._repositionLabels()}render(){return c`<div class="overlay" aria-hidden="true">${this.boxes.map(e=>this._renderBox(e))}</div>`}_renderBox(e){let t=sn(e.box),n=`left:${t.left};top:${t.top};width:${t.width};height:${t.height};--box-color:${e.color??"rgba(255,255,255,.9)"};`,s=e.emphasis??"normal",o=e.label??(e.tone==="not-cat"?"Not a cat":null),a=this._labelPositions[e.key],l=a?`left:${a.left}px;top:${a.top}px;`:`left:${t.left};top:${t.top};`;return c`
+      <div class="box-wrap tone-${e.tone} emphasis-${s}" style=${n}>
         <span class="stroke"></span>
       </div>
-      ${o?c`<span class="label tone-${e.tone} emphasis-${n}" data-label-key=${e.key} style=${l}>
-        ${e.tone==="cat"?c`<span class="avatar-ring" style=${`--box-color:${e.color??"var(--primary-color)"}`}><span class="monogram" aria-hidden="true">${o.trim().charAt(0).toUpperCase()}</span>${e.avatar?c`<kibble-image .hass=${this.hass} .asset=${e.avatar} .cache=${this.cache} alt=""></kibble-image>`:d}</span>`:e.tone==="unknown"?c`<span class="unknown-avatar">?</span>`:d}
+      ${o?c`<span class="label tone-${e.tone} emphasis-${s}" data-label-key=${e.key} style=${l}>
+        ${e.tone==="cat"?c`<span class="avatar-ring" style=${`--box-color:${e.color??"var(--primary-color)"}`}><span class="monogram" aria-hidden="true">${o.trim().charAt(0).toUpperCase()}</span>${e.avatar?c`<kibble-image .hass=${this.hass} .asset=${e.avatar} .cache=${this.cache} alt=""></kibble-image>`:u}</span>`:e.tone==="unknown"?c`<span class="unknown-avatar">?</span>`:u}
         <span class="label-text">${o}</span>
-      </span>`:d}`}static{this.styles=x`
+      </span>`:u}`}static{this.styles=x`
     :host {
       position: absolute;
       inset: 0;
@@ -3543,17 +3543,17 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
         transition: left 250ms ease, top 250ms ease, opacity 150ms ease;
       }
     }
-  `}};customElements.define("kibble-box-overlay",no);var Ff=["idle","waiting","learning","rechecking","retrying"];function ue(t){return typeof t=="number"&&Number.isFinite(t)?t:null}function zf(t){if(!t||typeof t!="object")return null;let r=t,e=ue(r.finished);if(e===null)return null;let i={};if(r.learned&&typeof r.learned=="object")for(let[s,n]of Object.entries(r.learned)){let o=ue(n);o!==null&&Math.round(o)!==0&&(i[s]=Math.round(o))}return{finished:e,duration:Math.max(0,ue(r.duration)??0),answers:Math.max(0,ue(r.answers)??0),learned:i,renamed:Math.max(0,ue(r.renamed)??0),rechecked:Math.max(0,ue(r.rechecked)??0)}}function yd(t){if(!t||typeof t!="object")return null;let r=t,e=Ff.find(i=>i===r.state);return e?{state:e,pending:Math.max(0,ue(r.pending)??0),done:ue(r.done),total:ue(r.total),starts_at:ue(r.starts_at),retry_at:ue(r.retry_at),started:ue(r.started),last:zf(r.last),error:typeof r.error=="string"&&r.error?r.error:null}:null}function Nf(t){return t<90?`${t} s`:`${Math.ceil(t/60)} min`}function xd(t,r,e){if(!t)return"";let i=t.pending>0?`${te(t.pending,"answer","answers",e)} saved`:null;switch(t.state){case"waiting":return i?`${i}, learning starts when you pause`:"Learning starts when you pause";case"learning":return"Learning from your answers\u2026";case"rechecking":{let s=t.total!==null&&t.total>0?Math.round(t.total):null,n=Math.min(Math.max(0,Math.round(t.done??0)),s??0),o=s===null?"checking your visits again":`learning ${Fe(n,e)} of ${Fe(s,e)} visits`;return i?`${i}, ${o}`:o.charAt(0).toUpperCase()+o.slice(1)}case"retrying":{let s=t.retry_at===null?null:Math.ceil(t.retry_at-r);return`Something went wrong, trying again ${s===null?"soon":s<=0?"now":`in ${Nf(s)}`}. Your answers are safe.`}default:return""}}function wd(t){return!t||t.state!=="rechecking"||t.total===null||t.total<=0?null:Math.min(1,Math.max(0,(t.done??0)/t.total))}function kd(t,r){return t?.state==="retrying"&&t.retry_at!==null&&t.retry_at>r}var jf=6*60*60;function qf(t,r){let e=Object.entries(t.learned).filter(([,s])=>s!==0).sort(([s,n],[o,a])=>Math.abs(a)-Math.abs(n)||s.localeCompare(o)).map(([s,n])=>`${s} ${n>0?"+":"-"}${te(Math.abs(n),"photo","photos",r)}`),i=t.renamed>0?`${te(t.renamed,"visit","visits",r)} got a new name.`:"";return e.length>0?["Kibble learned from your answers: "+e.join(", ")+".",i].filter(Boolean).join(" "):["Kibble checked your answers.",i||"Nothing changed."].join(" ")}function $d(t,r,e,i){let s=t?.last;return!s||s.answers<=0||s.finished<=e||r-s.finished>jf?null:{finished:s.finished,text:qf(s,i)}}function Cd(t){return`kibble:learning-dismissed:${t}`}function Sd(t,r){try{let e=Number(t?.getItem(Cd(r)));return Number.isFinite(e)&&e>0?e:0}catch{return 0}}function Ed(t,r,e){try{t?.setItem(Cd(r),String(e))}catch{}}var oo=class{constructor(r,e=Me){this._entryId=r;this._timers=e;this._connected=!0;this._status=null;this._unsupported=!1;this._generation=0;this._subscribing=!1;this._unsubscribe=null;this._failures=0;this._retryHandle=null;this._listeners=new Set}get status(){return this._status}attach(r){let e=r.connected!==!1,i=e&&!this._connected;this._connected=e,r.connection!==this._connection&&(this._connection=r.connection,this._stop()),i&&(this._failures=0),this._listeners.size>0&&(i||!this._unsubscribe)&&this._connect()}listen(r){return this._listeners.add(r),this._listeners.size===1&&this._connect(),()=>{this._listeners.delete(r),this._listeners.size===0&&this._stop()}}_set(r){this._status=r;for(let e of[...this._listeners])e()}_connect(){let r=this._connection;if(!r||this._unsubscribe||this._subscribing||this._unsupported||this._listeners.size===0)return;this._cancelRetry();let e=++this._generation;this._subscribing=!0;let i;try{i=r.subscribeMessage(s=>{let n=yd(s?.learning);e===this._generation&&n&&this._set(n)},{type:"kibble/learning/subscribe",entry_id:this._entryId})}catch(s){i=Promise.reject(s)}i.then(s=>{if(e!==this._generation){s().catch(()=>{});return}this._subscribing=!1,this._unsubscribe=s,this._failures=0},s=>{if(e===this._generation){if(this._subscribing=!1,gr(s)==="unknown_command"){this._unsupported=!0,this._set(null);return}this._retryHandle=this._timers.setTimeout(()=>{this._retryHandle=null,this._connect()},Dt(this._failures++))}})}_stop(){this._generation++,this._subscribing=!1,this._cancelRetry();let r=this._unsubscribe;this._unsubscribe=null,r&&r().catch(()=>{}),this._status=null}_cancelRetry(){this._retryHandle!==null&&(this._timers.clearTimeout(this._retryHandle),this._retryHandle=null)}},Td=new Map;function Pd(t){let r=Td.get(t);return r||(r=new oo(t),Td.set(t,r)),r}var ao=class extends v{constructor(){super();this._dismissed=0;this._feed=null;this._unlisten=null;this._empty=!0;this._dismiss=e=>{this.entryId&&(Ed(Ai(),this.entryId,e),this._dismissed=e)};this.summary=!1}static{this.properties={hass:{attribute:!1},entryId:{type:String},summary:{type:Boolean},_dismissed:{state:!0}}}connectedCallback(){super.connectedCallback(),this.requestUpdate()}disconnectedCallback(){super.disconnectedCallback(),this._unlisten?.(),this._unlisten=null,this._feed=null,clearInterval(this._ticker),this._ticker=void 0}willUpdate(e){let{hass:i,entryId:s}=this;if(!i||!s)return;let n=Pd(s);n.attach(i),n!==this._feed&&(this._unlisten?.(),this._feed=n,this._unlisten=n.listen(()=>this.requestUpdate())),this._dismissedFor!==s&&(this._dismissedFor=s,this._dismissed=Sd(Ai(),s))}updated(){this.toggleAttribute("hidden",this._empty);let e=this._feed?.status??null,i=kd(e,Date.now()/1e3);i&&this._ticker===void 0?this._ticker=setInterval(()=>this.requestUpdate(),1e3):!i&&this._ticker!==void 0&&(clearInterval(this._ticker),this._ticker=void 0)}render(){let e=this._feed?.status??null,i=Date.now()/1e3,s=this.hass?.locale?.language??this.hass?.language,n=xd(e,i,s),o=wd(e),a=this.summary?$d(e,i,this._dismissed,s):null;return this._empty=!n&&!a,this._empty?d:c`
-      ${n?c`<div class="line ${e?.state??""}" role="status" title=${e?.error??""}>
+  `}};customElements.define("kibble-box-overlay",ko);var _m=["idle","waiting","learning","rechecking","retrying"];function he(i){return typeof i=="number"&&Number.isFinite(i)?i:null}function vm(i){if(!i||typeof i!="object")return null;let r=i,e=he(r.finished);if(e===null)return null;let t={};if(r.learned&&typeof r.learned=="object")for(let[n,s]of Object.entries(r.learned)){let o=he(s);o!==null&&Math.round(o)!==0&&(t[n]=Math.round(o))}return{finished:e,duration:Math.max(0,he(r.duration)??0),answers:Math.max(0,he(r.answers)??0),learned:t,renamed:Math.max(0,he(r.renamed)??0),rechecked:Math.max(0,he(r.rechecked)??0)}}function Nd(i){if(!i||typeof i!="object")return null;let r=i,e=_m.find(t=>t===r.state);return e?{state:e,pending:Math.max(0,he(r.pending)??0),done:he(r.done),total:he(r.total),starts_at:he(r.starts_at),retry_at:he(r.retry_at),started:he(r.started),last:vm(r.last),error:typeof r.error=="string"&&r.error?r.error:null}:null}function ym(i){return i<90?`${i} s`:`${Math.ceil(i/60)} min`}function Bd(i,r,e){if(!i)return"";let t=i.pending>0?`${te(i.pending,"answer","answers",e)} saved`:null;switch(i.state){case"waiting":return t?`${t}, learning starts when you pause`:"Learning starts when you pause";case"learning":return"Learning from your answers\u2026";case"rechecking":{let n=i.total!==null&&i.total>0?Math.round(i.total):null,s=Math.min(Math.max(0,Math.round(i.done??0)),n??0),o=n===null?"checking your visits again":`learning ${Be(s,e)} of ${Be(n,e)} visits`;return t?`${t}, ${o}`:o.charAt(0).toUpperCase()+o.slice(1)}case"retrying":{let n=i.retry_at===null?null:Math.ceil(i.retry_at-r);return`Something went wrong, trying again ${n===null?"soon":n<=0?"now":`in ${ym(n)}`}. Your answers are safe.`}default:return""}}function jd(i){return!i||i.state!=="rechecking"||i.total===null||i.total<=0?null:Math.min(1,Math.max(0,(i.done??0)/i.total))}function qd(i,r){return i?.state==="retrying"&&i.retry_at!==null&&i.retry_at>r}var xm=6*60*60;function wm(i,r){let e=Object.entries(i.learned).filter(([,n])=>n!==0).sort(([n,s],[o,a])=>Math.abs(a)-Math.abs(s)||n.localeCompare(o)).map(([n,s])=>`${n} ${s>0?"+":"-"}${te(Math.abs(s),"photo","photos",r)}`),t=i.renamed>0?`${te(i.renamed,"visit","visits",r)} got a new name.`:"";return e.length>0?["Kibble learned from your answers: "+e.join(", ")+".",t].filter(Boolean).join(" "):["Kibble checked your answers.",t||"Nothing changed."].join(" ")}function Ud(i,r,e,t){let n=i?.last;return!n||n.answers<=0||n.finished<=e||r-n.finished>xm?null:{finished:n.finished,text:wm(n,t)}}function Vd(i){return`kibble:learning-dismissed:${i}`}function Wd(i,r){try{let e=Number(i?.getItem(Vd(r)));return Number.isFinite(e)&&e>0?e:0}catch{return 0}}function Kd(i,r,e){try{i?.setItem(Vd(r),String(e))}catch{}}var $o=class{constructor(r,e=Ie){this._entryId=r;this._timers=e;this._connected=!0;this._status=null;this._unsupported=!1;this._generation=0;this._subscribing=!1;this._unsubscribe=null;this._failures=0;this._retryHandle=null;this._listeners=new Set}get status(){return this._status}attach(r){let e=r.connected!==!1,t=e&&!this._connected;this._connected=e,r.connection!==this._connection&&(this._connection=r.connection,this._stop()),t&&(this._failures=0),this._listeners.size>0&&(t||!this._unsubscribe)&&this._connect()}listen(r){return this._listeners.add(r),this._listeners.size===1&&this._connect(),()=>{this._listeners.delete(r),this._listeners.size===0&&this._stop()}}_set(r){this._status=r;for(let e of[...this._listeners])e()}_connect(){let r=this._connection;if(!r||this._unsubscribe||this._subscribing||this._unsupported||this._listeners.size===0)return;this._cancelRetry();let e=++this._generation;this._subscribing=!0;let t;try{t=r.subscribeMessage(n=>{let s=Nd(n?.learning);e===this._generation&&s&&this._set(s)},{type:"kibble/learning/subscribe",entry_id:this._entryId})}catch(n){t=Promise.reject(n)}t.then(n=>{if(e!==this._generation){n().catch(()=>{});return}this._subscribing=!1,this._unsubscribe=n,this._failures=0},n=>{if(e===this._generation){if(this._subscribing=!1,kr(n)==="unknown_command"){this._unsupported=!0,this._set(null);return}this._retryHandle=this._timers.setTimeout(()=>{this._retryHandle=null,this._connect()},Bt(this._failures++))}})}_stop(){this._generation++,this._subscribing=!1,this._cancelRetry();let r=this._unsubscribe;this._unsubscribe=null,r&&r().catch(()=>{}),this._status=null}_cancelRetry(){this._retryHandle!==null&&(this._timers.clearTimeout(this._retryHandle),this._retryHandle=null)}},Gd=new Map;function Qd(i){let r=Gd.get(i);return r||(r=new $o(i),Gd.set(i,r)),r}var Co=class extends y{constructor(){super();this._dismissed=0;this._feed=null;this._unlisten=null;this._empty=!0;this._dismiss=e=>{this.entryId&&(Kd(Fi(),this.entryId,e),this._dismissed=e)};this.summary=!1}static{this.properties={hass:{attribute:!1},entryId:{type:String},summary:{type:Boolean},_dismissed:{state:!0}}}connectedCallback(){super.connectedCallback(),this.requestUpdate()}disconnectedCallback(){super.disconnectedCallback(),this._unlisten?.(),this._unlisten=null,this._feed=null,clearInterval(this._ticker),this._ticker=void 0}willUpdate(e){let{hass:t,entryId:n}=this;if(!t||!n)return;let s=Qd(n);s.attach(t),s!==this._feed&&(this._unlisten?.(),this._feed=s,this._unlisten=s.listen(()=>this.requestUpdate())),this._dismissedFor!==n&&(this._dismissedFor=n,this._dismissed=Wd(Fi(),n))}updated(){this.toggleAttribute("hidden",this._empty);let e=this._feed?.status??null,t=qd(e,Date.now()/1e3);t&&this._ticker===void 0?this._ticker=setInterval(()=>this.requestUpdate(),1e3):!t&&this._ticker!==void 0&&(clearInterval(this._ticker),this._ticker=void 0)}render(){let e=this._feed?.status??null,t=Date.now()/1e3,n=this.hass?.locale?.language??this.hass?.language,s=Bd(e,t,n),o=jd(e),a=this.summary?Ud(e,t,this._dismissed,n):null;return this._empty=!s&&!a,this._empty?u:c`
+      ${s?c`<div class="line ${e?.state??""}" role="status" title=${e?.error??""}>
             <span class="dot" aria-hidden="true"></span>
-            <span class="text">${n}</span>
-            ${o!==null?c`<span class="bar" aria-hidden="true"><span style=${`transform:scaleX(${o})`}></span></span>`:d}
-          </div>`:d}
+            <span class="text">${s}</span>
+            ${o!==null?c`<span class="bar" aria-hidden="true"><span style=${`transform:scaleX(${o})`}></span></span>`:u}
+          </div>`:u}
       ${a?c`<div class="done" role="status">
-            <span class="check">${g("check")}</span>
+            <span class="check">${_("check")}</span>
             <span class="text">${a.text}</span>
-            <button type="button" aria-label="Dismiss" @click=${()=>this._dismiss(a.finished)}>${g("close")}</button>
-          </div>`:d}
+            <button type="button" aria-label="Dismiss" @click=${()=>this._dismiss(a.finished)}>${_("close")}</button>
+          </div>`:u}
     `}static{this.styles=x`
     :host {
       display: block;
@@ -3649,20 +3649,20 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
         opacity: 0.35;
       }
     }
-  `}};customElements.define("kibble-learning-line",ao);var Bf=350,lo=class extends v{constructor(){super();this._readyAt=0;this._skip=()=>{performance.now()<this._readyAt||this.dispatchEvent(new CustomEvent("ate-skipped",{bubbles:!0,composed:!0}))};this.question=null,this.roster=[],this.hotkeys=!1,this.skippable=!1}static{this.properties={hass:{attribute:!1},cache:{attribute:!1},question:{attribute:!1},roster:{attribute:!1},hotkeys:{type:Boolean},skippable:{type:Boolean}}}connectedCallback(){super.connectedCallback(),this._readyAt=performance.now()+Bf}choose(e){let i=this.question,s=i?Oi(i.cats)[e]:void 0;i&&s&&this._choose(i,s)}_choiceCat(e,i){return this.roster.find(s=>s.name===e)??{name:e,color:i,avatar:null}}_choose(e,i){if(performance.now()<this._readyAt)return;let s={visitUid:e.visitUid,ate:i.ate};this.dispatchEvent(new CustomEvent("ate-chosen",{detail:s,bubbles:!0,composed:!0}))}render(){let e=this.question;if(!e)return d;let i=this.hass?.locale?.language??this.hass?.language,s=Jc(e.start,new Date,i);return c`
+  `}};customElements.define("kibble-learning-line",Co);var km=350,So=class extends y{constructor(){super();this._readyAt=0;this._skip=()=>{performance.now()<this._readyAt||this.dispatchEvent(new CustomEvent("ate-skipped",{bubbles:!0,composed:!0}))};this.question=null,this.roster=[],this.hotkeys=!1,this.skippable=!1}static{this.properties={hass:{attribute:!1},cache:{attribute:!1},question:{attribute:!1},roster:{attribute:!1},hotkeys:{type:Boolean},skippable:{type:Boolean}}}connectedCallback(){super.connectedCallback(),this._readyAt=performance.now()+km}choose(e){let t=this.question,n=t?Bi(t.cats)[e]:void 0;t&&n&&this._choose(t,n)}_choiceCat(e,t){return this.roster.find(n=>n.name===e)??{name:e,color:t,avatar:null}}_choose(e,t){if(performance.now()<this._readyAt)return;let n={visitUid:e.visitUid,ate:t.ate};this.dispatchEvent(new CustomEvent("ate-chosen",{detail:n,bubbles:!0,composed:!0}))}render(){let e=this.question;if(!e)return u;let t=this.hass?.locale?.language??this.hass?.language,n=md(e.start,new Date,t);return c`
       <section aria-labelledby="ask">
-        <h3 id="ask">Who ate? <span class="when">${s}</span></h3>
+        <h3 id="ask">Who ate? <span class="when">${n}</span></h3>
         <div class="options">
-          ${Oi(e.cats).map((n,o)=>{let a=n.ate.map(l=>this._choiceCat(l,e.cats.indexOf(l)));return c`<kibble-choice
+          ${Bi(e.cats).map((s,o)=>{let a=s.ate.map(l=>this._choiceCat(l,e.cats.indexOf(l)));return c`<kibble-choice
               .hass=${this.hass}
               .cache=${this.cache}
-              .label=${n.text}
+              .label=${s.text}
               .cats=${a}
               .hint=${this.hotkeys?String(o+1):null}
-              @click=${()=>this._choose(e,n)}
+              @click=${()=>this._choose(e,s)}
             ></kibble-choice>`})}
         </div>
-        ${this.skippable?c`<button type="button" class="later" @click=${this._skip}>Not now</button>`:d}
+        ${this.skippable?c`<button type="button" class="later" @click=${this._skip}>Not now</button>`:u}
       </section>
     `}static{this.styles=x`
     :host {
@@ -3707,53 +3707,53 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
       outline: 2px solid var(--primary-color, #03a9f4);
       outline-offset: 2px;
     }
-  `}};customElements.define("kibble-who-ate",lo);var Ad=260,Uf=3;function co(t){return t.body??t.face}var po=class extends v{constructor(){super();this._open=!1;this._queue=null;this._ateQueue=[];this._scene=!1;this._leaving=null;this._imageFailed=!1;this._first=this._makeQuery();this._more=this._makeQuery();this._rosterQuery=this._makeQuery();this._foldedFirst=null;this._foldedMore=null;this._asked=new Set;this._outbox=null;this._unsubscribeOutbox=null;this._preloader=new Jr;this._connected=!0;this._swipe=null;this._focusedKey=null;this._loadFirst=()=>{this._first.refresh(()=>this._fetchPage(null))};this._undo=()=>{let e=this._queue,i=e?os(e):null;if(!e||!i||!this._outbox)return;clearTimeout(this._leaveTimer),this._leaving=null;let s=e.items.find(o=>o.sample.uid===i.uid);this.mode==="doubts"&&s?.doubt?this._outbox.enqueue({kind:"photo",sampleUid:i.uid,label:s.doubt.label,checked:!1}):this._outbox.enqueue({kind:"photo",sampleUid:i.uid,label:"follow"});let n=s?.visit.uid;n&&(this._asked.delete(n),this._ateQueue=this._ateQueue.filter(o=>o.visitUid!==n)),this._queue=ld(e),this._scene=!1,this._imageFailed=!1,ee("light")};this._keep=()=>{let e=this._queue&&this._view()==="photo"?me(this._queue):null,i=e?.doubt?Kt(e.doubt.label):null;this.mode==="doubts"&&i&&this._choose(i)};this._onAteChosen=e=>{let{visitUid:i,ate:s}=e.detail;this._outbox?.enqueue({kind:"ate",visitUid:i,ate:s}),this._ateQueue=this._ateQueue.filter(n=>n.visitUid!==i),ee("success")};this._onAteSkipped=()=>{this._ateQueue=this._ateQueue.slice(1)};this._close=()=>{if(!this._open)return;this._open=!1,clearTimeout(this._leaveTimer),this._leaving=null,this._first.dispose(),this._more.dispose();let e=this._queue?.history.length??0,i=this._outbox?.size??0;if(i>0){let s=`${Yn(i)}. Kibble keeps trying.`;this.dispatchEvent(new CustomEvent("hass-notification",{detail:{message:s},bubbles:!0,composed:!0}))}this.dispatchEvent(new CustomEvent("review-closed",{detail:{answered:e},bubbles:!0,composed:!0}))};this._onCancel=e=>{e.preventDefault(),this._ateQueue.length>0?this._onAteSkipped():this._scene?this._scene=!1:this._close()};this._onFrameClick=e=>{e.target===e.currentTarget&&this._close()};this._onKeydown=e=>{if(e.stopPropagation(),e.key==="Escape"||e.key==="Tab"||e.key==="Enter"||e.key===" ")return;let i=this._view();if(i==="ate"){let n=this._ateQueue[0],o=n?Oi(n.cats).map((l,u)=>({id:l.id,hotkey:String(u+1)})):[],a=so(e,o);if(a?.type!=="answer")return;e.preventDefault(),this.renderRoot.querySelector("kibble-who-ate")?.choose(o.findIndex(l=>l.id===a.optionId));return}if(i!=="photo")return;let s=so(e,this._options());s&&(e.preventDefault(),this._run(s))};this._toggleScene=()=>{let e=this._queue?me(this._queue):null;!e||!Ii(e).asset||(this._scene=!this._scene,this._imageFailed=!1)};this._retryImage=()=>{this._imageFailed=!1,this.renderRoot.querySelector(".card.current kibble-image")?.retry()};this._onPointerDown=e=>{if(e.button!==0||!this._swipeEnabled()||e.composedPath().some(s=>s instanceof HTMLButtonElement))return;let i=e.currentTarget;this._swipe={id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,lastT:e.timeStamp,velocity:0,sideways:null,armed:null,el:i,width:i.offsetWidth}};this._onPointerMove=e=>{let i=this._swipe;if(!i||e.pointerId!==i.id)return;let s=e.clientX-i.x;if(i.sideways===null){if(i.sideways=md(s,e.clientY-i.y),i.sideways===!1){this._swipe=null;return}if(i.sideways===null)return;i.el.setPointerCapture(i.id),i.el.classList.add("dragging")}let n=e.timeStamp-i.lastT;n>0&&(i.velocity=(e.clientX-i.lastX)/n),i.lastX=e.clientX,i.lastT=e.timeStamp;let o=gd(s,i.width);i.el.style.setProperty("--dx",`${s}px`),i.el.style.setProperty("--tilt",`${s/i.width*10}deg`),i.el.style.setProperty("--swipe",String(o.progress)),i.el.dataset.side=o.side??"";let a=o.progress>=1?o.side:null;a!==i.armed&&(i.armed=a,i.el.toggleAttribute("data-armed",a!==null),a&&ee("light"))};this._onPointerUp=e=>{let i=this._swipe;if(this._swipe=null,!i||e.pointerId!==i.id||!i.sideways)return;i.el.classList.remove("dragging");let n=e.type==="pointercancel"?null:_d(e.clientX-i.x,i.velocity,i.width),o=n?vd(n,this._options()):null;if(n&&o){this._choose(o,n);return}i.el.style.removeProperty("--dx"),i.el.style.removeProperty("--tilt"),i.el.style.removeProperty("--swipe"),i.el.removeAttribute("data-armed"),delete i.el.dataset.side};this.cats=[],this.mode="photos"}static{this.properties={hass:{attribute:!1},entryId:{type:String},cats:{attribute:!1},cache:{attribute:!1},mode:{type:String,reflect:!0},_open:{state:!0},_queue:{state:!0},_ateQueue:{state:!0},_scene:{state:!0},_leaving:{state:!0},_imageFailed:{state:!0}}}_makeQuery(){return new X(()=>this.requestUpdate(),{retry:ct,timeoutMs:dt})}show(){if(this._open)return;this._open=!0,this._scene=!1,this._imageFailed=!1,this._ateQueue=[],this._asked.clear();let e=this._queue?ud(this._queue):null;this._queue=e&&e.items.length>0?Jn(e,this._hidden()):null,this._more.dispose(),this._more=this._makeQuery(),this._foldedMore=null,this._requestedCursor=void 0,this._rosterQuery.state.data===null&&this._rosterQuery.retryNow(),this._loadFirst()}connectedCallback(){super.connectedCallback(),this.requestUpdate()}disconnectedCallback(){super.disconnectedCallback(),clearTimeout(this._leaveTimer),this._unsubscribeOutbox?.(),this._unsubscribeOutbox=null,this._outbox=null,this._first.dispose(),this._more.dispose(),this._rosterQuery.dispose(),this._preloader.dispose()}willUpdate(e){let{hass:i,entryId:s}=this;i&&s&&(this._joinOutbox(Wt(i,s)),e.has("hass")&&this._noticeConnection(i.connected!==!1)),this._open&&(this._loadRoster(),this._foldPages(),this._prefetch())}updated(){let e=this.renderRoot.querySelector("dialog");if(e&&this._open&&!e.open&&e.showModal(),e&&!this._open&&e.open&&e.close(),!this._open){this._preloader.sync(void 0,void 0,[]);return}this._warmUp(),this._moveFocus()}_joinOutbox(e){e!==this._outbox&&(this._unsubscribeOutbox?.(),this._outbox=e,this._unsubscribeOutbox=e.subscribe(i=>this._onOutbox(i)))}_onOutbox(e){e.type==="change"?this.requestUpdate():e.type==="delivered"&&this._delivered(e.result)}_hidden(){let e=new Set,i=this.mode==="doubts"?this._outbox?.pendingDoubtLabels():this._outbox?.pendingReviewLabels();for(let[s,n]of i??[])n!=="follow"&&e.add(s);return e}_delivered(e){if(e.kind!=="photo"||!this._open||!this._queue)return;let i=e.sample.uid,s=this._queue.items.find(o=>o.sample.uid===i);if(!s||!this._queue.answers.has(i))return;let n=hd(e.visit,s.visit.start,this._asked);n&&(this._asked.add(n.visitUid),this._ateQueue=[...this._ateQueue,n])}_call(e){let i=this.hass?.callWS;return i?i(e):Promise.reject(new Error("Not connected."))}_fetchPage(e){let i=this.entryId;return!this.hass?.callWS||!i?Promise.reject(new Error("Not connected.")):Gr(s=>this._call(s),i,e,void 0,this.mode)}_loadRoster(){let e=this.entryId;this.cats.length>0||!e||!this.hass?.callWS||this._rosterQuery.sync(e,()=>this._call({type:"kibble/cats",entry_id:e}))}_foldPages(){let e=this._first.state.data;if(e&&e!==this._foldedFirst){this._foldedFirst=e,this._requestedCursor=void 0;let s=!this._queue||this._queue.history.length===0;this._queue=s?Jn(e,this._hidden()):eo(this._queue,e,this._hidden())}let i=this._more.state.data;i&&i!==this._foldedMore&&(this._foldedMore=i,this._queue&&(this._queue=eo(this._queue,i,this._hidden())))}_prefetch(){let e=this._queue;if(!e||!od(e)||!this.hass?.callWS||!this.entryId)return;let i=e.cursor;this._requestedCursor===i||this._more.state.loading||(this._requestedCursor=i,this._more.refresh(()=>this._fetchPage(i)))}_noticeConnection(e){if(e&&!this._connected&&this._open)for(let i of[this._first,this._more,this._rosterQuery])i.state.error!==null&&i.retryNow();this._connected=e}_warmUp(){let e=this._queue,i=e&&this._view()==="photo"?me(e):null;if(!e||!i){this._preloader.sync(void 0,void 0,[]);return}this._preloader.sync(this.hass,this.cache,[co(i.sample),Ii(i).asset,...io(e,Uf).map(s=>co(s.sample))])}_roster(){return this.cats.length?this.cats:this._rosterQuery.state.data?.cats??[]}_options(){return es(this._roster())}_rosterPending(){return this.cats.length===0&&this._rosterQuery.state.data===null}_reconnecting(){return this._queue!==null&&(this._first.state.error!==null||this._more.state.error!==null)}_choose(e,i){let s=this._queue,n=s?me(s):null,o=this._outbox;if(!s||!n||!o||this._view()!=="photo")return;let a=this._roster(),l=this._options().find(p=>p.id===e);if(!l)return;let u=l.kind==="cat"?a.filter(p=>p.name===l.cat):l.kind==="both"?a:[],h=l.kind==="cat"||l.kind==="both"?"up":"down";l.kind==="cat"&&a.length===2&&(h=a[0]?.name===l.cat?"left":"right"),o.enqueue({kind:"photo",sampleUid:n.sample.uid,label:l.value,...this.mode==="doubts"?{checked:!0}:{}}),this._leaving={photo:n,side:i??h,label:l.kind==="both"?"Both cats":l.kind==="skip"?"Not used":l.text,cats:u},clearTimeout(this._leaveTimer),this._leaveTimer=setTimeout(()=>{this._leaving=null},Ad),this._queue=ad(s,l.value),this._scene=!1,this._imageFailed=!1,ee(ro(this._queue)?"success":"light")}_run(e){e.type==="undo"?this._undo():e.type==="scene"?this._toggleScene():e.type==="keep"?this._keep():this._choose(e.optionId)}async _moveFocus(){let e=this._queue?me(this._queue):null,i=this._view()+":"+(e?.sample.uid??"")+":"+(this._ateQueue[0]?.visitUid??"");if(i===this._focusedKey)return;this._focusedKey=i;let n=this.renderRoot.querySelector("[data-autofocus]")??this.renderRoot.querySelector(".answers");n instanceof Hi&&await n.updateComplete,i===this._focusedKey&&n?.focus({preventScroll:!0})}_sceneBoxes(e){let{sample:i,visit:s}=e;if(!s.in_scene||!i.box)return[];let n=i.peers.map((o,a)=>({key:`peer-${a}`,box:o,tone:"peer",emphasis:"dim"}));return n.push({key:"this",box:i.box,tone:"cat",emphasis:"selected",color:"var(--primary-color, #03a9f4)"}),n}_swipeEnabled(){return this._view()==="photo"&&!this._scene&&this._roster().length===2}_view(){let e=this._queue;return!e||this._rosterPending()?e===null&&this._first.state.error!==null||this._rosterPending()&&this._rosterQuery.state.error!==null?"error":"loading":this._ateQueue.length>0?"ate":me(e)?"photo":ro(e)?"caught-up":"loading"}render(){return c`
+  `}};customElements.define("kibble-who-ate",So);var Yd=260,$m=3;function Eo(i){return i.body??i.face}var To=class extends y{constructor(){super();this._open=!1;this._queue=null;this._ateQueue=[];this._scene=!1;this._leaving=null;this._imageFailed=!1;this._first=this._makeQuery();this._more=this._makeQuery();this._rosterQuery=this._makeQuery();this._foldedFirst=null;this._foldedMore=null;this._asked=new Set;this._outbox=null;this._unsubscribeOutbox=null;this._preloader=new un;this._connected=!0;this._swipe=null;this._focusedKey=null;this._loadFirst=()=>{this._first.refresh(()=>this._fetchPage(null))};this._undo=()=>{let e=this._queue,t=e?_n(e):null;if(!e||!t||!this._outbox)return;clearTimeout(this._leaveTimer),this._leaving=null;let n=e.items.find(o=>o.sample.uid===t.uid);this.mode==="doubts"&&n?.doubt?this._outbox.enqueue({kind:"photo",sampleUid:t.uid,label:n.doubt.label,checked:!1}):this._outbox.enqueue({kind:"photo",sampleUid:t.uid,label:"follow"});let s=n?.visit.uid;s&&(this._asked.delete(s),this._ateQueue=this._ateQueue.filter(o=>o.visitUid!==s)),this._queue=Td(e),this._scene=!1,this._imageFailed=!1,Q("light")};this._keep=()=>{let e=this._queue&&this._view()==="photo"?ge(this._queue):null,t=e?.doubt?Jt(e.doubt.label):null;this.mode==="doubts"&&t&&this._choose(t)};this._onAteChosen=e=>{let{visitUid:t,ate:n}=e.detail;this._outbox?.enqueue({kind:"ate",visitUid:t,ate:n}),this._ateQueue=this._ateQueue.filter(s=>s.visitUid!==t),Q("success")};this._onAteSkipped=()=>{this._ateQueue=this._ateQueue.slice(1)};this._close=()=>{if(!this._open)return;this._open=!1,clearTimeout(this._leaveTimer),this._leaving=null,this._first.dispose(),this._more.dispose();let e=this._queue?.history.length??0,t=this._outbox?.size??0;if(t>0){let n=`${lo(t)}. Kibble keeps trying.`;this.dispatchEvent(new CustomEvent("hass-notification",{detail:{message:n},bubbles:!0,composed:!0}))}this.dispatchEvent(new CustomEvent("review-closed",{detail:{answered:e},bubbles:!0,composed:!0}))};this._onCancel=e=>{e.preventDefault(),this._ateQueue.length>0?this._onAteSkipped():this._scene?this._scene=!1:this._close()};this._onFrameClick=e=>{e.target===e.currentTarget&&this._close()};this._onKeydown=e=>{if(e.stopPropagation(),e.key==="Escape"||e.key==="Tab"||e.key==="Enter"||e.key===" ")return;let t=this._view();if(t==="ate"){let s=this._ateQueue[0],o=s?Bi(s.cats).map((l,p)=>({id:l.id,hotkey:String(p+1)})):[],a=wo(e,o);if(a?.type!=="answer")return;e.preventDefault(),this.renderRoot.querySelector("kibble-who-ate")?.choose(o.findIndex(l=>l.id===a.optionId));return}if(t!=="photo")return;let n=wo(e,this._options());n&&(e.preventDefault(),this._run(n))};this._toggleScene=()=>{let e=this._queue?ge(this._queue):null;!e||!Ni(e).asset||(this._scene=!this._scene,this._imageFailed=!1)};this._retryImage=()=>{this._imageFailed=!1,this.renderRoot.querySelector(".card.current kibble-image")?.retry()};this._onPointerDown=e=>{if(e.button!==0||!this._swipeEnabled()||e.composedPath().some(n=>n instanceof HTMLButtonElement))return;let t=e.currentTarget;this._swipe={id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,lastT:e.timeStamp,velocity:0,sideways:null,armed:null,el:t,width:t.offsetWidth}};this._onPointerMove=e=>{let t=this._swipe;if(!t||e.pointerId!==t.id)return;let n=e.clientX-t.x;if(t.sideways===null){if(t.sideways=Od(n,e.clientY-t.y),t.sideways===!1){this._swipe=null;return}if(t.sideways===null)return;t.el.setPointerCapture(t.id),t.el.classList.add("dragging")}let s=e.timeStamp-t.lastT;s>0&&(t.velocity=(e.clientX-t.lastX)/s),t.lastX=e.clientX,t.lastT=e.timeStamp;let o=Fd(n,t.width);t.el.style.setProperty("--dx",`${n}px`),t.el.style.setProperty("--tilt",`${n/t.width*10}deg`),t.el.style.setProperty("--swipe",String(o.progress)),t.el.dataset.side=o.side??"";let a=o.progress>=1?o.side:null;a!==t.armed&&(t.armed=a,t.el.toggleAttribute("data-armed",a!==null),a&&Q("light"))};this._onPointerUp=e=>{let t=this._swipe;if(this._swipe=null,!t||e.pointerId!==t.id||!t.sideways)return;t.el.classList.remove("dragging");let s=e.type==="pointercancel"?null:Dd(e.clientX-t.x,t.velocity,t.width),o=s?zd(s,this._options()):null;if(s&&o){this._choose(o,s);return}t.el.style.removeProperty("--dx"),t.el.style.removeProperty("--tilt"),t.el.style.removeProperty("--swipe"),t.el.removeAttribute("data-armed"),delete t.el.dataset.side};this.cats=[],this.mode="photos"}static{this.properties={hass:{attribute:!1},entryId:{type:String},cats:{attribute:!1},cache:{attribute:!1},mode:{type:String,reflect:!0},_open:{state:!0},_queue:{state:!0},_ateQueue:{state:!0},_scene:{state:!0},_leaving:{state:!0},_imageFailed:{state:!0}}}_makeQuery(){return new Z(()=>this.requestUpdate(),{retry:ht,timeoutMs:ft})}show(){if(this._open)return;this._open=!0,this._scene=!1,this._imageFailed=!1,this._ateQueue=[],this._asked.clear();let e=this._queue?Rd(this._queue):null;this._queue=e&&e.items.length>0?go(e,this._hidden()):null,this._more.dispose(),this._more=this._makeQuery(),this._foldedMore=null,this._requestedCursor=void 0,this._rosterQuery.state.data===null&&this._rosterQuery.retryNow(),this._loadFirst()}connectedCallback(){super.connectedCallback(),this.requestUpdate()}disconnectedCallback(){super.disconnectedCallback(),clearTimeout(this._leaveTimer),this._unsubscribeOutbox?.(),this._unsubscribeOutbox=null,this._outbox=null,this._first.dispose(),this._more.dispose(),this._rosterQuery.dispose(),this._preloader.dispose()}willUpdate(e){let{hass:t,entryId:n}=this;t&&n&&(this._joinOutbox(Zt(t,n)),e.has("hass")&&this._noticeConnection(t.connected!==!1)),this._open&&(this._loadRoster(),this._foldPages(),this._prefetch())}updated(){let e=this.renderRoot.querySelector("dialog");if(e&&this._open&&!e.open&&e.showModal(),e&&!this._open&&e.open&&e.close(),!this._open){this._preloader.sync(void 0,void 0,[]);return}this._warmUp(),this._moveFocus()}_joinOutbox(e){e!==this._outbox&&(this._unsubscribeOutbox?.(),this._outbox=e,this._unsubscribeOutbox=e.subscribe(t=>this._onOutbox(t)))}_onOutbox(e){e.type==="change"?this.requestUpdate():e.type==="delivered"&&this._delivered(e.result)}_hidden(){let e=new Set,t=this.mode==="doubts"?this._outbox?.pendingDoubtLabels():this._outbox?.pendingReviewLabels();for(let[n,s]of t??[])s!=="follow"&&e.add(n);return e}_delivered(e){if(e.kind!=="photo"||!this._open||!this._queue)return;let t=e.sample.uid,n=this._queue.items.find(o=>o.sample.uid===t);if(!n||!this._queue.answers.has(t))return;let s=Md(e.visit,n.visit.start,this._asked);s&&(this._asked.add(s.visitUid),this._ateQueue=[...this._ateQueue,s])}_call(e){let t=this.hass?.callWS;return t?t(e):Promise.reject(new Error("Not connected."))}_fetchPage(e){let t=this.entryId;return!this.hass?.callWS||!t?Promise.reject(new Error("Not connected.")):an(n=>this._call(n),t,e,void 0,this.mode)}_loadRoster(){let e=this.entryId;this.cats.length>0||!e||!this.hass?.callWS||this._rosterQuery.sync(e,()=>this._call({type:"kibble/cats",entry_id:e}))}_foldPages(){let e=this._first.state.data;if(e&&e!==this._foldedFirst){this._foldedFirst=e,this._requestedCursor=void 0;let n=!this._queue||this._queue.history.length===0;this._queue=n?go(e,this._hidden()):_o(this._queue,e,this._hidden())}let t=this._more.state.data;t&&t!==this._foldedMore&&(this._foldedMore=t,this._queue&&(this._queue=_o(this._queue,t,this._hidden())))}_prefetch(){let e=this._queue;if(!e||!Sd(e)||!this.hass?.callWS||!this.entryId)return;let t=e.cursor;this._requestedCursor===t||this._more.state.loading||(this._requestedCursor=t,this._more.refresh(()=>this._fetchPage(t)))}_noticeConnection(e){if(e&&!this._connected&&this._open)for(let t of[this._first,this._more,this._rosterQuery])t.state.error!==null&&t.retryNow();this._connected=e}_warmUp(){let e=this._queue,t=e&&this._view()==="photo"?ge(e):null;if(!e||!t){this._preloader.sync(void 0,void 0,[]);return}this._preloader.sync(this.hass,this.cache,[Eo(t.sample),Ni(t).asset,...yo(e,$m).map(n=>Eo(n.sample))])}_roster(){return this.cats.length?this.cats:this._rosterQuery.state.data?.cats??[]}_options(){return pn(this._roster())}_rosterPending(){return this.cats.length===0&&this._rosterQuery.state.data===null}_reconnecting(){return this._queue!==null&&(this._first.state.error!==null||this._more.state.error!==null)}_choose(e,t){let n=this._queue,s=n?ge(n):null,o=this._outbox;if(!n||!s||!o||this._view()!=="photo")return;let a=this._roster(),l=this._options().find(d=>d.id===e);if(!l)return;let p=l.kind==="cat"?a.filter(d=>d.name===l.cat):l.kind==="both"?a:[],h=l.kind==="cat"||l.kind==="both"?"up":"down";l.kind==="cat"&&a.length===2&&(h=a[0]?.name===l.cat?"left":"right"),o.enqueue({kind:"photo",sampleUid:s.sample.uid,label:l.value,...this.mode==="doubts"?{checked:!0}:{}}),this._leaving={photo:s,side:t??h,label:l.kind==="both"?"Both cats":l.kind==="skip"?"Not used":l.text,cats:p},clearTimeout(this._leaveTimer),this._leaveTimer=setTimeout(()=>{this._leaving=null},Yd),this._queue=Ed(n,l.value),this._scene=!1,this._imageFailed=!1,Q(xo(this._queue)?"success":"light")}_run(e){e.type==="undo"?this._undo():e.type==="scene"?this._toggleScene():e.type==="keep"?this._keep():this._choose(e.optionId)}async _moveFocus(){let e=this._queue?ge(this._queue):null,t=this._view()+":"+(e?.sample.uid??"")+":"+(this._ateQueue[0]?.visitUid??"");if(t===this._focusedKey)return;this._focusedKey=t;let s=this.renderRoot.querySelector("[data-autofocus]")??this.renderRoot.querySelector(".answers");s instanceof ji&&await s.updateComplete,t===this._focusedKey&&s?.focus({preventScroll:!0})}_sceneBoxes(e){let{sample:t,visit:n}=e;if(!n.in_scene||!t.box)return[];let s=t.peers.map((o,a)=>({key:`peer-${a}`,box:o,tone:"peer",emphasis:"dim"}));return s.push({key:"this",box:t.box,tone:"cat",emphasis:"selected",color:"var(--primary-color, #03a9f4)"}),s}_swipeEnabled(){return this._view()==="photo"&&!this._scene&&this._roster().length===2}_view(){let e=this._queue;return!e||this._rosterPending()?e===null&&this._first.state.error!==null||this._rosterPending()&&this._rosterQuery.state.error!==null?"error":"loading":this._ateQueue.length>0?"ate":ge(e)?"photo":xo(e)?"caught-up":"loading"}render(){return c`
       <dialog aria-label=${this.mode==="doubts"?"Double-check photos":"Check photos"} @cancel=${this._onCancel} @keydown=${this._onKeydown}>
-        ${this._open?this._renderFrame():d}
+        ${this._open?this._renderFrame():u}
       </dialog>
-    `}_renderFrame(){let e=this._view(),i=this._queue,s=i&&e==="photo"?me(i):null;return c`
+    `}_renderFrame(){let e=this._view(),t=this._queue,n=t&&e==="photo"?ge(t):null;return c`
       <div class="frame" @click=${this._onFrameClick}>
         <div class="panel view-${e}">
-          ${this._renderTop(e,i)}
-          <div class="stage">${this._renderStage(e,i,s)}</div>
-          <div class="answers" tabindex="-1" role="group" aria-label=${e==="ate"?"Who ate?":"Who is in this photo?"}>${this._renderAnswers(e,s)}</div>
-          ${this._renderFooter(e,i)}
-          <p class="sr-only" aria-live="polite">${s?this._spoken(s):""}</p>
+          ${this._renderTop(e,t)}
+          <div class="stage">${this._renderStage(e,t,n)}</div>
+          <div class="answers" tabindex="-1" role="group" aria-label=${e==="ate"?"Who ate?":"Who is in this photo?"}>${this._renderAnswers(e,n)}</div>
+          ${this._renderFooter(e,t)}
+          <p class="sr-only" aria-live="polite">${n?this._spoken(n):""}</p>
         </div>
       </div>
-    `}_locale(){return this.hass?.locale?.language??this.hass?.language}_spoken(e){let i=Yt(e.sample),s=Qr(e);return`Photo, ${as(e.visit,new Date,this._locale())}.${s?" "+s+".":i?" "+i+".":""}`}_renderTop(e,i){let s=i&&e==="photo"?dd(cd(i),this._locale()):null;return c`
+    `}_locale(){return this.hass?.locale?.language??this.hass?.language}_spoken(e){let t=ei(e.sample),n=ln(e);return`Photo, ${vn(e.visit,new Date,this._locale())}.${n?" "+n+".":t?" "+t+".":""}`}_renderTop(e,t){let n=t&&e==="photo"?Ad(Pd(t),this._locale()):null;return c`
       <header class="top">
         <div class="head">
           <div class="titles">
             <h2 class="title">${this.mode==="doubts"?"Double-check":"Check photos"}</h2>
-            ${s?c`<span class="count">${s}</span>`:d}
+            ${n?c`<span class="count">${n}</span>`:u}
           </div>
-          <button type="button" class="icon-btn" aria-label="Close" @click=${this._close}>${g("close")}</button>
+          <button type="button" class="icon-btn" aria-label="Close" @click=${this._close}>${_("close")}</button>
         </div>
         ${this._renderNotices()}
       </header>
-    `}_renderNotices(){let e=this._outbox,i=e?.size??0,s=e?.drops??[];return c`
+    `}_renderNotices(){let e=this._outbox,t=e?.size??0,n=e?.drops??[];return c`
       <div class="notices">
-        ${s.length>0?c`<div class="notice" role="status"><span class="notice-text">${Zr(s)}</span><button type="button" class="pill-btn" @click=${()=>e?.clearDrops()}>OK</button></div>`:d}
-        ${i>0?c`<div class="notice" role="status"><span class="notice-text">${Yn(i)}</span><button type="button" class="pill-btn" @click=${()=>e?.sendNow()}>Send now</button></div>`:d}
-        ${this._reconnecting()?c`<div class="notice quiet" role="status"><span class="spin">${g("refresh")}</span><span class="notice-text">Reconnecting\u2026</span></div>`:d}
+        ${n.length>0?c`<div class="notice" role="status"><span class="notice-text">${dn(n)}</span><button type="button" class="pill-btn" @click=${()=>e?.clearDrops()}>OK</button></div>`:u}
+        ${t>0?c`<div class="notice" role="status"><span class="notice-text">${lo(t)}</span><button type="button" class="pill-btn" @click=${()=>e?.sendNow()}>Send now</button></div>`:u}
+        ${this._reconnecting()?c`<div class="notice quiet" role="status"><span class="spin">${_("refresh")}</span><span class="notice-text">Reconnecting\u2026</span></div>`:u}
         <kibble-learning-line .hass=${this.hass} .entryId=${this.entryId}></kibble-learning-line>
       </div>
-    `}_renderStage(e,i,s){if(e==="loading")return c`<div class="card placeholder" aria-label="Loading photos"></div><p class="when">Loading photos\u2026</p>`;if(e==="error")return c`<div class="result"><span class="result-glyph muted">${g("cloudAlert")}</span><p class="result-line">Couldn\u2019t load photos. Trying again\u2026</p></div>`;if(e==="ate")return c`<div class="result ask">${this._renderAte()}</div>`;if(e==="caught-up"&&i)return this._renderCaughtUp(i);if(!i||!s)return d;let n=[];this._leaving&&this._leaving.photo.sample.uid!==s.sample.uid&&n.push({photo:this._leaving.photo,role:"leaving"}),n.push({photo:s,role:"current"});let o=io(i,1)[0];return o&&!n.some(a=>a.photo.sample.uid===o.sample.uid)&&n.push({photo:o,role:"next"}),c`
-      <div class="deck">${Uc(n,a=>a.photo.sample.uid,a=>this._renderCard(a.photo,a.role))}</div>
+    `}_renderStage(e,t,n){if(e==="loading")return c`<div class="card placeholder" aria-label="Loading photos"></div><p class="when">Loading photos\u2026</p>`;if(e==="error")return c`<div class="result"><span class="result-glyph muted">${_("cloudAlert")}</span><p class="result-line">Couldn\u2019t load photos. Trying again\u2026</p></div>`;if(e==="ate")return c`<div class="result ask">${this._renderAte()}</div>`;if(e==="caught-up"&&t)return this._renderCaughtUp(t);if(!t||!n)return u;let s=[];this._leaving&&this._leaving.photo.sample.uid!==n.sample.uid&&s.push({photo:this._leaving.photo,role:"leaving"}),s.push({photo:n,role:"current"});let o=yo(t,1)[0];return o&&!s.some(a=>a.photo.sample.uid===o.sample.uid)&&s.push({photo:o,role:"next"}),c`
+      <div class="deck">${od(s,a=>a.photo.sample.uid,a=>this._renderCard(a.photo,a.role))}</div>
       <div class="meta">
         <p class="when">
-          ${Qr(s)?c`<span class="doubt">${Qr(s)}</span>`:d}
-          <span class="date">${as(s.visit,new Date,this._locale())}</span>
+          ${ln(n)?c`<span class="doubt">${ln(n)}</span>`:u}
+          <span class="date">${vn(n.visit,new Date,this._locale())}</span>
         </p>
-        ${Ii(s).asset?c`<button type="button" class="scene-btn" aria-pressed=${this._scene} @click=${this._toggleScene}>${g(this._scene?"arrowCollapse":"arrowExpand")}<span>${this._scene?"Back to close-up":"See whole picture"}</span></button>`:d}
+        ${Ni(n).asset?c`<button type="button" class="scene-btn" aria-pressed=${this._scene} @click=${this._toggleScene}>${_(this._scene?"arrowCollapse":"arrowExpand")}<span>${this._scene?"Back to close-up":"See whole picture"}</span></button>`:u}
       </div>
-    `}_renderCard(e,i){let s=co(e.sample);if(i!=="current"){let u=i==="leaving"?this._leaving:null;return c`
-        <div class="card ${i} ${u?"to-"+u.side:""}" aria-hidden="true">
-          ${this._renderPhoto(s,"")}
-          ${u?c`<span class="stamp shown">${this._renderStampBody(u.cats,u.label)}</span>`:d}
+    `}_renderCard(e,t){let n=Eo(e.sample);if(t!=="current"){let p=t==="leaving"?this._leaving:null;return c`
+        <div class="card ${t} ${p?"to-"+p.side:""}" aria-hidden="true">
+          ${this._renderPhoto(n,"")}
+          ${p?c`<span class="stamp shown">${this._renderStampBody(p.cats,p.label)}</span>`:u}
         </div>
-      `}let n=this._roster(),o=this._swipeEnabled(),a=n[0],l=n[1];return c`
+      `}let s=this._roster(),o=this._swipeEnabled(),a=s[0],l=s[1];return c`
       <div
         class="card current ${o?"swipeable":""}"
         @pointerdown=${this._onPointerDown}
@@ -3762,27 +3762,27 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
         @pointercancel=${this._onPointerUp}
         @image-failed=${()=>{this._imageFailed=!0}}
       >
-        ${this._scene?this._renderScene(e):this._renderPhoto(s,as(e.visit,new Date,this._locale()))}
-        ${this._imageFailed?c`<div class="photo-error">${g("imageBroken")}<span>Photo didn\u2019t load</span><button type="button" class="pill-btn" @click=${this._retryImage}>Retry</button></div>`:d}
+        ${this._scene?this._renderScene(e):this._renderPhoto(n,vn(e.visit,new Date,this._locale()))}
+        ${this._imageFailed?c`<div class="photo-error">${_("imageBroken")}<span>Photo didn\u2019t load</span><button type="button" class="pill-btn" @click=${this._retryImage}>Retry</button></div>`:u}
         ${o&&a&&l?c`
               <span class="stamp left">${this._renderStampBody([a],a.name)}</span>
               <span class="stamp right">${this._renderStampBody([l],l.name)}</span>
-              <span class="swipe-hint left" aria-hidden="true">${g("chevronLeft")}<kibble-avatar .hass=${this.hass} .name=${a.name} .colorIndex=${a.color} .asset=${a.avatar} .cache=${this.cache}></kibble-avatar></span>
-              <span class="swipe-hint right" aria-hidden="true"><kibble-avatar .hass=${this.hass} .name=${l.name} .colorIndex=${l.color} .asset=${l.avatar} .cache=${this.cache}></kibble-avatar>${g("chevronRight")}</span>
-            `:d}
+              <span class="swipe-hint left" aria-hidden="true">${_("chevronLeft")}<kibble-avatar .hass=${this.hass} .name=${a.name} .colorIndex=${a.color} .asset=${a.avatar} .cache=${this.cache}></kibble-avatar></span>
+              <span class="swipe-hint right" aria-hidden="true"><kibble-avatar .hass=${this.hass} .name=${l.name} .colorIndex=${l.color} .asset=${l.avatar} .cache=${this.cache}></kibble-avatar>${_("chevronRight")}</span>
+            `:u}
       </div>
-    `}_renderPhoto(e,i){return e?c`<kibble-image eager fit="contain" .hass=${this.hass} .cache=${this.cache} .asset=${e} alt=${i}></kibble-image>`:c`<span class="no-photo">${Qe()}</span>`}_renderScene(e){let{asset:i,exact:s}=Ii(e);return c`
+    `}_renderPhoto(e,t){return e?c`<kibble-image eager fit="contain" .hass=${this.hass} .cache=${this.cache} .asset=${e} alt=${t}></kibble-image>`:c`<span class="no-photo">${et()}</span>`}_renderScene(e){let{asset:t,exact:n}=Ni(e);return c`
       <div class="scene">
         <div class="scene-frame">
-          ${this._renderPhoto(i,"The whole picture")}
+          ${this._renderPhoto(t,"The whole picture")}
           <kibble-box-overlay .boxes=${this._sceneBoxes(e)} .hass=${this.hass} .cache=${this.cache}></kibble-box-overlay>
         </div>
-        ${s?d:c`<p class="scene-note">${pd}</p>`}
+        ${n?u:c`<p class="scene-note">${Ld}</p>`}
       </div>
-    `}_renderStampBody(e,i){return c`
-      <span class="stamp-body ${e.length?"":"bare"}" style=${e.length===1?`--stamp-color:${W(e[0].color)}`:""}>
-        ${e.map(s=>c`<kibble-avatar .hass=${this.hass} .name=${s.name} .colorIndex=${s.color} .asset=${s.avatar} .cache=${this.cache}></kibble-avatar>`)}
-        <span>${i}</span>
+    `}_renderStampBody(e,t){return c`
+      <span class="stamp-body ${e.length?"":"bare"}" style=${e.length===1?`--stamp-color:${G(e[0].color)}`:""}>
+        ${e.map(n=>c`<kibble-avatar .hass=${this.hass} .name=${n.name} .colorIndex=${n.color} .asset=${n.avatar} .cache=${this.cache}></kibble-avatar>`)}
+        <span>${t}</span>
       </span>
     `}_renderAte(){return c`<kibble-who-ate
       .hass=${this.hass}
@@ -3793,38 +3793,38 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
       skippable
       @ate-chosen=${this._onAteChosen}
       @ate-skipped=${this._onAteSkipped}
-    ></kibble-who-ate>`}_renderCaughtUp(e){let i=this._roster(),s=Wc(e.answers.values(),i.map(l=>l.name)),n=Kc(s),o=this.mode==="doubts",a=o?Ic(Lc(e.items,e.answers),this._locale()):Yc(s.total,this._locale());return c`
+    ></kibble-who-ate>`}_renderCaughtUp(e){let t=this._roster(),n=ld(e.answers.values(),t.map(l=>l.name)),s=cd(n),o=this.mode==="doubts",a=o?Yc(Qc(e.items,e.answers),this._locale()):dd(n.total,this._locale());return c`
       <div class="result">
-        <span class="result-glyph done">${g("check")}</span>
+        <span class="result-glyph done">${_("check")}</span>
         <p class="result-big">All caught up</p>
-        <p class="result-line">${s.total>0?a:o?"Nothing left to double-check.":"Every photo has an answer."}</p>
-        ${n.length?c`<ul class="tallies">
-              ${n.map(l=>{let u=l.kind==="cat"?i.find(h=>h.name===l.cat):void 0;return c`
-                  <li class="tally ${l.kind}" style=${u?`--tally-color:${W(u.color)}`:""}>
-                    ${l.kind==="cat"?c`<kibble-avatar .hass=${this.hass} .name=${l.text} .colorIndex=${u?.color??null} .asset=${u?.avatar??null} .cache=${this.cache}></kibble-avatar>`:l.kind==="both"?c`<span class="tally-glyph pair">${i.slice(0,2).map(h=>c`<kibble-avatar .hass=${this.hass} .name=${h.name} .colorIndex=${h.color} .asset=${h.avatar} .cache=${this.cache}></kibble-avatar>`)}</span>`:c`<span class="tally-glyph">${g(l.kind==="not_a_cat"?"cancel":"eyeOff")}</span>`}
+        <p class="result-line">${n.total>0?a:o?"Nothing left to double-check.":"Every photo has an answer."}</p>
+        ${s.length?c`<ul class="tallies">
+              ${s.map(l=>{let p=l.kind==="cat"?t.find(h=>h.name===l.cat):void 0;return c`
+                  <li class="tally ${l.kind}" style=${p?`--tally-color:${G(p.color)}`:""}>
+                    ${l.kind==="cat"?c`<kibble-avatar .hass=${this.hass} .name=${l.text} .colorIndex=${p?.color??null} .asset=${p?.avatar??null} .cache=${this.cache}></kibble-avatar>`:l.kind==="both"?c`<span class="tally-glyph pair">${t.slice(0,2).map(h=>c`<kibble-avatar .hass=${this.hass} .name=${h.name} .colorIndex=${h.color} .asset=${h.avatar} .cache=${this.cache}></kibble-avatar>`)}</span>`:c`<span class="tally-glyph">${_(l.kind==="not_a_cat"?"cancel":"eyeOff")}</span>`}
                     <span class="tally-text"><span class="tally-name">${l.text}</span><span class="tally-sub">${te(l.count,"photo","photos",this._locale())}</span></span>
                   </li>
                 `})}
-            </ul>`:d}
+            </ul>`:u}
       </div>
-    `}_renderAnswers(e,i){if(e==="error")return c`<div class="actions"><button type="button" class="primary-btn" data-autofocus @click=${this._loadFirst}>Retry</button></div>`;if(e==="caught-up")return c`<div class="actions"><button type="button" class="primary-btn" data-autofocus @click=${this._close}>Done</button></div>`;if(e!=="photo"||!i)return d;let s=this._roster(),n=this._options(),o=this.mode==="doubts"?i.doubt:void 0,a=o?Kt(o.label):null,l=o?Ri({guess:o.model_says},n):Ri(i.sample,n),u=o?Yt({guess:o.model_says,guess_confidence:o.model_probability}):Yt(i.sample),h=p=>{let f=p.id===a?"selected":p.id===l?"suggested":"neutral",m=p.kind==="cat"?s.filter(b=>b.name===p.cat):p.kind==="both"?s:[];return c`<kibble-choice
+    `}_renderAnswers(e,t){if(e==="error")return c`<div class="actions"><button type="button" class="primary-btn" data-autofocus @click=${this._loadFirst}>Retry</button></div>`;if(e==="caught-up")return c`<div class="actions"><button type="button" class="primary-btn" data-autofocus @click=${this._close}>Done</button></div>`;if(e!=="photo"||!t)return u;let n=this._roster(),s=this._options(),o=this.mode==="doubts"?t.doubt:void 0,a=o?Jt(o.label):null,l=o?Di({guess:o.model_says},s):Di(t.sample,s),p=o?ei({guess:o.model_says,guess_confidence:o.model_probability}):ei(t.sample),h=d=>{let f=d.id===a?"selected":d.id===l?"suggested":"neutral",m=d.kind==="cat"?n.filter(b=>b.name===d.cat):d.kind==="both"?n:[];return c`<kibble-choice
         .hass=${this.hass}
         .cache=${this.cache}
-        .label=${p.text}
+        .label=${d.text}
         .cats=${m}
-        .icon=${p.kind==="not_a_cat"?"cancel":p.kind==="skip"?"eyeOff":null}
+        .icon=${d.kind==="not_a_cat"?"cancel":d.kind==="skip"?"eyeOff":null}
         .state=${f}
-        .hint=${p.hotkey}
-        .caption=${f==="suggested"?u:f==="selected"?"Your answer":p.hint}
+        .hint=${d.hotkey}
+        .caption=${f==="suggested"?p:f==="selected"?"Your answer":d.hint}
         ?data-autofocus=${o?f==="selected":f==="suggested"}
-        @click=${()=>this._choose(p.id)}
+        @click=${()=>this._choose(d.id)}
       ></kibble-choice>`};return c`
-      <div class="answer-row cats">${n.filter(p=>p.kind==="cat").map(h)}</div>
-      <div class="answer-row others">${n.filter(p=>p.kind!=="cat").map(h)}</div>
-    `}_renderFooter(e,i){if(e!=="photo"&&e!=="caught-up")return d;let s=i!==null&&os(i)!==null;return c`
+      <div class="answer-row cats">${s.filter(d=>d.kind==="cat").map(h)}</div>
+      <div class="answer-row others">${s.filter(d=>d.kind!=="cat").map(h)}</div>
+    `}_renderFooter(e,t){if(e!=="photo"&&e!=="caught-up")return u;let n=t!==null&&_n(t)!==null;return c`
       <footer class="footer">
-        <button type="button" class="plain-btn undo" ?disabled=${!s} @click=${this._undo}>${g("undo")}<span>Undo</span><kbd aria-hidden="true">Z</kbd></button>
-        ${this.mode==="doubts"&&e==="photo"?c`<button type="button" class="plain-btn undo keep" @click=${this._keep}>${g("check")}<span>Keep my answer</span><kbd aria-hidden="true">K</kbd></button>`:d}
+        <button type="button" class="plain-btn undo" ?disabled=${!n} @click=${this._undo}>${_("undo")}<span>Undo</span><kbd aria-hidden="true">Z</kbd></button>
+        ${this.mode==="doubts"&&e==="photo"?c`<button type="button" class="plain-btn undo keep" @click=${this._keep}>${_("check")}<span>Keep my answer</span><kbd aria-hidden="true">K</kbd></button>`:u}
       </footer>
     `}static{this.styles=x`
     :host {
@@ -3996,7 +3996,7 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
     .card.leaving {
       z-index: 3;
       pointer-events: none;
-      animation: kibble-review-leave-up ${Ad}ms ease-in forwards;
+      animation: kibble-review-leave-up ${Yd}ms ease-in forwards;
     }
     .card.leaving.to-left {
       animation-name: kibble-review-leave-left;
@@ -4580,21 +4580,21 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
         transform: rotate(360deg);
       }
     }
-  `}};customElements.define("kibble-review-queue",po);var uo=class extends v{constructor(){super();this._remaining=null;this._doubts=null;this._generation=0;this._stopListening=null;this._outbox=null;this._unsubscribeOutbox=null;this._loadCount=()=>{let e=this.hass?.callWS,i=this.entryId;if(!e||!i)return;this._countedEntry=i;let s=++this._generation;Ac(e,i).then(n=>{s===this._generation&&(this._remaining=n)},()=>{}),this.variant!=="chip"&&Rc(e,i).then(n=>{s===this._generation&&(this._doubts=n)},()=>{})};this.cats=[],this.variant="bar"}static{this.properties={hass:{attribute:!1},entryId:{type:String},cats:{attribute:!1},cache:{attribute:!1},variant:{type:String,reflect:!0},revision:{attribute:!1},_remaining:{state:!0},_doubts:{state:!0}}}open(e="photos"){this.renderRoot.querySelector(`kibble-review-queue[mode="${e}"]`)?.show()}connectedCallback(){super.connectedCallback(),this._stopListening=Vt(()=>this.entryId,()=>this._loadCount())}disconnectedCallback(){super.disconnectedCallback(),this._stopListening?.(),this._stopListening=null,this._unsubscribeOutbox?.(),this._unsubscribeOutbox=null,this._outbox=null,this._generation++}willUpdate(e){let{hass:i,entryId:s}=this;i&&s&&this._joinOutbox(Wt(i,s)),!!(i?.callWS&&s)&&(s!==this._countedEntry||e.has("revision"))&&this._loadCount()}_joinOutbox(e){e!==this._outbox&&(this._unsubscribeOutbox?.(),this._outbox=e,this._unsubscribeOutbox=e.subscribe(()=>this.requestUpdate()))}_waitingCount(){let e=[...this._outbox?.pendingReviewLabels().values()??[]].filter(i=>i!=="follow").length;return Math.max(0,(this._remaining??0)-e)}_doubtCount(){return Math.max(0,(this._doubts??0)-(this._outbox?.pendingDoubtLabels().size??0))}render(){let e=this._waitingCount(),i=e>0?`Check photos, ${te(e,"photo","photos")} waiting`:"Check photos",s=this.variant==="chip"?0:this._doubtCount();return c`
-      ${this.variant==="chip"?e>0?c`<button type="button" class="chip" aria-label=${i} @click=${()=>this.open()}>${g("helpCircle")}<span>${e} to check</span></button>`:d:c`<button type="button" class="bar" aria-label=${i} @click=${()=>this.open()}>
-            <span class="bar-glyph">${g("helpCircle")}</span>
+  `}};customElements.define("kibble-review-queue",To);var Po=class extends y{constructor(){super();this._remaining=null;this._doubts=null;this._generation=0;this._stopListening=null;this._outbox=null;this._unsubscribeOutbox=null;this._loadCount=()=>{let e=this.hass?.callWS,t=this.entryId;if(!e||!t)return;this._countedEntry=t;let n=++this._generation;Wc(e,t).then(s=>{n===this._generation&&(this._remaining=s)},()=>{}),this.variant!=="chip"&&Kc(e,t).then(s=>{n===this._generation&&(this._doubts=s)},()=>{})};this.cats=[],this.variant="bar"}static{this.properties={hass:{attribute:!1},entryId:{type:String},cats:{attribute:!1},cache:{attribute:!1},variant:{type:String,reflect:!0},revision:{attribute:!1},_remaining:{state:!0},_doubts:{state:!0}}}open(e="photos"){this.renderRoot.querySelector(`kibble-review-queue[mode="${e}"]`)?.show()}connectedCallback(){super.connectedCallback(),this._stopListening=Xt(()=>this.entryId,()=>this._loadCount())}disconnectedCallback(){super.disconnectedCallback(),this._stopListening?.(),this._stopListening=null,this._unsubscribeOutbox?.(),this._unsubscribeOutbox=null,this._outbox=null,this._generation++}willUpdate(e){let{hass:t,entryId:n}=this;t&&n&&this._joinOutbox(Zt(t,n)),!!(t?.callWS&&n)&&(n!==this._countedEntry||e.has("revision"))&&this._loadCount()}_joinOutbox(e){e!==this._outbox&&(this._unsubscribeOutbox?.(),this._outbox=e,this._unsubscribeOutbox=e.subscribe(()=>this.requestUpdate()))}_waitingCount(){let e=[...this._outbox?.pendingReviewLabels().values()??[]].filter(t=>t!=="follow").length;return Math.max(0,(this._remaining??0)-e)}_doubtCount(){return Math.max(0,(this._doubts??0)-(this._outbox?.pendingDoubtLabels().size??0))}render(){let e=this._waitingCount(),t=e>0?`Check photos, ${te(e,"photo","photos")} waiting`:"Check photos",n=this.variant==="chip"?0:this._doubtCount();return c`
+      ${this.variant==="chip"?e>0?c`<button type="button" class="chip" aria-label=${t} @click=${()=>this.open()}>${_("helpCircle")}<span>${e} to check</span></button>`:u:c`<button type="button" class="bar" aria-label=${t} @click=${()=>this.open()}>
+            <span class="bar-glyph">${_("helpCircle")}</span>
             <span class="bar-label">Check photos</span>
-            ${e>0?c`<span class="badge">${e}</span>`:d}
-            <span class="bar-chevron">${g("chevronRight")}</span>
+            ${e>0?c`<span class="badge">${e}</span>`:u}
+            <span class="bar-chevron">${_("chevronRight")}</span>
           </button>`}
-      ${s>0?c`<button type="button" class="sub" aria-label=${`Double-check, ${Oc(s)}`} @click=${()=>this.open("doubts")}>
-            <span class="bar-glyph">${g("check")}</span>
+      ${n>0?c`<button type="button" class="sub" aria-label=${`Double-check, ${Xc(n)}`} @click=${()=>this.open("doubts")}>
+            <span class="bar-glyph">${_("check")}</span>
             <span class="bar-label">Double-check</span>
-            <span class="sub-count">${s}</span>
-            <span class="bar-chevron">${g("chevronRight")}</span>
-          </button>`:d}
+            <span class="sub-count">${n}</span>
+            <span class="bar-chevron">${_("chevronRight")}</span>
+          </button>`:u}
       <kibble-review-queue mode="photos" .hass=${this.hass} .entryId=${this.entryId} .cats=${this.cats} .cache=${this.cache} @review-closed=${this._loadCount}></kibble-review-queue>
-      ${this.variant==="chip"?d:c`<kibble-review-queue mode="doubts" .hass=${this.hass} .entryId=${this.entryId} .cats=${this.cats} .cache=${this.cache} @review-closed=${this._loadCount}></kibble-review-queue>`}
+      ${this.variant==="chip"?u:c`<kibble-review-queue mode="doubts" .hass=${this.hass} .entryId=${this.entryId} .cats=${this.cats} .cache=${this.cache} @review-closed=${this._loadCount}></kibble-review-queue>`}
     `}static{this.styles=x`
     :host {
       display: block;
@@ -4716,8 +4716,8 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
         transform: none;
       }
     }
-  `}};customElements.define("kibble-review-entry",uo);var bu=ah(mu(),1);function ha(t){for(let r of Object.values(t.entities??{}))if(r.platform==="scrypted"&&r.entity_id.startsWith("sensor.scrypted_token")){let e=t.states[r.entity_id]?.state;if(e&&e!=="unavailable"&&e!=="unknown")return e}}var ua=class{constructor(){this.options={proxy:!0,userAgent:navigator.userAgent,capabilities:{audio:RTCRtpReceiver.getCapabilities?.("audio")??{codecs:[],headerExtensions:[]},video:RTCRtpReceiver.getCapabilities?.("video")??{codecs:[],headerExtensions:[]}},screen:{devicePixelRatio:window.devicePixelRatio,width:screen.width,height:screen.height}};this.__proxy_props={options:this.options}}async getOptions(){return this.options}createPeerConnection(r){if(this.pc)return this.pc;let e=new RTCPeerConnection(r.configuration);this.pc=e,e.addEventListener("iceconnectionstatechange",()=>{["disconnected","failed","closed"].includes(e.iceConnectionState)&&this.onClosed?.()});let i=new MediaStream;if(e.addEventListener("track",s=>{i.addTrack(s.track),this.onTrack?.(i)}),r.datachannel&&e.createDataChannel(r.datachannel.label,r.datachannel.dict),r.audio){let s=e.addTransceiver("audio",r.audio);(r.audio.direction==="sendrecv"||r.audio.direction==="sendonly")&&(this.microphone=s.sender)}return r.video&&e.addTransceiver("video",r.video),e}async createLocalDescription(r,e,i){let s=this.createPeerConnection(e),n=new Promise(u=>{s.onicecandidate=h=>{h.candidate?i?.(JSON.parse(JSON.stringify(h.candidate))):u()},s.onicegatheringstatechange=()=>{s.iceGatheringState==="complete"&&u()}}),o=r==="offer"?await s.createOffer({offerToReceiveAudio:!!e.audio,offerToReceiveVideo:!!e.video}):await s.createAnswer(),a=s.setLocalDescription(o);if(i)return{type:o.type,sdp:o.sdp};await a,await n;let l=s.localDescription??o;return{type:l.type,sdp:l.sdp}}async setRemoteDescription(r,e){await this.createPeerConnection(e).setRemoteDescription(r)}async addIceCandidate(r){await this.pc?.addIceCandidate(r)}async endSession(){}async setMicrophone(r){if(!this.microphone)throw new Error("this stream has no return-audio channel");if(r&&!this.micTrack){let e=await navigator.mediaDevices.getUserMedia({audio:!0,video:!1});this.micTrack=e.getAudioTracks()[0],await this.microphone.replaceTrack(this.micTrack)}this.micTrack&&(this.micTrack.enabled=r)}close(){this.micTrack?.stop(),this.pc?.getSenders().forEach(r=>r.track?.stop()),this.pc?.close(),this.pc=void 0}},Fs=class{constructor(r){this.state="idle";this.hasIntercom=!1;this.onChange=r}async open(r,e){this.close(),this.setState("connecting");try{let i=`${location.origin}/api/scrypted/${r.token}/`,s=await(0,bu.connectScryptedClient)({baseUrl:i,pluginId:"@scrypted/core",clientName:"kibble-card"});this.client=s;let n=s.systemManager.getDeviceById(r.deviceId);if(!n)throw new Error(`Scrypted has no device ${r.deviceId}`);let o=n.interfaces??[];if(!o.includes("RTCSignalingChannel"))throw new Error(`${n.name} has no WebRTC channel in Scrypted`);this.hasIntercom=o.includes("Intercom");let a=new ua;this.session=a,a.onTrack=u=>{e.srcObject!==u&&(e.srcObject=u,e.play().catch(()=>{})),this.setState("live")},a.onClosed=()=>{this.session===a&&this.fail("stream disconnected")};let l=n;this.control=await l.startRTCSignalingSession(a)}catch(i){throw this.fail(i instanceof Error?i.message:String(i)),i}}async talk(r){if(!this.session)throw new Error("not connected");await this.session.setMicrophone(r),await this.control?.setPlayback({audio:r,video:!0})}close(){this.control?.setPlayback({audio:!1,video:!0}).catch(()=>{}),this.control=void 0,this.session?.close(),this.session=void 0,this.client?.disconnect?.(),this.client=void 0,this.state!=="idle"&&this.setState("idle")}fail(r){this.error=r,this.session?.close(),this.session=void 0,this.setState("error")}setState(r){this.state=r,r!=="error"&&(this.error=void 0),this.onChange()}};function gu(t,r,e){return t&&r?{kind:"scrypted",deviceId:t,token:r}:e?{kind:"ha-camera",entityId:e}:{kind:"none"}}function _u(t){return Math.min(t*2,3e4)}var Zi={visible:!0},Eg={visible:!1};function vu(t){return t.visible?{state:t,consumed:!1}:{state:Zi,consumed:!0}}function yu(t,r){return r?t:Eg}function xu(t,r){return t.visible&&!r}var Pg=8e3,Ag=2e3,Rg=6e4,Mg=1e3,Lg=1e4,Ig=1100,Og=1,Hg=2.4,Dg=64,fa=class extends v{constructor(){super();this._starting=!1;this._backoffMs=1e3;this._lastProgress=0;this._hiddenPaused=!1;this._visionQuery=new X(()=>this.requestUpdate());this._watchedStillImg=null;this._live=new Fs(()=>{this._tick=(this._tick??0)+1});this._onScryptedLoadedMetadata=()=>{this._applyMute();let e=this.renderRoot.querySelector("#video");e&&this._reportMediaAspect(e.videoWidth,e.videoHeight)};this._onStillImgLoad=e=>{let i=e.target;this._reportMediaAspect(i.naturalWidth,i.naturalHeight)};this._start=async()=>{let e=ha(this.hass);if(!e||!this.scryptedId)return;this._starting=!0,this._playing=!0,this._lastProgress=performance.now(),await this.updateComplete;let i=this.renderRoot.querySelector("#video");if(!i){this._starting=!1;return}try{await this._live.open({deviceId:this.scryptedId,token:e},i),this._reconnecting=!1,this._backoffMs=1e3}catch{this._beginReconnect();return}finally{this._starting=!1}};this._onTimeUpdate=()=>{this._lastProgress=performance.now()};this._checkStall=()=>{this._videoSource().kind==="scrypted"&&(!this._playing||this._reconnecting||document.hidden||performance.now()-this._lastProgress>Pg&&this._beginReconnect())};this._pollVision=()=>{let e=this.hass?.callWS,i=this.entryId;!e||!i||this._visionQuery.refresh(()=>e({type:"kibble/vision/last",entry_id:i}).then(s=>s))};this._onVisibilityChange=()=>{if(this._videoSource().kind==="scrypted"){if(document.hidden){clearTimeout(this._hiddenTimer),this._hiddenTimer=setTimeout(this._pauseForHidden,Rg);return}if(clearTimeout(this._hiddenTimer),this._hiddenTimer=void 0,this._hiddenPaused){this._hiddenPaused=!1,this._backoffMs=1e3,this.requestUpdate();return}this._playing&&(this._lastProgress=performance.now())}};this._pauseForHidden=()=>{this._hiddenTimer=void 0,this._videoSource().kind==="scrypted"&&(!this._playing&&!this._reconnecting||(this._hiddenPaused=!0,this._reconnecting=!1,clearTimeout(this._reconnectTimer),this._reconnectTimer=void 0,this._live.close(),this._playing=!1,this._talking=!1))};this._stop=()=>{clearTimeout(this._reconnectTimer),this._reconnectTimer=void 0,clearTimeout(this._hiddenTimer),this._hiddenTimer=void 0,this._live.close(),this._playing=!1,this._talking=!1,this._starting=!1,this._reconnecting=!1,this._hiddenPaused=!1,this._backoffMs=1e3};this._onFrameClick=e=>{if(!this._overlayIdle.visible){this._applyOverlayIdle(vu(this._overlayIdle).state),this._armIdleTimer(),e.stopPropagation();return}if(this._onOverlayActivity(),e.target.closest?.(".chip")){e.stopPropagation();return}this._expanded||this._expand()};this._collapse=e=>{e?.stopPropagation(),this._onOverlayActivity(),document.removeEventListener("keydown",this._onKeyDown),this._fullscreen&&(document.exitFullscreen?.()??Promise.resolve()).catch(()=>{}),this._expanded=!1};this._onKeyDown=e=>{e.key==="Escape"&&this._collapse()};this._toggleFullscreen=async e=>{if(e.stopPropagation(),this._onOverlayActivity(),this._fullscreen){await(document.exitFullscreen?.()??Promise.resolve()).catch(()=>{});return}let i=this.renderRoot.querySelector("#frame"),s=this.renderRoot.querySelector("#video");try{i?.requestFullscreen?await i.requestFullscreen():s?.webkitEnterFullscreen&&s.webkitEnterFullscreen()}catch{}};this._onFullscreenChange=()=>{let e=this.renderRoot,i=document,s=e.fullscreenElement??e.webkitFullscreenElement??null,n=document.fullscreenElement??i.webkitFullscreenElement??null,o=!1;for(let a=this;a&&n;a=a.host??a.parentNode)if(a===n){o=!0;break}this._fullscreen=s!==null||o};this._toggleMute=()=>{this._onOverlayActivity(),this._muted=!this._muted,this._videoSource().kind==="scrypted"&&this._applyMute()};this._applyMute=()=>{let e=this.renderRoot.querySelector("#video");e&&(e.muted=this._muted,e.play().catch(()=>{}))};this._toggleTalk=async()=>{this._onOverlayActivity();let e=!this._talking;this._talking=e;try{await this._live.talk(e)}catch{e&&(this._talking=!1)}};this._callCats=e=>{if(e.stopPropagation(),this._onOverlayActivity(),this._callingCats||!this.callCatsEntity)return;let i=this.callCatsEntity;this._callingCats=!0,this._pulsingCue=!0,this._cooldownTimer=setTimeout(()=>{this._callingCats=!1},Lg),this._pulseTimer=setTimeout(()=>{this._pulsingCue=!1},Ig),this.hass.callService("button","press",{entity_id:i}).catch(()=>{})};this._onOverlayActivity=()=>{this._applyOverlayIdle(Zi),this._armIdleTimer()};this._onFrameFocusIn=e=>{this._onOverlayActivity();let i=e.target;this._controlsFocusVisible=typeof i.matches=="function"&&i.matches(":focus-visible")};this._onFrameFocusOut=e=>{let i=e.relatedTarget,s=this.renderRoot.querySelector("#frame");(!i||!s?.contains(i))&&(this._controlsFocusVisible=!1)};this._onIdleTimerFired=()=>{this._idleTimer=void 0,this._applyOverlayIdle(yu(this._overlayIdle,this._idlePinned()))};this.cats=[],this._playing=!1,this._talking=!1,this._muted=!0,this._reconnecting=!1,this._expanded=!1,this._fullscreen=!1,this._tick=0,this._callingCats=!1,this._pulsingCue=!1,this._overlayIdle=Zi,this._controlsFocusVisible=!1}static{this.properties={hass:{attribute:!1},cameraEntity:{attribute:!1},cats:{attribute:!1},cache:{attribute:!1},scryptedId:{attribute:!1},entryId:{attribute:!1},overlayEntity:{attribute:!1},callCatsEntity:{attribute:!1},externalPin:{attribute:!1},_playing:{state:!0},_talking:{state:!0},_muted:{state:!0},_reconnecting:{state:!0},_expanded:{state:!0},_fullscreen:{state:!0},_tick:{state:!0},_callingCats:{state:!0},_pulsingCue:{state:!0},_overlayIdle:{state:!0},_controlsFocusVisible:{state:!0}}}connectedCallback(){super.connectedCallback(),document.addEventListener("visibilitychange",this._onVisibilityChange),document.addEventListener("fullscreenchange",this._onFullscreenChange),document.addEventListener("webkitfullscreenchange",this._onFullscreenChange),this._stallCheckInterval=setInterval(this._checkStall,Ag),this._armIdleTimer()}disconnectedCallback(){super.disconnectedCallback(),document.removeEventListener("visibilitychange",this._onVisibilityChange),document.removeEventListener("fullscreenchange",this._onFullscreenChange),document.removeEventListener("webkitfullscreenchange",this._onFullscreenChange),document.removeEventListener("keydown",this._onKeyDown),clearInterval(this._stallCheckInterval),this._stallCheckInterval=void 0,clearInterval(this._visionTimer),this._visionTimer=void 0,clearTimeout(this._cooldownTimer),this._cooldownTimer=void 0,clearTimeout(this._pulseTimer),this._pulseTimer=void 0,clearTimeout(this._idleTimer),this._idleTimer=void 0,this._stop()}_videoSource(){return this.hass?gu(this.scryptedId,ha(this.hass),this.cameraEntity):{kind:"none"}}updated(e){this._syncVisionPolling(),this._syncStillAspectWatch(),(e.has("_talking")||e.has("_pulsingCue")||e.has("_controlsFocusVisible")||e.has("externalPin"))&&this._syncIdlePin();let i=this._videoSource();if(i.kind!=="scrypted"){(this._starting||this._reconnecting||this._hiddenPaused||this._live.state!=="idle")&&this._stop(),this._playing=i.kind==="ha-camera";return}if(this._live.state==="error"&&this._playing){this._beginReconnect();return}this._playing||this._starting||this._reconnecting||this._hiddenPaused||this._start()}render(){let e=this._videoSource();return c`
-      ${this._expanded?c`<div class="backdrop" @click=${this._collapse}></div>`:d}
+  `}};customElements.define("kibble-review-entry",Po);var Hp=zh(Op(),1);function Aa(i){for(let r of Object.values(i.entities??{}))if(r.platform==="scrypted"&&r.entity_id.startsWith("sensor.scrypted_token")){let e=i.states[r.entity_id]?.state;if(e&&e!=="unavailable"&&e!=="unknown")return e}}var a_={echoCancellation:!0,noiseSuppression:!0,autoGainControl:!0,channelCount:1,sampleRate:48e3};function l_(i){if(!i)return;let r=i;try{"playoutDelayHint"in r&&(r.playoutDelayHint=0)}catch{}try{"jitterBufferTarget"in r&&(r.jitterBufferTarget=0)}catch{}}async function c_(i=navigator.mediaDevices){try{return await i.getUserMedia({audio:a_,video:!1})}catch(r){if(r instanceof DOMException&&(r.name==="NotAllowedError"||r.name==="NotFoundError"))throw r;return await i.getUserMedia({audio:!0,video:!1})}}var Pa=class{constructor(){this.options={proxy:!0,userAgent:navigator.userAgent,capabilities:{audio:RTCRtpReceiver.getCapabilities?.("audio")??{codecs:[],headerExtensions:[]},video:RTCRtpReceiver.getCapabilities?.("video")??{codecs:[],headerExtensions:[]}},screen:{devicePixelRatio:window.devicePixelRatio,width:screen.width,height:screen.height}};this.__proxy_props={options:this.options}}async getOptions(){return this.options}createPeerConnection(r){if(this.pc)return this.pc;let e=new RTCPeerConnection(r.configuration);this.pc=e,e.addEventListener("iceconnectionstatechange",()=>{["disconnected","failed","closed"].includes(e.iceConnectionState)&&this.onClosed?.()});let t=new MediaStream;if(e.addEventListener("track",n=>{l_(n.receiver),t.addTrack(n.track),this.onTrack?.(t)}),r.datachannel&&e.createDataChannel(r.datachannel.label,r.datachannel.dict),r.audio){let n=e.addTransceiver("audio",r.audio);(r.audio.direction==="sendrecv"||r.audio.direction==="sendonly")&&(this.microphone=n.sender)}return r.video&&e.addTransceiver("video",r.video),e}async createLocalDescription(r,e,t){let n=this.createPeerConnection(e),s=new Promise(p=>{n.onicecandidate=h=>{h.candidate?t?.(JSON.parse(JSON.stringify(h.candidate))):p()},n.onicegatheringstatechange=()=>{n.iceGatheringState==="complete"&&p()}}),o=r==="offer"?await n.createOffer({offerToReceiveAudio:!!e.audio,offerToReceiveVideo:!!e.video}):await n.createAnswer(),a=n.setLocalDescription(o);if(t)return{type:o.type,sdp:o.sdp};await a,await s;let l=n.localDescription??o;return{type:l.type,sdp:l.sdp}}async setRemoteDescription(r,e){await this.createPeerConnection(e).setRemoteDescription(r)}async addIceCandidate(r){await this.pc?.addIceCandidate(r)}async endSession(){}async setMicrophone(r){if(!this.microphone)throw new Error("this stream has no return-audio channel");if(r&&!this.micTrack){let e=await c_();this.micTrack=e.getAudioTracks()[0],await this.microphone.replaceTrack(this.micTrack)}this.micTrack&&(this.micTrack.enabled=r)}close(){this.micTrack?.stop(),this.pc?.getSenders().forEach(r=>r.track?.stop()),this.pc?.close(),this.pc=void 0}},Yn=class{constructor(r){this.state="idle";this.hasIntercom=!1;this.onChange=r}async open(r,e){this.close(),this.setState("connecting");try{let t=`${location.origin}/api/scrypted/${r.token}/`,n=await(0,Hp.connectScryptedClient)({baseUrl:t,pluginId:"@scrypted/core",clientName:"kibble-card"});this.client=n;let s=n.systemManager.getDeviceById(r.deviceId);if(!s)throw new Error(`Scrypted has no device ${r.deviceId}`);let o=s.interfaces??[];if(!o.includes("RTCSignalingChannel"))throw new Error(`${s.name} has no WebRTC channel in Scrypted`);this.hasIntercom=o.includes("Intercom");let a=new Pa;this.session=a,a.onTrack=p=>{e.srcObject!==p&&(e.srcObject=p,e.play().catch(()=>{})),this.setState("live")},a.onClosed=()=>{this.session===a&&this.fail("stream disconnected")};let l=s;this.control=await l.startRTCSignalingSession(a)}catch(t){throw this.fail(t instanceof Error?t.message:String(t)),t}}async talk(r){if(!this.session)throw new Error("not connected");await this.session.setMicrophone(r),await this.control?.setPlayback({audio:r,video:!0})}close(){this.control?.setPlayback({audio:!1,video:!0}).catch(()=>{}),this.control=void 0,this.session?.close(),this.session=void 0,this.client?.disconnect?.(),this.client=void 0,this.state!=="idle"&&this.setState("idle")}fail(r){this.error=r,this.session?.close(),this.session=void 0,this.setState("error")}setState(r){this.state=r,r!=="error"&&(this.error=void 0),this.onChange()}};function Fp(i,r,e){return i&&r?{kind:"scrypted",deviceId:i,token:r}:e?{kind:"ha-camera",entityId:e}:{kind:"none"}}function Dp(i){return Math.min(i*2,3e4)}var nr={visible:!0},d_={visible:!1};function zp(i){return i.visible?{state:i,consumed:!1}:{state:nr,consumed:!0}}function Np(i,r){return r?i:d_}function Bp(i,r){return i.visible&&!r}var p_=8e3,h_=2e3,f_=6e4,m_=1e3,b_=1e4,g_=1100,__=1,v_=2.4,y_=64,La=class extends y{constructor(){super();this._starting=!1;this._backoffMs=1e3;this._lastProgress=0;this._hiddenPaused=!1;this._visionQuery=new Z(()=>this.requestUpdate());this._watchedStillImg=null;this._live=new Yn(()=>{this._tick=(this._tick??0)+1});this._onScryptedLoadedMetadata=()=>{this._applyMute();let e=this.renderRoot.querySelector("#video");e&&this._reportMediaAspect(e.videoWidth,e.videoHeight)};this._onStillImgLoad=e=>{let t=e.target;this._reportMediaAspect(t.naturalWidth,t.naturalHeight)};this._start=async()=>{let e=Aa(this.hass);if(!e||!this.scryptedId)return;this._starting=!0,this._playing=!0,this._lastProgress=performance.now(),await this.updateComplete;let t=this.renderRoot.querySelector("#video");if(!t){this._starting=!1;return}try{await this._live.open({deviceId:this.scryptedId,token:e},t),this._reconnecting=!1,this._backoffMs=1e3}catch{this._beginReconnect();return}finally{this._starting=!1}};this._onTimeUpdate=()=>{this._lastProgress=performance.now()};this._checkStall=()=>{this._videoSource().kind==="scrypted"&&(!this._playing||this._reconnecting||document.hidden||performance.now()-this._lastProgress>p_&&this._beginReconnect())};this._pollVision=()=>{let e=this.hass?.callWS,t=this.entryId;!e||!t||this._visionQuery.refresh(()=>e({type:"kibble/vision/last",entry_id:t}).then(n=>n))};this._onVisibilityChange=()=>{if(this._videoSource().kind==="scrypted"){if(document.hidden){clearTimeout(this._hiddenTimer),this._hiddenTimer=setTimeout(this._pauseForHidden,f_);return}if(clearTimeout(this._hiddenTimer),this._hiddenTimer=void 0,this._hiddenPaused){this._hiddenPaused=!1,this._backoffMs=1e3,this.requestUpdate();return}this._playing&&(this._lastProgress=performance.now())}};this._pauseForHidden=()=>{this._hiddenTimer=void 0,this._videoSource().kind==="scrypted"&&(!this._playing&&!this._reconnecting||(this._hiddenPaused=!0,this._reconnecting=!1,clearTimeout(this._reconnectTimer),this._reconnectTimer=void 0,this._live.close(),this._playing=!1,this._talking=!1))};this._stop=()=>{clearTimeout(this._reconnectTimer),this._reconnectTimer=void 0,clearTimeout(this._hiddenTimer),this._hiddenTimer=void 0,this._live.close(),this._playing=!1,this._talking=!1,this._starting=!1,this._reconnecting=!1,this._hiddenPaused=!1,this._backoffMs=1e3};this._onFrameClick=e=>{if(!this._overlayIdle.visible){this._applyOverlayIdle(zp(this._overlayIdle).state),this._armIdleTimer(),e.stopPropagation();return}if(this._onOverlayActivity(),e.target.closest?.(".chip")){e.stopPropagation();return}this._expanded||this._expand()};this._collapse=e=>{e?.stopPropagation(),this._onOverlayActivity(),document.removeEventListener("keydown",this._onKeyDown),this._fullscreen&&(document.exitFullscreen?.()??Promise.resolve()).catch(()=>{}),this._expanded=!1};this._onKeyDown=e=>{e.key==="Escape"&&this._collapse()};this._toggleFullscreen=async e=>{if(e.stopPropagation(),this._onOverlayActivity(),this._fullscreen){await(document.exitFullscreen?.()??Promise.resolve()).catch(()=>{});return}let t=this.renderRoot.querySelector("#frame"),n=this.renderRoot.querySelector("#video");try{t?.requestFullscreen?await t.requestFullscreen():n?.webkitEnterFullscreen&&n.webkitEnterFullscreen()}catch{}};this._onFullscreenChange=()=>{let e=this.renderRoot,t=document,n=e.fullscreenElement??e.webkitFullscreenElement??null,s=document.fullscreenElement??t.webkitFullscreenElement??null,o=!1;for(let a=this;a&&s;a=a.host??a.parentNode)if(a===s){o=!0;break}this._fullscreen=n!==null||o};this._toggleMute=()=>{this._onOverlayActivity(),this._muted=!this._muted,this._videoSource().kind==="scrypted"&&this._applyMute()};this._applyMute=()=>{let e=this.renderRoot.querySelector("#video");e&&(e.muted=this._muted,e.play().catch(()=>{}))};this._toggleTalk=async()=>{this._onOverlayActivity();let e=!this._talking;this._talking=e;try{await this._live.talk(e)}catch{e&&(this._talking=!1)}};this._callCats=e=>{if(e.stopPropagation(),this._onOverlayActivity(),this._callingCats||!this.callCatsEntity)return;let t=this.callCatsEntity;this._callingCats=!0,this._pulsingCue=!0,this._cooldownTimer=setTimeout(()=>{this._callingCats=!1},b_),this._pulseTimer=setTimeout(()=>{this._pulsingCue=!1},g_),this.hass.callService("button","press",{entity_id:t}).catch(()=>{})};this._onOverlayActivity=()=>{this._applyOverlayIdle(nr),this._armIdleTimer()};this._onFrameFocusIn=e=>{this._onOverlayActivity();let t=e.target;this._controlsFocusVisible=typeof t.matches=="function"&&t.matches(":focus-visible")};this._onFrameFocusOut=e=>{let t=e.relatedTarget,n=this.renderRoot.querySelector("#frame");(!t||!n?.contains(t))&&(this._controlsFocusVisible=!1)};this._onIdleTimerFired=()=>{this._idleTimer=void 0,this._applyOverlayIdle(Np(this._overlayIdle,this._idlePinned()))};this.cats=[],this._playing=!1,this._talking=!1,this._muted=!0,this._reconnecting=!1,this._expanded=!1,this._fullscreen=!1,this._tick=0,this._callingCats=!1,this._pulsingCue=!1,this._overlayIdle=nr,this._controlsFocusVisible=!1}static{this.properties={hass:{attribute:!1},cameraEntity:{attribute:!1},cats:{attribute:!1},cache:{attribute:!1},scryptedId:{attribute:!1},entryId:{attribute:!1},overlayEntity:{attribute:!1},callCatsEntity:{attribute:!1},externalPin:{attribute:!1},_playing:{state:!0},_talking:{state:!0},_muted:{state:!0},_reconnecting:{state:!0},_expanded:{state:!0},_fullscreen:{state:!0},_tick:{state:!0},_callingCats:{state:!0},_pulsingCue:{state:!0},_overlayIdle:{state:!0},_controlsFocusVisible:{state:!0}}}connectedCallback(){super.connectedCallback(),document.addEventListener("visibilitychange",this._onVisibilityChange),document.addEventListener("fullscreenchange",this._onFullscreenChange),document.addEventListener("webkitfullscreenchange",this._onFullscreenChange),this._stallCheckInterval=setInterval(this._checkStall,h_),this._armIdleTimer()}disconnectedCallback(){super.disconnectedCallback(),document.removeEventListener("visibilitychange",this._onVisibilityChange),document.removeEventListener("fullscreenchange",this._onFullscreenChange),document.removeEventListener("webkitfullscreenchange",this._onFullscreenChange),document.removeEventListener("keydown",this._onKeyDown),clearInterval(this._stallCheckInterval),this._stallCheckInterval=void 0,clearInterval(this._visionTimer),this._visionTimer=void 0,clearTimeout(this._cooldownTimer),this._cooldownTimer=void 0,clearTimeout(this._pulseTimer),this._pulseTimer=void 0,clearTimeout(this._idleTimer),this._idleTimer=void 0,this._stop()}_videoSource(){return this.hass?Fp(this.scryptedId,Aa(this.hass),this.cameraEntity):{kind:"none"}}updated(e){this._syncVisionPolling(),this._syncStillAspectWatch(),(e.has("_talking")||e.has("_pulsingCue")||e.has("_controlsFocusVisible")||e.has("externalPin"))&&this._syncIdlePin();let t=this._videoSource();if(t.kind!=="scrypted"){(this._starting||this._reconnecting||this._hiddenPaused||this._live.state!=="idle")&&this._stop(),this._playing=t.kind==="ha-camera";return}if(this._live.state==="error"&&this._playing){this._beginReconnect();return}this._playing||this._starting||this._reconnecting||this._hiddenPaused||this._start()}render(){let e=this._videoSource();return c`
+      ${this._expanded?c`<div class="backdrop" @click=${this._collapse}></div>`:u}
       <div
         class="frame ${this._expanded?"expanded":""}"
         id="frame"
@@ -4729,15 +4729,15 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
         @focusout=${this._onFrameFocusOut}
       >
         ${this._renderStill()}
-        ${this._playing?this._renderVideo(e):d}
-        ${this._playing?this._renderDetections():d}
+        ${this._playing?this._renderVideo(e):u}
+        ${this._playing?this._renderDetections():u}
         ${this._expanded?c`<div class="topbar ${this._overlayIdle.visible?"":"idle-hidden"}">
               <button class="chip" aria-label=${this._fullscreen?"Leave fullscreen":"Fullscreen"} title=${this._fullscreen?"Leave fullscreen":"Fullscreen"} @click=${this._toggleFullscreen}>
-                ${g(this._fullscreen?"fullscreenExit":"fullscreen")}
+                ${_(this._fullscreen?"fullscreenExit":"fullscreen")}
               </button>
-              <button class="chip" aria-label="Close" title="Close" @click=${this._collapse}>${g("close")}</button>
-            </div>`:d}
-        ${e.kind==="scrypted"&&this._reconnecting?c`<div class="reconnect" role="status" aria-label="Reconnecting to the feeder's camera">${g("refresh")}</div>`:d}
+              <button class="chip" aria-label="Close" title="Close" @click=${this._collapse}>${_("close")}</button>
+            </div>`:u}
+        ${e.kind==="scrypted"&&this._reconnecting?c`<div class="reconnect" role="status" aria-label="Reconnecting to the feeder's camera">${_("refresh")}</div>`:u}
         <div class="controls ${this._overlayIdle.visible?"":"idle-hidden"}">
           ${this._playing?c`<button
                 class="chip"
@@ -4746,8 +4746,8 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
                 title=${this._muted?"Unmute the feeder":"Mute the feeder"}
                 @click=${this._toggleMute}
               >
-                ${g(this._muted?"volumeOff":"volumeHigh")}
-              </button>`:d}
+                ${_(this._muted?"volumeOff":"volumeHigh")}
+              </button>`:u}
           ${this._playing&&e.kind==="scrypted"&&this._live.hasIntercom?c`<button
                 class="chip talk"
                 aria-pressed=${this._talking}
@@ -4755,8 +4755,8 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
                 title=${this._talking?"Stop talking to the feeder":"Talk to the feeder"}
                 @click=${this._toggleTalk}
               >
-                ${g(this._talking?"microphone":"microphoneOff")}
-              </button>`:d}
+                ${_(this._talking?"microphone":"microphoneOff")}
+              </button>`:u}
           ${this._callCatsAvailable()?c`<button
                 class="chip call-cats ${this._pulsingCue?"pulsing":""}"
                 aria-label="Call the cats"
@@ -4764,10 +4764,10 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
                 ?disabled=${this._callingCats}
                 @click=${this._callCats}
               >
-                ${g("cat")}
-              </button>`:d}
+                ${_("cat")}
+              </button>`:u}
         </div>
-        ${e.kind==="scrypted"&&this._live.state==="error"&&!this._reconnecting?c`<div class="note error">${this._live.error}</div>`:d}
+        ${e.kind==="scrypted"&&this._live.state==="error"&&!this._reconnecting?c`<div class="note error">${this._live.error}</div>`:u}
       </div>
     `}_renderVideo(e){return e.kind==="scrypted"?c`<video
         id="video"
@@ -4781,7 +4781,7 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
         .stateObj=${this.hass.states[e.entityId]}
         .fitMode=${"contain"}
         .muted=${this._muted}
-      ></ha-camera-stream>`:d}_renderStill(){if(!this.cameraEntity)return c`<div class="placeholder">No camera on this device</div>`;if(customElements.get("hui-image"))return c`<hui-image .hass=${this.hass} .cameraImage=${this.cameraEntity} cameraView="auto"></hui-image>`;let e=this.hass.states[this.cameraEntity]?.attributes.entity_picture;return typeof e=="string"?c`<img src=${e} alt="The feeder's camera" @load=${this._onStillImgLoad} />`:c`<div class="placeholder">Camera unavailable</div>`}_reportMediaAspect(e,i){if(!Number.isFinite(e)||!Number.isFinite(i)||e<=0||i<=0)return;let s=Math.min(Hg,Math.max(Og,e/i));this._reportedAspect!==void 0&&Math.abs(this._reportedAspect-s)<.001||(this._reportedAspect=s,this.style.setProperty("--kibble-hero-aspect",String(s)),this.dispatchEvent(new CustomEvent("media-aspect-changed",{detail:{ratio:s},bubbles:!0,composed:!0})))}_syncStillAspectWatch(){let i=this.renderRoot.querySelector("hui-image")?.shadowRoot?.querySelector("img")??null;i!==this._watchedStillImg&&(this._watchedStillImg&&this._watchedStillImg.removeEventListener("load",this._onStillImgLoad),this._watchedStillImg=i,i&&(i.complete&&i.naturalWidth>0&&this._reportMediaAspect(i.naturalWidth,i.naturalHeight),i.addEventListener("load",this._onStillImgLoad,{once:!0})))}_renderDetections(){let e=this._visionQuery.state.data?.frame;if(!this._overlayOn()||!e?.detections)return d;let i=e.overlay_suppressed??!0,s=e.detections.filter(o=>o.admitted||i);if(s.length===0)return d;let n=s.map((o,a)=>{let l=o.cat||null,u=l?this.cats?.find(p=>p.name===l):void 0,h=o.admitted&&l!==null;return{key:`vision-${o.sid??"unmatched"}-${a}`,box:[o.x1,o.y1,o.x2,o.y2],tone:o.admitted?h?"cat":"unknown":"clutter",color:h?u?W(u.color):we(l):void 0,label:h?l:void 0,avatar:u?.avatar??null}});return c`<kibble-box-overlay class="detections" .boxes=${n} .hass=${this.hass} .cache=${this.cache} .labelSafeTop=${Dg}></kibble-box-overlay>`}_beginReconnect(){this._playing=!1,this._reconnecting=!0,this._talking=!1,this._live.close(),this._reconnectTimer===void 0&&(this._reconnectTimer=setTimeout(()=>{this._reconnectTimer=void 0,this._start()},this._backoffMs),this._backoffMs=_u(this._backoffMs))}_overlayOn(){let e=this.overlayEntity;return e!==void 0&&this.hass?.states[e]?.state==="on"}_syncVisionPolling(){let e=this._playing&&this._overlayOn()&&!!this.entryId&&!!this.hass?.callWS,i=this._visionTimer!==void 0;if(e!==i){if(!e){this._stopVisionPolling();return}this._pollVision(),this._visionTimer=setInterval(this._pollVision,Mg)}}_stopVisionPolling(){clearInterval(this._visionTimer),this._visionTimer=void 0,this._visionQuery=new X(()=>this.requestUpdate())}_expand(){this._expanded=!0,document.addEventListener("keydown",this._onKeyDown)}_callCatsAvailable(){let e=this.callCatsEntity;return e!==void 0&&this.hass?.states[e]?.state!=="unavailable"}notifyActivity(){this._onOverlayActivity()}_applyOverlayIdle(e){let i=e.visible!==this._overlayIdle.visible;this._overlayIdle=e,i&&this.dispatchEvent(new CustomEvent("overlay-idle-changed",{detail:{visible:e.visible},bubbles:!0,composed:!0}))}_idlePinned(){return this._talking||this._pulsingCue||this._controlsFocusVisible||!!this.externalPin}_syncIdlePin(){if(this._idlePinned()){clearTimeout(this._idleTimer),this._idleTimer=void 0,this._overlayIdle.visible||this._applyOverlayIdle(Zi);return}this._idleTimer===void 0&&this._armIdleTimer()}_armIdleTimer(){clearTimeout(this._idleTimer),this._idleTimer=void 0,xu(this._overlayIdle,this._idlePinned())&&(this._idleTimer=setTimeout(this._onIdleTimerFired,5e3))}static{this.styles=x`
+      ></ha-camera-stream>`:u}_renderStill(){if(!this.cameraEntity)return c`<div class="placeholder">No camera on this device</div>`;if(customElements.get("hui-image"))return c`<hui-image .hass=${this.hass} .cameraImage=${this.cameraEntity} cameraView="auto"></hui-image>`;let e=this.hass.states[this.cameraEntity]?.attributes.entity_picture;return typeof e=="string"?c`<img src=${e} alt="The feeder's camera" @load=${this._onStillImgLoad} />`:c`<div class="placeholder">Camera unavailable</div>`}_reportMediaAspect(e,t){if(!Number.isFinite(e)||!Number.isFinite(t)||e<=0||t<=0)return;let n=Math.min(v_,Math.max(__,e/t));this._reportedAspect!==void 0&&Math.abs(this._reportedAspect-n)<.001||(this._reportedAspect=n,this.style.setProperty("--kibble-hero-aspect",String(n)),this.dispatchEvent(new CustomEvent("media-aspect-changed",{detail:{ratio:n},bubbles:!0,composed:!0})))}_syncStillAspectWatch(){let t=this.renderRoot.querySelector("hui-image")?.shadowRoot?.querySelector("img")??null;t!==this._watchedStillImg&&(this._watchedStillImg&&this._watchedStillImg.removeEventListener("load",this._onStillImgLoad),this._watchedStillImg=t,t&&(t.complete&&t.naturalWidth>0&&this._reportMediaAspect(t.naturalWidth,t.naturalHeight),t.addEventListener("load",this._onStillImgLoad,{once:!0})))}_renderDetections(){let e=this._visionQuery.state.data?.frame;if(!this._overlayOn()||!e?.detections)return u;let t=e.overlay_suppressed??!0,n=e.detections.filter(o=>o.admitted||t);if(n.length===0)return u;let s=n.map((o,a)=>{let l=o.cat||null,p=l?this.cats?.find(d=>d.name===l):void 0,h=o.admitted&&l!==null;return{key:`vision-${o.sid??"unmatched"}-${a}`,box:[o.x1,o.y1,o.x2,o.y2],tone:o.admitted?h?"cat":"unknown":"clutter",color:h?p?G(p.color):ke(l):void 0,label:h?l:void 0,avatar:p?.avatar??null}});return c`<kibble-box-overlay class="detections" .boxes=${s} .hass=${this.hass} .cache=${this.cache} .labelSafeTop=${y_}></kibble-box-overlay>`}_beginReconnect(){this._playing=!1,this._reconnecting=!0,this._talking=!1,this._live.close(),this._reconnectTimer===void 0&&(this._reconnectTimer=setTimeout(()=>{this._reconnectTimer=void 0,this._start()},this._backoffMs),this._backoffMs=Dp(this._backoffMs))}_overlayOn(){let e=this.overlayEntity;return e!==void 0&&this.hass?.states[e]?.state==="on"}_syncVisionPolling(){let e=this._playing&&this._overlayOn()&&!!this.entryId&&!!this.hass?.callWS,t=this._visionTimer!==void 0;if(e!==t){if(!e){this._stopVisionPolling();return}this._pollVision(),this._visionTimer=setInterval(this._pollVision,m_)}}_stopVisionPolling(){clearInterval(this._visionTimer),this._visionTimer=void 0,this._visionQuery=new Z(()=>this.requestUpdate())}_expand(){this._expanded=!0,document.addEventListener("keydown",this._onKeyDown)}_callCatsAvailable(){let e=this.callCatsEntity;return e!==void 0&&this.hass?.states[e]?.state!=="unavailable"}notifyActivity(){this._onOverlayActivity()}_applyOverlayIdle(e){let t=e.visible!==this._overlayIdle.visible;this._overlayIdle=e,t&&this.dispatchEvent(new CustomEvent("overlay-idle-changed",{detail:{visible:e.visible},bubbles:!0,composed:!0}))}_idlePinned(){return this._talking||this._pulsingCue||this._controlsFocusVisible||!!this.externalPin}_syncIdlePin(){if(this._idlePinned()){clearTimeout(this._idleTimer),this._idleTimer=void 0,this._overlayIdle.visible||this._applyOverlayIdle(nr);return}this._idleTimer===void 0&&this._armIdleTimer()}_armIdleTimer(){clearTimeout(this._idleTimer),this._idleTimer=void 0,Bp(this._overlayIdle,this._idlePinned())&&(this._idleTimer=setTimeout(this._onIdleTimerFired,5e3))}static{this.styles=x`
     :host {
       display: block;
       height: 100%;
@@ -5001,7 +5001,7 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
       position: absolute;
       inset: 0;
     }
-  `}};customElements.define("kibble-live-hero",fa);async function wu(){return customElements.get("bubble-card")?!0:(await Promise.race([customElements.whenDefined("bubble-card"),new Promise(t=>setTimeout(t,2e3))]),!!customElements.get("bubble-card"))}var ma=class extends v{constructor(){super(...arguments);this._builtFor=""}static{this.properties={hass:{attribute:!1},config:{attribute:!1}}}updated(){this._sync()}async _sync(){if(!this.config)return;let e=JSON.stringify(this.config);if(e!==this._builtFor){this._builtFor=e;let i=await window.loadCardHelpers?.();if(!i||e!==this._builtFor)return;let s=i.createCardElement({type:"custom:bubble-card",...this.config});this._element?.remove(),this._element=s,this.renderRoot.querySelector(".slot")?.appendChild(s)}this._element&&this.hass&&(this._element.hass=this.hass)}render(){return c`<div class="slot"></div>`}static{this.styles=x`
+  `}};customElements.define("kibble-live-hero",La);async function jp(){return customElements.get("bubble-card")?!0:(await Promise.race([customElements.whenDefined("bubble-card"),new Promise(i=>setTimeout(i,2e3))]),!!customElements.get("bubble-card"))}var Ra=class extends y{constructor(){super(...arguments);this._builtFor=""}static{this.properties={hass:{attribute:!1},config:{attribute:!1}}}updated(){this._sync()}async _sync(){if(!this.config)return;let e=JSON.stringify(this.config);if(e!==this._builtFor){this._builtFor=e;let t=await window.loadCardHelpers?.();if(!t||e!==this._builtFor)return;let n=t.createCardElement({type:"custom:bubble-card",...this.config});this._element?.remove(),this._element=n,this.renderRoot.querySelector(".slot")?.appendChild(n)}this._element&&this.hass&&(this._element.hass=this.hass)}render(){return c`<div class="slot"></div>`}static{this.styles=x`
     :host {
       display: block;
     }
@@ -5009,21 +5009,21 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
       /* Bubble rows carry their own outer margin for stacking; the card lays them out itself. */
       --bubble-margin: 0;
     }
-  `}};customElements.define("kibble-bubble-row",ma);var Fg=[{name:"device_id",required:!0,selector:{device:{filter:{integration:"kibble"}}}},{name:"name",selector:{text:{}}},{name:"scrypted_id",selector:{text:{}}},{name:"settings_hash",selector:{text:{}}},{name:"detection_areas_hash",selector:{text:{}}},{name:"schedule_hash",selector:{text:{}}}],zg={device_id:"Kibble device",name:"Name (optional)",scrypted_id:"Scrypted camera id (optional, adds low-latency video and talk)",settings_hash:"Settings pop-up hash (optional)",detection_areas_hash:"Detection areas pop-up hash (optional)",schedule_hash:"Schedule handled by dashboard (optional hash)"},ba=class extends v{constructor(){super(...arguments);this._computeLabel=e=>zg[e.name]??e.name}static{this.properties={hass:{attribute:!1},_config:{state:!0}}}setConfig(e){this._config=e}render(){return this._config?customElements.get("ha-form")?c`
+  `}};customElements.define("kibble-bubble-row",Ra);var x_=[{name:"device_id",required:!0,selector:{device:{filter:{integration:"kibble"}}}},{name:"name",selector:{text:{}}},{name:"scrypted_id",selector:{text:{}}},{name:"settings_hash",selector:{text:{}}},{name:"detection_areas_hash",selector:{text:{}}},{name:"schedule_hash",selector:{text:{}}}],w_={device_id:"Kibble device",name:"Name (optional)",scrypted_id:"Scrypted camera id (optional, adds low-latency video and talk)",settings_hash:"Settings pop-up hash (optional)",detection_areas_hash:"Detection areas pop-up hash (optional)",schedule_hash:"Schedule handled by dashboard (optional hash)"},Ma=class extends y{constructor(){super(...arguments);this._computeLabel=e=>w_[e.name]??e.name}static{this.properties={hass:{attribute:!1},_config:{state:!0}}}setConfig(e){this._config=e}render(){return this._config?customElements.get("ha-form")?c`
         <ha-form
           .hass=${this.hass}
           .data=${this._config}
-          .schema=${Fg}
+          .schema=${x_}
           .computeLabel=${this._computeLabel}
           @value-changed=${this._formValueChanged}
         ></ha-form>
-      `:this._renderFallback():d}_renderFallback(){let e=Object.values(this.hass?.entities??{}),i=Object.values(this.hass?.devices??{}).filter(s=>e.some(n=>n.device_id===s.id&&n.platform==="kibble"));return c`
+      `:this._renderFallback():u}_renderFallback(){let e=Object.values(this.hass?.entities??{}),t=Object.values(this.hass?.devices??{}).filter(n=>e.some(s=>s.device_id===n.id&&s.platform==="kibble"));return c`
       <div class="fallback">
         <label>
           <span>Kibble device</span>
-          <select @change=${s=>this._updateDeviceId(s.target.value)}>
+          <select @change=${n=>this._updateDeviceId(n.target.value)}>
             <option value="" ?selected=${!this._config?.device_id}>Choose a device\u2026</option>
-            ${i.map(s=>c`<option value=${s.id} ?selected=${s.id===this._config?.device_id}>${s.name_by_user??s.name}</option>`)}
+            ${t.map(n=>c`<option value=${n.id} ?selected=${n.id===this._config?.device_id}>${n.name_by_user??n.name}</option>`)}
           </select>
         </label>
         <label>
@@ -5031,7 +5031,7 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
           <input
             type="text"
             .value=${this._config?.name??""}
-            @change=${s=>this._updateName(s.target.value)}
+            @change=${n=>this._updateName(n.target.value)}
           />
         </label>
         <label>
@@ -5040,7 +5040,7 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
             type="text"
             placeholder="#settings"
             .value=${this._config?.settings_hash??""}
-            @change=${s=>this._updateSettingsHash(s.target.value)}
+            @change=${n=>this._updateSettingsHash(n.target.value)}
           />
         </label>
         <label>
@@ -5049,7 +5049,7 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
             type="text"
             placeholder="#detection-areas"
             .value=${this._config?.detection_areas_hash??""}
-            @change=${s=>this._updateDetectionAreasHash(s.target.value)}
+            @change=${n=>this._updateDetectionAreasHash(n.target.value)}
           />
         </label>
         <label>
@@ -5058,7 +5058,7 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
             type="text"
             placeholder="#schedule"
             .value=${this._config?.schedule_hash??""}
-            @change=${s=>this._updateScheduleHash(s.target.value)}
+            @change=${n=>this._updateScheduleHash(n.target.value)}
           />
         </label>
       </div>
@@ -5086,46 +5086,46 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
       padding: 0 10px;
       font: inherit;
     }
-  `}};customElements.define("kibble-card-editor",ba);var Ns=class{constructor(r){this._onChanged=r;this._unsubscribe=null;this._subscribing=!1}sync(r,e){e!==this._entryId&&(this._entryId=e,this._resubscribe(r,e))}async _resubscribe(r,e){let i=this._unsubscribe;if(this._unsubscribe=null,i&&await i().catch(()=>{}),!(!r?.connection||!e||this._subscribing)){this._subscribing=!0;try{let s=await r.connection.subscribeMessage(()=>{this._entryId===e&&this._onChanged()},{type:"kibble/timeline/subscribe",entry_id:e});if(this._subscribing=!1,this._entryId!==e){s().catch(()=>{});return}this._unsubscribe=s}catch{this._subscribing=!1}}}dispose(){let r=this._unsubscribe;this._unsubscribe=null,this._entryId=void 0,r&&r().catch(()=>{})}};var js=class{constructor(r){this._onChange=r;this.state={items:null,loading:!1,loadingMore:!1,cursor:null,hasMore:!1,error:null};this._key=null;this._generation=0;this._lastLimit=30;this._live=new Ns(()=>this._onLiveChange())}sync(r,e,i){this._lastHass=r,this._lastEntryId=e,this._lastLimit=i,this._live.sync(r,e);let s=e?`${e}:${i}`:null;s!==this._key&&(this._key=s,!(!r?.callWS||!e)&&this._readPage(r,e,i,null,++this._generation,!0))}loadMore(r,e,i){!r?.callWS||!e||this.state.loading||this.state.loadingMore||!this.state.hasMore||this._readPage(r,e,i,this.state.cursor,this._generation,!1)}refresh(r,e,i){!r?.callWS||!e||this._readPage(r,e,i,null,++this._generation,!0)}replaceItem(r,e){let i=this.state.items;if(!i)return;let s=i.findIndex(o=>o.uid===r);if(s===-1)return;let n=i.slice();n[s]=e,this.state={...this.state,items:n},this._onChange()}removeItem(r){let e=this.state.items;e&&e.some(i=>i.uid===r)&&(this.state={...this.state,items:e.filter(i=>i.uid!==r)},this._onChange())}restoreItems(r){this.state={...this.state,items:r},this._onChange()}_onLiveChange(){this.refresh(this._lastHass,this._lastEntryId,this._lastLimit)}async _readPage(r,e,i,s,n,o){this.state=o?{...this.state,loading:!0,error:null}:{...this.state,loadingMore:!0,error:null},this._onChange();try{let a=await r.callWS({type:"kibble/timeline",entry_id:e,limit:i,...s?{cursor:s}:{}});if(n!==this._generation)return;let l=o?a.items:[...this.state.items??[],...a.items];this.state={items:l,loading:!1,loadingMore:!1,cursor:a.cursor,hasMore:a.has_more,error:null}}catch(a){if(n!==this._generation)return;this.state={...this.state,loading:!1,loadingMore:!1,error:U(a)}}this._onChange()}dispose(){this._generation+=1,this._live.dispose()}};function ku(t,r){return t>0?`${te(t,"photo","photos",r)} updated`:null}function Ng(t){return t.length<=1?t[0]??"":t.length===2?t[0]+" and "+t[1]:t.slice(0,-1).join(", ")+", and "+t[t.length-1]}function $u(t,r){if(r.identity==="not_a_cat")return"Not a cat";if(t.length===0)return"Who was here?";let e=new Map;for(let i of t){let s=r.open?i.ate?"is eating":"is here":i.ate?"ate":"came by",n=e.get(s)??[];n.push(i.cat),e.set(s,n)}return[...e].map(([i,s])=>Ng(s)+" "+i).join(", ")}function Cu(t,r){if(r.length<2)return[];let e=r.map(n=>({cat:n.cat,samples:[]})),i=new Map(e.map(n=>[n.cat,n])),s=[];for(let n of t){let o=n.cat?i.get(n.cat):void 0;o?o.samples.push(n):s.push(n)}return s.length>0&&e.reduce((o,a)=>a.samples.length>o.samples.length?a:o).samples.push(...s),e}function Su(t,r){let e=t*1e3-r-3e3;return Math.max(0,e)/1e3}var jg=["button:not([disabled])","[href]","input:not([disabled])","select:not([disabled])","textarea:not([disabled])",'[tabindex]:not([tabindex="-1"])'].join(","),qg=350,Bg=700,Ug=48,ga=class extends v{constructor(){super();this._index=0;this._pulse=null;this._closeRef=P();this._touchStartX=0;this._touchStartY=0;this._keydownHandler=e=>{if(!this.open)return;if(e.key==="Escape"){e.preventDefault(),this._requestClose();return}if(e.key==="ArrowLeft"){e.preventDefault(),this._go(-1);return}if(e.key==="ArrowRight"){e.preventDefault(),this._go(1);return}if(e.key!=="Tab")return;let i=[...this.renderRoot.querySelectorAll(jg)];if(i.length===0){e.preventDefault(),this._closeRef.value?.focus();return}let s=this.renderRoot.querySelector(":focus"),n=s?i.indexOf(s):-1,o=e.shiftKey?n-1:n+1;(n===-1||o<0||o>=i.length)&&(e.preventDefault(),(e.shiftKey?i[i.length-1]:i[0])?.focus())};this._requestClose=()=>{this.dispatchEvent(new CustomEvent("viewer-close-requested",{bubbles:!0,composed:!0}))};this._onTouchStart=e=>{let i=e.touches[0];i&&(this._touchStartX=i.clientX,this._touchStartY=i.clientY)};this._onTouchEnd=e=>{let i=e.changedTouches[0];if(!i)return;let s=i.clientX-this._touchStartX,n=i.clientY-this._touchStartY;Math.abs(s)<Ug||Math.abs(s)<Math.abs(n)*1.5||this._go(s<0?1:-1)};this._requestBoxesVisibility=()=>{this.dispatchEvent(new CustomEvent("boxes-visibility-requested",{detail:{visible:!this.showBoxes},bubbles:!0,composed:!0}))};this.open=!1,this.cats=[],this.samples=[],this.initialIndex=0,this.showBoxes=!0}static{this.properties={open:{type:Boolean,reflect:!0},hass:{attribute:!1},cache:{attribute:!1},cats:{attribute:!1},samples:{attribute:!1},initialIndex:{type:Number},showBoxes:{type:Boolean},_index:{state:!0},_pulse:{state:!0}}}connectedCallback(){super.connectedCallback(),window.addEventListener("keydown",this._keydownHandler)}disconnectedCallback(){super.disconnectedCallback(),window.removeEventListener("keydown",this._keydownHandler),clearTimeout(this._pulseTimer),clearTimeout(this._advanceTimer)}willUpdate(e){e.has("open")&&this.open&&(this._index=this.initialIndex,this._pulse=null)}updated(e){e.has("open")&&this.open&&this._closeRef.value?.focus()}_go(e){let i=this._index+e;i<0||i>=this.samples.length||(this._index=i,this._pulse=null)}_catColor(e){let i=this.cats.find(s=>s.name===e);return i?W(i.color):we(e)}_photoOverlayBoxes(e){if(!e.body||!e.box||!e.crop)return[];let i=Bt(e.box,e.crop);if(!i)return[];let s=e.label??e.guess,n=s!==null&&s!=="not_a_cat"&&s!=="skip"&&s!=="both"?s:null,o=n?"cat":s==="not_a_cat"?"not-cat":"unknown",a=n?this.cats.find(l=>l.name===n):null;return[{key:"sample:"+e.uid,box:i,tone:o,label:n??(o==="not-cat"?"Not a cat":"Who?"),color:n?this._catColor(n):void 0,avatar:a?.avatar??null},...e.peers.flatMap((l,u)=>{let h=Bt(l,e.crop);return h?[{key:"peer:"+e.uid+":"+u,box:h,tone:"peer"}]:[]})]}render(){if(!this.open)return d;let e=this.samples[this._index];if(!e)return d;let i=this.samples.length,s=e.body??e.face,n=e.body&&e.face?e.face:null,o=ts(e);return c`
-      <div class="scrim" role="dialog" aria-modal="true" aria-label=${`Photo ${this._index+1} of ${i}`} @click=${this._requestClose}>
+  `}};customElements.define("kibble-card-editor",Ma);var Zn=class{constructor(r){this._onChanged=r;this._unsubscribe=null;this._subscribing=!1}sync(r,e){e!==this._entryId&&(this._entryId=e,this._resubscribe(r,e))}async _resubscribe(r,e){let t=this._unsubscribe;if(this._unsubscribe=null,t&&await t().catch(()=>{}),!(!r?.connection||!e||this._subscribing)){this._subscribing=!0;try{let n=await r.connection.subscribeMessage(()=>{this._entryId===e&&this._onChanged()},{type:"kibble/timeline/subscribe",entry_id:e});if(this._subscribing=!1,this._entryId!==e){n().catch(()=>{});return}this._unsubscribe=n}catch{this._subscribing=!1}}}dispose(){let r=this._unsubscribe;this._unsubscribe=null,this._entryId=void 0,r&&r().catch(()=>{})}};var Jn=class{constructor(r){this._onChange=r;this.state={items:null,loading:!1,loadingMore:!1,cursor:null,hasMore:!1,error:null};this._key=null;this._generation=0;this._lastLimit=30;this._live=new Zn(()=>this._onLiveChange())}sync(r,e,t){this._lastHass=r,this._lastEntryId=e,this._lastLimit=t,this._live.sync(r,e);let n=e?`${e}:${t}`:null;n!==this._key&&(this._key=n,!(!r?.callWS||!e)&&this._readPage(r,e,t,null,++this._generation,!0))}loadMore(r,e,t){!r?.callWS||!e||this.state.loading||this.state.loadingMore||!this.state.hasMore||this._readPage(r,e,t,this.state.cursor,this._generation,!1)}refresh(r,e,t){!r?.callWS||!e||this._readPage(r,e,t,null,++this._generation,!0)}replaceItem(r,e){let t=this.state.items;if(!t)return;let n=t.findIndex(o=>o.uid===r);if(n===-1)return;let s=t.slice();s[n]=e,this.state={...this.state,items:s},this._onChange()}removeItem(r){let e=this.state.items;e&&e.some(t=>t.uid===r)&&(this.state={...this.state,items:e.filter(t=>t.uid!==r)},this._onChange())}restoreItems(r){this.state={...this.state,items:r},this._onChange()}_onLiveChange(){this.refresh(this._lastHass,this._lastEntryId,this._lastLimit)}async _readPage(r,e,t,n,s,o){this.state=o?{...this.state,loading:!0,error:null}:{...this.state,loadingMore:!0,error:null},this._onChange();try{let a=await r.callWS({type:"kibble/timeline",entry_id:e,limit:t,...n?{cursor:n}:{}});if(s!==this._generation)return;let l=o?a.items:[...this.state.items??[],...a.items];this.state={items:l,loading:!1,loadingMore:!1,cursor:a.cursor,hasMore:a.has_more,error:null}}catch(a){if(s!==this._generation)return;this.state={...this.state,loading:!1,loadingMore:!1,error:K(a)}}this._onChange()}dispose(){this._generation+=1,this._live.dispose()}};function qp(i,r){return i>0?`${te(i,"photo","photos",r)} updated`:null}function k_(i){return i.length<=1?i[0]??"":i.length===2?i[0]+" and "+i[1]:i.slice(0,-1).join(", ")+", and "+i[i.length-1]}function Up(i,r){if(r.identity==="not_a_cat")return"Not a cat";if(i.length===0)return"Who was here?";let e=new Map;for(let t of i){let n=r.open?t.ate?"is eating":"is here":t.ate?"ate":"came by",s=e.get(n)??[];s.push(t.cat),e.set(n,s)}return[...e].map(([t,n])=>k_(n)+" "+t).join(", ")}function Vp(i,r){if(r.length<2)return[];let e=r.map(s=>({cat:s.cat,samples:[]})),t=new Map(e.map(s=>[s.cat,s])),n=[];for(let s of i){let o=s.cat?t.get(s.cat):void 0;o?o.samples.push(s):n.push(s)}return n.length>0&&e.reduce((o,a)=>a.samples.length>o.samples.length?a:o).samples.push(...n),e}function Wp(i,r){let e=i*1e3-r-3e3;return Math.max(0,e)/1e3}var $_=["button:not([disabled])","[href]","input:not([disabled])","select:not([disabled])","textarea:not([disabled])",'[tabindex]:not([tabindex="-1"])'].join(","),C_=350,S_=700,E_=48,Ia=class extends y{constructor(){super();this._index=0;this._pulse=null;this._closeRef=P();this._touchStartX=0;this._touchStartY=0;this._keydownHandler=e=>{if(!this.open)return;if(e.key==="Escape"){e.preventDefault(),this._requestClose();return}if(e.key==="ArrowLeft"){e.preventDefault(),this._go(-1);return}if(e.key==="ArrowRight"){e.preventDefault(),this._go(1);return}if(e.key!=="Tab")return;let t=[...this.renderRoot.querySelectorAll($_)];if(t.length===0){e.preventDefault(),this._closeRef.value?.focus();return}let n=this.renderRoot.querySelector(":focus"),s=n?t.indexOf(n):-1,o=e.shiftKey?s-1:s+1;(s===-1||o<0||o>=t.length)&&(e.preventDefault(),(e.shiftKey?t[t.length-1]:t[0])?.focus())};this._requestClose=()=>{this.dispatchEvent(new CustomEvent("viewer-close-requested",{bubbles:!0,composed:!0}))};this._onTouchStart=e=>{let t=e.touches[0];t&&(this._touchStartX=t.clientX,this._touchStartY=t.clientY)};this._onTouchEnd=e=>{let t=e.changedTouches[0];if(!t)return;let n=t.clientX-this._touchStartX,s=t.clientY-this._touchStartY;Math.abs(n)<E_||Math.abs(n)<Math.abs(s)*1.5||this._go(n<0?1:-1)};this._requestBoxesVisibility=()=>{this.dispatchEvent(new CustomEvent("boxes-visibility-requested",{detail:{visible:!this.showBoxes},bubbles:!0,composed:!0}))};this.open=!1,this.cats=[],this.samples=[],this.initialIndex=0,this.showBoxes=!0}static{this.properties={open:{type:Boolean,reflect:!0},hass:{attribute:!1},cache:{attribute:!1},cats:{attribute:!1},samples:{attribute:!1},initialIndex:{type:Number},showBoxes:{type:Boolean},_index:{state:!0},_pulse:{state:!0}}}connectedCallback(){super.connectedCallback(),window.addEventListener("keydown",this._keydownHandler)}disconnectedCallback(){super.disconnectedCallback(),window.removeEventListener("keydown",this._keydownHandler),clearTimeout(this._pulseTimer),clearTimeout(this._advanceTimer)}willUpdate(e){e.has("open")&&this.open&&(this._index=this.initialIndex,this._pulse=null)}updated(e){e.has("open")&&this.open&&this._closeRef.value?.focus()}_go(e){let t=this._index+e;t<0||t>=this.samples.length||(this._index=t,this._pulse=null)}_catColor(e){let t=this.cats.find(n=>n.name===e);return t?G(t.color):ke(e)}_photoOverlayBoxes(e){if(!e.body||!e.box||!e.crop)return[];let t=Qt(e.box,e.crop);if(!t)return[];let n=e.label??e.guess,s=n!==null&&n!=="not_a_cat"&&n!=="skip"&&n!=="both"?n:null,o=s?"cat":n==="not_a_cat"?"not-cat":"unknown",a=s?this.cats.find(l=>l.name===s):null;return[{key:"sample:"+e.uid,box:t,tone:o,label:s??(o==="not-cat"?"Not a cat":"Who?"),color:s?this._catColor(s):void 0,avatar:a?.avatar??null},...e.peers.flatMap((l,p)=>{let h=Qt(l,e.crop);return h?[{key:"peer:"+e.uid+":"+p,box:h,tone:"peer"}]:[]})]}render(){if(!this.open)return u;let e=this.samples[this._index];if(!e)return u;let t=this.samples.length,n=e.body??e.face,s=e.body&&e.face?e.face:null,o=hn(e);return c`
+      <div class="scrim" role="dialog" aria-modal="true" aria-label=${`Photo ${this._index+1} of ${t}`} @click=${this._requestClose}>
         <div class="panel" @click=${a=>a.stopPropagation()} @touchstart=${this._onTouchStart} @touchend=${this._onTouchEnd}>
           <div class="panel-top">
-            <span class="counter">${this._index+1} / ${i}</span>
-            <button type="button" class="close" ${A(this._closeRef)} aria-label="Close photo" @click=${this._requestClose}>${g("close")}</button>
+            <span class="counter">${this._index+1} / ${t}</span>
+            <button type="button" class="close" ${A(this._closeRef)} aria-label="Close photo" @click=${this._requestClose}>${_("close")}</button>
           </div>
           <div class="stage">
-            ${s?c`<div class="image-frame"><kibble-image .hass=${this.hass} .asset=${s} .cache=${this.cache} alt="" fit="contain"></kibble-image>${e.body&&this.showBoxes?c`<kibble-box-overlay .boxes=${this._photoOverlayBoxes(e)} .hass=${this.hass} .cache=${this.cache}></kibble-box-overlay>`:d}</div>`:d}
-            ${o?c`<span class="tag">${o.text}</span>`:d}
-            ${e.body&&e.box&&e.crop?c`<button type="button" class="box-toggle" aria-pressed=${this.showBoxes} aria-label=${this.showBoxes?"Hide boxes":"Show boxes"} @click=${this._requestBoxesVisibility}>${g(this.showBoxes?"eye":"eyeOff")}</button>`:d}
-            ${n?c`<span class="face-inset"><kibble-image .hass=${this.hass} .asset=${n} .cache=${this.cache} alt="" rounded></kibble-image></span>`:d}
+            ${n?c`<div class="image-frame"><kibble-image .hass=${this.hass} .asset=${n} .cache=${this.cache} alt="" fit="contain"></kibble-image>${e.body&&this.showBoxes?c`<kibble-box-overlay .boxes=${this._photoOverlayBoxes(e)} .hass=${this.hass} .cache=${this.cache}></kibble-box-overlay>`:u}</div>`:u}
+            ${o?c`<span class="tag">${o.text}</span>`:u}
+            ${e.body&&e.box&&e.crop?c`<button type="button" class="box-toggle" aria-pressed=${this.showBoxes} aria-label=${this.showBoxes?"Hide boxes":"Show boxes"} @click=${this._requestBoxesVisibility}>${_(this.showBoxes?"eye":"eyeOff")}</button>`:u}
+            ${s?c`<span class="face-inset"><kibble-image .hass=${this.hass} .asset=${s} .cache=${this.cache} alt="" rounded></kibble-image></span>`:u}
             <button type="button" class="nav prev" aria-label="Previous photo" ?disabled=${this._index===0} @click=${()=>this._go(-1)}>
-              <span class="chevron chevron-left">${g("chevronDown")}</span>
+              <span class="chevron chevron-left">${_("chevronDown")}</span>
             </button>
-            <button type="button" class="nav next" aria-label="Next photo" ?disabled=${this._index===i-1} @click=${()=>this._go(1)}>
-              <span class="chevron chevron-right">${g("chevronDown")}</span>
+            <button type="button" class="nav next" aria-label="Next photo" ?disabled=${this._index===t-1} @click=${()=>this._go(1)}>
+              <span class="chevron chevron-right">${_("chevronDown")}</span>
             </button>
           </div>
           ${this._renderAnswers(e)}
         </div>
       </div>
-    `}_renderAnswers(e){let i=es(this.cats),s=Kt(e.review),n=e.review===null?Ri(e,i):null;return c`
+    `}_renderAnswers(e){let t=pn(this.cats),n=Jt(e.review),s=e.review===null?Di(e,t):null;return c`
       <div class="answers">
         <div class="chip-row" role="group" aria-label="Who is in this photo?">
-          ${i.map(o=>{let a=o.id===s?"selected":o.id===n?"suggested":"neutral",l=o.kind==="cat"?this.cats.filter(u=>u.name===o.cat):o.kind==="both"?this.cats:[];return c`<kibble-choice
+          ${t.map(o=>{let a=o.id===n?"selected":o.id===s?"suggested":"neutral",l=o.kind==="cat"?this.cats.filter(p=>p.name===o.cat):o.kind==="both"?this.cats:[];return c`<kibble-choice
               .hass=${this.hass}
               .cache=${this.cache}
               .label=${o.text}
               .cats=${l}
               .icon=${o.kind==="not_a_cat"?"cancel":o.kind==="skip"?"eyeOff":null}
               .state=${a}
-              .caption=${a==="suggested"?Yt(e):o.hint}
+              .caption=${a==="suggested"?ei(e):o.hint}
               .pop=${this._pulse?.uid===e.uid&&this._pulse.optionId===o.id}
               @click=${()=>this._answer(e,o.value,o.id)}
             ></kibble-choice>`})}
         </div>
-        ${e.review!==null?c`<button type="button" class="undo" @click=${()=>this._answer(e,"follow",null)}>${g("undo")}<span>Undo</span></button>`:d}
+        ${e.review!==null?c`<button type="button" class="undo" @click=${()=>this._answer(e,"follow",null)}>${_("undo")}<span>Undo</span></button>`:u}
       </div>
-    `}_answer(e,i,s){if(this.dispatchEvent(new CustomEvent("sample-answer-requested",{detail:{sampleUid:e.uid,label:i},bubbles:!0,composed:!0})),clearTimeout(this._pulseTimer),clearTimeout(this._advanceTimer),s===null){this._pulse=null;return}this._pulse={uid:e.uid,optionId:s},this._pulseTimer=setTimeout(()=>{this._pulse=null},Bg),this._advanceTimer=setTimeout(()=>{this._index<this.samples.length-1&&this._go(1)},qg)}static{this.styles=x`
+    `}_answer(e,t,n){if(this.dispatchEvent(new CustomEvent("sample-answer-requested",{detail:{sampleUid:e.uid,label:t},bubbles:!0,composed:!0})),clearTimeout(this._pulseTimer),clearTimeout(this._advanceTimer),n===null){this._pulse=null;return}this._pulse={uid:e.uid,optionId:n},this._pulseTimer=setTimeout(()=>{this._pulse=null},S_),this._advanceTimer=setTimeout(()=>{this._index<this.samples.length-1&&this._go(1)},C_)}static{this.styles=x`
     :host {
       display: contents;
     }
@@ -5344,24 +5344,24 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
       outline: 2px solid #fff;
       outline-offset: 2px;
     }
-  `}};customElements.define("kibble-photo-viewer",ga);var Vg=["button:not([disabled])","[href]","input:not([disabled])","select:not([disabled])","textarea:not([disabled])",'[tabindex]:not([tabindex="-1"])'].join(","),Wg=3600,Kg=1.6,_a=12,Yg=6,ya="kibble:show-boxes",va="kibble-boxes-visibility-changed";function Gg(){try{return localStorage.getItem(ya)!=="false"}catch{return!0}}var xa=class extends v{constructor(){super();this._photosExpanded=!1;this._viewerIndex=null;this._zoom=null;this._lastEventUid=null;this._beforeRef=new Ve;this._afterRef=new Ve;this._sceneRef=new Ve;this._closeButtonRef=P();this._videoRef=P();this._clipSrc=null;this._clipError=!1;this._clipEventUid=null;this._keydownHandler=e=>{if(!this.open||this._viewerIndex!==null)return;if(e.key==="Escape"){e.preventDefault(),this._zoom?this._zoom=null:this._close();return}if(e.key!=="Tab")return;let i=[...this.renderRoot.querySelectorAll(Vg)];if(i.length===0){e.preventDefault(),this._closeButtonRef.value?.focus();return}let s=this.renderRoot.querySelector(":focus"),n=s?i.indexOf(s):-1,o=e.shiftKey?n-1:n+1;(n===-1||o<0||o>=i.length)&&(e.preventDefault(),(e.shiftKey?i[i.length-1]:i[0])?.focus())};this._onSharedBoxesChange=e=>{let i=e.detail?.visible;typeof i=="boolean"&&(this._showBoxes=i)};this._onStorage=e=>{e.key===ya&&(this._showBoxes=e.newValue!=="false")};this._toggleBoxes=()=>this._setBoxesVisible(!this._showBoxes);this._onBoxesVisibilityRequested=e=>{let i=e.detail?.visible;typeof i=="boolean"&&this._setBoxesVisible(i)};this._onViewerClose=()=>{this._viewerIndex=null};this._retrySamples=()=>{this.dispatchEvent(new CustomEvent("samples-retry-requested",{bubbles:!0,composed:!0}))};this._close=()=>{this.dispatchEvent(new CustomEvent("close-requested",{bubbles:!0,composed:!0}))};this.open=!1,this.cats=[],this.summary=null,this.samples=null,this.samplesFailed=!1,this.group=[],this.groupTogether=!1,this.sceneSubjects=[],this.sessionCats=null,this._showBoxes=Gg()}static{this.properties={open:{type:Boolean,reflect:!0},hass:{attribute:!1},entryId:{type:String},cache:{attribute:!1},cats:{attribute:!1},summary:{attribute:!1},samples:{attribute:!1},sceneSubjects:{attribute:!1},sessionCats:{attribute:!1},samplesFailed:{type:Boolean},group:{attribute:!1},groupTogether:{type:Boolean},_photosExpanded:{state:!0},_viewerIndex:{state:!0},_zoom:{state:!0},_clipSrc:{state:!0},_clipError:{state:!0},_showBoxes:{state:!0}}}connectedCallback(){super.connectedCallback(),window.addEventListener("keydown",this._keydownHandler),window.addEventListener(va,this._onSharedBoxesChange),window.addEventListener("storage",this._onStorage)}disconnectedCallback(){super.disconnectedCallback(),window.removeEventListener("keydown",this._keydownHandler),window.removeEventListener(va,this._onSharedBoxesChange),window.removeEventListener("storage",this._onStorage),this._beforeRef.dispose(),this._afterRef.dispose(),this._sceneRef.dispose(),this._stopClipPlayback()}_setBoxesVisible(e){this._showBoxes=e;try{localStorage.setItem(ya,String(e))}catch{}window.dispatchEvent(new CustomEvent(va,{detail:{visible:e}}))}willUpdate(e){e.has("open")&&this.open&&this._closeButtonRef.value?.focus();let i=this.summary;this._beforeRef.sync(this.hass,this.cache,i?.before,()=>this.requestUpdate()),this._afterRef.sync(this.hass,this.cache,i?.after,()=>this.requestUpdate()),this._sceneRef.sync(this.hass,this.cache,i?.scene??null,()=>this.requestUpdate());let s=i?.uid??null;s!==this._lastEventUid&&(this._lastEventUid=s,this._photosExpanded=!1,this._viewerIndex=null,this._zoom=null),(e.has("open")&&!this.open||s!==this._clipEventUid)&&(this._clipEventUid=s,this._releaseClip())}render(){let e=this.summary;if(!this.open||!e)return d;let i=this._sessionCatsFor(e),s=e.kind==="feed",n=this.hass?.locale?.language??this.hass?.language,o=s?Li(e):$u(i,e),a=this._stageKind(e);return c`
+  `}};customElements.define("kibble-photo-viewer",Ia);var T_=["button:not([disabled])","[href]","input:not([disabled])","select:not([disabled])","textarea:not([disabled])",'[tabindex]:not([tabindex="-1"])'].join(","),P_=3600,A_=1.6,Oa=12,L_=6,Fa="kibble:show-boxes",Ha="kibble-boxes-visibility-changed";function R_(){try{return localStorage.getItem(Fa)!=="false"}catch{return!0}}var Da=class extends y{constructor(){super();this._photosExpanded=!1;this._viewerIndex=null;this._zoom=null;this._lastEventUid=null;this._beforeRef=new Qe;this._afterRef=new Qe;this._sceneRef=new Qe;this._closeButtonRef=P();this._videoRef=P();this._clipSrc=null;this._clipError=!1;this._clipEventUid=null;this._keydownHandler=e=>{if(!this.open||this._viewerIndex!==null)return;if(e.key==="Escape"){e.preventDefault(),this._zoom?this._zoom=null:this._close();return}if(e.key!=="Tab")return;let t=[...this.renderRoot.querySelectorAll(T_)];if(t.length===0){e.preventDefault(),this._closeButtonRef.value?.focus();return}let n=this.renderRoot.querySelector(":focus"),s=n?t.indexOf(n):-1,o=e.shiftKey?s-1:s+1;(s===-1||o<0||o>=t.length)&&(e.preventDefault(),(e.shiftKey?t[t.length-1]:t[0])?.focus())};this._onSharedBoxesChange=e=>{let t=e.detail?.visible;typeof t=="boolean"&&(this._showBoxes=t)};this._onStorage=e=>{e.key===Fa&&(this._showBoxes=e.newValue!=="false")};this._toggleBoxes=()=>this._setBoxesVisible(!this._showBoxes);this._onBoxesVisibilityRequested=e=>{let t=e.detail?.visible;typeof t=="boolean"&&this._setBoxesVisible(t)};this._onViewerClose=()=>{this._viewerIndex=null};this._retrySamples=()=>{this.dispatchEvent(new CustomEvent("samples-retry-requested",{bubbles:!0,composed:!0}))};this._close=()=>{this.dispatchEvent(new CustomEvent("close-requested",{bubbles:!0,composed:!0}))};this.open=!1,this.cats=[],this.summary=null,this.samples=null,this.samplesFailed=!1,this.group=[],this.groupTogether=!1,this.sceneSubjects=[],this.sessionCats=null,this._showBoxes=R_()}static{this.properties={open:{type:Boolean,reflect:!0},hass:{attribute:!1},entryId:{type:String},cache:{attribute:!1},cats:{attribute:!1},summary:{attribute:!1},samples:{attribute:!1},sceneSubjects:{attribute:!1},sessionCats:{attribute:!1},samplesFailed:{type:Boolean},group:{attribute:!1},groupTogether:{type:Boolean},_photosExpanded:{state:!0},_viewerIndex:{state:!0},_zoom:{state:!0},_clipSrc:{state:!0},_clipError:{state:!0},_showBoxes:{state:!0}}}connectedCallback(){super.connectedCallback(),window.addEventListener("keydown",this._keydownHandler),window.addEventListener(Ha,this._onSharedBoxesChange),window.addEventListener("storage",this._onStorage)}disconnectedCallback(){super.disconnectedCallback(),window.removeEventListener("keydown",this._keydownHandler),window.removeEventListener(Ha,this._onSharedBoxesChange),window.removeEventListener("storage",this._onStorage),this._beforeRef.dispose(),this._afterRef.dispose(),this._sceneRef.dispose(),this._stopClipPlayback()}_setBoxesVisible(e){this._showBoxes=e;try{localStorage.setItem(Fa,String(e))}catch{}window.dispatchEvent(new CustomEvent(Ha,{detail:{visible:e}}))}willUpdate(e){e.has("open")&&this.open&&this._closeButtonRef.value?.focus();let t=this.summary;this._beforeRef.sync(this.hass,this.cache,t?.before,()=>this.requestUpdate()),this._afterRef.sync(this.hass,this.cache,t?.after,()=>this.requestUpdate()),this._sceneRef.sync(this.hass,this.cache,t?.scene??null,()=>this.requestUpdate());let n=t?.uid??null;n!==this._lastEventUid&&(this._lastEventUid=n,this._photosExpanded=!1,this._viewerIndex=null,this._zoom=null),(e.has("open")&&!this.open||n!==this._clipEventUid)&&(this._clipEventUid=n,this._releaseClip())}render(){let e=this.summary;if(!this.open||!e)return u;let t=this._sessionCatsFor(e),n=e.kind==="feed",s=this.hass?.locale?.language??this.hass?.language,o=n?zi(e):Up(t,e),a=this._stageKind(e);return c`
       <div class="backdrop" @click=${this._close}>
         <div class="sheet" role="dialog" aria-modal="true" aria-label=${o} @click=${l=>l.stopPropagation()}>
-          ${this._renderHeader(e,n,o,i)}
+          ${this._renderHeader(e,s,o,t)}
           <div class="scroll">
             <div class="layout ${a==="none"?"no-media":""}">
               ${a!=="none"?c`
                     <div class="media-col">
                       ${a==="media"?this._renderMediaStage(e):this._renderCompare()}
-                      ${a==="media"&&e.before&&e.after?this._renderCompare():d}
+                      ${a==="media"&&e.before&&e.after?this._renderCompare():u}
                     </div>
-                  `:d}
-              <div class="info-col">${s?d:c`${this._renderAsk(e,i)}${this._renderPhotos(e,i)}`}</div>
+                  `:u}
+              <div class="info-col">${n?u:c`${this._renderAsk(e,t)}${this._renderPhotos(e,t)}`}</div>
             </div>
           </div>
           <footer><button type="button" class="primary-btn" @click=${this._close}>Done</button></footer>
         </div>
-        ${this._zoom?this._renderZoom():d}
+        ${this._zoom?this._renderZoom():u}
       </div>
       <kibble-photo-viewer
         ?open=${this._viewerIndex!==null}
@@ -5374,40 +5374,40 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
         .initialIndex=${this._viewerIndex??0}
         @viewer-close-requested=${this._onViewerClose}
       ></kibble-photo-viewer>
-    `}_catColor(e){let i=this.cats.find(s=>s.name===e);return i?W(i.color):we(e)}_sceneOverlayBoxes(){return this.sceneSubjects.map((e,i)=>{let s=e.label&&e.label!=="not_a_cat"?e.label:null,n=s?this.cats.find(a=>a.name===s):null,o=s?"cat":e.label==="not_a_cat"?"not-cat":"unknown";return{key:"scene:"+i,box:e.box,tone:o,label:s??(o==="not-cat"?"Not a cat":"Who?"),color:s?this._catColor(s):void 0,avatar:n?.avatar??null}})}_renderBoxesToggle(){return c`<button type="button" class="box-toggle" aria-pressed=${this._showBoxes} aria-label=${this._showBoxes?"Hide boxes":"Show boxes"} @click=${e=>{e.stopPropagation(),this._toggleBoxes()}}>${g(this._showBoxes?"eye":"eyeOff")}</button>`}_photoOverlayBoxes(e){if(!e.body||!e.box||!e.crop)return[];let i=Bt(e.box,e.crop);if(!i)return[];let s=e.label??e.guess,n=s!==null&&s!=="not_a_cat"&&s!=="skip"&&s!=="both"?s:null,o=n?"cat":s==="not_a_cat"?"not-cat":"unknown",a=n?this.cats.find(l=>l.name===n):null;return[{key:"sample:"+e.uid,box:i,tone:o,color:n?this._catColor(n):void 0,avatar:a?.avatar??null},...e.peers.flatMap((l,u)=>{let h=Bt(l,e.crop);return h?[{key:"peer:"+e.uid+":"+u,box:h,tone:"peer"}]:[]})]}_renderHeader(e,i,s,n){let o=is(e),a=n.find(h=>h.ate)?.cat??n[0]?.cat??e.cat,l=a?this._catColor(a):null,u=this.group.findIndex(h=>h.uid===e.uid);return c`
+    `}_catColor(e){let t=this.cats.find(n=>n.name===e);return t?G(t.color):ke(e)}_sceneOverlayBoxes(){return this.sceneSubjects.map((e,t)=>{let n=e.label&&e.label!=="not_a_cat"?e.label:null,s=n?this.cats.find(a=>a.name===n):null,o=n?"cat":e.label==="not_a_cat"?"not-cat":"unknown";return{key:"scene:"+t,box:e.box,tone:o,label:n??(o==="not-cat"?"Not a cat":"Who?"),color:n?this._catColor(n):void 0,avatar:s?.avatar??null}})}_renderBoxesToggle(){return c`<button type="button" class="box-toggle" aria-pressed=${this._showBoxes} aria-label=${this._showBoxes?"Hide boxes":"Show boxes"} @click=${e=>{e.stopPropagation(),this._toggleBoxes()}}>${_(this._showBoxes?"eye":"eyeOff")}</button>`}_photoOverlayBoxes(e){if(!e.body||!e.box||!e.crop)return[];let t=Qt(e.box,e.crop);if(!t)return[];let n=e.label??e.guess,s=n!==null&&n!=="not_a_cat"&&n!=="skip"&&n!=="both"?n:null,o=s?"cat":n==="not_a_cat"?"not-cat":"unknown",a=s?this.cats.find(l=>l.name===s):null;return[{key:"sample:"+e.uid,box:t,tone:o,color:s?this._catColor(s):void 0,avatar:a?.avatar??null},...e.peers.flatMap((l,p)=>{let h=Qt(l,e.crop);return h?[{key:"peer:"+e.uid+":"+p,box:h,tone:"peer"}]:[]})]}_renderHeader(e,t,n,s){let o=fn(e),a=s.find(h=>h.ate)?.cat??s[0]?.cat??e.cat,l=a?this._catColor(a):null,p=this.group.findIndex(h=>h.uid===e.uid);return c`
       <header>
-        ${this.group.length>1&&!this.groupTogether?this._renderPager(u):d}
+        ${this.group.length>1&&!this.groupTogether?this._renderPager(p):u}
         <div class="heading">
-          <span class="title">${s}</span>
+          <span class="title">${n}</span>
           <span class="meta">
-            ${fe(e.start,i)}${o?c`, ${o}`:d}
-            ${e.open?this._renderLiveBadge(l):d}
+            ${be(e.start,t)}${o?c`, ${o}`:u}
+            ${e.open?this._renderLiveBadge(l):u}
           </span>
         </div>
-        <button type="button" class="close" ${A(this._closeButtonRef)} @click=${this._close} aria-label="Close">${g("close")}</button>
+        <button type="button" class="close" ${A(this._closeButtonRef)} @click=${this._close} aria-label="Close">${_("close")}</button>
       </header>
     `}_renderLiveBadge(e){return c`
       <span class="live-badge" style="--dot-color:${e??"var(--kibble-live, #e5484d)"}" aria-label="Happening now">
         <span class="live-core"></span>
         <span class="live-pulse"></span>
       </span>
-    `}_renderPager(e){let i=this.group.length;return c`
+    `}_renderPager(e){let t=this.group.length;return c`
       <div class="pager">
         <button type="button" class="pager-btn" aria-label="Previous event" ?disabled=${e<=0} @click=${()=>this._goToGroupIndex(e-1)}>
-          <span class="chevron chevron-left">${g("chevronDown")}</span>
+          <span class="chevron chevron-left">${_("chevronDown")}</span>
         </button>
-        <span class="pager-count">${e+1} of ${i}</span>
+        <span class="pager-count">${e+1} of ${t}</span>
         <button
           type="button"
           class="pager-btn"
           aria-label="Next event"
-          ?disabled=${e===-1||e>=i-1}
+          ?disabled=${e===-1||e>=t-1}
           @click=${()=>this._goToGroupIndex(e+1)}
         >
-          <span class="chevron chevron-right">${g("chevronDown")}</span>
+          <span class="chevron chevron-right">${_("chevronDown")}</span>
         </button>
       </div>
-    `}_goToGroupIndex(e){let i=this.group[e];i&&this.dispatchEvent(new CustomEvent("event-requested",{detail:{uid:i.uid},bubbles:!0,composed:!0}))}_hasClip(e){return e.kind==="eat"&&!!e.clip&&!!e.scene&&!this._clipError}_stageKind(e){return e.scene||this._hasClip(e)?"media":e.before&&e.after?"compare":"none"}_renderMediaStage(e){if(this._clipSrc)return c`
+    `}_goToGroupIndex(e){let t=this.group[e];t&&this.dispatchEvent(new CustomEvent("event-requested",{detail:{uid:t.uid},bubbles:!0,composed:!0}))}_hasClip(e){return e.kind==="eat"&&!!e.clip&&!!e.scene&&!this._clipError}_stageKind(e){return e.scene||this._hasClip(e)?"media":e.before&&e.after?"compare":"none"}_renderMediaStage(e){if(this._clipSrc)return c`
         <div class="stage">
           <video
             ${A(this._videoRef)}
@@ -5422,48 +5422,48 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
             @error=${()=>this._onClipError()}
           ></video>
         </div>
-      `;let i=e.scene,s=this._hasClip(e);return c`
+      `;let t=e.scene,n=this._hasClip(e);return c`
       <div class="stage">
-        ${i?c`
-              <button type="button" class="stage-zoom" aria-label="View photo full screen" @click=${()=>{this._zoom=i}}>
-                <kibble-image .hass=${this.hass} .asset=${i} .cache=${this.cache} alt="" fit="contain"></kibble-image>
+        ${t?c`
+              <button type="button" class="stage-zoom" aria-label="View photo full screen" @click=${()=>{this._zoom=t}}>
+                <kibble-image .hass=${this.hass} .asset=${t} .cache=${this.cache} alt="" fit="contain"></kibble-image>
               </button>
-              ${s?c`
-                    <button type="button" class="clip-play" aria-label="Play video" @click=${n=>{n.stopPropagation(),this._playClip(e)}}>
-                      ${g("play")}
+              ${n?c`
+                    <button type="button" class="clip-play" aria-label="Play video" @click=${s=>{s.stopPropagation(),this._playClip(e)}}>
+                      ${_("play")}
                     </button>
-                  `:d}
-            `:d}
-        ${this._showBoxes&&this.sceneSubjects.length?c`<kibble-box-overlay .boxes=${this._sceneOverlayBoxes()} .hass=${this.hass} .cache=${this.cache}></kibble-box-overlay>`:d}
-        ${this.sceneSubjects.length?this._renderBoxesToggle():d}
+                  `:u}
+            `:u}
+        ${this._showBoxes&&this.sceneSubjects.length?c`<kibble-box-overlay .boxes=${this._sceneOverlayBoxes()} .hass=${this.hass} .cache=${this.cache}></kibble-box-overlay>`:u}
+        ${this.sceneSubjects.length?this._renderBoxesToggle():u}
       </div>
-    `}async _playClip(e){let i=this.hass,s=this.entryId;if(!i?.callWS||!s||!e.clip)return;let n=`/api/kibble/${s}/clip/${e.uid}`;try{let o=await i.callWS({type:"auth/sign_path",path:n,expires:Wg});if(this.summary?.uid!==e.uid)return;this._clipError=!1,this._clipSrc=o.path}catch{this._clipError=!0}}_seekClip(e){let i=this._videoRef.value;!i||!e.clip||(i.currentTime=Su(e.start,e.clip.start_ms))}_onClipError(){this._stopClipPlayback(),this._clipError=!0}_stopClipPlayback(){let e=this._videoRef.value;e&&(e.pause(),e.removeAttribute("src"),e.load()),this._clipSrc=null}_releaseClip(){this._stopClipPlayback(),this._clipError=!1}_renderCompare(){return c`<kibble-before-after class="compare" .beforeSrc=${this._beforeRef.url} .afterSrc=${this._afterRef.url} .aspect=${Kg}></kibble-before-after>`}_renderZoom(){let e=this.summary;return c`
-      <div class="zoom" @click=${i=>{i.stopPropagation(),this._zoom=null}}>
-        <div class="zoom-scene" @click=${i=>i.stopPropagation()}>
+    `}async _playClip(e){let t=this.hass,n=this.entryId;if(!t?.callWS||!n||!e.clip)return;let s=`/api/kibble/${n}/clip/${e.uid}`;try{let o=await t.callWS({type:"auth/sign_path",path:s,expires:P_});if(this.summary?.uid!==e.uid)return;this._clipError=!1,this._clipSrc=o.path}catch{this._clipError=!0}}_seekClip(e){let t=this._videoRef.value;!t||!e.clip||(t.currentTime=Wp(e.start,e.clip.start_ms))}_onClipError(){this._stopClipPlayback(),this._clipError=!0}_stopClipPlayback(){let e=this._videoRef.value;e&&(e.pause(),e.removeAttribute("src"),e.load()),this._clipSrc=null}_releaseClip(){this._stopClipPlayback(),this._clipError=!1}_renderCompare(){return c`<kibble-before-after class="compare" .beforeSrc=${this._beforeRef.url} .afterSrc=${this._afterRef.url} .aspect=${A_}></kibble-before-after>`}_renderZoom(){let e=this.summary;return c`
+      <div class="zoom" @click=${t=>{t.stopPropagation(),this._zoom=null}}>
+        <div class="zoom-scene" @click=${t=>t.stopPropagation()}>
           <kibble-image .hass=${this.hass} .asset=${this._zoom} .cache=${this.cache} alt="" fit="contain"></kibble-image>
-          ${e&&this._showBoxes&&this.sceneSubjects.length?c`<kibble-box-overlay .boxes=${this._sceneOverlayBoxes()} .hass=${this.hass} .cache=${this.cache}></kibble-box-overlay>`:d}
+          ${e&&this._showBoxes&&this.sceneSubjects.length?c`<kibble-box-overlay .boxes=${this._sceneOverlayBoxes()} .hass=${this.hass} .cache=${this.cache}></kibble-box-overlay>`:u}
         </div>
-        ${this.sceneSubjects.length?this._renderBoxesToggle():d}
-        <button type="button" class="zoom-close" aria-label="Close photo" @click=${i=>{i.stopPropagation(),this._zoom=null}}>${g("close")}</button>
+        ${this.sceneSubjects.length?this._renderBoxesToggle():u}
+        <button type="button" class="zoom-close" aria-label="Close photo" @click=${t=>{t.stopPropagation(),this._zoom=null}}>${_("close")}</button>
       </div>
-    `}_sessionCatsFor(e){return this.sessionCats?this.sessionCats:e.cat?[{cat:e.cat,ate:e.kind==="eat",confirmed:e.identity==="reviewed",confidence:e.confidence??null,photos:e.sample_count??0}]:[]}_renderAsk(e,i){let s=i.map(o=>o.cat),n=e.needs_ate&&s.length>=2?{visitUid:e.uid,cats:s,start:e.start}:null;return c`
+    `}_sessionCatsFor(e){return this.sessionCats?this.sessionCats:e.cat?[{cat:e.cat,ate:e.kind==="eat",confirmed:e.identity==="reviewed",confidence:e.confidence??null,photos:e.sample_count??0}]:[]}_renderAsk(e,t){let n=t.map(o=>o.cat),s=e.needs_ate&&n.length>=2?{visitUid:e.uid,cats:n,start:e.start}:null;return c`
       <div class="ask">
-        ${n?c`<kibble-who-ate .hass=${this.hass} .cache=${this.cache} .question=${n} .roster=${this.cats}></kibble-who-ate>`:d}
-        ${this.samples?.length?c`<p class="hint">Tap a photo to say who is in it.</p>`:d}
+        ${s?c`<kibble-who-ate .hass=${this.hass} .cache=${this.cache} .question=${s} .roster=${this.cats}></kibble-who-ate>`:u}
+        ${this.samples?.length?c`<p class="hint">Tap a photo to say who is in it.</p>`:u}
       </div>
-    `}_renderPhotos(e,i){if(this.samplesFailed)return c`<div class="photos"><div class="photos-heading">Photos</div><p class="photos-error"><span>Couldn't load photos.</span> <button type="button" @click=${this._retrySamples}>Retry</button></p></div>`;if(this.samples===null)return c`<div class="photos"><div class="photos-heading">Photos</div><div class="photos-grid">${Array.from({length:Yg},()=>c`<div class="photo-skeleton"></div>`)}</div></div>`;if(this.samples.length===0)return d;let s=Cu(this.samples,i);return s.length===0?c`<div class="photos"><div class="photos-heading"><span>Photos</span><span class="photos-count">${this.samples.length}</span></div>${this._renderPhotoGrid(this.samples)}</div>`:c`<div class="photos">${s.map(n=>c`
-      <section class="photo-section" aria-label=${n.cat+" photos"}>
-        <div class="photos-heading"><span><span class="photo-section-dot" style=${"--section-color:"+(this._catColor(n.cat)??"var(--secondary-text-color)")}></span>${n.cat}</span><span class="photos-count">${n.samples.length}</span></div>
-        ${this._renderPhotoGrid(n.samples)}
-      </section>`)}</div>`}_renderPhotoGrid(e){let i=this._photosExpanded||e.length<=_a,s=i?e:e.slice(0,_a),n=e.length-_a;return c`<div class="photos-grid">
-      ${s.map(o=>this._renderPhotoTile(o,this.samples.findIndex(a=>a.uid===o.uid)))}
-      ${i?d:c`<button type="button" class="photo-tile photo-more" @click=${()=>{this._photosExpanded=!0}}>+${n}</button>`}
-    </div>`}_catBadge(e){return e.review===null||e.review===e.cat?null:this.cats.find(i=>i.name===e.review)??null}_renderPhotoTile(e,i){let s=e.body??e.face,n=ts(e),o=this._catBadge(e),a=`Photo ${i+1} of ${this.samples.length}${n?", "+n.text.toLowerCase():""}`;return c`
-      <button type="button" class="photo-tile ${n?.kind==="skip"?"dim":""}" aria-label=${a} @click=${()=>{this._viewerIndex=i}}>
-        ${s?c`<kibble-image .hass=${this.hass} .asset=${s} .cache=${this.cache} alt=""></kibble-image>`:c`<span class="photo-neutral">${Qe()}</span>`}
-        ${n?c`<span class="photo-tag">${n.text}</span>`:d}
-        ${o?c`<span class="photo-badge photo-badge-avatar"><kibble-avatar .hass=${this.hass} .name=${o.name} .colorIndex=${o.color??null} .asset=${o.avatar??null} .cache=${this.cache}></kibble-avatar></span>`:d}
-        ${this._showBoxes&&e.body&&e.box&&e.crop?c`<kibble-box-overlay .boxes=${this._photoOverlayBoxes(e)} .hass=${this.hass} .cache=${this.cache}></kibble-box-overlay>`:d}
+    `}_renderPhotos(e,t){if(this.samplesFailed)return c`<div class="photos"><div class="photos-heading">Photos</div><p class="photos-error"><span>Couldn't load photos.</span> <button type="button" @click=${this._retrySamples}>Retry</button></p></div>`;if(this.samples===null)return c`<div class="photos"><div class="photos-heading">Photos</div><div class="photos-grid">${Array.from({length:L_},()=>c`<div class="photo-skeleton"></div>`)}</div></div>`;if(this.samples.length===0)return u;let n=Vp(this.samples,t);return n.length===0?c`<div class="photos"><div class="photos-heading"><span>Photos</span><span class="photos-count">${this.samples.length}</span></div>${this._renderPhotoGrid(this.samples)}</div>`:c`<div class="photos">${n.map(s=>c`
+      <section class="photo-section" aria-label=${s.cat+" photos"}>
+        <div class="photos-heading"><span><span class="photo-section-dot" style=${"--section-color:"+(this._catColor(s.cat)??"var(--secondary-text-color)")}></span>${s.cat}</span><span class="photos-count">${s.samples.length}</span></div>
+        ${this._renderPhotoGrid(s.samples)}
+      </section>`)}</div>`}_renderPhotoGrid(e){let t=this._photosExpanded||e.length<=Oa,n=t?e:e.slice(0,Oa),s=e.length-Oa;return c`<div class="photos-grid">
+      ${n.map(o=>this._renderPhotoTile(o,this.samples.findIndex(a=>a.uid===o.uid)))}
+      ${t?u:c`<button type="button" class="photo-tile photo-more" @click=${()=>{this._photosExpanded=!0}}>+${s}</button>`}
+    </div>`}_catBadge(e){return e.review===null||e.review===e.cat?null:this.cats.find(t=>t.name===e.review)??null}_renderPhotoTile(e,t){let n=e.body??e.face,s=hn(e),o=this._catBadge(e),a=`Photo ${t+1} of ${this.samples.length}${s?", "+s.text.toLowerCase():""}`;return c`
+      <button type="button" class="photo-tile ${s?.kind==="skip"?"dim":""}" aria-label=${a} @click=${()=>{this._viewerIndex=t}}>
+        ${n?c`<kibble-image .hass=${this.hass} .asset=${n} .cache=${this.cache} alt=""></kibble-image>`:c`<span class="photo-neutral">${et()}</span>`}
+        ${s?c`<span class="photo-tag">${s.text}</span>`:u}
+        ${o?c`<span class="photo-badge photo-badge-avatar"><kibble-avatar .hass=${this.hass} .name=${o.name} .colorIndex=${o.color??null} .asset=${o.avatar??null} .cache=${this.cache}></kibble-avatar></span>`:u}
+        ${this._showBoxes&&e.body&&e.box&&e.crop?c`<kibble-box-overlay .boxes=${this._photoOverlayBoxes(e)} .hass=${this.hass} .cache=${this.cache}></kibble-box-overlay>`:u}
       </button>`}static{this.styles=x`
     :host {
       display: contents;
@@ -6006,21 +6006,21 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
       cursor: pointer;
       min-height: 32px;
     }
-  `}};customElements.define("kibble-label-sheet",xa);var Qg=[{name:"device_id",required:!0,selector:{device:{filter:{integration:"kibble"}}}},{name:"name",selector:{text:{}}},{name:"limit",selector:{number:{min:1,mode:"box"}}}],Xg={device_id:"Kibble device",name:"Name (optional)",limit:"Rows before \u201CShow more\u201D (optional, default 30)"},wa=class extends v{constructor(){super(...arguments);this._computeLabel=e=>Xg[e.name]??e.name}static{this.properties={hass:{attribute:!1},_config:{state:!0}}}setConfig(e){this._config=e}render(){return this._config?customElements.get("ha-form")?c`
+  `}};customElements.define("kibble-label-sheet",Da);var M_=[{name:"device_id",required:!0,selector:{device:{filter:{integration:"kibble"}}}},{name:"name",selector:{text:{}}},{name:"limit",selector:{number:{min:1,mode:"box"}}}],I_={device_id:"Kibble device",name:"Name (optional)",limit:"Rows before \u201CShow more\u201D (optional, default 30)"},za=class extends y{constructor(){super(...arguments);this._computeLabel=e=>I_[e.name]??e.name}static{this.properties={hass:{attribute:!1},_config:{state:!0}}}setConfig(e){this._config=e}render(){return this._config?customElements.get("ha-form")?c`
         <ha-form
           .hass=${this.hass}
           .data=${this._config}
-          .schema=${Qg}
+          .schema=${M_}
           .computeLabel=${this._computeLabel}
           @value-changed=${this._formValueChanged}
         ></ha-form>
-      `:this._renderFallback():d}_renderFallback(){let e=Object.values(this.hass?.entities??{}),i=Object.values(this.hass?.devices??{}).filter(s=>e.some(n=>n.device_id===s.id&&n.platform==="kibble"));return c`
+      `:this._renderFallback():u}_renderFallback(){let e=Object.values(this.hass?.entities??{}),t=Object.values(this.hass?.devices??{}).filter(n=>e.some(s=>s.device_id===n.id&&s.platform==="kibble"));return c`
       <div class="fallback">
         <label>
           <span>Kibble device</span>
-          <select @change=${s=>this._updateDeviceId(s.target.value)}>
+          <select @change=${n=>this._updateDeviceId(n.target.value)}>
             <option value="" ?selected=${!this._config?.device_id}>Choose a device\u2026</option>
-            ${i.map(s=>c`<option value=${s.id} ?selected=${s.id===this._config?.device_id}>${s.name_by_user??s.name}</option>`)}
+            ${t.map(n=>c`<option value=${n.id} ?selected=${n.id===this._config?.device_id}>${n.name_by_user??n.name}</option>`)}
           </select>
         </label>
         <label>
@@ -6028,7 +6028,7 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
           <input
             type="text"
             .value=${this._config?.name??""}
-            @change=${s=>this._updateName(s.target.value)}
+            @change=${n=>this._updateName(n.target.value)}
           />
         </label>
         <label>
@@ -6037,11 +6037,11 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
             type="number"
             min="1"
             .value=${this._config?.limit!=null?String(this._config.limit):""}
-            @change=${s=>this._updateLimit(s.target.value)}
+            @change=${n=>this._updateLimit(n.target.value)}
           />
         </label>
       </div>
-    `}_formValueChanged(e){this._config=e.detail.value,this._fireConfigChanged()}_updateDeviceId(e){this._config&&(this._config={...this._config,device_id:e},this._fireConfigChanged())}_updateName(e){this._config&&(this._config={...this._config,name:e||void 0},this._fireConfigChanged())}_updateLimit(e){if(!this._config)return;let i=Number(e);this._config={...this._config,limit:e&&Number.isFinite(i)?i:void 0},this._fireConfigChanged()}_fireConfigChanged(){this.dispatchEvent(new CustomEvent("config-changed",{detail:{config:this._config},bubbles:!0,composed:!0}))}static{this.styles=x`
+    `}_formValueChanged(e){this._config=e.detail.value,this._fireConfigChanged()}_updateDeviceId(e){this._config&&(this._config={...this._config,device_id:e},this._fireConfigChanged())}_updateName(e){this._config&&(this._config={...this._config,name:e||void 0},this._fireConfigChanged())}_updateLimit(e){if(!this._config)return;let t=Number(e);this._config={...this._config,limit:e&&Number.isFinite(t)?t:void 0},this._fireConfigChanged()}_fireConfigChanged(){this.dispatchEvent(new CustomEvent("config-changed",{detail:{config:this._config},bubbles:!0,composed:!0}))}static{this.styles=x`
     .fallback {
       display: flex;
       flex-direction: column;
@@ -6065,25 +6065,74 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
       padding: 0 10px;
       font: inherit;
     }
-  `}};customElements.define("kibble-timeline-card-editor",wa);var Zg={deviceId:"",catPresence:[]},qs=30;function Eu(t,r){let e=r==="follow"?null:r;return{...t,review:e,label:e}}var ka=class extends v{constructor(){super();this._entities=Zg;this._timelineFeed=new js(()=>this.requestUpdate());this._imageCache=new xe;this._catsQuery=new X(()=>this.requestUpdate());this._detailGeneration=0;this._sheetTrigger=null;this._sentinelRef=P();this._railRef=P();this._sentinelObserver=null;this._observedSentinel=null;this._observedSentinelCapped=null;this._newestKnownUid=null;this._animateUids=new Set;this._sheetPhotoUids=new Set;this._stopReviewListening=null;this._outbox=null;this._unsubscribeOutbox=null;this._onRailScroll=()=>{this._updateEdges()};this._onEventRequested=e=>{this._loadEventDetail(e.detail.uid)};this._onSamplesRetryRequested=()=>{let e=this._sheetSummary?.uid;e&&this._loadEventDetail(e)};this._closeSheet=()=>{let e=ku(this._sheetPhotoUids.size,this._locale());this._sheetSummary=null,this._sheetSamples=null,this._sheetSceneSubjects=[],this._sheetSessionCats=null,this._sheetSamplesFailed=!1,this._sheetGroup=[],this._sheetTogether=!1,this._sheetPhotoUids=new Set,this._sheetTrigger?.focus(),this._sheetTrigger=null,e&&this.dispatchEvent(new CustomEvent("hass-notification",{detail:{message:e},bubbles:!0,composed:!0}))};this._onSampleAnswer=e=>{let{sampleUid:i,label:s}=e.detail;this._outbox&&(this._outbox.enqueue({kind:"photo",sampleUid:i,label:s}),this._sheetPhotoUids.add(i),this._sheetSamples&&(this._sheetSamples=this._sheetSamples.map(n=>n.uid===i?Eu(n,s):n)))};this._onAteChosen=e=>{let{visitUid:i,ate:s}=e.detail;this._outbox&&(this._outbox.enqueue({kind:"ate",visitUid:i,ate:s}),this._sheetSummary?.uid===i&&(this._sheetSummary={...this._sheetSummary,needs_ate:!1}))};this._loadOlder=()=>{this._timelineFeed.loadMore(this.hass,this._entryId,this._config?.limit??qs)};this._retryTimeline=()=>{this._timelineFeed.refresh(this.hass,this._entryId,this._config?.limit??qs)};this._sheetSummary=null,this._sheetSamples=null,this._sheetSceneSubjects=[],this._sheetSessionCats=null,this._sheetSamplesFailed=!1,this._sheetGroup=[],this._sheetTogether=!1,this._edgeTop=!1,this._edgeBottom=!1}static{this.properties={hass:{attribute:!1},_config:{state:!0},_sheetSummary:{state:!0},_sheetSamples:{state:!0},_sheetSceneSubjects:{state:!0},_sheetSessionCats:{state:!0},_sheetSamplesFailed:{state:!0},_sheetGroup:{state:!0},_sheetTogether:{state:!0},_edgeTop:{state:!0},_edgeBottom:{state:!0}}}setConfig(e){if(!e.device_id)throw new Error("Kibble Timeline card: a device is required. Choose it in the card editor.");this._config=e}getCardSize(){return 6}static getStubConfig(e){return{type:"custom:kibble-timeline-card",device_id:Object.values(e.entities??{}).find(s=>s.platform==="kibble")?.device_id??""}}static getConfigElement(){return document.createElement("kibble-timeline-card-editor")}connectedCallback(){super.connectedCallback(),this._stopReviewListening=Vt(()=>this._entryId,()=>{this._timelineFeed.refresh(this.hass,this._entryId,this._config?.limit??qs),this._refreshCats();let e=this._sheetSummary?.uid;e&&this._loadEventDetail(e,!0)})}disconnectedCallback(){super.disconnectedCallback(),this._stopReviewListening?.(),this._stopReviewListening=null,this._unsubscribeOutbox?.(),this._unsubscribeOutbox=null,this._outbox=null,this._imageCache.dispose(),this._timelineFeed.dispose(),this._sentinelObserver?.disconnect(),this._detailGeneration+=1}willUpdate(){let e=this._config?.device_id;this.hass&&e&&(this.hass.entities!==this._resolvedEntities||this.hass.devices!==this._resolvedDevices||e!==this._resolvedDeviceId)&&(this._resolvedEntities=this.hass.entities,this._resolvedDevices=this.hass.devices,this._resolvedDeviceId=e,this._entities=Ue(this.hass.entities??{},e),this._entryId=Ot(this.hass.devices??{},e)),this.hass&&this._entryId&&this._joinOutbox(Wt(this.hass,this._entryId)),this._timelineFeed.sync(this.hass,this._entryId,this._config?.limit??qs);let i=this.hass?.callWS;if(this.hass&&this._entryId&&i&&this._entryId!==this._catsEntryId){this._catsEntryId=this._entryId;let s=this._entryId;this._catsQuery.sync(s,()=>i({type:"kibble/cats",entry_id:s}).then(n=>n))}this._syncAnimation()}_syncAnimation(){let e=this._timelineFeed.state.items;if(!e||e.length===0)return;let i=e[0].uid;if(i===this._newestKnownUid){this._animateUids=new Set;return}let s=new Set;if(this._newestKnownUid!==null)for(let n of e){if(n.uid===this._newestKnownUid)break;s.add(n.uid)}this._animateUids=s,this._newestKnownUid=i}updated(){this._syncSentinel(),this._updateEdges()}_syncSentinel(){let e=this._sentinelRef.value??null,i=Zn(this._config?.max_height)!=="";if(!(e===this._observedSentinel&&i===this._observedSentinelCapped)){if(this._sentinelObserver?.disconnect(),this._observedSentinel=e,this._observedSentinelCapped=i,!e){this._sentinelObserver=null;return}this._sentinelObserver=new IntersectionObserver(s=>{s.some(n=>n.isIntersecting)&&this._loadOlder()},{root:i?this._railRef.value:null,rootMargin:"200px"}),this._sentinelObserver.observe(e)}}_updateEdges(){let e=this._railRef.value;if(!e){(this._edgeTop||this._edgeBottom)&&(this._edgeTop=!1,this._edgeBottom=!1);return}let i=e.scrollTop>2,s=e.scrollHeight-e.scrollTop-e.clientHeight>2;i!==this._edgeTop&&(this._edgeTop=i),s!==this._edgeBottom&&(this._edgeBottom=s)}_locale(){return this.hass?.locale?.language??this.hass?.language}_catColor(e){if(!e)return null;let i=this._catsQuery.state.data?.cats.find(s=>s.name===e);return i?W(i.color):we(e)}render(){if(!this._config||!this.hass)return d;let e=this._timelineFeed.state,i=td(e.items??[],Date.now()/1e3),s=rd(i,new Date),n=e.hasMore,o=!e.error&&!e.loading&&e.items!==null&&s.length===0;return c`
-      <ha-card>
+  `}};customElements.define("kibble-timeline-card-editor",za);var O_={deviceId:"",catPresence:[]},es=30;function Kp(i,r){let e=r==="follow"?null:r;return{...i,review:e,label:e}}var sr=class extends y{constructor(){super();this._entities=O_;this._timelineFeed=new Jn(()=>this.requestUpdate());this._imageCache=new pe;this._catsQuery=new Z(()=>this.requestUpdate());this._detailGeneration=0;this._sheetTrigger=null;this._sentinelRef=P();this._railRef=P();this._sentinelObserver=null;this._observedSentinel=null;this._observedSentinelCapped=null;this._newestKnownUid=null;this._animateUids=new Set;this._sheetPhotoUids=new Set;this._stopReviewListening=null;this._outbox=null;this._unsubscribeOutbox=null;this._onRailScroll=()=>{this._updateEdges()};this._onEventRequested=e=>{this._loadEventDetail(e.detail.uid)};this._onSamplesRetryRequested=()=>{let e=this._sheetSummary?.uid;e&&this._loadEventDetail(e)};this._closeSheet=()=>{let e=qp(this._sheetPhotoUids.size,this._locale());this._sheetSummary=null,this._sheetSamples=null,this._sheetSceneSubjects=[],this._sheetSessionCats=null,this._sheetSamplesFailed=!1,this._sheetGroup=[],this._sheetTogether=!1,this._sheetPhotoUids=new Set,this._sheetTrigger?.focus(),this._sheetTrigger=null,e&&this.dispatchEvent(new CustomEvent("hass-notification",{detail:{message:e},bubbles:!0,composed:!0}))};this._onSampleAnswer=e=>{let{sampleUid:t,label:n}=e.detail;this._outbox&&(this._outbox.enqueue({kind:"photo",sampleUid:t,label:n}),this._sheetPhotoUids.add(t),this._sheetSamples&&(this._sheetSamples=this._sheetSamples.map(s=>s.uid===t?Kp(s,n):s)))};this._onAteChosen=e=>{let{visitUid:t,ate:n}=e.detail;this._outbox&&(this._outbox.enqueue({kind:"ate",visitUid:t,ate:n}),this._sheetSummary?.uid===t&&(this._sheetSummary={...this._sheetSummary,needs_ate:!1}))};this._loadOlder=()=>{this._timelineFeed.loadMore(this.hass,this._entryId,this._config?.limit??es)};this._retryTimeline=()=>{this._timelineFeed.refresh(this.hass,this._entryId,this._config?.limit??es)};this.previewPendingCount=0,this._filter="all",this._catFilter=null,this._sheetSummary=null,this._sheetSamples=null,this._sheetSceneSubjects=[],this._sheetSessionCats=null,this._sheetSamplesFailed=!1,this._sheetGroup=[],this._sheetTogether=!1,this._edgeTop=!1,this._edgeBottom=!1}static{this.properties={hass:{attribute:!1},_config:{state:!0},previewEvents:{attribute:!1},previewCats:{attribute:!1},previewPendingCount:{type:Number},_filter:{state:!0},_catFilter:{state:!0},_sheetSummary:{state:!0},_sheetSamples:{state:!0},_sheetSceneSubjects:{state:!0},_sheetSessionCats:{state:!0},_sheetSamplesFailed:{state:!0},_sheetGroup:{state:!0},_sheetTogether:{state:!0},_edgeTop:{state:!0},_edgeBottom:{state:!0}}}setConfig(e){if(!e.device_id&&!this.previewEvents)throw new Error("Kibble Timeline card: a device is required. Choose it in the card editor.");this._config=e}getCardSize(){return 6}static getStubConfig(e){return{type:"custom:kibble-timeline-card",device_id:Object.values(e.entities??{}).find(n=>n.platform==="kibble")?.device_id??""}}static getConfigElement(){return document.createElement("kibble-timeline-card-editor")}connectedCallback(){super.connectedCallback(),this._stopReviewListening=Xt(()=>this._entryId,()=>{this._timelineFeed.refresh(this.hass,this._entryId,this._config?.limit??es),this._refreshCats();let e=this._sheetSummary?.uid;e&&this._loadEventDetail(e,!0)})}disconnectedCallback(){super.disconnectedCallback(),this._stopReviewListening?.(),this._stopReviewListening=null,this._unsubscribeOutbox?.(),this._unsubscribeOutbox=null,this._outbox=null,this._imageCache.dispose(),this._timelineFeed.dispose(),this._sentinelObserver?.disconnect(),this._detailGeneration+=1}willUpdate(){let e=this._config?.device_id;this.hass&&e&&(this.hass.entities!==this._resolvedEntities||this.hass.devices!==this._resolvedDevices||e!==this._resolvedDeviceId)&&(this._resolvedEntities=this.hass.entities,this._resolvedDevices=this.hass.devices,this._resolvedDeviceId=e,this._entities=Ke(this.hass.entities??{},e),this._entryId=Ge(this.hass.devices??{},e)),this.hass&&this._entryId&&this._joinOutbox(Zt(this.hass,this._entryId)),this._timelineFeed.sync(this.hass,this._entryId,this._config?.limit??es);let t=this.hass?.callWS;if(this.hass&&this._entryId&&t&&this._entryId!==this._catsEntryId){this._catsEntryId=this._entryId;let n=this._entryId;this._catsQuery.sync(n,()=>t({type:"kibble/cats",entry_id:n}).then(s=>s))}this._syncAnimation()}_syncAnimation(){let e=this._timelineFeed.state.items;if(!e||e.length===0)return;let t=e[0].uid;if(t===this._newestKnownUid){this._animateUids=new Set;return}let n=new Set;if(this._newestKnownUid!==null)for(let s of e){if(s.uid===this._newestKnownUid)break;n.add(s.uid)}this._animateUids=n,this._newestKnownUid=t}updated(){this._syncSentinel(),this._updateEdges()}_syncSentinel(){let e=this._sentinelRef.value??null,t=ho(this._config?.max_height)!=="";if(!(e===this._observedSentinel&&t===this._observedSentinelCapped)){if(this._sentinelObserver?.disconnect(),this._observedSentinel=e,this._observedSentinelCapped=t,!e){this._sentinelObserver=null;return}this._sentinelObserver=new IntersectionObserver(n=>{n.some(s=>s.isIntersecting)&&this._loadOlder()},{root:t?this._railRef.value:null,rootMargin:"200px"}),this._sentinelObserver.observe(e)}}_updateEdges(){let e=this._railRef.value;if(!e){(this._edgeTop||this._edgeBottom)&&(this._edgeTop=!1,this._edgeBottom=!1);return}let t=e.scrollTop>2,n=e.scrollHeight-e.scrollTop-e.clientHeight>2;t!==this._edgeTop&&(this._edgeTop=t),n!==this._edgeBottom&&(this._edgeBottom=n)}_locale(){return this.hass?.locale?.language??this.hass?.language}_mode(){let e=this._config?.device_id,t=this.hass?.devices,n=e?t?.[e]?.model:null;return vd(this._config?.mode,n)}_catColor(e){if(!e)return null;let t=this.previewCats?.find(s=>s.name===e);if(t)return G(t.color);let n=this._catsQuery.state.data?.cats.find(s=>s.name===e);return n?G(n.color):ke(e)}_renderSummaryStrip(e,t){return e.length===0?u:c`
+      <div class="summary-strip" role="group" aria-label="Today by cat">
+        ${e.map(n=>{let s=this._catColor(n.cat)??"var(--secondary-text-color)",o=this._catFilter===n.cat,a=t==="fountain"?"drink":"meal",l=n.sessions>0?`${n.sessions} ${a}${n.sessions===1?"":"s"}`:`${n.visits} visit${n.visits===1?"":"s"}`,p=t==="fountain"&&n.estimatedMl>0?` \xB7 ~${n.estimatedMl} mL`:"";return c`
+            <button
+              type="button"
+              class="cat-pill ${o?"active":""}"
+              style=${`--cat-color:${s}`}
+              aria-pressed=${String(o)}
+              @click=${()=>{this._catFilter=o?null:n.cat}}
+            >
+              <span class="cat-pill-dot"></span>
+              <span class="cat-pill-name">${n.cat}</span>
+              <span class="cat-pill-stats">${l}${p}</span>
+            </button>
+          `})}
+      </div>
+    `}render(){if(!this._config||!this.hass)return u;let e=this._mode(),t=this.previewEvents!==void 0,n=this._timelineFeed.state,s=t?this.previewEvents??[]:n.items??[],o=new Date,a=kd(s,o),l=wd(s,this._filter,this._catFilter),p=gd(l,o.getTime()/1e3),h=_d(p,o),d=!t&&n.hasMore,f=!t&&!n.error&&!n.loading&&n.items!==null&&h.length===0,m=h.length===0&&s.length>0,b=this._config.name?.trim()||(e==="fountain"?"Fountain activity":"Activity");return c`
+      <ha-card data-mode=${e}>
         <div class="container">
-          ${this._config.name?c`<div class="label">${this._config.name}</div>`:d}
-          <kibble-review-entry
-            class="review-entry"
-            .hass=${this.hass}
-            .entryId=${this._entryId}
-            .cats=${this._catsQuery.state.data?.cats??[]}
-            .cache=${this._imageCache}
-            .revision=${e.items}
-          ></kibble-review-entry>
+          <div class="card-header">
+            <h3 class="label">${b}</h3>
+            <div class="filters" role="group" aria-label="Filter activity">
+              ${(e==="fountain"?[{value:"all",label:"All"},{value:"cats",label:"Drinks"},{value:"device",label:"Cycles"}]:[{value:"all",label:"All"},{value:"cats",label:"Cats"},{value:"device",label:"Feeds"}]).map(g=>c`
+                  <button
+                    type="button"
+                    class="filter-btn"
+                    aria-pressed=${String(this._filter===g.value)}
+                    @click=${()=>{this._filter=g.value}}
+                  >
+                    ${g.label}
+                  </button>
+                `)}
+            </div>
+          </div>
+
+          ${this._renderSummaryStrip(a,e)}
+
+          ${t&&this.previewPendingCount>0?c`
+                <button
+                  type="button"
+                  class="preview-review-bar"
+                  @click=${()=>this.dispatchEvent(new CustomEvent("timeline-review-requested",{bubbles:!0,composed:!0}))}
+                >
+                  <span class="preview-review-copy">
+                    <strong>Check photos</strong>
+                    <span>${this.previewPendingCount} waiting to confirm for training</span>
+                  </span>
+                  <span class="preview-review-badge">${this.previewPendingCount}</span>
+                </button>
+              `:t?u:c`
+                  <kibble-review-entry
+                    class="review-entry"
+                    .hass=${this.hass}
+                    .entryId=${this._entryId}
+                    .cats=${this._catsQuery.state.data?.cats??[]}
+                    .cache=${this._imageCache}
+                    .revision=${n.items}
+                  ></kibble-review-entry>
+                `}
+
           <div class="rail-wrap">
-            <div class="rail" style=${Zn(this._config.max_height)} @scroll=${this._onRailScroll} ${A(this._railRef)}>
-              ${e.error?this._renderError(e.error):d}
-              ${o?this._renderEmpty():d}
-              ${s.map(a=>this._renderDay(a))}
-              ${n?c`<div class="sentinel" ${A(this._sentinelRef)}></div>`:d}
-              ${e.loadingMore?c`<p class="loading-more">Loading older events…</p>`:d}
+            <div class="rail" style=${ho(this._config.max_height)} @scroll=${this._onRailScroll} ${A(this._railRef)}>
+              ${!t&&n.error?this._renderError(n.error):u}
+              ${f?this._renderEmpty(e):u}
+              ${m?c`<p class="empty">No matching events for this filter.</p>`:u}
+              ${h.map(g=>this._renderDay(g))}
+              ${d?c`<div class="sentinel" ${A(this._sentinelRef)}></div>`:u}
+              ${!t&&n.loadingMore?c`<p class="loading-more">Loading older events…</p>`:u}
             </div>
             <div class="edge-fade edge-fade-top ${this._edgeTop?"visible":""}"></div>
             <div class="edge-fade edge-fade-bottom ${this._edgeBottom?"visible":""}"></div>
@@ -6109,7 +6158,9 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
         @event-requested=${this._onEventRequested}
         @samples-retry-requested=${this._onSamplesRetryRequested}
       ></kibble-label-sheet>
-    `}_renderEmpty(){return c`<p class="empty">Nothing to show yet. Feeds and visits appear here as they happen.</p>`}_renderError(e){return c`
+    `}_renderEmpty(e){return c`<p class="empty">
+      ${e==="fountain"?"Nothing to show yet. Drinks, visits, and tray cycles appear here as they happen.":"Nothing to show yet. Feeds and visits appear here as they happen."}
+    </p>`}_renderError(e){return c`
       <div class="error">
         <span>Couldn't load the timeline. ${e}</span>
         <button type="button" @click=${this._retryTimeline}>Try again</button>
@@ -6117,61 +6168,62 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
     `}_renderDay(e){return c`
       <div class="day">
         <div class="day-label">${e.label}</div>
-        <div class="day-items">${e.groups.map(i=>this._renderRow(i))}</div>
+        <div class="day-items">${e.groups.map(t=>this._renderRow(t))}</div>
       </div>
-    `}_renderRow(e){let i=e.event,s=e.together===!0,n=fe(e.start??i.start,this._locale()),o=s?"var(--secondary-text-color)":this._catColor(i.cat)??"var(--secondary-text-color)",a=e.events.some(l=>this._animateUids.has(l.uid));return c`
-      <div class="row ${a?"row-enter":""}">
-        <time class="time">${n}</time>
-        <span class="dot-col"><span class="dot" style="--dot-color:${s?this._togetherDotStyle(e.events):o}"></span></span>
-        <div class="content">${s?this._renderTogether(e):this._renderKnown(e,o)}</div>
-      </div>`}_renderTogether(e){let i=ed(e.events),s=e.start!=null&&e.end!=null?Zc(e.start,e.end):null;return c`
+    `}_renderRow(e){let t=e.event,n=this._mode(),s=e.together===!0,o=be(e.start??t.start,this._locale()),a=n==="fountain"&&t.kind==="feed"?"#0284c7":"var(--secondary-text-color)",l=s?"var(--secondary-text-color)":this._catColor(t.cat)??a,p=e.events.some(h=>this._animateUids.has(h.uid));return c`
+      <div class="row ${p?"row-enter":""}">
+        <time class="time">${o}</time>
+        <span class="dot-col"><span class="dot" style="--dot-color:${s?this._togetherDotStyle(e.events):l}"></span></span>
+        <div class="content">${s?this._renderTogether(e):this._renderKnown(e,l)}</div>
+      </div>`}_renderTogether(e){let t=bd(e.events),n=e.start!=null&&e.end!=null?fd(e.start,e.end):null;return c`
       <div class="together-heading">
-        <button type="button" class="together-open" aria-label=${i} @click=${n=>this._openSheet(e,n.currentTarget)}>
+        <button type="button" class="together-open" aria-label=${t} @click=${s=>this._openSheet(e,s.currentTarget)}>
           <span class="title together-title">${this._renderTogetherTitle(e.events)}</span>
         </button>
       </div>
-      ${s?c`<span class="meta">for ${s}</span>`:d}
-      ${this._renderTogetherMedia(e)}`}_renderTogetherTitle(e){let i=ns(e),s=i.map(a=>a.cat?c`<span class="cat-name" style="color:${this._catColor(a.cat)??"var(--secondary-text-color)"}">${a.cat}</span>`:c`<span class="together-unknown-name">Who?</span>`),n=c`${s.map((a,l)=>c`${l===0?d:l===s.length-1?s.length===2?" and ":", and ":", "}${a}`)}`,o=i[0];if(o&&o.kind!=="feed"&&i.every(a=>a.kind===o.kind&&a.open===o.open)){let a=o.open?o.kind==="eat"?"are eating":"are here":Gt(o);return c`${n} ${a}`}return c`${i.map((a,l)=>c`${l?", ":d}${s[l]} ${Gt(a)}`)}`}_togetherDotStyle(e){let i=ns(e);if(i.length===0)return"var(--secondary-text-color)";let s=100/i.length;return`conic-gradient(${i.map((o,a)=>`${o.cat?this._catColor(o.cat)??"var(--secondary-text-color)":"var(--secondary-text-color)"} ${a*s}% ${(a+1)*s}%`).join(", ")})`}_renderTogetherMedia(e){let i=e.events,s=i.find(l=>l.kind==="eat"&&ss(l)!==null),n=i.find(l=>l.kind==="eat"&&!!l.clip&&!!l.scene)??i.find(l=>!!l.scene)??i.find(l=>l.kind==="eat"&&!!l.clip)??i.find(l=>l.kind==="eat"&&!!l.thumb)??i.find(l=>!!l.thumb)??e.event,o=i.find(l=>l.scene)?.scene??i.find(l=>l.thumb)?.thumb??null,a={...e,event:n};if(s){let l=ss(s);if(l){let u={...e,event:s};return o?c`
+      ${n?c`<span class="meta">for ${n}</span>`:u}
+      ${this._renderTogetherMedia(e)}`}_renderTogetherTitle(e){let t=gn(e),n=t.map(a=>a.cat?c`<span class="cat-name" style="color:${this._catColor(a.cat)??"var(--secondary-text-color)"}">${a.cat}</span>`:c`<span class="together-unknown-name">Who?</span>`),s=c`${n.map((a,l)=>c`${l===0?u:l===n.length-1?n.length===2?" and ":", and ":", "}${a}`)}`,o=t[0];if(o&&o.kind!=="feed"&&t.every(a=>a.kind===o.kind&&a.open===o.open)){let a=o.open?o.kind==="eat"?"are eating":"are here":ti(o);return c`${s} ${a}`}return c`${t.map((a,l)=>c`${l?", ":u}${n[l]} ${ti(a)}`)}`}_togetherDotStyle(e){let t=gn(e);if(t.length===0)return"var(--secondary-text-color)";let n=100/t.length;return`conic-gradient(${t.map((o,a)=>`${o.cat?this._catColor(o.cat)??"var(--secondary-text-color)":"var(--secondary-text-color)"} ${a*n}% ${(a+1)*n}%`).join(", ")})`}_renderTogetherMedia(e){let t=e.events,n=t.find(l=>l.kind==="eat"&&bn(l)!==null),s=t.find(l=>l.kind==="eat"&&!!l.clip&&!!l.scene)??t.find(l=>!!l.scene)??t.find(l=>l.kind==="eat"&&!!l.clip)??t.find(l=>l.kind==="eat"&&!!l.thumb)??t.find(l=>!!l.thumb)??e.event,o=t.find(l=>l.scene)?.scene??t.find(l=>l.thumb)?.thumb??null,a={...e,event:s};if(n){let l=bn(n);if(l){let p={...e,event:n};return o?c`
           <div class="media media-eat">
             ${this._renderPhotoButton(a,o,"photo-tile photo-third")}
-            ${this._renderComparePair(u,l,"third")}
+            ${this._renderComparePair(p,l,"third")}
           </div>
-        `:c`<div class="media media-eat">${this._renderComparePair(u,l,"full")}</div>`}}return c`<div class="media">${this._renderPhotoButton(a,o,"photo-tile photo-visit")}</div>`}_renderKnown(e,i){let s=e.event;return c`
-      ${this._renderTitle(e,i)}
-      ${this._renderMeta(s)}
-      ${this._renderMedia(e,s)}`}_renderTitle(e,i){let s=e.event,n=s.kind==="feed"?c`${Li(s)}`:s.cat?c`<span class="cat-name" style="color:${i}">${s.cat}</span> ${Gt(s)}`:c`${s.open?s.kind==="eat"?"Someone is eating":"Someone is here":"Who was here?"}`,o=Qc(s),a=o?`Who was here? ${fe(s.start,this._locale())}`:`Review ${rs(s)}, ${fe(s.start,this._locale())}`;return c`<button type="button" class="title-open ${o?"asks":""}" aria-label=${a} @click=${l=>this._openSheet(e,l.currentTarget)}>
+        `:c`<div class="media media-eat">${this._renderComparePair(p,l,"full")}</div>`}}return c`<div class="media">${this._renderPhotoButton(a,o,"photo-tile photo-visit")}</div>`}_renderKnown(e,t){let n=e.event;return c`
+      ${this._renderTitle(e,t)}
+      ${this._renderMeta(n)}
+      ${this._renderMedia(e,n)}`}_renderTitle(e,t){let n=e.event,s=this._mode(),o=n.kind==="feed"?c`${s==="fountain"?"Flushed the tray":zi(n)}`:n.cat?c`<span class="cat-name" style="color:${t}">${n.cat}</span> ${bo(n,s)}`:c`${n.open?n.kind==="eat"?s==="fountain"?"Someone is drinking":"Someone is eating":"Someone is here":"Who was here?"}`,a=pd(n),l=yd(n,s),p=a?`Who was here? ${be(n.start,this._locale())}`:`Review ${l}, ${be(n.start,this._locale())}`,h=s==="fountain"&&n.kind==="eat"?fo(mo(n)):null;return c`<button type="button" class="title-open ${a?"asks":""}" aria-label=${p} @click=${d=>this._openSheet(e,d.currentTarget)}>
       <span class="title-line">
-        <span class="title">${n}</span>
-        ${o?c`<span class="ask-chevron">${g("chevronRight")}</span>`:d}
-        ${s.open?this._renderLiveRing(i):d}
-        ${e.events.length>1?c`<span class="count-badge">${id(s.kind,e.events.length)}</span>`:d}
+        <span class="title">${o}</span>
+        ${a?c`<span class="ask-chevron">${_("chevronRight")}</span>`:u}
+        ${n.open?this._renderLiveRing(t):u}
+        ${h!==null?c`<span class="volume-badge">~${h} mL</span>`:u}
+        ${e.events.length>1?c`<span class="count-badge">${xd(n.kind,e.events.length,s)}</span>`:u}
       </span></button>`}_renderLiveRing(e){return c`
       <span class="live-badge" style="--dot-color:${e}" aria-label="Happening now">
         <span class="live-core"></span>
         <span class="live-pulse"></span>
       </span>
-    `}_renderMeta(e){if(e.kind==="feed")return d;let i=is(e);return i?c`<span class="meta">for ${i}</span>`:d}_renderMedia(e,i){let s=ss(i);if(i.kind==="feed")return s?this._renderComparePair(e,s,"full"):d;let n=Gc(i);return i.kind==="eat"&&s?n?c`
+    `}_renderMeta(e){let t=this._mode();if(e.kind==="feed")return t==="fountain"?c`<span class="meta">Fresh OneWay rinse</span>`:u;let n=fn(e);return n?c`<span class="meta">for ${n}</span>`:u}_renderMedia(e,t){let n=bn(t);if(t.kind==="feed")return n?this._renderComparePair(e,n,"full"):u;let s=ud(t);return t.kind==="eat"&&n?s?c`
         <div class="media media-eat">
-          ${this._renderPhotoButton(e,n,"photo-tile photo-third")}
-          ${this._renderComparePair(e,s,"third")}
+          ${this._renderPhotoButton(e,s,"photo-tile photo-third")}
+          ${this._renderComparePair(e,n,"third")}
         </div>
-      `:c`<div class="media media-eat">${this._renderComparePair(e,s,"full")}</div>`:c`<div class="media">${this._renderPhotoButton(e,n,"photo-tile photo-visit")}</div>`}_renderPhotoButton(e,i,s){let n=e.event,o=n.kind==="eat"&&!!n.clip,a=`View and correct: ${rs(n)}, ${fe(n.start,this._locale())}${o?". Has video.":""}`;return c`
-      <button type="button" class="${s}" aria-label=${a} @click=${l=>this._openSheet(e,l.currentTarget)}>
-        ${i?c`<kibble-image .hass=${this.hass} .asset=${i} .cache=${this._imageCache} alt=""></kibble-image>`:c`<span class="neutral-icon">${Qe()}</span>`}
-        ${o?c`<span class="clip-badge">${g("play")}</span>`:d}
+      `:c`<div class="media media-eat">${this._renderComparePair(e,n,"full")}</div>`:c`<div class="media">${this._renderPhotoButton(e,s,"photo-tile photo-visit")}</div>`}_renderPhotoButton(e,t,n){let s=e.event,o=s.kind==="eat"&&!!s.clip,a=`View and correct: ${mn(s)}, ${be(s.start,this._locale())}${o?". Has video.":""}`;return c`
+      <button type="button" class="${n}" aria-label=${a} @click=${l=>this._openSheet(e,l.currentTarget)}>
+        ${t?c`<kibble-image .hass=${this.hass} .asset=${t} .cache=${this._imageCache} alt=""></kibble-image>`:c`<span class="neutral-icon">${et()}</span>`}
+        ${o?c`<span class="clip-badge">${_("play")}</span>`:u}
       </button>
-    `}_renderComparePair(e,i,s){let n=`View and correct: ${rs(e.event)}, ${fe(e.event.start,this._locale())}`;return c`
-      <div class="compare-pair ${s==="full"?"compare-full":"compare-third"}">
-        <button type="button" class="compare-tile" aria-label=${`${n}. Before.`} @click=${o=>this._openSheet(e,o.currentTarget)}>
-          ${i.before?c`<kibble-image .hass=${this.hass} .asset=${i.before} .cache=${this._imageCache} alt=""></kibble-image>`:d}
+    `}_renderComparePair(e,t,n){let s=`View and correct: ${mn(e.event)}, ${be(e.event.start,this._locale())}`;return c`
+      <div class="compare-pair ${n==="full"?"compare-full":"compare-third"}">
+        <button type="button" class="compare-tile" aria-label=${`${s}. Before.`} @click=${o=>this._openSheet(e,o.currentTarget)}>
+          ${t.before?c`<kibble-image .hass=${this.hass} .asset=${t.before} .cache=${this._imageCache} alt=""></kibble-image>`:u}
           <span class="compare-label">Before</span>
         </button>
-        <button type="button" class="compare-tile" aria-label=${`${n}. After.`} @click=${o=>this._openSheet(e,o.currentTarget)}>
-          ${i.after?c`<kibble-image .hass=${this.hass} .asset=${i.after} .cache=${this._imageCache} alt=""></kibble-image>`:d}
+        <button type="button" class="compare-tile" aria-label=${`${s}. After.`} @click=${o=>this._openSheet(e,o.currentTarget)}>
+          ${t.after?c`<kibble-image .hass=${this.hass} .asset=${t.after} .cache=${this._imageCache} alt=""></kibble-image>`:u}
           <span class="compare-label">After</span>
         </button>
       </div>
-    `}_refreshCats(){let e=this.hass,i=this._entryId,s=e?.callWS;!s||!i||this._catsQuery.refresh(()=>s({type:"kibble/cats",entry_id:i}).then(n=>n))}_applySheetDetail(e){let i=this._outbox?.pendingPhotoLabels(),s=this._outbox?.entries.some(n=>n.answer.kind==="ate"&&n.answer.visitUid===e.event.uid)??!1;this._sheetSummary=s?{...e.event,needs_ate:!1}:e.event,this._sheetSamples=e.samples.map(n=>{let o=i?.get(n.uid);return o===void 0?n:Eu(n,o)}),this._sheetSceneSubjects=e.scene_subjects,this._sheetSessionCats=e.cats,this._sheetSamplesFailed=!1,this.requestUpdate()}_loadEventDetail(e,i=!1){let s=this._sheetGroup.find(l=>l.uid===e);s&&(this._sheetSummary=s),i||(this._sheetSamples=null,this._sheetSceneSubjects=[],this._sheetSessionCats=null,this._sheetSamplesFailed=!1);let n=++this._detailGeneration,o=this.hass?.callWS,a=this._entryId;if(!o||!a){this._sheetSamplesFailed=!i;return}o({type:"kibble/event",entry_id:a,uid:e}).then(l=>{n===this._detailGeneration&&this._applySheetDetail(l)}).catch(()=>{n===this._detailGeneration&&(i||(this._sheetSamplesFailed=!0),this.requestUpdate())})}_openSheet(e,i){this._sheetTrigger=i,this._sheetGroup=e.events,this._sheetTogether=e.together===!0,this._sheetPhotoUids=new Set,this._sheetSessionCats=null,this._loadEventDetail(e.event.uid)}_joinOutbox(e){e!==this._outbox&&(this._unsubscribeOutbox?.(),this._outbox=e,this._unsubscribeOutbox=e.subscribe(i=>this._onOutbox(i)))}_onOutbox(e){let i=this._outbox,s=this._sheetSummary?.uid;e.type!=="dropped"||!i||!s||(this.dispatchEvent(new CustomEvent("hass-notification",{detail:{message:Zr(i.drops)},bubbles:!0,composed:!0})),i.clearDrops(),this._loadEventDetail(s,!0))}static{this.styles=x`
+    `}_refreshCats(){let e=this.hass,t=this._entryId,n=e?.callWS;!n||!t||this._catsQuery.refresh(()=>n({type:"kibble/cats",entry_id:t}).then(s=>s))}_applySheetDetail(e){let t=this._outbox?.pendingPhotoLabels(),n=this._outbox?.entries.some(s=>s.answer.kind==="ate"&&s.answer.visitUid===e.event.uid)??!1;this._sheetSummary=n?{...e.event,needs_ate:!1}:e.event,this._sheetSamples=e.samples.map(s=>{let o=t?.get(s.uid);return o===void 0?s:Kp(s,o)}),this._sheetSceneSubjects=e.scene_subjects,this._sheetSessionCats=e.cats,this._sheetSamplesFailed=!1,this.requestUpdate()}_loadEventDetail(e,t=!1){let n=this._sheetGroup.find(l=>l.uid===e);n&&(this._sheetSummary=n),t||(this._sheetSamples=null,this._sheetSceneSubjects=[],this._sheetSessionCats=null,this._sheetSamplesFailed=!1);let s=++this._detailGeneration,o=this.hass?.callWS,a=this._entryId;if(!o||!a){this._sheetSamplesFailed=!t;return}o({type:"kibble/event",entry_id:a,uid:e}).then(l=>{s===this._detailGeneration&&this._applySheetDetail(l)}).catch(()=>{s===this._detailGeneration&&(t||(this._sheetSamplesFailed=!0),this.requestUpdate())})}_openSheet(e,t){if(this.previewEvents!==void 0){this.dispatchEvent(new CustomEvent("timeline-event-selected",{detail:{event:e.event},bubbles:!0,composed:!0}));return}this._sheetTrigger=t,this._sheetGroup=e.events,this._sheetTogether=e.together===!0,this._sheetPhotoUids=new Set,this._sheetSessionCats=null,this._loadEventDetail(e.event.uid)}_joinOutbox(e){e!==this._outbox&&(this._unsubscribeOutbox?.(),this._outbox=e,this._unsubscribeOutbox=e.subscribe(t=>this._onOutbox(t)))}_onOutbox(e){let t=this._outbox,n=this._sheetSummary?.uid;e.type!=="dropped"||!t||!n||(this.dispatchEvent(new CustomEvent("hass-notification",{detail:{message:dn(t.drops)},bubbles:!0,composed:!0})),t.clearDrops(),this._loadEventDetail(n,!0))}static{this.styles=x`
     :host {
       display: block;
       --kibble-text-caption: 13px;
@@ -6180,19 +6232,177 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
     ha-card {
       overflow: hidden;
       background: var(--ha-card-background, var(--card-background-color, #fff));
-      border-radius: var(--ha-card-border-radius, 12px);
+      border-radius: var(--ha-card-border-radius, 16px);
       box-shadow: var(--ha-card-box-shadow, none);
+      --kibble-tl-accent: var(--kibble-feed, #de8a3a);
+      --kibble-tl-accent-ink: #ffffff;
+    }
+    ha-card[data-mode="fountain"] {
+      --kibble-tl-accent: #0284c7;
+      --kibble-tl-accent-ink: #ffffff;
     }
     .container {
       container-type: inline-size;
       background: var(--ha-card-background, var(--card-background-color, #fff));
-      padding: 4px 0 12px;
+      padding: 0 0 12px;
+      min-width: 0;
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
     }
     .label {
-      padding: 12px 16px 0;
-      font-size: var(--kibble-text-body);
+      margin: 0;
+      font-size: 16px;
       font-weight: 600;
+      letter-spacing: -0.01em;
       color: var(--primary-text-color);
+    }
+    .filters {
+      display: inline-flex;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
+      border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+    }
+    .filter-btn {
+      appearance: none;
+      min-height: 32px;
+      padding: 0 11px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--secondary-text-color);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease;
+    }
+    .filter-btn[aria-pressed="true"] {
+      background: var(--kibble-tl-accent);
+      color: var(--kibble-tl-accent-ink);
+    }
+    .filter-btn:hover:not([aria-pressed="true"]) {
+      color: var(--primary-text-color);
+    }
+    .filter-btn:focus-visible {
+      outline: 2px solid var(--kibble-tl-accent);
+      outline-offset: 2px;
+    }
+    .summary-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 16px;
+      border-bottom: 1px solid color-mix(in srgb, var(--primary-text-color) 7%, transparent);
+      background: color-mix(in srgb, var(--primary-text-color) 2.2%, transparent);
+    }
+    .cat-pill {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 34px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--primary-text-color) 11%, transparent);
+      background: color-mix(in srgb, var(--card-background-color, transparent) 72%, transparent);
+      color: var(--primary-text-color);
+      font-family: inherit;
+      font-size: 12.5px;
+      line-height: 1.2;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease;
+    }
+    .cat-pill:hover {
+      background: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+    }
+    .cat-pill.active {
+      border-color: var(--cat-color);
+      background: color-mix(in srgb, var(--cat-color) 16%, transparent);
+    }
+    .cat-pill:focus-visible {
+      outline: 2px solid var(--kibble-tl-accent);
+      outline-offset: 2px;
+    }
+    .cat-pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cat-color);
+      flex: 0 0 auto;
+    }
+    .cat-pill-name {
+      font-weight: 700;
+      color: var(--cat-color);
+    }
+    .cat-pill-stats {
+      color: var(--secondary-text-color);
+      font-variant-numeric: tabular-nums;
+    }
+    .preview-review-bar {
+      appearance: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: calc(100% - 32px);
+      margin: 12px 16px 2px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      border: 1px solid color-mix(in srgb, var(--kibble-tl-accent) 34%, transparent);
+      background: color-mix(in srgb, var(--kibble-tl-accent) 11%, transparent);
+      color: var(--primary-text-color);
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: background 150ms ease;
+    }
+    .preview-review-bar:hover {
+      background: color-mix(in srgb, var(--kibble-tl-accent) 16%, transparent);
+    }
+    .preview-review-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 13px;
+      min-width: 0;
+    }
+    .preview-review-copy span {
+      font-size: 12px;
+      color: var(--secondary-text-color);
+    }
+    .preview-review-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      height: 26px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: var(--kibble-tl-accent);
+      color: var(--kibble-tl-accent-ink);
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      flex: 0 0 auto;
+    }
+    .volume-badge {
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.13);
+      border-radius: 999px;
+      padding: 2px 8px;
+      white-space: nowrap;
     }
     .review-entry {
       margin: 12px 16px 4px;
@@ -6567,7 +6777,13 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
       font-size: var(--kibble-text-caption);
       color: var(--secondary-text-color);
     }
-    @container (max-width: 380px) {
+    @container (max-width: 440px) {
+      .card-header {
+        padding: 12px 14px 10px;
+      }
+      .summary-strip {
+        padding: 9px 14px;
+      }
       .day-label {
         padding-left: 74px;
       }
@@ -6575,11 +6791,12 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
         margin-left: 74px;
       }
       .row {
-        padding-left: 18px;
+        padding: 0 14px 0 18px;
       }
       .time {
         left: -74px;
         width: 60px;
+        font-size: 12px;
       }
       .photo-third {
         max-width: 92px;
@@ -6588,7 +6805,23 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
         height: 108px;
       }
     }
-  `}};customElements.define("kibble-timeline-card",ka);window.customCards=window.customCards||[];window.customCards.push({type:"kibble-timeline-card",name:"Kibble Timeline",description:"Today's feeds and who's been by, one calm list, newest first, with real photos.",preview:!0});var Tu={items:null,total:0,pageIndex:0,hasNext:!1,hasPrevious:!1,loading:!1,error:null},di=class{constructor(r,e){this._type=r;this._onChange=e;this.state=Tu;this._cursors=[null];this._key=null;this._generation=0}sync(r,e,i,s){if(e!==this._key){if(this._key=e,this._cursors=[null],!r?.callWS||!e){this.state=Tu;return}this._load(r,i,s,0,++this._generation)}}refresh(r,e,i){!r?.callWS||!this._key||this._load(r,e,i,this.state.pageIndex,++this._generation)}next(r,e,i){!r?.callWS||this.state.loading||!this.state.hasNext||this._load(r,e,i,this.state.pageIndex+1,this._generation)}previous(r,e,i){!r?.callWS||this.state.loading||this.state.pageIndex===0||this._load(r,e,i,this.state.pageIndex-1,this._generation)}async _load(r,e,i,s,n){this.state={...this.state,loading:!0,error:null},this._onChange();try{let o=this._cursors[s]??null,a={type:this._type,limit:i,...e,...o?{cursor:o}:{}},l=await r.callWS(a);if(n!==this._generation)return;this._cursors[s+1]=l.cursor,this.state={items:l.items,total:l.total,pageIndex:s,hasNext:l.has_more,hasPrevious:s>0,loading:!1,error:null}}catch(o){if(n!==this._generation)return;this.state={...this.state,loading:!1,error:U(o)}}this._onChange()}dispose(){this._generation+=1}};function $a(t){let r=t/1048576;if(r<1e3)return`${r<10?r.toFixed(1):Math.round(r)} MB`;let e=r/1024;return`${e<10?e.toFixed(1):Math.round(e)} GB`}function Pu(t){let r=t.retention_days===1?"1 day":`${t.retention_days} days`;return`Using ${$a(t.used_bytes)}, keeping ${r}`}function Au(t){return t?`Feeder buffer ${$a(t.used_bytes)} of ${$a(t.cap_bytes)}`:null}var Jg="cat_recognition",e_={learning:"learning",paused:"paused",learned:"learned"};function t_(t){return t.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"")}function Ru(t,r,e){let i=`cat_recognition_${t_(e)}`;for(let s of Object.values(t))if(!(s.device_id!==r||s.disabled_by)&&s.entity_id.startsWith("sensor.")&&s.translation_key===Jg&&(s.unique_id?s.unique_id.endsWith(i):s.entity_id.endsWith(`_${i}`)))return s.entity_id}function Mu(t,r){if(!r)return null;let e=t.states[r];if(!e||e.state==="unknown"||e.state==="unavailable")return null;let i=Number(e.state);if(!Number.isFinite(i))return null;let s=e_[String(e.attributes.learning_state)]??"learning";return{percent:Math.max(0,Math.min(100,i)),state:s}}var i_={nw:"se",ne:"sw",se:"nw",sw:"ne"},r_={se:{x:1,y:1},sw:{x:-1,y:1},ne:{x:1,y:-1},nw:{x:-1,y:-1}},Lu=On;function Ca(t){return Number.isFinite(t.width)&&Number.isFinite(t.height)&&t.width>0&&t.height>0}function Bs(t){if(!Ca(t))return[0,0,1,1];let{width:r,height:e}=t;if(r===e)return[0,0,1,1];if(r>e){let s=e/r/2;return[.5-s,0,.5+s,1]}let i=r/e/2;return[0,.5-i,1,.5+i]}function Iu(t,r,e){return Pi(t,r,e)}function Ou(t,r,e,i,s=Lu){if(!Ca(i))return t;let{width:n,height:o}=i,a=Ur(t,i_[r]),l=r_[r],u=Math.abs(e.x-a.x)*n,h=Math.abs(e.y-a.y)*o,p=(l.x>0?1-a.x:a.x)*n,f=(l.y>0?1-a.y:a.y)*o,m=s*Math.min(n,o),b=Math.min(Math.max(u,h,m),p,f),y=gt(a.x+l.x*(b/n)),_=gt(a.y+l.y*(b/o));return Ti(a,{x:y,y:_})}function Hu(t,r,e,i=Lu){if(!Ca(e)||!Number.isFinite(r)||r<=0)return t;let{width:s,height:n}=e,o=(t[0]+t[2])/2,a=(t[1]+t[3])/2,l=i*Math.min(s,n),u=Math.min(s,n),h=Math.min(u,Math.max(l,Ye(t)*s*r)),p=h/s/2,f=h/n/2,m=Math.min(1-p,Math.max(p,o)),b=Math.min(1-f,Math.max(f,a));return[m-p,b-f,m+p,b+f]}function Sa(t,r){return Math.hypot(t.x-r.x,t.y-r.y)}var s_=[0,0,1,1];function n_(t,r,e=1600){let i=Math.max(t,r);if(i<=0||i<=e)return{width:t,height:r};let s=e/i;return{width:Math.max(1,Math.round(t*s)),height:Math.max(1,Math.round(r*s))}}async function Du(t){if(typeof createImageBitmap!="function")return null;try{return await createImageBitmap(t,{imageOrientation:"from-image"})}catch{return null}}async function Fu(t){if(typeof Image>"u"||typeof URL>"u")return null;let r=URL.createObjectURL(t);try{return await new Promise((e,i)=>{let s=new Image;s.onload=()=>e(s),s.onerror=()=>i(new Error("decode failed")),s.src=r})}catch{return null}finally{URL.revokeObjectURL(r)}}async function Us(t){let r=await Du(t)??await Fu(t);if(!r)return null;try{let{width:e,height:i}="naturalWidth"in r?{width:r.naturalWidth,height:r.naturalHeight}:{width:r.width,height:r.height};return e>0&&i>0?{width:e,height:i}:null}finally{"close"in r&&r.close()}}async function Vs(t,r=s_,e=1600){let i=await Du(t)??await Fu(t);if(!i)return t;try{let{width:s,height:n}="naturalWidth"in i?{width:i.naturalWidth,height:i.naturalHeight}:{width:i.width,height:i.height};if(s<=0||n<=0)return t;let[o,a,l,u]=r,h=Math.min(s-1,Math.max(0,Math.round(o*s))),p=Math.min(n-1,Math.max(0,Math.round(a*n))),f=Math.max(1,Math.round((l-o)*s)),m=Math.max(1,Math.round((u-a)*n)),{width:b,height:y}=n_(f,m,e),_=document.createElement("canvas");_.width=b,_.height=y;let $=_.getContext("2d");return $?($.drawImage(i,h,p,f,m,0,0,b,y),await new Promise(z=>_.toBlob(z,"image/jpeg",.85))??t):t}catch{return t}finally{"close"in i&&i.close()}}function Ws(t,r){return r===t?t.name:`${t.name.replace(/\.[^./\\]+$/,"")||"photo"}.jpg`}var o_={queued:!0,compressing:!0,uploading:!0,added:!1,duplicate:!1,no_cat:!1,error:!1,canceled:!1},a_={queued:!1,compressing:!1,uploading:!1,added:!0,duplicate:!0,no_cat:!0,error:!0,canceled:!0},Ks=class{constructor(r,e,i=2){this._handlers=r;this._onChange=e;this._concurrency=i;this._items=new Map;this._order=[];this._controllers=new Map;this._active=0;this._disposed=!1}get items(){return this._order.map(r=>this._items.get(r))}get(r){return this._items.get(r)}enqueue(r){let e=!1;for(let i of r)this._items.has(i)||(this._items.set(i,{id:i,status:"queued",message:null}),this._order.push(i),e=!0);e&&this._onChange()}start(){this._pump()}retry(r){let e=this._items.get(r);!e||e.status!=="error"||(this._items.set(r,{id:r,status:"queued",message:null}),this._onChange(),this._pump())}cancelPending(){let r=!1;for(let e of this._order){let i=this._items.get(e);o_[i.status]&&(i.status==="queued"?(this._items.set(e,{id:e,status:"canceled",message:null}),r=!0):this._controllers.get(e)?.abort())}r&&this._onChange()}get allSettled(){return this._order.length>0&&this._order.every(r=>a_[this._items.get(r).status])}tally(){let r={added:0,duplicate:0,no_cat:0,error:0,canceled:0};for(let e of this._items.values())e.status in r&&(r[e.status]+=1);return r}dispose(){this._disposed=!0;for(let r of this._controllers.values())r.abort()}_pump(){if(!this._disposed)for(;this._active<this._concurrency;){let r=this._order.find(e=>this._items.get(e)?.status==="queued");if(!r)return;this._run(r)}}_run(r){let e=new AbortController;this._controllers.set(r,e),this._active++,this._set(r,"compressing",null),this._handlers.compress(r,e.signal).then(i=>(this._set(r,"uploading",null),this._handlers.upload(r,i,e.signal))).then(i=>{this._set(r,i.status,i.message??null)}).catch(i=>{let s=e.signal.aborted||i instanceof DOMException&&i.name==="AbortError";this._set(r,s?"canceled":"error",s?null:i instanceof Error?i.message:"Couldn't upload this photo.")}).finally(()=>{this._controllers.delete(r),this._active--,this._pump()})}_set(r,e,i){this._items.has(r)&&(this._items.set(r,{id:r,status:e,message:i}),this._onChange())}};async function zu(t,r,e,i){if(t.fetchWithAuth)return t.fetchWithAuth(r,{method:"POST",body:e,signal:i});let s=t.auth?.data.access_token;if(!s||!t.hassUrl)throw new Error("Not authenticated.");let n=new Headers({Authorization:`Bearer ${s}`});return fetch(new URL(r,t.hassUrl),{method:"POST",body:e,headers:n,signal:i})}async function Nu(t,r,e,i,s,n){let o=new FormData;o.append("file",i,s);let a=await zu(t,`/api/kibble/${r}/upload/training/${encodeURIComponent(e)}`,o,n);try{return await a.json()}catch{throw new Error(`Upload failed (${a.status}).`)}}async function ju(t,r,e,i,s,n){let o=new FormData;o.append("file",i,s);let a=await zu(t,`/api/kibble/${r}/upload/avatar/${encodeURIComponent(e)}`,o,n);try{return await a.json()}catch{throw new Error(`Upload failed (${a.status}).`)}}var l_=["nw","ne","se","sw"],Ea=class extends v{constructor(){super();this._stageRef=P();this._pointers=new Map;this._dragCorner=null;this._dragMoveStart=null;this._pinchStart=null;this._resizeObserver=null;this.imageUrl="",this.naturalWidth=0,this.naturalHeight=0,this.crop=[0,0,1,1],this.circleGuide=!1,this.interactive=!0,this.fitParent=!1}static{this.properties={imageUrl:{type:String},naturalWidth:{type:Number},naturalHeight:{type:Number},crop:{attribute:!1},circleGuide:{type:Boolean},interactive:{type:Boolean},fitParent:{type:Boolean}}}connectedCallback(){super.connectedCallback(),this.fitParent&&this.parentElement&&typeof ResizeObserver<"u"&&(this._resizeObserver=new ResizeObserver(()=>this._applyParentFit()),this._resizeObserver.observe(this.parentElement))}disconnectedCallback(){super.disconnectedCallback(),this._resizeObserver?.disconnect(),this._resizeObserver=null}updated(e){this.fitParent&&(e.has("naturalWidth")||e.has("naturalHeight"))&&this._applyParentFit()}_applyParentFit(){let e=this.parentElement;if(!e||this.naturalWidth<=0||this.naturalHeight<=0)return;let i=e.clientWidth,s=e.clientHeight;if(i<=0||s<=0)return;let n=Math.min(i/this.naturalWidth,s/this.naturalHeight);this.style.width=`${Math.max(1,this.naturalWidth*n)}px`,this.style.height=`${Math.max(1,this.naturalHeight*n)}px`}_pointToNormalized(e,i){let s=this._stageRef.value?.getBoundingClientRect();return s?He(e,i,s):null}_emitChange(e){this.crop=e,this.dispatchEvent(new CustomEvent("crop-changed",{detail:{crop:e},bubbles:!0,composed:!0}))}_beginPinch(){this._dragCorner=null,this._dragMoveStart=null;let e=[...this._pointers.values()];e.length<2||(this._pinchStart={distance:Sa(e[0],e[1]),crop:this.crop})}_capture(e){this._stageRef.value?.setPointerCapture(e.pointerId);let i=this._pointToNormalized(e.clientX,e.clientY);i&&this._pointers.set(e.pointerId,i)}_onHandlePointerDown(e,i){i.preventDefault(),i.stopPropagation(),this._capture(i),this._pointers.size>=2?this._beginPinch():this._dragCorner=e}_onBodyPointerDown(e){if(!this.interactive)return;if(e.preventDefault(),this._capture(e),this._pointers.size>=2){this._beginPinch();return}let i=this._pointToNormalized(e.clientX,e.clientY);i&&(this._dragMoveStart={point:i,crop:this.crop})}_onPointerMove(e){if(!this._pointers.has(e.pointerId))return;let i=this._pointToNormalized(e.clientX,e.clientY);if(!i)return;this._pointers.set(e.pointerId,i);let s={width:this.naturalWidth,height:this.naturalHeight};if(this._pinchStart&&this._pointers.size>=2){let n=[...this._pointers.values()],o=Sa(n[0],n[1]);this._pinchStart.distance>0&&this._emitChange(Hu(this._pinchStart.crop,o/this._pinchStart.distance,s));return}if(this._dragCorner){this._emitChange(Ou(this.crop,this._dragCorner,i,s));return}this._dragMoveStart&&this._emitChange(Iu(this._dragMoveStart.crop,i.x-this._dragMoveStart.point.x,i.y-this._dragMoveStart.point.y))}_onPointerUp(e){this._pointers.delete(e.pointerId),this._pointers.size<2&&(this._pinchStart=null),this._pointers.size===0&&(this._dragCorner=null,this._dragMoveStart=null)}render(){let[e,i,s,n]=this.crop,o=`left:${e*100}%;top:${i*100}%;width:${(s-e)*100}%;height:${(n-i)*100}%;`,a=this.naturalWidth>0&&this.naturalHeight>0?`${this.naturalWidth} / ${this.naturalHeight}`:"1 / 1";return c`
+    @container (max-width: 340px) {
+      .day-label {
+        padding-left: 64px;
+      }
+      .day-items {
+        margin-left: 64px;
+      }
+      .time {
+        left: -64px;
+        width: 52px;
+        font-size: 11px;
+      }
+      .compare-tile {
+        height: 92px;
+      }
+    }
+  `}};customElements.define("kibble-timeline-card",sr);window.customCards=window.customCards||[];window.customCards.push({type:"kibble-timeline-card",name:"Kibble Timeline",description:"Today's feeds and who's been by, one calm list, newest first, with real photos.",preview:!0});var Gp={items:null,total:0,pageIndex:0,hasNext:!1,hasPrevious:!1,loading:!1,error:null},bi=class{constructor(r,e){this._type=r;this._onChange=e;this.state=Gp;this._cursors=[null];this._key=null;this._generation=0}sync(r,e,t,n){if(e!==this._key){if(this._key=e,this._cursors=[null],!r?.callWS||!e){this.state=Gp;return}this._load(r,t,n,0,++this._generation)}}refresh(r,e,t){!r?.callWS||!this._key||this._load(r,e,t,this.state.pageIndex,++this._generation)}next(r,e,t){!r?.callWS||this.state.loading||!this.state.hasNext||this._load(r,e,t,this.state.pageIndex+1,this._generation)}previous(r,e,t){!r?.callWS||this.state.loading||this.state.pageIndex===0||this._load(r,e,t,this.state.pageIndex-1,this._generation)}async _load(r,e,t,n,s){this.state={...this.state,loading:!0,error:null},this._onChange();try{let o=this._cursors[n]??null,a={type:this._type,limit:t,...e,...o?{cursor:o}:{}},l=await r.callWS(a);if(s!==this._generation)return;this._cursors[n+1]=l.cursor,this.state={items:l.items,total:l.total,pageIndex:n,hasNext:l.has_more,hasPrevious:n>0,loading:!1,error:null}}catch(o){if(s!==this._generation)return;this.state={...this.state,loading:!1,error:K(o)}}this._onChange()}dispose(){this._generation+=1}};function Na(i){let r=i/1048576;if(r<1e3)return`${r<10?r.toFixed(1):Math.round(r)} MB`;let e=r/1024;return`${e<10?e.toFixed(1):Math.round(e)} GB`}function Qp(i){let r=i.retention_days===1?"1 day":`${i.retention_days} days`;return`Using ${Na(i.used_bytes)}, keeping ${r}`}function Yp(i){return i?`Feeder buffer ${Na(i.used_bytes)} of ${Na(i.cap_bytes)}`:null}var H_="cat_recognition",F_={learning:"learning",paused:"paused",learned:"learned"};function D_(i){return i.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"")}function Xp(i,r,e){let t=`cat_recognition_${D_(e)}`;for(let n of Object.values(i))if(!(n.device_id!==r||n.disabled_by)&&n.entity_id.startsWith("sensor.")&&n.translation_key===H_&&(n.unique_id?n.unique_id.endsWith(t):n.entity_id.endsWith(`_${t}`)))return n.entity_id}function Zp(i,r){if(!r)return null;let e=i.states[r];if(!e||e.state==="unknown"||e.state==="unavailable")return null;let t=Number(e.state);if(!Number.isFinite(t))return null;let n=F_[String(e.attributes.learning_state)]??"learning";return{percent:Math.max(0,Math.min(100,t)),state:n}}var z_={nw:"se",ne:"sw",se:"nw",sw:"ne"},N_={se:{x:1,y:1},sw:{x:-1,y:1},ne:{x:1,y:-1},nw:{x:-1,y:-1}},Jp=Qs;function Ba(i){return Number.isFinite(i.width)&&Number.isFinite(i.height)&&i.width>0&&i.height>0}function ts(i){if(!Ba(i))return[0,0,1,1];let{width:r,height:e}=i;if(r===e)return[0,0,1,1];if(r>e){let n=e/r/2;return[.5-n,0,.5+n,1]}let t=r/e/2;return[0,.5-t,1,.5+t]}function eh(i,r,e){return Hi(i,r,e)}function th(i,r,e,t,n=Jp){if(!Ba(t))return i;let{width:s,height:o}=t,a=tn(i,z_[r]),l=N_[r],p=Math.abs(e.x-a.x)*s,h=Math.abs(e.y-a.y)*o,d=(l.x>0?1-a.x:a.x)*s,f=(l.y>0?1-a.y:a.y)*o,m=n*Math.min(s,o),b=Math.min(Math.max(p,h,m),d,f),v=wt(a.x+l.x*(b/s)),g=wt(a.y+l.y*(b/o));return Oi(a,{x:v,y:g})}function ih(i,r,e,t=Jp){if(!Ba(e)||!Number.isFinite(r)||r<=0)return i;let{width:n,height:s}=e,o=(i[0]+i[2])/2,a=(i[1]+i[3])/2,l=t*Math.min(n,s),p=Math.min(n,s),h=Math.min(p,Math.max(l,Ze(i)*n*r)),d=h/n/2,f=h/s/2,m=Math.min(1-d,Math.max(d,o)),b=Math.min(1-f,Math.max(f,a));return[m-d,b-f,m+d,b+f]}function ja(i,r){return Math.hypot(i.x-r.x,i.y-r.y)}var B_=[0,0,1,1];function j_(i,r,e=1600){let t=Math.max(i,r);if(t<=0||t<=e)return{width:i,height:r};let n=e/t;return{width:Math.max(1,Math.round(i*n)),height:Math.max(1,Math.round(r*n))}}async function rh(i){if(typeof createImageBitmap!="function")return null;try{return await createImageBitmap(i,{imageOrientation:"from-image"})}catch{return null}}async function nh(i){if(typeof Image>"u"||typeof URL>"u")return null;let r=URL.createObjectURL(i);try{return await new Promise((e,t)=>{let n=new Image;n.onload=()=>e(n),n.onerror=()=>t(new Error("decode failed")),n.src=r})}catch{return null}finally{URL.revokeObjectURL(r)}}async function is(i){let r=await rh(i)??await nh(i);if(!r)return null;try{let{width:e,height:t}="naturalWidth"in r?{width:r.naturalWidth,height:r.naturalHeight}:{width:r.width,height:r.height};return e>0&&t>0?{width:e,height:t}:null}finally{"close"in r&&r.close()}}async function rs(i,r=B_,e=1600){let t=await rh(i)??await nh(i);if(!t)return i;try{let{width:n,height:s}="naturalWidth"in t?{width:t.naturalWidth,height:t.naturalHeight}:{width:t.width,height:t.height};if(n<=0||s<=0)return i;let[o,a,l,p]=r,h=Math.min(n-1,Math.max(0,Math.round(o*n))),d=Math.min(s-1,Math.max(0,Math.round(a*s))),f=Math.max(1,Math.round((l-o)*n)),m=Math.max(1,Math.round((p-a)*s)),{width:b,height:v}=j_(f,m,e),g=document.createElement("canvas");g.width=b,g.height=v;let k=g.getContext("2d");return k?(k.drawImage(t,h,d,f,m,0,0,b,v),await new Promise(S=>g.toBlob(S,"image/jpeg",.85))??i):i}catch{return i}finally{"close"in t&&t.close()}}function ns(i,r){return r===i?i.name:`${i.name.replace(/\.[^./\\]+$/,"")||"photo"}.jpg`}var q_={queued:!0,compressing:!0,uploading:!0,added:!1,duplicate:!1,no_cat:!1,error:!1,canceled:!1},U_={queued:!1,compressing:!1,uploading:!1,added:!0,duplicate:!0,no_cat:!0,error:!0,canceled:!0},ss=class{constructor(r,e,t=2){this._handlers=r;this._onChange=e;this._concurrency=t;this._items=new Map;this._order=[];this._controllers=new Map;this._active=0;this._disposed=!1}get items(){return this._order.map(r=>this._items.get(r))}get(r){return this._items.get(r)}enqueue(r){let e=!1;for(let t of r)this._items.has(t)||(this._items.set(t,{id:t,status:"queued",message:null}),this._order.push(t),e=!0);e&&this._onChange()}start(){this._pump()}retry(r){let e=this._items.get(r);!e||e.status!=="error"||(this._items.set(r,{id:r,status:"queued",message:null}),this._onChange(),this._pump())}cancelPending(){let r=!1;for(let e of this._order){let t=this._items.get(e);q_[t.status]&&(t.status==="queued"?(this._items.set(e,{id:e,status:"canceled",message:null}),r=!0):this._controllers.get(e)?.abort())}r&&this._onChange()}get allSettled(){return this._order.length>0&&this._order.every(r=>U_[this._items.get(r).status])}tally(){let r={added:0,duplicate:0,no_cat:0,error:0,canceled:0};for(let e of this._items.values())e.status in r&&(r[e.status]+=1);return r}dispose(){this._disposed=!0;for(let r of this._controllers.values())r.abort()}_pump(){if(!this._disposed)for(;this._active<this._concurrency;){let r=this._order.find(e=>this._items.get(e)?.status==="queued");if(!r)return;this._run(r)}}_run(r){let e=new AbortController;this._controllers.set(r,e),this._active++,this._set(r,"compressing",null),this._handlers.compress(r,e.signal).then(t=>(this._set(r,"uploading",null),this._handlers.upload(r,t,e.signal))).then(t=>{this._set(r,t.status,t.message??null)}).catch(t=>{let n=e.signal.aborted||t instanceof DOMException&&t.name==="AbortError";this._set(r,n?"canceled":"error",n?null:t instanceof Error?t.message:"Couldn't upload this photo.")}).finally(()=>{this._controllers.delete(r),this._active--,this._pump()})}_set(r,e,t){this._items.has(r)&&(this._items.set(r,{id:r,status:e,message:t}),this._onChange())}};async function sh(i,r,e,t){if(i.fetchWithAuth)return i.fetchWithAuth(r,{method:"POST",body:e,signal:t});let n=i.auth?.data.access_token;if(!n||!i.hassUrl)throw new Error("Not authenticated.");let s=new Headers({Authorization:`Bearer ${n}`});return fetch(new URL(r,i.hassUrl),{method:"POST",body:e,headers:s,signal:t})}async function oh(i,r,e,t,n,s){let o=new FormData;o.append("file",t,n);let a=await sh(i,`/api/kibble/${r}/upload/training/${encodeURIComponent(e)}`,o,s);try{return await a.json()}catch{throw new Error(`Upload failed (${a.status}).`)}}async function ah(i,r,e,t,n,s){let o=new FormData;o.append("file",t,n);let a=await sh(i,`/api/kibble/${r}/upload/avatar/${encodeURIComponent(e)}`,o,s);try{return await a.json()}catch{throw new Error(`Upload failed (${a.status}).`)}}var V_=["nw","ne","se","sw"],qa=class extends y{constructor(){super();this._stageRef=P();this._pointers=new Map;this._dragCorner=null;this._dragMoveStart=null;this._pinchStart=null;this._resizeObserver=null;this.imageUrl="",this.naturalWidth=0,this.naturalHeight=0,this.crop=[0,0,1,1],this.circleGuide=!1,this.interactive=!0,this.fitParent=!1}static{this.properties={imageUrl:{type:String},naturalWidth:{type:Number},naturalHeight:{type:Number},crop:{attribute:!1},circleGuide:{type:Boolean},interactive:{type:Boolean},fitParent:{type:Boolean}}}connectedCallback(){super.connectedCallback(),this.fitParent&&this.parentElement&&typeof ResizeObserver<"u"&&(this._resizeObserver=new ResizeObserver(()=>this._applyParentFit()),this._resizeObserver.observe(this.parentElement))}disconnectedCallback(){super.disconnectedCallback(),this._resizeObserver?.disconnect(),this._resizeObserver=null}updated(e){this.fitParent&&(e.has("naturalWidth")||e.has("naturalHeight"))&&this._applyParentFit()}_applyParentFit(){let e=this.parentElement;if(!e||this.naturalWidth<=0||this.naturalHeight<=0)return;let t=e.clientWidth,n=e.clientHeight;if(t<=0||n<=0)return;let s=Math.min(t/this.naturalWidth,n/this.naturalHeight);this.style.width=`${Math.max(1,this.naturalWidth*s)}px`,this.style.height=`${Math.max(1,this.naturalHeight*s)}px`}_pointToNormalized(e,t){let n=this._stageRef.value?.getBoundingClientRect();return n?ze(e,t,n):null}_emitChange(e){this.crop=e,this.dispatchEvent(new CustomEvent("crop-changed",{detail:{crop:e},bubbles:!0,composed:!0}))}_beginPinch(){this._dragCorner=null,this._dragMoveStart=null;let e=[...this._pointers.values()];e.length<2||(this._pinchStart={distance:ja(e[0],e[1]),crop:this.crop})}_capture(e){this._stageRef.value?.setPointerCapture(e.pointerId);let t=this._pointToNormalized(e.clientX,e.clientY);t&&this._pointers.set(e.pointerId,t)}_onHandlePointerDown(e,t){t.preventDefault(),t.stopPropagation(),this._capture(t),this._pointers.size>=2?this._beginPinch():this._dragCorner=e}_onBodyPointerDown(e){if(!this.interactive)return;if(e.preventDefault(),this._capture(e),this._pointers.size>=2){this._beginPinch();return}let t=this._pointToNormalized(e.clientX,e.clientY);t&&(this._dragMoveStart={point:t,crop:this.crop})}_onPointerMove(e){if(!this._pointers.has(e.pointerId))return;let t=this._pointToNormalized(e.clientX,e.clientY);if(!t)return;this._pointers.set(e.pointerId,t);let n={width:this.naturalWidth,height:this.naturalHeight};if(this._pinchStart&&this._pointers.size>=2){let s=[...this._pointers.values()],o=ja(s[0],s[1]);this._pinchStart.distance>0&&this._emitChange(ih(this._pinchStart.crop,o/this._pinchStart.distance,n));return}if(this._dragCorner){this._emitChange(th(this.crop,this._dragCorner,t,n));return}this._dragMoveStart&&this._emitChange(eh(this._dragMoveStart.crop,t.x-this._dragMoveStart.point.x,t.y-this._dragMoveStart.point.y))}_onPointerUp(e){this._pointers.delete(e.pointerId),this._pointers.size<2&&(this._pinchStart=null),this._pointers.size===0&&(this._dragCorner=null,this._dragMoveStart=null)}render(){let[e,t,n,s]=this.crop,o=`left:${e*100}%;top:${t*100}%;width:${(n-e)*100}%;height:${(s-t)*100}%;`,a=this.naturalWidth>0&&this.naturalHeight>0?`${this.naturalWidth} / ${this.naturalHeight}`:"1 / 1";return c`
       <div
         class="stage"
         style="aspect-ratio:${a};cursor:${this.interactive?"move":"default"}"
@@ -6598,10 +6831,10 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
         @pointerup=${l=>this._onPointerUp(l)}
         @pointercancel=${l=>this._onPointerUp(l)}
       >
-        ${this.imageUrl?c`<img src=${this.imageUrl} alt="" draggable="false" />`:d}
+        ${this.imageUrl?c`<img src=${this.imageUrl} alt="" draggable="false" />`:u}
         <div class="frame" style=${o}>
-          ${this.circleGuide?c`<div class="circle-guide"></div>`:d}
-          ${this.interactive?l_.map(l=>c`<button type="button" class="handle handle-${l}" aria-label="Resize crop" @pointerdown=${u=>this._onHandlePointerDown(l,u)}></button>`):d}
+          ${this.circleGuide?c`<div class="circle-guide"></div>`:u}
+          ${this.interactive?V_.map(l=>c`<button type="button" class="handle handle-${l}" aria-label="Resize crop" @pointerdown=${p=>this._onHandlePointerDown(l,p)}></button>`):u}
         </div>
       </div>
     `}static{this.styles=x`
@@ -6681,28 +6914,28 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
       bottom: 0;
       cursor: nesw-resize;
     }
-  `}};customElements.define("kibble-crop-editor",Ea);var c_=["button:not([disabled])",'[tabindex]:not([tabindex="-1"])'].join(","),Ta=class extends v{constructor(){super();this._queue=null;this._tileGeneration=0;this._loadedFiles=null;this._closeButtonRef=P();this._keydownHandler=e=>{if(!this.open)return;if(e.key==="Escape"){e.preventDefault(),this._adjustingId?this._adjustingId=null:this._requestClose();return}if(e.key!=="Tab")return;let i=[...this.renderRoot.querySelectorAll(c_)];if(i.length===0)return;let s=this.renderRoot.querySelector(":focus"),n=s?i.indexOf(s):-1,o=e.shiftKey?n-1:n+1;(n===-1||o<0||o>=i.length)&&(e.preventDefault(),(e.shiftKey?i[i.length-1]:i[0])?.focus())};this.open=!1,this.files=[],this._tiles=[],this._adjustingId=null,this._queueTick=0}static{this.properties={open:{type:Boolean,reflect:!0},hass:{attribute:!1},entryId:{type:String},cat:{type:String},files:{attribute:!1},_tiles:{state:!0},_adjustingId:{state:!0},_queueTick:{state:!0}}}connectedCallback(){super.connectedCallback(),window.addEventListener("keydown",this._keydownHandler)}disconnectedCallback(){super.disconnectedCallback(),window.removeEventListener("keydown",this._keydownHandler),this._disposeTiles(),this._queue?.dispose()}willUpdate(e){e.has("open")&&this.open&&this._closeButtonRef.value?.focus(),this.open&&this.files!==this._loadedFiles&&(this._loadedFiles=this.files,this._resetForFiles(this.files))}_disposeTiles(){for(let e of this._tiles)URL.revokeObjectURL(e.objectUrl)}_resetForFiles(e){this._queue?.dispose(),this._queue=null,this._disposeTiles(),this._adjustingId=null;let i=++this._tileGeneration;this._tiles=e.map((s,n)=>({id:`f${n}`,file:s,objectUrl:URL.createObjectURL(s),naturalSize:null,crop:[0,0,1,1]}));for(let s of this._tiles)Us(s.file).then(n=>{i!==this._tileGeneration||!n||(s.naturalSize=n,s.crop=Bs(n),this.requestUpdate())})}_removeTile(e){let i=this._tiles.find(s=>s.id===e);i&&URL.revokeObjectURL(i.objectUrl),this._tiles=this._tiles.filter(s=>s.id!==e)}_onCropChanged(e,i){let s=this._tiles.find(n=>n.id===e);s&&(s.crop=i),this.requestUpdate()}_startUpload(){let e=this.hass,i=this.entryId,s=this.cat;if(!e||!i||!s||this._tiles.length===0||this._queue)return;let n=this._tiles,o=new Ks({compress:a=>Vs(n.find(l=>l.id===a).file,n.find(l=>l.id===a).crop),upload:async(a,l,u)=>{let h=n.find(f=>f.id===a),p=await Nu(e,i,s,l,Ws(h.file,l),u);return{status:p.status,message:p.message}}},()=>{this._queueTick++},2);o.enqueue(n.map(a=>a.id)),o.start(),this._queue=o,this._queueTick++}_requestClose(){this._queue?.cancelPending(),this.dispatchEvent(new CustomEvent("close-requested",{bubbles:!0,composed:!0}))}render(){if(!this.open)return d;let e=this._adjustingId?this._tiles.find(i=>i.id===this._adjustingId):void 0;return c`
+  `}};customElements.define("kibble-crop-editor",qa);var W_=["button:not([disabled])",'[tabindex]:not([tabindex="-1"])'].join(","),Ua=class extends y{constructor(){super();this._queue=null;this._tileGeneration=0;this._loadedFiles=null;this._closeButtonRef=P();this._keydownHandler=e=>{if(!this.open)return;if(e.key==="Escape"){e.preventDefault(),this._adjustingId?this._adjustingId=null:this._requestClose();return}if(e.key!=="Tab")return;let t=[...this.renderRoot.querySelectorAll(W_)];if(t.length===0)return;let n=this.renderRoot.querySelector(":focus"),s=n?t.indexOf(n):-1,o=e.shiftKey?s-1:s+1;(s===-1||o<0||o>=t.length)&&(e.preventDefault(),(e.shiftKey?t[t.length-1]:t[0])?.focus())};this.open=!1,this.files=[],this._tiles=[],this._adjustingId=null,this._queueTick=0}static{this.properties={open:{type:Boolean,reflect:!0},hass:{attribute:!1},entryId:{type:String},cat:{type:String},files:{attribute:!1},_tiles:{state:!0},_adjustingId:{state:!0},_queueTick:{state:!0}}}connectedCallback(){super.connectedCallback(),window.addEventListener("keydown",this._keydownHandler)}disconnectedCallback(){super.disconnectedCallback(),window.removeEventListener("keydown",this._keydownHandler),this._disposeTiles(),this._queue?.dispose()}willUpdate(e){e.has("open")&&this.open&&this._closeButtonRef.value?.focus(),this.open&&this.files!==this._loadedFiles&&(this._loadedFiles=this.files,this._resetForFiles(this.files))}_disposeTiles(){for(let e of this._tiles)URL.revokeObjectURL(e.objectUrl)}_resetForFiles(e){this._queue?.dispose(),this._queue=null,this._disposeTiles(),this._adjustingId=null;let t=++this._tileGeneration;this._tiles=e.map((n,s)=>({id:`f${s}`,file:n,objectUrl:URL.createObjectURL(n),naturalSize:null,crop:[0,0,1,1]}));for(let n of this._tiles)is(n.file).then(s=>{t!==this._tileGeneration||!s||(n.naturalSize=s,n.crop=ts(s),this.requestUpdate())})}_removeTile(e){let t=this._tiles.find(n=>n.id===e);t&&URL.revokeObjectURL(t.objectUrl),this._tiles=this._tiles.filter(n=>n.id!==e)}_onCropChanged(e,t){let n=this._tiles.find(s=>s.id===e);n&&(n.crop=t),this.requestUpdate()}_startUpload(){let e=this.hass,t=this.entryId,n=this.cat;if(!e||!t||!n||this._tiles.length===0||this._queue)return;let s=this._tiles,o=new ss({compress:a=>rs(s.find(l=>l.id===a).file,s.find(l=>l.id===a).crop),upload:async(a,l,p)=>{let h=s.find(f=>f.id===a),d=await oh(e,t,n,l,ns(h.file,l),p);return{status:d.status,message:d.message}}},()=>{this._queueTick++},2);o.enqueue(s.map(a=>a.id)),o.start(),this._queue=o,this._queueTick++}_requestClose(){this._queue?.cancelPending(),this.dispatchEvent(new CustomEvent("close-requested",{bubbles:!0,composed:!0}))}render(){if(!this.open)return u;let e=this._adjustingId?this._tiles.find(t=>t.id===this._adjustingId):void 0;return c`
       <div class="backdrop" role="dialog" aria-modal="true" aria-label="Add photos">
         <div class="sheet">
           <header>
-            <span class="title">Add photos${this.cat?c` of ${this.cat}`:d}</span>
-            <button type="button" class="close" ${A(this._closeButtonRef)} @click=${()=>this._requestClose()} aria-label="Close">${g("close")}</button>
+            <span class="title">Add photos${this.cat?c` of ${this.cat}`:u}</span>
+            <button type="button" class="close" ${A(this._closeButtonRef)} @click=${()=>this._requestClose()} aria-label="Close">${_("close")}</button>
           </header>
-          ${this._tiles.length===0?c`<p class="empty">No photos chosen.</p>`:c`<div class="grid">${this._tiles.map(i=>this._renderTile(i))}</div>`}
+          ${this._tiles.length===0?c`<p class="empty">No photos chosen.</p>`:c`<div class="grid">${this._tiles.map(t=>this._renderTile(t))}</div>`}
           ${this._renderFooter()}
         </div>
-        ${e?this._renderAdjust(e):d}
+        ${e?this._renderAdjust(e):u}
       </div>
-    `}_renderTile(e){let i=this._queue?.get(e.id)?.status,s=this._queue?.get(e.id)?.message??null;return c`
+    `}_renderTile(e){let t=this._queue?.get(e.id)?.status,n=this._queue?.get(e.id)?.message??null;return c`
       <div class="tile">
         <button type="button" class="tile-photo" aria-label="Adjust crop" ?disabled=${!!this._queue} @click=${()=>{this._adjustingId=e.id}}>
           <kibble-crop-editor .imageUrl=${e.objectUrl} .naturalWidth=${e.naturalSize?.width??0} .naturalHeight=${e.naturalSize?.height??0} .crop=${e.crop} .interactive=${!1}></kibble-crop-editor>
         </button>
-        ${this._queue?d:c`<button type="button" class="remove" aria-label="Remove this photo" @click=${()=>this._removeTile(e.id)}>${"\xD7"}</button>`}
-        ${i?this._renderTileStatus(e.id,i,s):d}
+        ${this._queue?u:c`<button type="button" class="remove" aria-label="Remove this photo" @click=${()=>this._removeTile(e.id)}>${"\xD7"}</button>`}
+        ${t?this._renderTileStatus(e.id,t,n):u}
       </div>
-    `}_renderTileStatus(e,i,s){return i==="queued"?d:i==="compressing"||i==="uploading"?c`<span class="tile-badge busy" aria-label="Uploading">${g("refresh")}</span>`:i==="added"?c`<span class="tile-badge added" aria-label="Added">${g("check")}</span>`:i==="duplicate"?c`<span class="tile-badge muted">Duplicate</span>`:i==="no_cat"?c`<span class="tile-badge muted">Not a cat</span>`:i==="canceled"?c`<span class="tile-badge muted">Canceled</span>`:c`
-      <span class="tile-badge error" title=${s??"Couldn't upload this photo."}>
+    `}_renderTileStatus(e,t,n){return t==="queued"?u:t==="compressing"||t==="uploading"?c`<span class="tile-badge busy" aria-label="Uploading">${_("refresh")}</span>`:t==="added"?c`<span class="tile-badge added" aria-label="Added">${_("check")}</span>`:t==="duplicate"?c`<span class="tile-badge muted">Duplicate</span>`:t==="no_cat"?c`<span class="tile-badge muted">Not a cat</span>`:t==="canceled"?c`<span class="tile-badge muted">Canceled</span>`:c`
+      <span class="tile-badge error" title=${n??"Couldn't upload this photo."}>
         Failed
         <button type="button" @click=${()=>this._queue?.retry(e)}>Retry</button>
       </span>
@@ -6711,11 +6944,11 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
           <p class="tally">${this._tallyPhrase(e.tally())}</p>
           <button type="button" class="primary" @click=${()=>this._requestClose()}>Done</button>
         </div>
-      `;if(e){let i=this._tiles.filter(s=>e.get(s.id)?.status!=="queued"&&e.get(s.id)?.status!=="compressing"&&e.get(s.id)?.status!=="uploading").length;return c`<div class="footer"><p class="progress">Adding ${i} of ${this._tiles.length}\u2026</p></div>`}return c`
+      `;if(e){let t=this._tiles.filter(n=>e.get(n.id)?.status!=="queued"&&e.get(n.id)?.status!=="compressing"&&e.get(n.id)?.status!=="uploading").length;return c`<div class="footer"><p class="progress">Adding ${t} of ${this._tiles.length}\u2026</p></div>`}return c`
       <div class="footer">
         <button type="button" class="primary" ?disabled=${this._tiles.length===0} @click=${()=>this._startUpload()}>Add ${this._tiles.length} photo${this._tiles.length===1?"":"s"}</button>
       </div>
-    `}_tallyPhrase(e){let i=[];return e.added&&i.push(`${e.added} added`),e.duplicate&&i.push(`${e.duplicate} duplicate${e.duplicate===1?"":"s"}`),e.no_cat&&i.push(`${e.no_cat} not a cat`),e.error&&i.push(`${e.error} failed`),e.canceled&&i.push(`${e.canceled} canceled`),i.length>0?i.join(", "):"Nothing added."}_renderAdjust(e){return c`
+    `}_tallyPhrase(e){let t=[];return e.added&&t.push(`${e.added} added`),e.duplicate&&t.push(`${e.duplicate} duplicate${e.duplicate===1?"":"s"}`),e.no_cat&&t.push(`${e.no_cat} not a cat`),e.error&&t.push(`${e.error} failed`),e.canceled&&t.push(`${e.canceled} canceled`),t.length>0?t.join(", "):"Nothing added."}_renderAdjust(e){return c`
       <div class="adjust">
         <div class="adjust-stage">
           <kibble-crop-editor
@@ -6724,7 +6957,7 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
             .naturalHeight=${e.naturalSize?.height??0}
             .crop=${e.crop}
             .fitParent=${!0}
-            @crop-changed=${i=>this._onCropChanged(e.id,i.detail.crop)}
+            @crop-changed=${t=>this._onCropChanged(e.id,t.detail.crop)}
           ></kibble-crop-editor>
         </div>
         <button type="button" class="adjust-done" @click=${()=>{this._adjustingId=null}}>Done</button>
@@ -6938,35 +7171,35 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
       outline: 2px solid var(--primary-color, #03a9f4);
       outline-offset: 2px;
     }
-  `}};customElements.define("kibble-add-photos-sheet",Ta);var Pa=24,d_=["button:not([disabled])",'[tabindex]:not([tabindex="-1"])'].join(","),Aa=class extends v{constructor(){super();this._trainingFeed=new di("kibble/training",()=>this.requestUpdate());this._uploadObjectUrl="";this._uploadGeneration=0;this._closeButtonRef=P();this._fileInputRef=P();this._keydownHandler=e=>{if(!this.open)return;if(e.key==="Escape"){e.preventDefault(),this._uploadFile?this._cancelUpload():this._requestClose();return}if(e.key!=="Tab")return;let i=[...this.renderRoot.querySelectorAll(d_)];if(i.length===0)return;let s=this.renderRoot.querySelector(":focus"),n=s?i.indexOf(s):-1,o=e.shiftKey?n-1:n+1;(n===-1||o<0||o>=i.length)&&(e.preventDefault(),(e.shiftKey?i[i.length-1]:i[0])?.focus())};this.open=!1,this.cat=null,this._uploadFile=null,this._uploadNaturalSize=null,this._uploadCrop=[0,0,1,1],this._busy=!1,this._error=null}static{this.properties={open:{type:Boolean,reflect:!0},hass:{attribute:!1},entryId:{type:String},cache:{attribute:!1},cat:{attribute:!1},_uploadFile:{state:!0},_uploadNaturalSize:{state:!0},_uploadCrop:{attribute:!1},_busy:{state:!0},_error:{state:!0}}}connectedCallback(){super.connectedCallback(),window.addEventListener("keydown",this._keydownHandler)}disconnectedCallback(){super.disconnectedCallback(),window.removeEventListener("keydown",this._keydownHandler),this._trainingFeed.dispose(),this._cancelUpload()}willUpdate(e){e.has("open")&&this.open&&this._closeButtonRef.value?.focus(),e.has("open")&&!this.open&&(this._cancelUpload(),this._error=null);let i=this.hass,s=this.entryId,n=this.cat;this.open&&i?.callWS&&s&&n&&this._trainingFeed.sync(i,`${s}:${n.name}`,this._feedParams(),Pa)}_feedParams(){return{entry_id:this.entryId,cat:this.cat?.name}}_requestClose(){this.dispatchEvent(new CustomEvent("close-requested",{bubbles:!0,composed:!0}))}_emitChanged(e,i){let s=this.cat;s&&this.dispatchEvent(new CustomEvent("avatar-changed",{detail:{cat:s.name,avatar:e,avatarCustom:i},bubbles:!0,composed:!0}))}async _chooseExisting(e){let i=this.hass,s=this.entryId,n=this.cat;if(!(!i?.callWS||!s||!n||!e||this._busy)){this._busy=!0,this._error=null;try{let o=await i.callWS({type:"kibble/cats/avatar/set",entry_id:s,cat:n.name,asset_id:e.id});this._emitChanged(o.avatar,!0),this._requestClose()}catch(o){this._error=U(o)}finally{this._busy=!1}}}async _onReset(){let e=this.hass,i=this.entryId,s=this.cat;if(!(!e?.callWS||!i||!s||this._busy)){this._busy=!0,this._error=null;try{let n=await e.callWS({type:"kibble/cats/avatar/clear",entry_id:i,cat:s.name});this._emitChanged(n.avatar,!1),this._requestClose()}catch(n){this._error=U(n)}finally{this._busy=!1}}}_onFileChosen(e){let i=e.target,s=i.files?.[0]??null;if(i.value="",!s)return;this._uploadFile=s,this._uploadObjectUrl=URL.createObjectURL(s),this._uploadNaturalSize=null,this._uploadCrop=[0,0,1,1];let n=++this._uploadGeneration;Us(s).then(o=>{n!==this._uploadGeneration||!o||(this._uploadNaturalSize=o,this._uploadCrop=Bs(o))})}_cancelUpload(){this._uploadObjectUrl&&URL.revokeObjectURL(this._uploadObjectUrl),this._uploadObjectUrl="",this._uploadFile=null,this._uploadNaturalSize=null}async _confirmUpload(){let e=this.hass,i=this.entryId,s=this.cat,n=this._uploadFile;if(!(!e||!i||!s||!n||this._busy)){this._busy=!0,this._error=null;try{let o=await Vs(n,this._uploadCrop),a=await ju(e,i,s.name,o,Ws(n,o),new AbortController().signal);if(a.error||!a.avatar){this._error=a.error??"Couldn't save that photo.";return}this._emitChanged(a.avatar,!0),this._requestClose()}catch(o){this._error=o instanceof Error?o.message:"Couldn't save that photo."}finally{this._busy=!1}}}render(){let e=this.cat;return!this.open||!e?d:c`
+  `}};customElements.define("kibble-add-photos-sheet",Ua);var Va=24,K_=["button:not([disabled])",'[tabindex]:not([tabindex="-1"])'].join(","),Wa=class extends y{constructor(){super();this._trainingFeed=new bi("kibble/training",()=>this.requestUpdate());this._uploadObjectUrl="";this._uploadGeneration=0;this._closeButtonRef=P();this._fileInputRef=P();this._keydownHandler=e=>{if(!this.open)return;if(e.key==="Escape"){e.preventDefault(),this._uploadFile?this._cancelUpload():this._requestClose();return}if(e.key!=="Tab")return;let t=[...this.renderRoot.querySelectorAll(K_)];if(t.length===0)return;let n=this.renderRoot.querySelector(":focus"),s=n?t.indexOf(n):-1,o=e.shiftKey?s-1:s+1;(s===-1||o<0||o>=t.length)&&(e.preventDefault(),(e.shiftKey?t[t.length-1]:t[0])?.focus())};this.open=!1,this.cat=null,this._uploadFile=null,this._uploadNaturalSize=null,this._uploadCrop=[0,0,1,1],this._busy=!1,this._error=null}static{this.properties={open:{type:Boolean,reflect:!0},hass:{attribute:!1},entryId:{type:String},cache:{attribute:!1},cat:{attribute:!1},_uploadFile:{state:!0},_uploadNaturalSize:{state:!0},_uploadCrop:{attribute:!1},_busy:{state:!0},_error:{state:!0}}}connectedCallback(){super.connectedCallback(),window.addEventListener("keydown",this._keydownHandler)}disconnectedCallback(){super.disconnectedCallback(),window.removeEventListener("keydown",this._keydownHandler),this._trainingFeed.dispose(),this._cancelUpload()}willUpdate(e){e.has("open")&&this.open&&this._closeButtonRef.value?.focus(),e.has("open")&&!this.open&&(this._cancelUpload(),this._error=null);let t=this.hass,n=this.entryId,s=this.cat;this.open&&t?.callWS&&n&&s&&this._trainingFeed.sync(t,`${n}:${s.name}`,this._feedParams(),Va)}_feedParams(){return{entry_id:this.entryId,cat:this.cat?.name}}_requestClose(){this.dispatchEvent(new CustomEvent("close-requested",{bubbles:!0,composed:!0}))}_emitChanged(e,t){let n=this.cat;n&&this.dispatchEvent(new CustomEvent("avatar-changed",{detail:{cat:n.name,avatar:e,avatarCustom:t},bubbles:!0,composed:!0}))}async _chooseExisting(e){let t=this.hass,n=this.entryId,s=this.cat;if(!(!t?.callWS||!n||!s||!e||this._busy)){this._busy=!0,this._error=null;try{let o=await t.callWS({type:"kibble/cats/avatar/set",entry_id:n,cat:s.name,asset_id:e.id});this._emitChanged(o.avatar,!0),this._requestClose()}catch(o){this._error=K(o)}finally{this._busy=!1}}}async _onReset(){let e=this.hass,t=this.entryId,n=this.cat;if(!(!e?.callWS||!t||!n||this._busy)){this._busy=!0,this._error=null;try{let s=await e.callWS({type:"kibble/cats/avatar/clear",entry_id:t,cat:n.name});this._emitChanged(s.avatar,!1),this._requestClose()}catch(s){this._error=K(s)}finally{this._busy=!1}}}_onFileChosen(e){let t=e.target,n=t.files?.[0]??null;if(t.value="",!n)return;this._uploadFile=n,this._uploadObjectUrl=URL.createObjectURL(n),this._uploadNaturalSize=null,this._uploadCrop=[0,0,1,1];let s=++this._uploadGeneration;is(n).then(o=>{s!==this._uploadGeneration||!o||(this._uploadNaturalSize=o,this._uploadCrop=ts(o))})}_cancelUpload(){this._uploadObjectUrl&&URL.revokeObjectURL(this._uploadObjectUrl),this._uploadObjectUrl="",this._uploadFile=null,this._uploadNaturalSize=null}async _confirmUpload(){let e=this.hass,t=this.entryId,n=this.cat,s=this._uploadFile;if(!(!e||!t||!n||!s||this._busy)){this._busy=!0,this._error=null;try{let o=await rs(s,this._uploadCrop),a=await ah(e,t,n.name,o,ns(s,o),new AbortController().signal);if(a.error||!a.avatar){this._error=a.error??"Couldn't save that photo.";return}this._emitChanged(a.avatar,!0),this._requestClose()}catch(o){this._error=o instanceof Error?o.message:"Couldn't save that photo."}finally{this._busy=!1}}}render(){let e=this.cat;return!this.open||!e?u:c`
       <div class="backdrop" role="dialog" aria-modal="true" aria-label=${`Change ${e.name}'s picture`}>
         <div class="sheet">
           <header>
             <span class="title">Change picture</span>
-            <button type="button" class="close" ${A(this._closeButtonRef)} @click=${()=>this._requestClose()} aria-label="Close">${g("close")}</button>
+            <button type="button" class="close" ${A(this._closeButtonRef)} @click=${()=>this._requestClose()} aria-label="Close">${_("close")}</button>
           </header>
           ${this._uploadFile?this._renderUploadAdjust():this._renderGrid(e)}
-          ${this._error?c`<p class="error">${this._error}</p>`:d}
+          ${this._error?c`<p class="error">${this._error}</p>`:u}
         </div>
       </div>
-    `}_renderGrid(e){let i=this._trainingFeed.state;return c`
-      <input type="file" accept="image/*" hidden ${A(this._fileInputRef)} @change=${s=>this._onFileChosen(s)} />
+    `}_renderGrid(e){let t=this._trainingFeed.state;return c`
+      <input type="file" accept="image/*" hidden ${A(this._fileInputRef)} @change=${n=>this._onFileChosen(n)} />
       <div class="grid">
         <button type="button" class="tile upload-tile" ?disabled=${this._busy} @click=${()=>this._fileInputRef.value?.click()}>Upload</button>
-        ${(i.items??[]).map(s=>this._renderSampleTile(e,s))}
+        ${(t.items??[]).map(n=>this._renderSampleTile(e,n))}
       </div>
-      ${i.error?c`<p class="error">${i.error}</p>`:d}
-      ${i.items&&i.items.length===0?c`<p class="empty">No training photos yet -- upload one instead.</p>`:d}
-      ${this._renderPager(i)}
-      ${e.avatar_custom?c`<button type="button" class="reset" ?disabled=${this._busy} @click=${()=>this._onReset()}>Reset to automatic</button>`:d}
-    `}_renderSampleTile(e,i){let s=i.body??i.face,n=!!(s&&e.avatar?.id===s.id);return c`
-      <button type="button" class="tile photo-tile ${n?"current":""}" ?disabled=${this._busy||!s} aria-label="Use this photo" @click=${()=>this._chooseExisting(s)}>
-        ${s?c`<kibble-image .hass=${this.hass} .asset=${s} .cache=${this.cache} alt=""></kibble-image>`:d}
+      ${t.error?c`<p class="error">${t.error}</p>`:u}
+      ${t.items&&t.items.length===0?c`<p class="empty">No training photos yet -- upload one instead.</p>`:u}
+      ${this._renderPager(t)}
+      ${e.avatar_custom?c`<button type="button" class="reset" ?disabled=${this._busy} @click=${()=>this._onReset()}>Reset to automatic</button>`:u}
+    `}_renderSampleTile(e,t){let n=t.body??t.face,s=!!(n&&e.avatar?.id===n.id);return c`
+      <button type="button" class="tile photo-tile ${s?"current":""}" ?disabled=${this._busy||!n} aria-label="Use this photo" @click=${()=>this._chooseExisting(n)}>
+        ${n?c`<kibble-image .hass=${this.hass} .asset=${n} .cache=${this.cache} alt=""></kibble-image>`:u}
       </button>
-    `}_renderPager(e){return e.items===null||!e.hasNext&&!e.hasPrevious?d:c`
+    `}_renderPager(e){return e.items===null||!e.hasNext&&!e.hasPrevious?u:c`
       <div class="pager">
-        <button type="button" ?disabled=${!e.hasPrevious||e.loading} @click=${()=>this._trainingFeed.previous(this.hass,this._feedParams(),Pa)}>Previous</button>
-        <button type="button" ?disabled=${!e.hasNext||e.loading} @click=${()=>this._trainingFeed.next(this.hass,this._feedParams(),Pa)}>Next</button>
+        <button type="button" ?disabled=${!e.hasPrevious||e.loading} @click=${()=>this._trainingFeed.previous(this.hass,this._feedParams(),Va)}>Previous</button>
+        <button type="button" ?disabled=${!e.hasNext||e.loading} @click=${()=>this._trainingFeed.next(this.hass,this._feedParams(),Va)}>Next</button>
       </div>
     `}_renderUploadAdjust(){let e=this._uploadNaturalSize;return c`
       <div class="adjust">
@@ -6978,7 +7211,7 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
             .crop=${this._uploadCrop}
             .circleGuide=${!0}
             .fitParent=${!0}
-            @crop-changed=${i=>{this._uploadCrop=i.detail.crop}}
+            @crop-changed=${t=>{this._uploadCrop=t.detail.crop}}
           ></kibble-crop-editor>
         </div>
         <div class="adjust-actions">
@@ -7179,21 +7412,21 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
       outline: 2px solid var(--primary-color, #03a9f4);
       outline-offset: 2px;
     }
-  `}};customElements.define("kibble-avatar-picker",Aa);var p_=[{name:"device_id",required:!0,selector:{device:{filter:{integration:"kibble"}}}},{name:"name",selector:{text:{}}}],u_={device_id:"Kibble device",name:"Name (optional)"},Ra=class extends v{constructor(){super(...arguments);this._computeLabel=e=>u_[e.name]??e.name}static{this.properties={hass:{attribute:!1},_config:{state:!0}}}setConfig(e){this._config=e}render(){return this._config?customElements.get("ha-form")?c`
+  `}};customElements.define("kibble-avatar-picker",Wa);var G_=[{name:"device_id",required:!0,selector:{device:{filter:{integration:"kibble"}}}},{name:"name",selector:{text:{}}}],Q_={device_id:"Kibble device",name:"Name (optional)"},Ka=class extends y{constructor(){super(...arguments);this._computeLabel=e=>Q_[e.name]??e.name}static{this.properties={hass:{attribute:!1},_config:{state:!0}}}setConfig(e){this._config=e}render(){return this._config?customElements.get("ha-form")?c`
         <ha-form
           .hass=${this.hass}
           .data=${this._config}
-          .schema=${p_}
+          .schema=${G_}
           .computeLabel=${this._computeLabel}
           @value-changed=${this._formValueChanged}
         ></ha-form>
-      `:this._renderFallback():d}_renderFallback(){let e=Object.values(this.hass?.entities??{}),i=Object.values(this.hass?.devices??{}).filter(s=>e.some(n=>n.device_id===s.id&&n.platform==="kibble"));return c`
+      `:this._renderFallback():u}_renderFallback(){let e=Object.values(this.hass?.entities??{}),t=Object.values(this.hass?.devices??{}).filter(n=>e.some(s=>s.device_id===n.id&&s.platform==="kibble"));return c`
       <div class="fallback">
         <label>
           <span>Kibble device</span>
-          <select @change=${s=>this._updateDeviceId(s.target.value)}>
+          <select @change=${n=>this._updateDeviceId(n.target.value)}>
             <option value="" ?selected=${!this._config?.device_id}>Choose a device\u2026</option>
-            ${i.map(s=>c`<option value=${s.id} ?selected=${s.id===this._config?.device_id}>${s.name_by_user??s.name}</option>`)}
+            ${t.map(n=>c`<option value=${n.id} ?selected=${n.id===this._config?.device_id}>${n.name_by_user??n.name}</option>`)}
           </select>
         </label>
         <label>
@@ -7201,7 +7434,7 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
           <input
             type="text"
             .value=${this._config?.name??""}
-            @change=${s=>this._updateName(s.target.value)}
+            @change=${n=>this._updateName(n.target.value)}
           />
         </label>
       </div>
@@ -7229,30 +7462,30 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
       padding: 0 10px;
       font: inherit;
     }
-  `}};customElements.define("kibble-cats-card-editor",Ra);var h_={deviceId:"",catPresence:[]},rt=24,f_=3e3,m_={learning:"still learning",paused:"learning paused",learned:"learned"},Ma=class extends v{constructor(){super();this._entities=h_;this._catsQuery=new X(()=>this.requestUpdate(),{retry:ct,timeoutMs:dt});this._trainingFeeds=new Map;this._imageCache=new xe;this._stopReviewListening=null;this._onCatMenuFocusOut=e=>{let i=e.currentTarget,s=e.relatedTarget;(!s||!i.contains(s))&&this._closeCatMenu()};this._onCatMenuKeydown=e=>{if(e.key!=="Escape")return;let i=e.currentTarget.querySelector(".cat-menu-trigger");this._closeCatMenu(),i?.focus()};this._onAvatarChanged=e=>{let{cat:i,avatar:s,avatarCustom:n}=e.detail;this._catsQuery.patch(o=>({...o,cats:o.cats.map(a=>a.name===i?{...a,avatar:s,avatar_custom:n}:a)}))};this._addName="",this._addBusy=!1,this._addError=null,this._actionError=null,this._openMenuFor=null,this._deleteConfirmFor=null,this._expandedTraining=null,this._addPhotosOpen=!1,this._addPhotosCat=null,this._addPhotosFiles=[],this._avatarPickerCat=null}static{this.properties={hass:{attribute:!1},_config:{state:!0},_addName:{state:!0},_addBusy:{state:!0},_addError:{state:!0},_actionError:{state:!0},_openMenuFor:{state:!0},_deleteConfirmFor:{state:!0},_expandedTraining:{state:!0},_addPhotosOpen:{state:!0},_addPhotosCat:{state:!0},_addPhotosFiles:{state:!0},_avatarPickerCat:{state:!0}}}setConfig(e){if(!e.device_id)throw new Error("Kibble Cats card: a device is required. Choose it in the card editor.");this._config=e}getCardSize(){return 8}static getStubConfig(e){return{type:"custom:kibble-cats-card",device_id:Object.values(e.entities??{}).find(s=>s.platform==="kibble")?.device_id??""}}static getConfigElement(){return document.createElement("kibble-cats-card-editor")}connectedCallback(){super.connectedCallback(),this._catsQuery.retryNow(),this._stopReviewListening=Vt(()=>this._entryId,()=>{this._refreshCats();let e=this._expandedTraining;e&&this._trainingFeed(e).refresh(this.hass,{entry_id:this._entryId,cat:e},rt)})}disconnectedCallback(){super.disconnectedCallback(),this._stopReviewListening?.(),this._stopReviewListening=null,this._catsQuery.dispose(),this._imageCache.dispose();for(let e of this._trainingFeeds.values())e.dispose();clearTimeout(this._deleteConfirmTimer)}willUpdate(){let e=this._config?.device_id;this.hass&&e&&(this.hass.entities!==this._resolvedEntities||this.hass.devices!==this._resolvedDevices||e!==this._resolvedDeviceId)&&(this._resolvedEntities=this.hass.entities,this._resolvedDevices=this.hass.devices,this._resolvedDeviceId=e,this._entities=Ue(this.hass.entities??{},e),this._entryId=Ot(this.hass.devices??{},e));let i=this.hass?.callWS,s=this._entryId;if(this.hass&&s&&i&&(this._catsQuery.sync(s,()=>i({type:"kibble/cats",entry_id:s}).then(n=>n)),this._expandedTraining)){let n=this._expandedTraining;this._trainingFeed(n).sync(this.hass,`${s}:${n}`,{entry_id:s,cat:n},rt)}}_trainingFeed(e){let i=this._trainingFeeds.get(e);return i||(i=new di("kibble/training",()=>this.requestUpdate()),this._trainingFeeds.set(e,i)),i}render(){if(!this._config||!this.hass)return d;let e=this._catsQuery.state.data?.cats??[],i=this._catsQuery.state.data?.storage??null,s=i?Au(i.device_spool):null;return c`
+  `}};customElements.define("kibble-cats-card-editor",Ka);var Y_={deviceId:"",catPresence:[]},at=24,X_=3e3,Z_={learning:"still learning",paused:"learning paused",learned:"learned"},Ga=class extends y{constructor(){super();this._entities=Y_;this._catsQuery=new Z(()=>this.requestUpdate(),{retry:ht,timeoutMs:ft});this._trainingFeeds=new Map;this._imageCache=new pe;this._stopReviewListening=null;this._onCatMenuFocusOut=e=>{let t=e.currentTarget,n=e.relatedTarget;(!n||!t.contains(n))&&this._closeCatMenu()};this._onCatMenuKeydown=e=>{if(e.key!=="Escape")return;let t=e.currentTarget.querySelector(".cat-menu-trigger");this._closeCatMenu(),t?.focus()};this._onAvatarChanged=e=>{let{cat:t,avatar:n,avatarCustom:s}=e.detail;this._catsQuery.patch(o=>({...o,cats:o.cats.map(a=>a.name===t?{...a,avatar:n,avatar_custom:s}:a)}))};this._addName="",this._addBusy=!1,this._addError=null,this._actionError=null,this._openMenuFor=null,this._deleteConfirmFor=null,this._expandedTraining=null,this._addPhotosOpen=!1,this._addPhotosCat=null,this._addPhotosFiles=[],this._avatarPickerCat=null}static{this.properties={hass:{attribute:!1},_config:{state:!0},_addName:{state:!0},_addBusy:{state:!0},_addError:{state:!0},_actionError:{state:!0},_openMenuFor:{state:!0},_deleteConfirmFor:{state:!0},_expandedTraining:{state:!0},_addPhotosOpen:{state:!0},_addPhotosCat:{state:!0},_addPhotosFiles:{state:!0},_avatarPickerCat:{state:!0}}}setConfig(e){if(!e.device_id)throw new Error("Kibble Cats card: a device is required. Choose it in the card editor.");this._config=e}getCardSize(){return 8}static getStubConfig(e){return{type:"custom:kibble-cats-card",device_id:Object.values(e.entities??{}).find(n=>n.platform==="kibble")?.device_id??""}}static getConfigElement(){return document.createElement("kibble-cats-card-editor")}connectedCallback(){super.connectedCallback(),this._catsQuery.retryNow(),this._stopReviewListening=Xt(()=>this._entryId,()=>{this._refreshCats();let e=this._expandedTraining;e&&this._trainingFeed(e).refresh(this.hass,{entry_id:this._entryId,cat:e},at)})}disconnectedCallback(){super.disconnectedCallback(),this._stopReviewListening?.(),this._stopReviewListening=null,this._catsQuery.dispose(),this._imageCache.dispose();for(let e of this._trainingFeeds.values())e.dispose();clearTimeout(this._deleteConfirmTimer)}willUpdate(){let e=this._config?.device_id;this.hass&&e&&(this.hass.entities!==this._resolvedEntities||this.hass.devices!==this._resolvedDevices||e!==this._resolvedDeviceId)&&(this._resolvedEntities=this.hass.entities,this._resolvedDevices=this.hass.devices,this._resolvedDeviceId=e,this._entities=Ke(this.hass.entities??{},e),this._entryId=Ge(this.hass.devices??{},e));let t=this.hass?.callWS,n=this._entryId;if(this.hass&&n&&t&&(this._catsQuery.sync(n,()=>t({type:"kibble/cats",entry_id:n}).then(s=>s)),this._expandedTraining)){let s=this._expandedTraining;this._trainingFeed(s).sync(this.hass,`${n}:${s}`,{entry_id:n,cat:s},at)}}_trainingFeed(e){let t=this._trainingFeeds.get(e);return t||(t=new bi("kibble/training",()=>this.requestUpdate()),this._trainingFeeds.set(e,t)),t}render(){if(!this._config||!this.hass)return u;let e=this._catsQuery.state.data?.cats??[],t=this._catsQuery.state.data?.storage??null,n=t?Yp(t.device_spool):null;return c`
       <ha-card>
         <div class="container">
-          ${this._config.name?c`<div class="label">${this._config.name}</div>`:d}
-          ${this._actionError?this._renderActionError():d}
-          ${this._catsQuery.state.reconnecting?c`<p class="storage-line" role="status"><span>Reconnecting\u2026</span></p>`:d}
+          ${this._config.name?c`<div class="label">${this._config.name}</div>`:u}
+          ${this._actionError?this._renderActionError():u}
+          ${this._catsQuery.state.reconnecting?c`<p class="storage-line" role="status"><span>Reconnecting\u2026</span></p>`:u}
           <section class="roster">
             ${this._renderRosterBody(e)}
             ${this._renderAddCat()}
           </section>
-          ${this._expandedTraining?this._renderTrainingPanel(this._expandedTraining):d}
+          ${this._expandedTraining?this._renderTrainingPanel(this._expandedTraining):u}
           ${e.length>0?c`
                 <kibble-review-entry .hass=${this.hass} .entryId=${this._entryId} .cats=${e} .cache=${this._imageCache} .revision=${this._catsQuery.state.data}></kibble-review-entry>
                 <kibble-learning-line summary .hass=${this.hass} .entryId=${this._entryId}></kibble-learning-line>
-              `:d}
-          ${i?c`
+              `:u}
+          ${t?c`
                 <p class="storage-line">
-                  <span>${Pu(i)}</span>
-                  ${s?c`<span class="quiet">${s}</span>`:d}
+                  <span>${Qp(t)}</span>
+                  ${n?c`<span class="quiet">${n}</span>`:u}
                 </p>
-              `:d}
+              `:u}
         </div>
       </ha-card>
-      <input type="file" class="add-photos-file-input" multiple accept="image/*" hidden @change=${n=>this._onAddPhotosChosen(n)} />
+      <input type="file" class="add-photos-file-input" multiple accept="image/*" hidden @change=${s=>this._onAddPhotosChosen(s)} />
       <kibble-add-photos-sheet
         ?open=${this._addPhotosOpen}
         .hass=${this.hass}
@@ -7266,11 +7499,11 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
         .hass=${this.hass}
         .entryId=${this._entryId}
         .cache=${this._imageCache}
-        .cat=${e.find(n=>n.name===this._avatarPickerCat)??null}
+        .cat=${e.find(s=>s.name===this._avatarPickerCat)??null}
         @close-requested=${()=>this._closeAvatarPicker()}
         @avatar-changed=${this._onAvatarChanged}
       ></kibble-avatar-picker>
-    `}_renderRosterBody(e){let{data:i,error:s}=this._catsQuery.state;return i===null?s?c`<div class="error"><span>Couldn\u2019t load your cats.</span><button type="button" @click=${()=>this._catsQuery.retryNow()}>Try again</button></div>`:c`<p class="empty">Loading your cats\u2026</p>`:e.length===0?c`<p class="empty">No cats yet. Add one to start training.</p>`:c`<div class="cat-list">${e.map(n=>this._renderCatTile(n))}</div>`}_renderActionError(){let e=this._actionError;return e?c`
+    `}_renderRosterBody(e){let{data:t,error:n}=this._catsQuery.state;return t===null?n?c`<div class="error"><span>Couldn\u2019t load your cats.</span><button type="button" @click=${()=>this._catsQuery.retryNow()}>Try again</button></div>`:c`<p class="empty">Loading your cats\u2026</p>`:e.length===0?c`<p class="empty">No cats yet. Add one to start training.</p>`:c`<div class="cat-list">${e.map(s=>this._renderCatTile(s))}</div>`}_renderActionError(){let e=this._actionError;return e?c`
       <div class="error">
         <span>${e.message}</span>
         <button
@@ -7280,19 +7513,19 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
           Try again
         </button>
       </div>
-    `:d}_renderCatTile(e){let i=new Date,s=e.last_seen!=null?`Seen ${Ht(new Date(e.last_seen*1e3),i)}`:"Not seen yet",n=`${e.meals_today} ${e.meals_today===1?"meal":"meals"} today`,o=e.training.total===0?"Not trained yet":`${e.training.total} ${e.training.total===1?"photo":"photos"} trained`,a=this._config?.device_id,l=this.hass&&a?Ru(this.hass.entities??{},a,e.name):void 0,u=this.hass?Mu(this.hass,l):null;return c`
+    `:u}_renderCatTile(e){let t=new Date,n=e.last_seen!=null?`Seen ${Nt(new Date(e.last_seen*1e3),t)}`:"Not seen yet",s=`${e.meals_today} ${e.meals_today===1?"meal":"meals"} today`,o=e.training.total===0?"Not trained yet":`${e.training.total} ${e.training.total===1?"photo":"photos"} trained`,a=this._config?.device_id,l=this.hass&&a?Xp(this.hass.entities??{},a,e.name):void 0,p=this.hass?Zp(this.hass,l):null;return c`
       <div class="cat-tile">
         <kibble-avatar class=${e.present?"present":""} .hass=${this.hass} .name=${e.name} .colorIndex=${e.color} .asset=${e.avatar} .cache=${this._imageCache}></kibble-avatar>
         <div class="cat-text">
           <span class="cat-name">${e.name}</span>
-          <span class="cat-meta">${s}, ${n}</span>
+          <span class="cat-meta">${n}, ${s}</span>
           <span class="cat-meta quiet">${o}</span>
-          ${u?c`
+          ${p?c`
                 <div class="learning-row">
-                  <span class="learning-track" aria-hidden="true"><span class="learning-fill" style="width:${u.percent}%"></span></span>
+                  <span class="learning-track" aria-hidden="true"><span class="learning-fill" style="width:${p.percent}%"></span></span>
                 </div>
-                <span class="learning-state">${u.percent}% recognized, ${m_[u.state]}</span>
-              `:d}
+                <span class="learning-state">${p.percent}% recognized, ${Z_[p.state]}</span>
+              `:u}
         </div>
         <div class="cat-menu" @focusout=${this._onCatMenuFocusOut} @keydown=${this._onCatMenuKeydown}>
           <button
@@ -7302,20 +7535,20 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
             aria-label=${`Options for ${e.name}`}
             @click=${()=>this._toggleCatMenu(e.name)}
           >
-            ${g("dotsVertical")}
+            ${_("dotsVertical")}
           </button>
-          ${this._openMenuFor===e.name?this._renderCatMenu(e):d}
+          ${this._openMenuFor===e.name?this._renderCatMenu(e):u}
         </div>
       </div>
-    `}_renderCatMenu(e){let i=this._deleteConfirmFor===e.name,s=this._expandedTraining===e.name;return c`
+    `}_renderCatMenu(e){let t=this._deleteConfirmFor===e.name,n=this._expandedTraining===e.name;return c`
       <div class="menu" role="menu">
         <button type="button" role="menuitem" @click=${()=>this._openAvatarPicker(e.name)}>Change picture</button>
-        <button type="button" role="menuitem" @click=${()=>this._toggleTraining(e.name)}>${s?"Hide training photos":`View training (${e.training.total})`}</button>
-        <button type="button" role="menuitem" class="danger ${i?"confirming":""}" @click=${()=>this._onDeleteCatClick(e.name)}>
-          ${i?"Tap again to delete":"Delete cat\u2026"}
+        <button type="button" role="menuitem" @click=${()=>this._toggleTraining(e.name)}>${n?"Hide training photos":`View training (${e.training.total})`}</button>
+        <button type="button" role="menuitem" class="danger ${t?"confirming":""}" @click=${()=>this._onDeleteCatClick(e.name)}>
+          ${t?"Tap again to delete":"Delete cat\u2026"}
         </button>
       </div>
-    `}_toggleCatMenu(e){this._openMenuFor=this._openMenuFor===e?null:e}_closeCatMenu(){this._openMenuFor=null,clearTimeout(this._deleteConfirmTimer),this._deleteConfirmFor=null}_toggleTraining(e){this._openMenuFor=null,this._expandedTraining=this._expandedTraining===e?null:e}_openAvatarPicker(e){this._openMenuFor=null,this._avatarPickerCat=e}_closeAvatarPicker(){this._avatarPickerCat=null,this._refreshCats()}_onDeleteCatClick(e){if(this._deleteConfirmFor===e){clearTimeout(this._deleteConfirmTimer),this._deleteConfirmFor=null,this._openMenuFor=null,this._deleteCat(e);return}this._deleteConfirmFor=e,this._deleteConfirmTimer=setTimeout(()=>{this._deleteConfirmFor=null,this.requestUpdate()},f_)}_deleteCat(e){let i=this._callWS("kibble/cats/delete",{name:e});i&&i.then(()=>{this._trainingFeeds.delete(e),this._expandedTraining===e&&(this._expandedTraining=null),this._refreshCats()}).catch(s=>{this._actionError={message:`Couldn't delete ${e}. ${U(s)}`,retry:()=>this._deleteCat(e)}})}_renderAddCat(){return c`
+    `}_toggleCatMenu(e){this._openMenuFor=this._openMenuFor===e?null:e}_closeCatMenu(){this._openMenuFor=null,clearTimeout(this._deleteConfirmTimer),this._deleteConfirmFor=null}_toggleTraining(e){this._openMenuFor=null,this._expandedTraining=this._expandedTraining===e?null:e}_openAvatarPicker(e){this._openMenuFor=null,this._avatarPickerCat=e}_closeAvatarPicker(){this._avatarPickerCat=null,this._refreshCats()}_onDeleteCatClick(e){if(this._deleteConfirmFor===e){clearTimeout(this._deleteConfirmTimer),this._deleteConfirmFor=null,this._openMenuFor=null,this._deleteCat(e);return}this._deleteConfirmFor=e,this._deleteConfirmTimer=setTimeout(()=>{this._deleteConfirmFor=null,this.requestUpdate()},X_)}_deleteCat(e){let t=this._callWS("kibble/cats/delete",{name:e});t&&t.then(()=>{this._trainingFeeds.delete(e),this._expandedTraining===e&&(this._expandedTraining=null),this._refreshCats()}).catch(n=>{this._actionError={message:`Couldn't delete ${e}. ${K(n)}`,retry:()=>this._deleteCat(e)}})}_renderAddCat(){return c`
       <form class="add-cat" @submit=${this._onAddCatSubmit}>
         <input
           type="text"
@@ -7326,44 +7559,44 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
           @input=${e=>{this._addName=e.target.value}}
         />
         <button type="submit" ?disabled=${this._addBusy||!this._addName.trim()}>Add a cat</button>
-        ${this._addError?c`<span class="inline-error">${this._addError}</span>`:d}
+        ${this._addError?c`<span class="inline-error">${this._addError}</span>`:u}
       </form>
-    `}async _onAddCatSubmit(e){e.preventDefault();let i=this._addName.trim(),s=i?this._callWS("kibble/cats/add",{name:i}):null;if(s){this._addBusy=!0,this._addError=null;try{await s,this._addName="",this._refreshCats()}catch(n){this._addError=U(n)}finally{this._addBusy=!1}}}_renderTrainingPanel(e){let i=this._trainingFeed(e),s=i.state;return c`
+    `}async _onAddCatSubmit(e){e.preventDefault();let t=this._addName.trim(),n=t?this._callWS("kibble/cats/add",{name:t}):null;if(n){this._addBusy=!0,this._addError=null;try{await n,this._addName="",this._refreshCats()}catch(s){this._addError=K(s)}finally{this._addBusy=!1}}}_renderTrainingPanel(e){let t=this._trainingFeed(e),n=t.state;return c`
       <section class="training">
         <div class="training-heading">
-          <span>${e}\u2019s training photos${s.items!==null?` (${s.total})`:""}</span>
-          <button type="button" class="icon-button" aria-label="Close training photos" @click=${()=>this._toggleTraining(e)}>${g("close")}</button>
+          <span>${e}\u2019s training photos${n.items!==null?` (${n.total})`:""}</span>
+          <button type="button" class="icon-button" aria-label="Close training photos" @click=${()=>this._toggleTraining(e)}>${_("close")}</button>
         </div>
         <div class="training-actions">
           <button type="button" class="add-photos-button" @click=${()=>this._openAddPhotos(e)}>Add photos</button>
         </div>
-        ${s.error?this._renderPagedError(s.error,()=>i.refresh(this.hass,{entry_id:this._entryId,cat:e},rt)):d}
-        ${s.items&&s.items.length===0?c`<p class="empty">No training photos yet.</p>`:d}
-        <div class="training-grid">${(s.items??[]).map(n=>this._renderTrainingTile(e,n))}</div>
-        ${this._renderPager(s,rt,()=>i.previous(this.hass,{entry_id:this._entryId,cat:e},rt),()=>i.next(this.hass,{entry_id:this._entryId,cat:e},rt))}
+        ${n.error?this._renderPagedError(n.error,()=>t.refresh(this.hass,{entry_id:this._entryId,cat:e},at)):u}
+        ${n.items&&n.items.length===0?c`<p class="empty">No training photos yet.</p>`:u}
+        <div class="training-grid">${(n.items??[]).map(s=>this._renderTrainingTile(e,s))}</div>
+        ${this._renderPager(n,at,()=>t.previous(this.hass,{entry_id:this._entryId,cat:e},at),()=>t.next(this.hass,{entry_id:this._entryId,cat:e},at))}
       </section>
-    `}_renderTrainingTile(e,i){let s=new Date(i.created*1e3).toLocaleDateString();return c`
+    `}_renderTrainingTile(e,t){let n=new Date(t.created*1e3).toLocaleDateString();return c`
       <div class="training-tile">
         <span class="training-crops">
-          ${i.body?c`<kibble-image .hass=${this.hass} .asset=${i.body} .cache=${this._imageCache} alt=""></kibble-image>`:d}
-          ${i.face?c`<kibble-image .hass=${this.hass} .asset=${i.face} .cache=${this._imageCache} alt=""></kibble-image>`:d}
+          ${t.body?c`<kibble-image .hass=${this.hass} .asset=${t.body} .cache=${this._imageCache} alt=""></kibble-image>`:u}
+          ${t.face?c`<kibble-image .hass=${this.hass} .asset=${t.face} .cache=${this._imageCache} alt=""></kibble-image>`:u}
         </span>
-        <button type="button" class="remove" aria-label=${`Remove this training photo of ${e}, added ${s}`} @click=${()=>this._removeTraining(e,i.uid)}>
-          ${g("close")}
+        <button type="button" class="remove" aria-label=${`Remove this training photo of ${e}, added ${n}`} @click=${()=>this._removeTraining(e,t.uid)}>
+          ${_("close")}
         </button>
       </div>
-    `}_removeTraining(e,i){let s=this._callWS("kibble/training/remove",{uids:[i]});s&&s.then(()=>{this._trainingFeed(e).refresh(this.hass,{entry_id:this._entryId,cat:e},rt),this._refreshCats()}).catch(n=>{this._actionError={message:`Couldn't remove this photo. ${U(n)}`,retry:()=>this._removeTraining(e,i)}})}_openAddPhotos(e){this._addPhotosCat=e,this.renderRoot.querySelector(".add-photos-file-input")?.click()}_onAddPhotosChosen(e){let i=e.target,s=i.files?[...i.files]:[];i.value="",s.length!==0&&(this._addPhotosFiles=s,this._addPhotosOpen=!0)}_closeAddPhotos(){this._addPhotosOpen=!1;let e=this._addPhotosCat;this._refreshCats(),e&&this._expandedTraining===e&&this._trainingFeed(e).refresh(this.hass,{entry_id:this._entryId,cat:e},rt)}_renderPager(e,i,s,n){if(e.items===null||!e.hasNext&&!e.hasPrevious)return d;let o=e.pageIndex*i+1,a=e.pageIndex*i+e.items.length;return c`
+    `}_removeTraining(e,t){let n=this._callWS("kibble/training/remove",{uids:[t]});n&&n.then(()=>{this._trainingFeed(e).refresh(this.hass,{entry_id:this._entryId,cat:e},at),this._refreshCats()}).catch(s=>{this._actionError={message:`Couldn't remove this photo. ${K(s)}`,retry:()=>this._removeTraining(e,t)}})}_openAddPhotos(e){this._addPhotosCat=e,this.renderRoot.querySelector(".add-photos-file-input")?.click()}_onAddPhotosChosen(e){let t=e.target,n=t.files?[...t.files]:[];t.value="",n.length!==0&&(this._addPhotosFiles=n,this._addPhotosOpen=!0)}_closeAddPhotos(){this._addPhotosOpen=!1;let e=this._addPhotosCat;this._refreshCats(),e&&this._expandedTraining===e&&this._trainingFeed(e).refresh(this.hass,{entry_id:this._entryId,cat:e},at)}_renderPager(e,t,n,s){if(e.items===null||!e.hasNext&&!e.hasPrevious)return u;let o=e.pageIndex*t+1,a=e.pageIndex*t+e.items.length;return c`
       <div class="pager">
-        <button type="button" ?disabled=${!e.hasPrevious||e.loading} @click=${s}>Previous</button>
+        <button type="button" ?disabled=${!e.hasPrevious||e.loading} @click=${n}>Previous</button>
         <span>${o}\u2013${a} of ${e.total}</span>
-        <button type="button" ?disabled=${!e.hasNext||e.loading} @click=${n}>Next</button>
+        <button type="button" ?disabled=${!e.hasNext||e.loading} @click=${s}>Next</button>
       </div>
-    `}_renderPagedError(e,i){return c`
+    `}_renderPagedError(e,t){return c`
       <div class="error">
         <span>${e}</span>
-        <button type="button" @click=${i}>Try again</button>
+        <button type="button" @click=${t}>Try again</button>
       </div>
-    `}_refreshCats(){let e=this.hass?.callWS,i=this._entryId;!e||!i||this._catsQuery.refresh(()=>e({type:"kibble/cats",entry_id:i}).then(s=>s))}_callWS(e,i){let s=this.hass?.callWS,n=this._entryId;return!s||!n?null:s({type:e,entry_id:n,...i}).then(o=>o)}static{this.styles=x`
+    `}_refreshCats(){let e=this.hass?.callWS,t=this._entryId;!e||!t||this._catsQuery.refresh(()=>e({type:"kibble/cats",entry_id:t}).then(n=>n))}_callWS(e,t){let n=this.hass?.callWS,s=this._entryId;return!n||!s?null:n({type:e,entry_id:s,...t}).then(o=>o)}static{this.styles=x`
     :host {
       display: block;
       --kibble-text-caption: 12px;
@@ -7707,24 +7940,24 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
         grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
       }
     }
-  `}};customElements.define("kibble-cats-card",Ma);window.customCards=window.customCards||[];window.customCards.push({type:"kibble-cats-card",name:"Kibble Cats",description:"Enrolled cats, presence, and the review queue for whatever the feeder couldn't name.",preview:!0});var b_={deviceId:"",catPresence:[]},La=class extends v{constructor(){super(...arguments);this._entities=b_}static{this.properties={hass:{attribute:!1},_config:{state:!0}}}setConfig(e){if(!e.device_id)throw new Error("Kibble schedule card: `device_id` is required.");this._config=e}getCardSize(){return 4}static getStubConfig(e){return{type:"custom:kibble-schedule-card",device_id:Object.values(e.entities??{}).find(s=>s.platform==="kibble")?.device_id??""}}willUpdate(){let e=this._config?.device_id;this.hass&&e&&(this.hass.entities!==this._resolvedEntities||e!==this._resolvedDeviceId)&&(this._resolvedEntities=this.hass.entities,this._resolvedDeviceId=e,this._entities=Ue(this.hass.entities??{},e))}render(){if(!this._config||!this.hass)return d;let e=this._entities,i=this.hass.states,s=e.schedule?i[e.schedule]:void 0,n=e.hopperDivider!=null&&i[e.hopperDivider]?.state==="off";return c`
+  `}};customElements.define("kibble-cats-card",Ga);window.customCards=window.customCards||[];window.customCards.push({type:"kibble-cats-card",name:"Kibble Cats",description:"Enrolled cats, presence, and the review queue for whatever the feeder couldn't name.",preview:!0});var J_={deviceId:"",catPresence:[]},Qa=class extends y{constructor(){super(...arguments);this._entities=J_}static{this.properties={hass:{attribute:!1},_config:{state:!0}}}setConfig(e){if(!e.device_id)throw new Error("Kibble schedule card: `device_id` is required.");this._config=e}getCardSize(){return 4}static getStubConfig(e){return{type:"custom:kibble-schedule-card",device_id:Object.values(e.entities??{}).find(n=>n.platform==="kibble")?.device_id??""}}willUpdate(){let e=this._config?.device_id;this.hass&&e&&(this.hass.entities!==this._resolvedEntities||e!==this._resolvedDeviceId)&&(this._resolvedEntities=this.hass.entities,this._resolvedDeviceId=e,this._entities=Ke(this.hass.entities??{},e))}render(){if(!this._config||!this.hass)return u;let e=this._entities,t=this.hass.states,n=e.schedule?t[e.schedule]:void 0,s=e.hopperDivider!=null&&t[e.hopperDivider]?.state==="off";return c`
       <ha-card>
-        ${!s||s.state==="unavailable"?c`<p class="unavailable">The schedule is unavailable right now</p>`:c`<kibble-schedule-editor
+        ${!n||n.state==="unavailable"?c`<p class="unavailable">The schedule is unavailable right now</p>`:c`<kibble-schedule-editor
               .hass=${this.hass}
-              .entries=${vr(s)}
-              .singleHopper=${n}
+              .entries=${Cr(n)}
+              .singleHopper=${s}
               .deviceId=${e.deviceId}
-              .food1=${e.hopperFood1?zt(i[e.hopperFood1]):null}
-              .food2=${e.hopperFood2?zt(i[e.hopperFood2]):null}
+              .food1=${e.hopperFood1?Ut(t[e.hopperFood1]):null}
+              .food2=${e.hopperFood2?Ut(t[e.hopperFood2]):null}
             ></kibble-schedule-editor>`}
       </ha-card>
     `}static{this.styles=x`
     :host {
       display: block;
       /* The tokens the schedule editor draws with; the hero sets the same ones on its own host. */
-      --kibble-feed: ${K(kr)};
-      --kibble-ink-on-feed: ${K($r)};
-      --kibble-amber-dark: ${K(Cr)};
+      --kibble-feed: ${V(Pr)};
+      --kibble-ink-on-feed: ${V(Ar)};
+      --kibble-amber-dark: ${V(qt)};
       --kibble-touch-target: 48px;
       --kibble-schedule-size: 14px;
     }
@@ -7740,21 +7973,2115 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
       color: var(--secondary-text-color);
       font-size: var(--kibble-schedule-size, 14px);
     }
-  `}};customElements.define("kibble-schedule-card",La);window.customCards=window.customCards||[];window.customCards.push({type:"kibble-schedule-card",name:"Kibble Schedule",description:"The feeding schedule, already open: add, edit, pause and skip feeds, with or without the hopper divider. For a dashboard pop-up.",preview:!0});var __={deviceId:"",catPresence:[]},qu=[1,2,3,4,5],v_=qu.map(t=>({value:String(t),label:String(t)})),y_=`
+  `}};customElements.define("kibble-schedule-card",Qa);window.customCards=window.customCards||[];window.customCards.push({type:"kibble-schedule-card",name:"Kibble Schedule",description:"The feeding schedule, already open: add, edit, pause and skip feeds, with or without the hopper divider. For a dashboard pop-up.",preview:!0});function lh(i){let r=(i??"").trim().toLowerCase();return r==="full"?"full":r==="ok"||r==="normal"||r==="good"||r==="high"?"ok":r==="low"?"low":r==="empty"||r==="out"?"empty":"unknown"}function ch(i){let r=(i??"").trim().toLowerCase();return r==="empty"||r==="clear"?"empty":r==="ok"||r==="normal"||r==="low"?"ok":r==="high"||r==="almost_full"?"high":r==="full"?"full":"unknown"}function dh(i){let r=(i??"").trim().toLowerCase();return r==="off"||r==="paused"?"off":r==="smart"||r==="intermittent"||r==="auto"||r==="motion"?"smart":r==="continuous"||r==="normal"||r==="on"?"continuous":"unknown"}function Pe(i){return Number.isFinite(i)?Math.max(0,Math.min(1,i)):0}function os(i,r,e){if(e===!1)return{label:"Clean tank",stateWord:"Removed",detail:"Seat the 5 L fresh-water tank back onto the base.",tone:"alert",fillFraction:0,installed:!1};let t=r!==null&&Number.isFinite(r)?Math.round(Pe(r/100)*100):null;switch(i){case"full":return{label:"Clean tank",stateWord:t!==null?`${t}%`:"Full",detail:"5 L fresh-water reservoir is topped up.",tone:"ok",fillFraction:t!==null?Pe(t/100):.92,installed:e};case"ok":return{label:"Clean tank",stateWord:t!==null?`${t}%`:"Good",detail:"Fresh water ready for OneWay refills.",tone:"ok",fillFraction:t!==null?Pe(t/100):.68,installed:e};case"low":return{label:"Clean tank",stateWord:t!==null?`${t}%`:"Low",detail:"Top up the 5 L clean tank soon.",tone:"warn",fillFraction:t!==null?Math.max(.14,Pe(t/100)):.22,installed:e};case"empty":return{label:"Clean tank",stateWord:"Empty",detail:"Refill the clean tank so the fountain can refresh the tray.",tone:"alert",fillFraction:.04,installed:e};default:return{label:"Clean tank",stateWord:t!==null?`${t}%`:"\u2014",detail:"Waiting for clean-tank sensor reading.",tone:t!==null?t<=15?"warn":"ok":"unknown",fillFraction:t!==null?Pe(t/100):0,installed:e}}}function as(i,r,e){if(e===!1)return{label:"Waste tank",stateWord:"Removed",detail:"Slide the 1.8 L waste tank back in before flushing.",tone:"alert",fillFraction:0,installed:!1};let t=r!==null&&Number.isFinite(r)?Math.round(Pe(r/100)*100):null;switch(i){case"empty":return{label:"Waste tank",stateWord:t!==null?`${t}%`:"Empty",detail:"1.8 L waste tank has full room for upcoming flushes.",tone:"ok",fillFraction:t!==null?Pe(t/100):.06,installed:e};case"ok":return{label:"Waste tank",stateWord:t!==null?`${t}%`:"Room left",detail:"Used tray water is isolated from fresh water.",tone:"ok",fillFraction:t!==null?Pe(t/100):.34,installed:e};case"high":return{label:"Waste tank",stateWord:t!==null?`${t}%`:"Nearly full",detail:"Empty the 1.8 L waste tank soon to keep auto-flush active.",tone:"warn",fillFraction:t!==null?Math.max(.72,Pe(t/100)):.78,installed:e};case"full":return{label:"Waste tank",stateWord:"Full",detail:"Empty the waste tank to resume tray flushes.",tone:"alert",fillFraction:.96,installed:e};default:return{label:"Waste tank",stateWord:t!==null?`${t}%`:"\u2014",detail:"Waiting for waste-tank sensor reading.",tone:t!==null?t>=80?"warn":"ok":"unknown",fillFraction:t!==null?Pe(t/100):0,installed:e}}}function uh(i){return i.online?i.trayInstalled===!1?{tone:"alert",message:"Stainless drinking tray is lifted. Seat it to resume water flow."}:i.cleanTankInstalled===!1?{tone:"alert",message:"Clean water tank is removed. Place it back on the base."}:i.wasteTankInstalled===!1?{tone:"alert",message:"Waste tank is removed. Reinsert it before flushing."}:i.cleanLevel==="empty"?{tone:"alert",message:"Clean tank is empty. Refill the 5 L tank with fresh water."}:i.wasteLevel==="full"?{tone:"alert",message:"Waste tank is full. Empty it to resume automatic flushes."}:i.cleanLevel==="low"&&i.wasteLevel==="high"?{tone:"warn",message:"Clean tank is low and waste tank is nearly full."}:i.cleanLevel==="low"?{tone:"warn",message:"Clean tank is getting low. Top up soon."}:i.wasteLevel==="high"?{tone:"warn",message:"Waste tank is nearly full. Empty soon."}:null:{tone:"alert",message:"Fountain is offline. Check power or Wi-Fi."}}function ph(i){return i.online?i.trayInstalled===!1?{allowed:!1,reason:"Seat the tray first"}:i.cleanTankInstalled===!1?{allowed:!1,reason:"Seat the clean tank first"}:i.wasteTankInstalled===!1?{allowed:!1,reason:"Seat the waste tank first"}:i.cleanLevel==="empty"?{allowed:!1,reason:"Refill clean tank first"}:i.wasteLevel==="full"?{allowed:!1,reason:"Empty waste tank first"}:i.activity==="flushing"||i.activity==="draining"||i.activity==="refilling"?{allowed:!1,reason:"Cycle already running"}:{allowed:!0}:{allowed:!1,reason:"Fountain is offline"}}var hh=5,fh=1.8;function Ya(i,r,e,t){return e===!1||t==="unknown"?`\u2014 / ${r.toFixed(1)} L`:`~${Math.max(0,Math.min(r,i*r)).toFixed(1)} / ${r.toFixed(1)} L`}function Xa(i,r="F"){if(i===null||!Number.isFinite(i))return"\u2014";if(r==="C")return`${i.toFixed(1)} \xB0C`;let e=i*9/5+32;return`${Math.round(e)} \xB0F`}function mh(i){if(!i.online)return"Fountain offline";if(i.drinkingNowCat)return`${i.drinkingNowCat} is drinking now`;switch(i.activity){case"flushing":return"Flushing tray and refilling fresh water";case"draining":return"Draining used water to waste tank";case"refilling":return"Refilling tray from clean tank";case"circulating":return"SpringFlow circulating fresh water";default:break}return i.lastDrinkSummary?i.lastDrinkSummary:i.flowMode==="continuous"?"Continuous flow active":i.flowMode==="smart"?"Smart flow ready":i.flowMode==="off"?"Water flow paused":"Fresh water ready"}var ev=34,bh=176,tv=bh-ev,iv=207,gh=270,rv=gh-iv,ls={ok:"var(--kibble-hydro, #0284c7)",warn:"var(--kibble-amber-dark, #d97706)",alert:"var(--error-color, #db4437)",unknown:"var(--secondary-text-color, #8b98a6)"},Za=class extends y{static{this.properties={darkMode:{type:Boolean},online:{type:Boolean},cleanLevel:{type:String},cleanPercent:{type:Number},cleanInstalled:{attribute:!1},wasteLevel:{type:String},wastePercent:{type:Number},wasteInstalled:{attribute:!1},trayInstalled:{attribute:!1},activity:{type:String},heatingNow:{type:Boolean},childLock:{type:Boolean},nightVision:{type:Boolean},waterTempText:{type:String},hasHeater:{type:Boolean},heaterEnabled:{type:Boolean}}}constructor(){super(),this.darkMode=!1,this.online=!0,this.cleanLevel="unknown",this.cleanPercent=null,this.cleanInstalled=!0,this.wasteLevel="unknown",this.wastePercent=null,this.wasteInstalled=!0,this.trayInstalled=!0,this.activity="idle",this.heatingNow=!1,this.childLock=!1,this.nightVision=!1,this.waterTempText="\u2014",this.hasHeater=!1,this.heaterEnabled=!1}static{this.styles=x`
+    :host {
+      display: block;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 6px 0;
+      min-width: 0;
+      background: transparent;
+      border: none;
+    }
+
+    .art-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      box-sizing: border-box;
+    }
+
+    /* Clean architectural water temperature readout (upgrades to heater toggle when module installed) */
+    .temp-badge {
+      position: absolute;
+      top: 0;
+      right: 0;
+      z-index: 2;
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 28px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--primary-text-color) 12%, transparent);
+      background: color-mix(in srgb, var(--primary-text-color) 5%, var(--ha-card-background, var(--card-background-color, #171e29)));
+      color: var(--primary-text-color);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+
+    .temp-badge svg {
+      color: var(--kibble-hydro-bright, #38bdf8);
+      flex: 0 0 auto;
+    }
+
+    button.temp-badge {
+      cursor: pointer;
+    }
+
+    button.temp-badge:hover:not(:disabled) {
+      border-color: color-mix(in srgb, var(--primary-text-color) 24%, transparent);
+    }
+
+    button.temp-badge:focus-visible {
+      outline: 2px solid var(--kibble-hydro, #0284c7);
+      outline-offset: 2px;
+    }
+
+    button.temp-badge:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .temp-badge.heater-on {
+      border-color: color-mix(in srgb, #f59e0b 52%, transparent);
+      background: color-mix(in srgb, #f59e0b 18%, var(--card-background-color, #161b24));
+      color: #fbbf24;
+    }
+
+    .temp-badge.heater-on svg {
+      color: #f59e0b;
+    }
+
+    .tank-hit {
+      cursor: pointer;
+    }
+
+    .stage[data-heating="true"] {
+      background:
+        radial-gradient(
+          ellipse 72% 36% at 50% 68%,
+          color-mix(in srgb, #f59e0b 19%, transparent),
+          transparent 72%
+        ),
+        radial-gradient(
+          ellipse 74% 40% at 50% 28%,
+          color-mix(in srgb, var(--kibble-hydro, #0284c7) 9%, transparent),
+          transparent 74%
+        ),
+        color-mix(in srgb, var(--primary-text-color) 3.6%, transparent);
+    }
+
+    .stage[data-online="false"] {
+      opacity: 0.62;
+    }
+
+    .art {
+      width: 100%;
+      max-width: 274px;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    /* Physically distinct animation layers */
+    .spring-flow,
+    .refill-stream,
+    .clean-wave,
+    .clean-bubbles,
+    .drain-drops,
+    .waste-wave,
+    .heat-wisps {
+      opacity: 0;
+      transition: opacity 240ms ease;
+    }
+
+    /* Circulating / Drinking: center SpringFlow ramp streams into stainless tray */
+    .stage[data-activity="circulating"] .spring-flow,
+    .stage[data-activity="drinking"] .spring-flow {
+      opacity: 1;
+    }
+
+    /* Refilling: fresh water drawn from arched 5 L Clean Tank & poured via left spout */
+    .stage[data-activity="refilling"] .refill-stream,
+    .stage[data-activity="refilling"] .clean-wave,
+    .stage[data-activity="refilling"] .clean-bubbles {
+      opacity: 1;
+    }
+
+    /* Draining: tray drains straight down into bottom 1.8 L Waste Tank */
+    .stage[data-activity="draining"] .drain-drops,
+    .stage[data-activity="draining"] .waste-wave {
+      opacity: 1;
+    }
+
+    /* Flushing: full OneWay rinse (left fresh pour + center flow + bottom waste drain) */
+    .stage[data-activity="flushing"] .refill-stream,
+    .stage[data-activity="flushing"] .spring-flow,
+    .stage[data-activity="flushing"] .clean-wave,
+    .stage[data-activity="flushing"] .clean-bubbles,
+    .stage[data-activity="flushing"] .drain-drops,
+    .stage[data-activity="flushing"] .waste-wave {
+      opacity: 1;
+    }
+
+    .stage[data-heating="true"] .heat-wisps {
+      opacity: 1;
+    }
+
+    .stage[data-activity="circulating"] .ramp-stream,
+    .stage[data-activity="drinking"] .ramp-stream {
+      stroke-dasharray: 7 6;
+      animation: kf-stream 0.9s linear infinite;
+    }
+
+    .stage[data-activity="flushing"] .ramp-stream {
+      stroke-dasharray: 9 5;
+      animation: kf-stream 0.55s linear infinite;
+    }
+
+    .stage[data-activity="refilling"] .refill-jet,
+    .stage[data-activity="flushing"] .refill-jet {
+      stroke-dasharray: 8 5;
+      animation: kf-stream 0.5s linear infinite;
+    }
+
+    .stage[data-activity="circulating"] .ripple-ring,
+    .stage[data-activity="drinking"] .ripple-ring,
+    .stage[data-activity="refilling"] .refill-ripple,
+    .stage[data-activity="flushing"] .ripple-ring,
+    .stage[data-activity="flushing"] .refill-ripple {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: kf-ripple 1.65s ease-out infinite;
+    }
+
+    .ripple-ring-b {
+      animation-delay: 0.8s;
+    }
+
+    .stage[data-activity="refilling"] .clean-wave-path,
+    .stage[data-activity="flushing"] .clean-wave-path {
+      animation: kf-wave 2.3s linear infinite;
+    }
+
+    .stage[data-activity="draining"] .waste-wave-path,
+    .stage[data-activity="flushing"] .waste-wave-path {
+      animation: kf-wave 2.5s linear infinite reverse;
+    }
+
+    .stage[data-activity="refilling"] .bubble,
+    .stage[data-activity="flushing"] .bubble {
+      animation: kf-bubble 2.1s ease-in infinite;
+    }
+    .bubble-b {
+      animation-delay: 0.6s;
+      animation-duration: 2.5s;
+    }
+    .bubble-c {
+      animation-delay: 1.15s;
+      animation-duration: 1.9s;
+    }
+
+    .stage[data-activity="draining"] .drain-drop,
+    .stage[data-activity="flushing"] .drain-drop {
+      animation: kf-drop 0.82s ease-in infinite;
+    }
+    .drain-drop-b {
+      animation-delay: 0.27s;
+    }
+    .drain-drop-c {
+      animation-delay: 0.54s;
+    }
+
+    .stage[data-heating="true"] .heat-wisp {
+      animation: kf-heat 2.3s ease-in-out infinite;
+    }
+    .heat-wisp-b {
+      animation-delay: 0.75s;
+    }
+    .heat-wisp-c {
+      animation-delay: 1.5s;
+    }
+
+    @keyframes kf-wave {
+      from { transform: translateX(0); }
+      to { transform: translateX(-28px); }
+    }
+
+    @keyframes kf-bubble {
+      0% { transform: translateY(0); opacity: 0; }
+      20% { opacity: 0.8; }
+      100% { transform: translateY(-44px); opacity: 0; }
+    }
+
+    @keyframes kf-stream {
+      from { stroke-dashoffset: 13; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes kf-ripple {
+      0% { transform: scale(0.5); opacity: 0.78; }
+      100% { transform: scale(1.48); opacity: 0; }
+    }
+
+    @keyframes kf-drop {
+      0% { transform: translateY(0); opacity: 0; }
+      22% { opacity: 0.88; }
+      100% { transform: translateY(34px); opacity: 0; }
+    }
+
+    @keyframes kf-heat {
+      0% { transform: translateY(3px); opacity: 0; }
+      45% { opacity: 0.62; }
+      100% { transform: translateY(-8px); opacity: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .clean-wave-path,
+      .waste-wave-path,
+      .bubble,
+      .ramp-stream,
+      .refill-jet,
+      .ripple-ring,
+      .refill-ripple,
+      .drain-drop,
+      .heat-wisp {
+        animation: none !important;
+      }
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      flex: 0 0 auto;
+    }
+  `}_selectTank(r){this.dispatchEvent(new CustomEvent("tank-detail-requested",{detail:{tank:r},bubbles:!0,composed:!0}))}_toggleHeater(){this.dispatchEvent(new CustomEvent("heater-toggle-requested",{bubbles:!0,composed:!0}))}render(){let r=os(this.cleanLevel,this.cleanPercent,this.cleanInstalled),e=as(this.wasteLevel,this.wastePercent,this.wasteInstalled),t=this.darkMode,n=!this.online||this.trayInstalled===!1?"offline":this.activity,s=Math.round(r.fillFraction*tv),o=bh-s,a=Math.round(e.fillFraction*rv),l=gh-a,p=r.tone==="alert"?"url(#kf-clean-alert)":r.tone==="warn"?"url(#kf-clean-warn)":"url(#kf-clean-ok)",h=e.tone==="alert"?"url(#kf-waste-alert)":e.tone==="warn"?"url(#kf-waste-warn)":"url(#kf-waste-ok)",d=t?"url(#kf-shell-dark)":"url(#kf-shell-light)",f=t?"url(#kf-face-dark)":"url(#kf-face-light)",m=t?"url(#kf-base-dark)":"url(#kf-base-light)",b=t?"rgba(255,255,255,0.16)":"rgba(15,23,42,0.14)",v=t?"#0d1623":"#e3edf6",g=t?"#cbd5e1":"#64748b",k=t?"#7dd3fc":"#0284c7",T=t?"#bae6fd":"#0ea5e9",S=t?"#283343":"#f4f7fb",M=t?"rgba(255,255,255,0.18)":"rgba(15,23,42,0.14)",j=`Petkit Eversweet Ultra AI fountain: ${r.label} ${r.stateWord}, ${e.label} ${e.stateWord}`;return c`
+      <div
+        class="stage"
+        data-online=${String(this.online)}
+        data-activity=${n}
+        data-heating=${String(this.heatingNow&&this.online)}
+      >
+        ${this.hasHeater?c`
+              <button
+                type="button"
+                class=${`temp-badge ${this.heaterEnabled?"heater-on":""}`}
+                aria-pressed=${String(this.heaterEnabled)}
+                ?disabled=${!this.online}
+                @click=${this._toggleHeater}
+                aria-label=${`Warm water heater ${this.heaterEnabled?"on":"off"}, current water temperature ${this.waterTempText}`}
+                title="Toggle warm water heater"
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15,13V5A3,3 0 0,0 9,5V13A5,5 0 1,0 15,13M12,4A1,1 0 0,1 13,5V8H11V5A1,1 0 0,1 12,4Z"/></svg>
+                <span>${this.waterTempText}</span>
+              </button>
+            `:c`
+              <div
+                class="temp-badge"
+                aria-label=${`Water temperature ${this.waterTempText}`}
+                title="Current water temperature"
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15,13V5A3,3 0 0,0 9,5V13A5,5 0 1,0 15,13M12,4A1,1 0 0,1 13,5V8H11V5A1,1 0 0,1 12,4Z"/></svg>
+                <span>${this.waterTempText}</span>
+              </div>
+            `}
+        <div class="art-wrap">
+          <svg class="art" viewBox="0 0 320 294" role="img" aria-label=${j}>
+          <defs>
+            <radialGradient id="kf-shadow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#000000" stop-opacity="0.30" />
+              <stop offset="68%" stop-color="#000000" stop-opacity="0.10" />
+              <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+            </radialGradient>
+
+            <linearGradient id="kf-shell-light" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#e5ebf2" />
+              <stop offset="16%" stop-color="#ffffff" />
+              <stop offset="50%" stop-color="#f7f9fc" />
+              <stop offset="84%" stop-color="#ffffff" />
+              <stop offset="100%" stop-color="#dce4ee" />
+            </linearGradient>
+
+            <linearGradient id="kf-shell-dark" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#19222e" />
+              <stop offset="18%" stop-color="#2a3647" />
+              <stop offset="50%" stop-color="#222d3c" />
+              <stop offset="82%" stop-color="#2a3647" />
+              <stop offset="100%" stop-color="#141c26" />
+            </linearGradient>
+
+            <linearGradient id="kf-face-light" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="100%" stop-color="#e9eff6" />
+            </linearGradient>
+
+            <linearGradient id="kf-face-dark" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#202a38" />
+              <stop offset="100%" stop-color="#151d28" />
+            </linearGradient>
+
+            <linearGradient id="kf-base-light" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#eef3f8" />
+              <stop offset="100%" stop-color="#d5dfe9" />
+            </linearGradient>
+
+            <linearGradient id="kf-base-dark" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1d2634" />
+              <stop offset="100%" stop-color="#111722" />
+            </linearGradient>
+
+            <linearGradient id="kf-steel" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#7c8a99" />
+              <stop offset="24%" stop-color="#d4dde7" />
+              <stop offset="50%" stop-color="#f8fafc" />
+              <stop offset="76%" stop-color="#cbd5e1" />
+              <stop offset="100%" stop-color="#6b7886" />
+            </linearGradient>
+
+            <linearGradient id="kf-ramp" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#9aa6b4" />
+              <stop offset="100%" stop-color="#5d6977" />
+            </linearGradient>
+
+            <linearGradient id="kf-clean-ok" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.90" />
+              <stop offset="48%" stop-color="#22b0e8" stop-opacity="0.90" />
+              <stop offset="100%" stop-color="#026aa7" stop-opacity="0.96" />
+            </linearGradient>
+
+            <linearGradient id="kf-clean-warn" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fcd34d" stop-opacity="0.90" />
+              <stop offset="100%" stop-color="#d97706" stop-opacity="0.95" />
+            </linearGradient>
+
+            <linearGradient id="kf-clean-alert" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fca5a5" stop-opacity="0.90" />
+              <stop offset="100%" stop-color="#dc2626" stop-opacity="0.95" />
+            </linearGradient>
+
+            <linearGradient id="kf-waste-ok" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#94a3b8" stop-opacity="0.72" />
+              <stop offset="100%" stop-color="#475569" stop-opacity="0.88" />
+            </linearGradient>
+
+            <linearGradient id="kf-waste-warn" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.82" />
+              <stop offset="100%" stop-color="#b45309" stop-opacity="0.94" />
+            </linearGradient>
+
+            <linearGradient id="kf-waste-alert" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f87171" stop-opacity="0.86" />
+              <stop offset="100%" stop-color="#b91c1c" stop-opacity="0.96" />
+            </linearGradient>
+
+            <radialGradient id="kf-heat-glow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.54" />
+              <stop offset="65%" stop-color="#ea580c" stop-opacity="0.16" />
+              <stop offset="100%" stop-color="#ea580c" stop-opacity="0" />
+            </radialGradient>
+
+            <!-- Inverted-U arched 5.0 L Clean Water Tank wrapping over top & down both sides -->
+            <clipPath id="kf-arch-clean">
+              <path d="M54,46 Q54,34 66,34 L254,34 Q266,34 266,46 L266,170 Q266,176 260,176 L242,176 Q237,176 237,170 L237,84 Q237,63 216,63 L104,63 Q83,63 83,84 L83,170 Q83,176 78,176 L60,176 Q54,176 54,170 Z" />
+            </clipPath>
+
+            <!-- Translucent 1.8 L Waste Water Tank directly beneath the cantilevered drinking tray -->
+            <clipPath id="kf-waste-clip">
+              <path d="M77,207 L243,207 L235,263 Q234,270 225,270 L95,270 Q86,270 85,263 Z" />
+            </clipPath>
+          </defs>
+
+          <!-- Ground shadow -->
+          <ellipse cx="160" cy="283" rx="116" ry="8" fill="url(#kf-shadow)" />
+
+          <!-- Side carry handle pivot tab (upper right, signature Eversweet Ultra detail) -->
+          <path
+            d="M274,34 L284,41 Q288,44 287,50 L283,59 Q281,62 277,60 L274,56 Z"
+            fill=${d}
+            stroke=${b}
+            stroke-width="1.1"
+          />
+          <circle cx="279" cy="45" r="2.3" fill="none" stroke=${b} stroke-width="1" />
+
+          <!-- Lower base housing flanks (left & right columns supporting the unit + waste tank) -->
+          <path
+            d="M46,178 L274,178 L274,258 Q274,274 256,274 L64,274 Q46,274 46,258 Z"
+            fill=${m}
+            stroke=${b}
+            stroke-width="1.2"
+          />
+          <!-- Lower-right base lock notch (matching real side tank latch) -->
+          <rect x="256" y="228" width="9" height="18" rx="4.5" fill="none" stroke=${b} stroke-width="1.1" />
+
+          <!-- Upper 5.0 L Clean Water Tank outer shell (lifts slightly if unseated) -->
+          <g
+            class="tank-hit"
+            transform=${r.installed===!1?"translate(0,-6)":""}
+            @click=${()=>this._selectTank("clean")}
+          >
+            <title>${`Clean tank: ${r.stateWord} \u2014 tap for details`}</title>
+            <!-- Outer frosted tank shell -->
+            <path
+              d="M46,36 Q46,20 64,20 L256,20 Q274,20 274,36 L274,174 Q274,182 264,182 L56,182 Q46,182 46,174 Z"
+              fill=${d}
+              stroke=${r.installed===!1?"#db4437":b}
+              stroke-width=${r.installed===!1?"1.6":"1.25"}
+              stroke-dasharray=${r.installed===!1?"5 4":"none"}
+            />
+            <!-- Sleek matte top lid cap -->
+            <path
+              d="M54,23 Q58,15 74,15 L246,15 Q262,15 266,23 L262,28 L58,28 Z"
+              fill=${t?"#2d3a4b":"#ffffff"}
+              stroke=${b}
+              stroke-width="1"
+            />
+
+            <!-- Cutaway frosted glass backdrop of the arched 5.0 L Clean Tank -->
+            <path
+              d="M54,46 Q54,34 66,34 L254,34 Q266,34 266,46 L266,170 Q266,176 260,176 L242,176 Q237,176 237,170 L237,84 Q237,63 216,63 L104,63 Q83,63 83,84 L83,170 Q83,176 78,176 L60,176 Q54,176 54,170 Z"
+              fill=${v}
+              stroke=${t?"rgba(255,255,255,0.12)":"rgba(15,23,42,0.10)"}
+              stroke-width="1"
+            />
+
+            <!-- Live 5.0 L Clean Water level clipped cleanly inside the inverted-U arch -->
+            <g clip-path="url(#kf-arch-clean)">
+              ${s>0?I`
+                    <rect x="52" y=${o} width="216" height=${s+6} fill=${p} />
+                    <g class="clean-wave">
+                      <path
+                        class="clean-wave-path"
+                        d="M46,${o+1} Q53,${o-4} 60,${o+1} T74,${o+1} T88,${o+1} T102,${o+1} T116,${o+1} T130,${o+1} T144,${o+1} T158,${o+1} T172,${o+1} T186,${o+1} T200,${o+1} T214,${o+1} T228,${o+1} T242,${o+1} T256,${o+1} T270,${o+1} T284,${o+1} T298,${o+1} L298,${o+12} L46,${o+12} Z"
+                        fill="#bae6fd"
+                        opacity="0.46"
+                      />
+                    </g>
+                    <g class="clean-bubbles">
+                      <circle class="bubble" cx="68" cy="168" r="2.1" fill="#e0f2fe" />
+                      <circle class="bubble bubble-b" cx="251" cy="164" r="1.9" fill="#e0f2fe" />
+                      <circle class="bubble bubble-c" cx="73" cy="150" r="1.7" fill="#e0f2fe" />
+                    </g>
+                  `:u}
+              <!-- Frosted column specular vertical highlights -->
+              <rect x="58" y="42" width="5" height="126" rx="2.5" fill="#ffffff" opacity=${t?"0.10":"0.42"} />
+              <rect x="257" y="42" width="5" height="126" rx="2.5" fill="#ffffff" opacity=${t?"0.08":"0.34"} />
+            </g>
+
+            <!-- Volumetric ticks along left frosted tank window -->
+            <g stroke=${t?"#ffffff":"#334155"} stroke-width="1" stroke-linecap="round" opacity="0.28">
+              <line x1="76" y1="62" x2="81" y2="62" />
+              <line x1="77" y1="106" x2="81" y2="106" />
+              <line x1="76" y1="148" x2="81" y2="148" />
+            </g>
+          </g>
+
+          <!-- RECESSED INNER FACEPLATE (nested under the arched Clean Tank) -->
+          <path
+            d="M88,84 Q88,68 104,68 L216,68 Q232,68 232,84 L232,176 L88,176 Z"
+            fill=${f}
+            stroke=${b}
+            stroke-width="1.1"
+          />
+
+          <!-- Top Dark Glossy Control & Indicator Pill (matching e.g. mic/cam/wifi + clean/waste icons) -->
+          <rect x="97" y="76" width="126" height="27" rx="13.5" fill="#0f172a" stroke="rgba(255,255,255,0.12)" stroke-width="0.9" />
+          <!-- Left tiny status LEDs: mic, cam, wifi -->
+          <circle cx="111" cy="86" r="1.8" fill=${this.online?"#94a3b8":"#475569"} />
+          <circle cx="119" cy="86" r="1.8" fill=${this.online?"#22c55e":"#475569"} />
+          <circle cx="115" cy="94" r="1.7" fill=${this.online?"#38bdf8":"#475569"} />
+          <!-- Center-left Clean Tank LED button -->
+          <circle cx="151" cy="89.5" r="7.5" fill="#1e293b" stroke=${ls[r.tone]} stroke-width="1.1" />
+          <path d="M151,85.2 C151,85.2 154,88.8 154,90.6 A3,3 0 0,1 148,90.6 C148,88.8 151,85.2 151,85.2 Z" fill=${ls[r.tone]} />
+          <!-- Center-right Waste Tank LED button -->
+          <circle cx="174" cy="89.5" r="7.5" fill="#1e293b" stroke=${ls[e.tone]} stroke-width="1.1" />
+          <path d="M169.8,90.4 Q171.9,88.2 174,90.4 T178.2,90.4" fill="none" stroke=${ls[e.tone]} stroke-width="1.3" stroke-linecap="round" />
+          <!-- Right child-lock pip -->
+          <circle cx="206" cy="89.5" r="2.1" fill=${this.childLock?"#f59e0b":"#334155"} />
+
+          <!-- Left-wall Fresh Water Refill Spout (vertical housing on inner left) -->
+          <rect
+            x="95"
+            y="128"
+            width="16"
+            height="34"
+            rx="4"
+            fill=${t?"#283445":"#eef3f8"}
+            stroke=${b}
+            stroke-width="1"
+          />
+          <rect x="99" y="162" width="8" height="4.5" rx="2" fill="#7c8a99" />
+
+          <!-- Right-side Sculpted Downward-Angled AI Camera Visor & Lens -->
+          <path
+            d="M178,113 L214,113 Q223,113 223,122 L223,138 Q223,146 214,146 L186,146 Q175,146 175,134 L175,121 Q175,113 178,113 Z"
+            fill=${t?"#263242":"#ffffff"}
+            stroke=${b}
+            stroke-width="1"
+          />
+          <ellipse cx="195" cy="130" rx="10.5" ry="9.2" fill="#1e293b" stroke="#64748b" stroke-width="1.1" />
+          <circle cx="195" cy="130" r="5.6" fill="#090d16" />
+          <circle cx="193" cy="128" r="1.9" fill="#38bdf8" opacity="0.58" />
+          ${this.nightVision&&this.online?I`<circle cx="211" cy="129" r="2" fill="#ef4444" opacity="0.72" />`:u}
+
+          <!-- PTC Heater warm thermal glow & rising wisps around the drinking tray -->
+          ${this.heatingNow&&this.online?I`
+                <ellipse cx="160" cy="204" rx="92" ry="12" fill="url(#kf-heat-glow)" />
+                <g class="heat-wisps" fill="none" stroke="#fbbf24" stroke-width="1.3" stroke-linecap="round">
+                  <path class="heat-wisp" d="M126,174 Q123,168 127,163" />
+                  <path class="heat-wisp heat-wisp-b" d="M160,172 Q163,166 159,161" />
+                  <path class="heat-wisp heat-wisp-c" d="M194,174 Q191,168 195,163" />
+                </g>
+              `:u}
+
+          <!-- BOTTOM: Translucent Frosted 1.8 L Waste Water Tank (directly underneath the drinking tray!) -->
+          <g
+            class="tank-hit"
+            transform=${e.installed===!1?"translate(0,5)":""}
+            @click=${()=>this._selectTank("waste")}
+          >
+            <title>${`Waste tank: ${e.stateWord} \u2014 tap for details`}</title>
+            <path
+              d="M77,207 L243,207 L235,263 Q234,270 225,270 L95,270 Q86,270 85,263 Z"
+              fill=${v}
+              stroke=${e.installed===!1?"#db4437":b}
+              stroke-width=${e.installed===!1?"1.6":"1.1"}
+              stroke-dasharray=${e.installed===!1?"5 4":"none"}
+            />
+            <g clip-path="url(#kf-waste-clip)">
+              ${a>0?I`
+                    <rect x="74" y=${l} width="172" height=${a+6} fill=${h} />
+                    <g class="waste-wave">
+                      <path
+                        class="waste-wave-path"
+                        d="M70,${l+1} Q77,${l-3} 84,${l+1} T98,${l+1} T112,${l+1} T126,${l+1} T140,${l+1} T154,${l+1} T168,${l+1} T182,${l+1} T196,${l+1} T210,${l+1} T224,${l+1} T238,${l+1} T252,${l+1} T266,${l+1} L266,${l+10} L70,${l+10} Z"
+                        fill="#e2e8f0"
+                        opacity="0.34"
+                      />
+                    </g>
+                  `:u}
+              <!-- Drain droplets falling directly from tray underside into waste tank -->
+              <g class="drain-drops">
+                <line class="drain-drop" x1="142" y1="208" x2="142" y2="218" stroke=${g} stroke-width="2.6" stroke-linecap="round" />
+                <line class="drain-drop drain-drop-b" x1="160" y1="207" x2="160" y2="217" stroke=${g} stroke-width="2.6" stroke-linecap="round" />
+                <line class="drain-drop drain-drop-c" x1="178" y1="208" x2="178" y2="218" stroke=${g} stroke-width="2.6" stroke-linecap="round" />
+              </g>
+              <!-- Subtle frosted specular reflection on front waste window -->
+              <rect x="90" y="213" width="6" height="50" rx="3" fill="#ffffff" opacity=${t?"0.09":"0.38"} />
+            </g>
+            <!-- Waste tank level ticks -->
+            <g stroke=${t?"#ffffff":"#334155"} stroke-width="1" stroke-linecap="round" opacity="0.26">
+              <line x1="227" y1="220" x2="233" y2="220" />
+              <line x1="228" y1="239" x2="232" y2="239" />
+              <line x1="225" y1="258" x2="231" y2="258" />
+            </g>
+          </g>
+
+          <!-- FRONT CANTILEVERED 304 STAINLESS STEEL DRINKING TRAY (above Waste Tank!) -->
+          <g transform=${this.trayInstalled===!1?"translate(0,-7)":""} opacity=${this.trayInstalled===!1?"0.62":"1"}>
+            <!-- Outer white/frosted cantilevered tray shroud -->
+            <path
+              d="M54,180 Q54,174 64,174 L256,174 Q266,174 266,180 L259,202 Q256,208 246,208 L74,208 Q64,208 61,202 Z"
+              fill=${S}
+              stroke=${this.trayInstalled===!1?"#db4437":M}
+              stroke-width=${this.trayInstalled===!1?"1.6":"1.15"}
+              stroke-dasharray=${this.trayInstalled===!1?"5 4":"none"}
+            />
+            <!-- Brushed 304 stainless steel shallow inner basin -->
+            <rect x="64" y="179" width="192" height="17" rx="8" fill="url(#kf-steel)" stroke="rgba(15,23,42,0.18)" stroke-width="0.8" />
+            <!-- Calm water surface inside stainless basin -->
+            <ellipse cx="160" cy="187.5" rx="86" ry="5.5" fill="#38bdf8" opacity=${this.online?"0.46":"0.14"} />
+
+            <!-- Center ribbed gray FlowLift / SpringFlow ramp descending into basin -->
+            <path
+              d="M150,152 L170,152 L166,187 L154,187 Z"
+              fill="url(#kf-ramp)"
+              stroke="rgba(15,23,42,0.22)"
+              stroke-width="0.8"
+            />
+            <g stroke="rgba(255,255,255,0.26)" stroke-width="0.8">
+              <line x1="156" y1="156" x2="157" y2="184" />
+              <line x1="160" y1="156" x2="160" y2="184" />
+              <line x1="164" y1="156" x2="163" y2="184" />
+            </g>
+
+            <!-- Active SpringFlow laminar stream down center gray ramp + concentric ripples -->
+            <g class="spring-flow">
+              <path
+                class="ramp-stream"
+                d="M160,155 L160,187"
+                fill="none"
+                stroke=${k}
+                stroke-width="3.4"
+                stroke-linecap="round"
+              />
+              <ellipse class="ripple-ring" cx="160" cy="188" rx="18" ry="3.4" fill="none" stroke=${T} stroke-width="1.5" />
+              <ellipse class="ripple-ring ripple-ring-b" cx="160" cy="188" rx="28" ry="4.5" fill="none" stroke=${k} stroke-width="1.2" />
+            </g>
+
+            <!-- Active Fresh Refill pour from left refill spout into stainless tray -->
+            <g class="refill-stream">
+              <path
+                class="refill-jet"
+                d="M103,166 C103,174 107,181 112,187"
+                fill="none"
+                stroke=${k}
+                stroke-width="3"
+                stroke-linecap="round"
+              />
+              <ellipse class="refill-ripple" cx="112" cy="188" rx="14" ry="2.8" fill="none" stroke=${T} stroke-width="1.4" />
+            </g>
+          </g>
+          </svg>
+        </div>
+      </div>
+    `}};customElements.get("kibble-fountain-art")||customElements.define("kibble-fountain-art",Za);var nv=650,sv=260,ov=450,Ja=["#38bdf8","#0284c7","#14b8a6"];function av(i){let r=1-i;return 1-r*r*r}var lv=c`<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,2.69L17.66,8.35C20.78,11.47 20.78,16.53 17.66,19.65C14.53,22.78 9.47,22.78 6.34,19.65C3.22,16.53 3.22,11.47 6.34,8.35L12,2.69M12,5.5L7.76,9.76C5.42,12.1 5.42,15.9 7.76,18.24C10.1,20.58 13.9,20.58 16.24,18.24C18.58,15.9 18.58,12.1 16.24,9.76L12,5.5Z"/></svg>`,cv=c`<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9,16.17L4.83,12L3.41,13.41L9,19L21,7L19.59,5.59L9,16.17Z"/></svg>`,el=class extends y{constructor(){super();this._holdState=De;this._config=xt;this._pointerId=null;this._rafId=null;this._lastFrameMs=0;this._reducedMotion=!1;this._completed=!1;this._buttonRef=P();this._shockRef=P();this._flashRef=P();this.label="Flush",this.sublabel="Hold",this.disabled=!1,this.pending=!1,this.holdMs=1500}static{this.properties={label:{type:String},sublabel:{type:String},disabled:{type:Boolean},pending:{type:Boolean},holdMs:{type:Number,attribute:"hold-ms"}}}disconnectedCallback(){super.disconnectedCallback(),this._stopLoop(),clearTimeout(this._settleTimer),clearTimeout(this._staticGlowTimer),this._holdState=De,this._pointerId=null}firstUpdated(){this._paintProgress(0)}updated(e){if(e.has("disabled")&&this.disabled&&this._release(),e.has("holdMs")){let t=Number.isFinite(this.holdMs)&&this.holdMs>0?this.holdMs:1500;this._config={...xt,durationMs:t}}}static{this.styles=x`
+    :host {
+      display: block;
+      min-width: 0;
+      height: 100%;
+    }
+
+    .wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 138px;
+    }
+
+    .button {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      min-height: 138px;
+      padding: 14px 10px;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      isolation: isolate;
+      overflow: visible;
+      cursor: pointer;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      outline: none;
+      font-family: inherit;
+      color: var(--primary-text-color);
+      background: color-mix(in srgb, var(--primary-text-color) 5%, var(--card-background-color, #171e29));
+      border: 1px solid color-mix(in srgb, var(--c, #38bdf8) 38%, color-mix(in srgb, var(--primary-text-color) 12%, transparent));
+      --kibble-flush-glow: color-mix(in srgb, var(--c, #38bdf8) 76%, var(--card-background-color, #171e29) 24%);
+      box-shadow:
+        0 1px 0 0 rgba(255, 255, 255, 0.14) inset,
+        0 3px 10px 0 rgba(0, 0, 0, 0.15),
+        0 0 calc(var(--p, 0) * 11px) color-mix(in srgb, var(--kibble-flush-glow) calc(var(--p, 0) * 48%), transparent);
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease, border-color 160ms ease, background 160ms ease;
+    }
+
+    .button:hover:not(:disabled) {
+      border-color: color-mix(in srgb, var(--c, #38bdf8) 62%, transparent);
+    }
+
+    .button.holding {
+      transform: scale(0.972);
+    }
+
+    .button.tense {
+      animation: kf-hold-tense 80ms linear infinite;
+    }
+
+    .button.completed {
+      background: linear-gradient(180deg, #14b8a6, #0d9488);
+      border-color: transparent;
+      color: #ffffff;
+      animation: kf-hold-pop 380ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .button.pending:not(.completed) .icon-slot {
+      animation: kf-pending-pulse 1.5s ease-in-out infinite;
+    }
+
+    .button:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .button:focus-visible {
+      outline: 2px solid var(--kibble-hydro, #0284c7);
+      outline-offset: 2px;
+    }
+
+    /* Clipped interior holding the vertically draining water column */
+    .clip {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    /* Water column starts FULL (100% height at rest) and empties DOWNWARD as --p goes 0 -> 1 */
+    .water-column {
+      position: absolute;
+      inset: 0;
+      transform-origin: bottom center;
+      transform: scaleY(calc(1 - var(--p, 0)));
+      background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--c, #38bdf8) 32%, transparent) 0%,
+        color-mix(in srgb, var(--c, #38bdf8) 44%, transparent) 55%,
+        color-mix(in srgb, var(--c, #38bdf8) 58%, transparent) 100%
+      );
+      transition: background 180ms ease;
+    }
+
+    .button.completed .water-column,
+    .button.pending .water-column {
+      opacity: 0;
+    }
+
+    /* Descending meniscus + animated liquid wave crest riding at top of the remaining water */
+    .meniscus {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(var(--p, 0) * 100%);
+      height: 3px;
+      transform: translateY(-1px);
+      background: var(--c, #38bdf8);
+      box-shadow: 0 0 10px 1px var(--c, #38bdf8);
+      opacity: calc(0.32 + var(--p, 0) * 0.65);
+    }
+
+    .wave-crest {
+      position: absolute;
+      left: -32px;
+      right: -32px;
+      top: calc(var(--p, 0) * 100% - 7px);
+      height: 10px;
+      opacity: 0;
+      transition: opacity 150ms ease;
+    }
+
+    .button.holding .wave-crest {
+      opacity: 0.72;
+    }
+
+    .button.holding .wave-svg {
+      animation: kf-btn-wave 1.15s linear infinite;
+    }
+
+    .button.completed .meniscus,
+    .button.completed .wave-crest,
+    .button.pending .meniscus,
+    .button.pending .wave-crest {
+      opacity: 0;
+    }
+
+    /* Edge shock glow that hugs the rounded tile on each stage crossing & completion */
+    .shock {
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0;
+      box-shadow: 0 0 0 0 var(--kibble-flush-glow);
+    }
+
+    .shock.pulse {
+      animation: kf-shock-stage 420ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+
+    .shock.pulse-complete {
+      animation: kf-shock-complete 560ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+
+    .shock.static-glow {
+      opacity: 0.7;
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--kibble-flush-glow) 55%, transparent);
+    }
+
+    .flash {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0;
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    .flash.go {
+      animation: kf-flash 380ms ease-out forwards;
+    }
+
+    .content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      pointer-events: none;
+      text-align: center;
+    }
+
+    .icon-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+    }
+
+    .main-label {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+    }
+
+    .sub-label {
+      font-size: 11.5px;
+      font-weight: 500;
+      line-height: 1.15;
+      opacity: 0.78;
+    }
+
+    @keyframes kf-btn-wave {
+      from { transform: translateX(0); }
+      to { transform: translateX(24px); }
+    }
+
+    @keyframes kf-hold-tense {
+      0%, 100% { transform: scale(0.972) translateX(0); }
+      25% { transform: scale(0.972) translateX(-1px); }
+      75% { transform: scale(0.972) translateX(1px); }
+    }
+
+    @keyframes kf-hold-pop {
+      0% { transform: scale(0.96); }
+      45% { transform: scale(1.025); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes kf-shock-stage {
+      0% { opacity: 0.75; box-shadow: 0 0 0 0 color-mix(in srgb, var(--kibble-flush-glow) 75%, transparent); }
+      100% { opacity: 0; box-shadow: 0 0 12px 7px transparent; }
+    }
+
+    @keyframes kf-shock-complete {
+      0% { opacity: 0.9; box-shadow: 0 0 0 0 color-mix(in srgb, #14b8a6 80%, transparent); }
+      100% { opacity: 0; box-shadow: 0 0 18px 10px transparent; }
+    }
+
+    @keyframes kf-flash {
+      0% { opacity: 0.62; }
+      100% { opacity: 0; }
+    }
+
+    @keyframes kf-pending-pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.92); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .button.tense,
+      .button.completed,
+      .button.holding .wave-svg,
+      .button.pending .icon-slot,
+      .shock.pulse,
+      .shock.pulse-complete,
+      .flash.go {
+        animation: none !important;
+      }
+    }
+  `}_isReducedMotion(){return typeof window<"u"&&window.matchMedia?.("(prefers-reduced-motion: reduce)").matches===!0}_tierColor(e){let t=this._config.stageThresholds;return e>=(t[2]??.86)?Ja[2]:e>=(t[1]??.66)?Ja[1]:Ja[0]}_paintProgress(e){let t=this._buttonRef.value;if(!t)return;let n=Math.max(0,Math.min(1,e));t.style.setProperty("--p",n.toFixed(4)),t.style.setProperty("--c",this._tierColor(n))}_pulseShock(e){let t=this._shockRef.value;if(t){if(clearTimeout(this._staticGlowTimer),t.classList.remove("pulse","pulse-complete","static-glow"),this._reducedMotion){t.classList.add("static-glow"),this._staticGlowTimer=window.setTimeout(()=>t.classList.remove("static-glow"),e?ov:sv);return}t.offsetWidth,t.classList.add(e?"pulse-complete":"pulse")}}_pulseFlash(){let e=this._flashRef.value;!e||this._reducedMotion||(e.classList.remove("go"),e.offsetWidth,e.classList.add("go"))}_startLoop(){if(this._rafId!==null)return;this._lastFrameMs=performance.now();let e=t=>{let n=Math.max(0,Math.min(100,t-this._lastFrameMs));this._lastFrameMs=t,this._holdState=Gr(this._holdState,n,this._config);let s=Kt(this._holdState,this._config),o=this._holdState.phase==="draining"?this._holdState.releaseProgress*(1-av(Math.min(1,this._holdState.elapsedMs/this._config.drainMs))):s;this._paintProgress(o);let a=this._buttonRef.value,l=Xr(this._holdState,this._config);if(l.length>0&&(this._holdState=Zr(this._holdState,l),Q("light"),this._pulseShock(!1)),a&&a.classList.toggle("tense",!this._reducedMotion&&Yr(this._holdState,this._config)),this._holdState.phase==="completed"){this._stopLoop(),this._complete();return}if(this._holdState.phase==="idle"){this._stopLoop(),this._paintProgress(0),a?.classList.remove("holding","tense");return}this._rafId=requestAnimationFrame(e)};this._rafId=requestAnimationFrame(e)}_stopLoop(){this._rafId!==null&&(cancelAnimationFrame(this._rafId),this._rafId=null)}_press(){this.disabled||this.pending||this._completed||(this._reducedMotion=this._isReducedMotion(),this._holdState=Kr(),this._buttonRef.value?.classList.add("holding"),this._startLoop())}_release(){this._holdState.phase==="charging"&&(this._holdState=Qr(this._holdState,this._config),this._buttonRef.value?.classList.remove("holding","tense"),this._startLoop())}_complete(){this._completed=!0,this._pointerId=null;let e=this._buttonRef.value;e?.classList.remove("holding","tense"),e?.classList.add("completed"),this._paintProgress(1),Q("success"),this._pulseShock(!0),this._pulseFlash(),this.requestUpdate(),this.dispatchEvent(new CustomEvent("flush-confirmed",{bubbles:!0,composed:!0})),clearTimeout(this._settleTimer),this._settleTimer=window.setTimeout(()=>{this._completed=!1,this._holdState=De,e?.classList.remove("completed"),this._paintProgress(0),this.requestUpdate()},nv)}_onPointerDown(e){if(!(this.disabled||this.pending||this._completed)&&!(e.pointerType==="mouse"&&e.button!==0)){this._pointerId=e.pointerId;try{e.currentTarget.setPointerCapture(e.pointerId)}catch{}this._press()}}_onPointerUp(e){this._pointerId!==null&&e.pointerId!==this._pointerId||(this._pointerId=null,this._release())}_onKeyDown(e){e.repeat||e.key!=="Enter"&&e.key!==" "||(e.preventDefault(),this._press())}_onKeyUp(e){e.key!=="Enter"&&e.key!==" "||(e.preventDefault(),this._release())}render(){let e=this._completed,t=e?"Flushing":this.label,n=e?"Starting\u2026":this.pending?"Running\u2026":this.sublabel;return c`
+      <div class="wrap">
+        <button
+          ${A(this._buttonRef)}
+          type="button"
+          class=${this.pending?"button pending":"button"}
+          ?disabled=${this.disabled}
+          aria-label=${`${this.label} (${this.sublabel})`}
+          @pointerdown=${this._onPointerDown}
+          @pointerup=${this._onPointerUp}
+          @pointercancel=${this._onPointerUp}
+          @lostpointercapture=${this._onPointerUp}
+          @keydown=${this._onKeyDown}
+          @keyup=${this._onKeyUp}
+          @blur=${this._release}
+          @contextmenu=${s=>s.preventDefault()}
+        >
+          <span class="clip" aria-hidden="true">
+            <span class="water-column"></span>
+            <span class="wave-crest">
+              <svg class="wave-svg" width="100%" height="10" viewBox="0 0 120 10" preserveAspectRatio="none">
+                <path
+                  d="M0,5 Q6,1 12,5 T24,5 T36,5 T48,5 T60,5 T72,5 T84,5 T96,5 T108,5 T120,5 L120,10 L0,10 Z"
+                  fill="var(--c, #38bdf8)"
+                  opacity="0.55"
+                />
+              </svg>
+            </span>
+            <span class="meniscus"></span>
+            <span ${A(this._flashRef)} class="flash"></span>
+          </span>
+          <span ${A(this._shockRef)} class="shock" aria-hidden="true"></span>
+          <span class="content">
+            <span class="icon-slot">${e?cv:lv}</span>
+            <span class="main-label">${t}</span>
+            ${n?c`<span class="sub-label">${n}</span>`:u}
+          </span>
+        </button>
+      </div>
+    `}};customElements.get("kibble-flush-button")||customElements.define("kibble-flush-button",el);var dv=[{value:"continuous",label:"Flow",hint:"Steady",icon:c`<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,2.69L17.66,8.35C20.78,11.47 20.78,16.53 17.66,19.65C14.53,22.78 9.47,22.78 6.34,19.65C3.22,16.53 3.22,11.47 6.34,8.35L12,2.69Z"/></svg>`},{value:"smart",label:"Smart",hint:"Auto",icon:c`<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,9L20.25,6.25L23,5L20.25,3.75L19,1L17.75,3.75L15,5L17.75,6.25L19,9M11.5,9.5L9,4L6.5,9.5L1,12L6.5,14.5L9,20L11.5,14.5L17,12L11.5,9.5M19,15L17.75,17.75L15,19L17.75,20.25L19,23L20.25,20.25L23,19L20.25,17.75L19,15Z"/></svg>`},{value:"off",label:"Off",hint:"Paused",icon:c`<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14,19H18V5H14M6,19H10V5H6V19Z"/></svg>`}],tl=class extends y{constructor(){super();this._imageCache=new pe;this._onHeroOverlayIdleChanged=e=>{this._heroControlsVisible=e.detail.visible};this._onMediaAspectChanged=e=>{let{width:t,height:n}=e.detail;t>0&&n>0&&this.style.setProperty("--kibble-hero-aspect",String(t/n))};this._settingsOpen=!1,this._settingsFocus="general",this._detectionAreasOpen=!1,this._heaterModuleOverride=null,this._busyLabel=null,this._heroControlsVisible=!0}static{this.properties={hass:{attribute:!1},_config:{state:!0},previewSnapshot:{attribute:!1},previewMeta:{attribute:!1},_settingsOpen:{state:!0},_settingsFocus:{state:!0},_detectionAreasOpen:{state:!0},_heaterModuleOverride:{state:!0},_busyLabel:{state:!0},_heroControlsVisible:{state:!0}}}disconnectedCallback(){super.disconnectedCallback(),this._imageCache.dispose()}static{this.styles=x`
+    :host {
+      display: block;
+      min-width: 0;
+      max-width: 100%;
+      --kibble-live: ${V(Rr)};
+      --kibble-amber: ${V(Lr)};
+      --kibble-amber-dark: ${V(qt)};
+      --kibble-hydro: #0284c7;
+      --kibble-hydro-bright: #38bdf8;
+      --kibble-hydro-ink: #ffffff;
+      --kibble-rhythm: 14px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    ha-card {
+      overflow: hidden;
+      height: 100%;
+      display: block;
+      background: var(--ha-card-background, var(--card-background-color, #fff));
+      border-radius: var(--ha-card-border-radius, 12px);
+      box-shadow: var(--ha-card-box-shadow, none);
+      color: var(--primary-text-color);
+      font-family: var(--ha-font-family-body, var(--paper-font-body1_-_font-family, Roboto, system-ui, sans-serif));
+    }
+
+    .container {
+      container-type: inline-size;
+      height: 100%;
+    }
+
+    /* Matches kibble-card.ts: one continuous card surface (zero seam between video & panel) */
+    .root {
+      display: grid;
+      gap: 0;
+      grid-template-columns: 1fr;
+      grid-template-areas: "hero" "panel";
+    }
+
+    .side {
+      display: contents;
+    }
+
+    .hero {
+      grid-area: hero;
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: var(--kibble-hero-aspect, 16 / 9);
+      background: #141923;
+      border-radius: var(--ha-card-border-radius, 12px) var(--ha-card-border-radius, 12px) 0 0;
+    }
+
+    .hero-media {
+      position: absolute;
+      inset: 0;
+    }
+
+    .hero-media > * {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .hero-placeholder {
+      width: 100%;
+      height: 100%;
+      background:
+        radial-gradient(circle at 72% 28%, rgba(56, 189, 248, 0.16), transparent 54%),
+        linear-gradient(150deg, #101722 0%, #172334 100%);
+    }
+
+    /* Exact kibble-card.ts hero overlays */
+    .hero-status {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      max-width: calc(100% - 64px);
+      width: fit-content;
+      padding: 5px 10px 5px 8px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.48);
+      color: #fff;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--kibble-live);
+      flex: 0 0 auto;
+    }
+
+    .live-dot[hidden] {
+      display: none;
+    }
+
+    .hero-status-text {
+      font-size: 13px;
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .hero-review {
+      position: absolute;
+      top: 44px;
+      left: 8px;
+      font-size: 13px;
+    }
+
+    .gear-button {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(0, 0, 0, 0.42);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      cursor: pointer;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .gear-button {
+        transition: opacity 200ms ease, background 150ms ease;
+      }
+    }
+
+    .gear-button:hover {
+      background: rgba(0, 0, 0, 0.62);
+    }
+
+    .gear-button:focus-visible {
+      outline: 2px solid var(--kibble-hydro-bright);
+      outline-offset: 2px;
+    }
+
+    .gear-button.idle-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .name-chip {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.48);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .lock-dot {
+      color: var(--kibble-amber);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Matches kibble-card.ts .panel: calm content column sitting directly on card surface */
+    .panel {
+      grid-area: panel;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      gap: var(--kibble-rhythm);
+      width: 100%;
+      max-width: 360px;
+      margin: 0 auto;
+      padding: var(--kibble-rhythm) 16px calc(var(--kibble-rhythm) + 2px);
+    }
+
+    .fountain-art {
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+
+    .attention {
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.35;
+      font-weight: 500;
+    }
+
+    .attention[data-tone="warn"] {
+      background: color-mix(in srgb, var(--kibble-amber-dark) 14%, transparent);
+      color: var(--primary-text-color);
+      border: 1px solid color-mix(in srgb, var(--kibble-amber-dark) 36%, transparent);
+    }
+
+    .attention[data-tone="alert"] {
+      background: color-mix(in srgb, var(--error-color, #db4437) 14%, transparent);
+      color: var(--primary-text-color);
+      border: 1px solid color-mix(in srgb, var(--error-color, #db4437) 36%, transparent);
+    }
+
+    /* Twin-height controls deck: vertical Water flow selector + portrait Flush tray button */
+    .controls {
+      flex: none;
+      display: flex;
+      flex-direction: column;
+      gap: var(--kibble-rhythm);
+      width: 100%;
+      min-width: 0;
+    }
+
+    .controls-deck {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 10px;
+      min-width: 0;
+      align-items: stretch;
+    }
+
+    .flow-vertical {
+      display: grid;
+      grid-template-rows: repeat(3, minmax(40px, 1fr));
+      gap: 4px;
+      padding: 5px;
+      border-radius: 14px;
+      min-width: 0;
+      background: color-mix(in srgb, var(--primary-text-color) 4.5%, transparent);
+      border: 1px solid color-mix(in srgb, var(--primary-text-color) 10%, transparent);
+    }
+
+    .flow-opt {
+      appearance: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 40px;
+      padding: 0 11px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--secondary-text-color);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 150ms ease, color 150ms ease;
+    }
+
+    .flow-opt-main {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      white-space: nowrap;
+    }
+
+    .flow-opt-main svg {
+      opacity: 0.72;
+      flex: 0 0 auto;
+    }
+
+    .flow-opt-hint {
+      font-size: 11.5px;
+      font-weight: 500;
+      opacity: 0.68;
+      white-space: nowrap;
+    }
+
+    .flow-opt[aria-pressed="true"] {
+      background: var(--kibble-hydro);
+      color: var(--kibble-hydro-ink);
+      box-shadow: 0 1px 4px rgba(2, 132, 199, 0.28);
+    }
+
+    .flow-opt[aria-pressed="true"] .flow-opt-main svg,
+    .flow-opt[aria-pressed="true"] .flow-opt-hint {
+      opacity: 0.94;
+    }
+
+    .flow-opt:hover:not([aria-pressed="true"]):not(:disabled) {
+      color: var(--primary-text-color);
+      background: color-mix(in srgb, var(--primary-text-color) 6.5%, transparent);
+    }
+
+    .flow-opt:focus-visible {
+      outline: 2px solid var(--kibble-hydro);
+      outline-offset: -2px;
+    }
+
+    .flow-opt:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* 560–1099px tablet tier (matches kibble-card.ts): video full width above side-by-side art + controls */
+    @container (min-width: 560px) {
+      .panel {
+        flex-direction: row;
+        align-items: center;
+        max-width: 680px;
+        gap: 18px;
+      }
+      .fountain-art {
+        flex: 0 1 250px;
+        max-width: 250px;
+      }
+      .controls {
+        flex: 1 1 0%;
+        width: auto;
+        min-width: 0;
+      }
+    }
+
+    /* >= 1100px wide desktop tier (matches kibble-card.ts): 63% video left, 37% panel right */
+    @container (min-width: 1100px) {
+      .root {
+        grid-template-columns: 63% 1fr;
+        grid-template-areas: "hero side";
+        align-items: stretch;
+      }
+      .hero {
+        grid-area: hero;
+        border-radius: var(--ha-card-border-radius, 12px) 0 0 var(--ha-card-border-radius, 12px);
+      }
+      .side {
+        grid-area: side;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-width: 0;
+      }
+      .panel {
+        flex-direction: column;
+        align-items: stretch;
+        max-width: none;
+        gap: var(--kibble-rhythm);
+      }
+      .fountain-art {
+        flex: 1 1 auto;
+        max-width: none;
+      }
+      .controls {
+        flex: none;
+        width: 100%;
+      }
+    }
+
+    /* Kibble right-side settings drawer — exact visual match with kibble-settings-dialog.ts */
+    .drawer-host {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+    }
+
+    .backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+    }
+
+    .drawer {
+      position: absolute;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: min(380px, 100vw);
+      background: var(--ha-card-background, var(--card-background-color, #171e29));
+      color: var(--primary-text-color);
+      box-shadow: var(--ha-card-box-shadow, 0 2px 12px rgba(0, 0, 0, 0.35));
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .drawer header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px;
+      border-bottom: 1px solid var(--divider-color);
+      position: sticky;
+      top: 0;
+      background: inherit;
+      z-index: 2;
+    }
+
+    .drawer h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .drawer-close {
+      background: none;
+      border: none;
+      color: var(--primary-text-color);
+      cursor: pointer;
+      min-width: 48px;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+
+    .drawer-body {
+      padding: 8px 16px 24px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .drawer section {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--divider-color);
+    }
+
+    .drawer h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--secondary-text-color);
+    }
+
+    .drawer .hint {
+      margin: 0 0 10px;
+      font-size: 13px;
+      color: var(--secondary-text-color);
+      line-height: 1.4;
+    }
+
+    .toggle-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: none;
+      border: none;
+      color: var(--primary-text-color);
+      font: inherit;
+      padding: 10px 0;
+      min-height: 48px;
+      cursor: pointer;
+    }
+
+    .toggle-row:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .toggle-label {
+      flex: 1;
+      text-align: left;
+      font-size: 14.5px;
+    }
+
+    .toggle-pill {
+      width: 42px;
+      height: 24px;
+      border-radius: 12px;
+      background: var(--divider-color);
+      position: relative;
+      transition: background-color 0.15s ease;
+      flex: 0 0 auto;
+    }
+
+    .toggle-pill.on {
+      background: var(--kibble-hydro);
+    }
+
+    .toggle-knob {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--ha-card-background, white);
+      transition: transform 0.15s ease;
+    }
+
+    .toggle-pill.on .toggle-knob {
+      transform: translateX(18px);
+    }
+
+    .action-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .outline-btn {
+      width: 100%;
+      min-height: 46px;
+      border-radius: 8px;
+      border: 2px solid var(--divider-color);
+      background: none;
+      color: var(--primary-text-color);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 150ms ease, border-color 150ms ease;
+    }
+
+    .outline-btn:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+    }
+
+    .outline-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .mini-seg {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+      padding: 4px;
+      margin: 6px 0 10px;
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
+      border: 1px solid color-mix(in srgb, var(--primary-text-color) 9%, transparent);
+    }
+
+    .mini-seg-btn {
+      appearance: none;
+      min-height: 36px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--secondary-text-color);
+      font: 600 13px/1 inherit;
+      cursor: pointer;
+    }
+
+    .mini-seg-btn[aria-pressed="true"] {
+      background: var(--kibble-hydro);
+      color: #fff;
+    }
+
+    .mini-seg-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .stepper-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 48px;
+      padding: 6px 0;
+    }
+
+    .stepper-label {
+      font-size: 14.5px;
+      color: var(--primary-text-color);
+    }
+
+    .stepper-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .step-btn {
+      appearance: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--divider-color);
+      background: color-mix(in srgb, var(--primary-text-color) 4%, transparent);
+      color: var(--primary-text-color);
+      font: 600 16px/1 inherit;
+      cursor: pointer;
+    }
+
+    .step-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .step-val {
+      min-width: 56px;
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary-text-color);
+    }
+
+    .stat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .stat-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 14px;
+    }
+
+    .stat-k {
+      color: var(--secondary-text-color);
+    }
+
+    .stat-v {
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .device-link {
+      margin-top: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      border: none;
+      color: var(--secondary-text-color);
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      padding: 8px 0;
+      align-self: flex-start;
+    }
+  `}setConfig(e){this._config={...e}}getCardSize(){return 6}_resolved(){let e=this._config?.device_id;return!e||!this.hass?.entities?null:Al(this.hass.entities,e)}_entryId(){let e=this._config?.device_id;if(!(!e||!this.hass?.devices))return Ge(this.hass.devices,e)}_entities(){let e=this._resolved(),t=this._config?.entities;return{camera:this._config?.camera_entity??e?.camera,clean_level:t?.clean_level??e?.cleanLevel,clean_percent:t?.clean_percent,waste_level:t?.waste_level??e?.wasteLevel,waste_percent:t?.waste_percent,flow_mode:t?.flow_mode??e?.flowMode,activity:t?.activity??e?.activity,drinking:e?.drinking,water_temp:t?.water_temp??e?.waterTemp,heater_switch:t?.heater_switch??e?.heaterSwitch,heating_binary:t?.heating_binary??e?.heatingBinary,child_lock:t?.child_lock??e?.childLock,tray_installed:t?.tray_installed??e?.trayInstalled,clean_installed:t?.clean_installed??e?.cleanInstalled,waste_installed:t?.waste_installed??e?.wasteInstalled,cube_days:t?.cube_days??e?.cubeDays,flush_button:t?.flush_button??e?.flushButton,turbo_flush_button:e?.turboFlushButton,drain_button:t?.drain_button??e?.drainButton,refill_button:t?.refill_button??e?.refillButton,reset_cube_button:t?.reset_cube_button??e?.resetCubeButton,reset_lift_button:e?.resetLiftButton,reset_pump_button:e?.resetPumpButton,auto_flush:e?.autoFlush,auto_refill:e?.autoRefill,flush_intensity:e?.flushIntensity,flush_interval:e?.flushInterval,water_change_cycle:e?.waterChangeCycle,light_assist:e?.lightAssist,do_not_disturb:e?.doNotDisturb,drink_detection:e?.drinkDetection,status_leds:e?.statusLeds,sound_enable:e?.soundEnable,microphone:e?.microphone,cloud_switch:e?.cloudSwitch,target_temp:e?.targetTemp,night_vision:t?.night_vision??e?.nightVision,soc_temp:t?.soc_temp??e?.socTemp,dc_voltage:e?.dcVoltage,last_seen_pet:e?.lastSeenPet}}_stateOf(e){if(!e||!this.hass)return;let t=this.hass.states[e]?.state;if(!(t==="unavailable"||t==="unknown"))return t}_numOf(e){let t=this._stateOf(e);if(t===void 0)return null;let n=Number(t);return Number.isFinite(n)?n:null}_boolOf(e){let t=this._stateOf(e);return t===void 0?null:t==="on"||t==="true"}_attrNumOf(e,t){if(!e||!this.hass)return null;let n=this.hass.states[e]?.attributes?.[t];if(typeof n=="number"&&Number.isFinite(n))return n;if(typeof n=="string"){let s=Number(n);return Number.isFinite(s)?s:null}return null}_snapshot(){if(this.previewSnapshot)return this.previewSnapshot;let e=this._entities(),t=(this._stateOf(e.activity)??"idle").toLowerCase(),s=["idle","circulating","refilling","draining","flushing","drinking","offline"].includes(t)?t:"idle";s==="idle"&&this._boolOf(e.drinking)===!0&&(s="drinking");let o=dh(this._stateOf(e.flow_mode)),a=this._boolOf(e.heater_switch)===!0,l=this._numOf(e.clean_percent)??this._attrNumOf(e.clean_level,"percent"),p=this._numOf(e.waste_percent)??this._attrNumOf(e.waste_level,"percent"),h=s==="drinking"?this._stateOf(e.last_seen_pet)??null:null;return{online:s!=="offline",cleanLevel:lh(this._stateOf(e.clean_level)),cleanPercent:l,wasteLevel:ch(this._stateOf(e.waste_level)),wastePercent:p,trayInstalled:this._boolOf(e.tray_installed),cleanTankInstalled:this._boolOf(e.clean_installed),wasteTankInstalled:this._boolOf(e.waste_installed),flowMode:o,activity:s,waterTempC:this._numOf(e.water_temp),heaterInstalled:!!e.heater_switch,heaterEnabled:a,heatingNow:this._boolOf(e.heating_binary)===!0||a,childLock:this._boolOf(e.child_lock)===!0,cubeDaysLeft:this._numOf(e.cube_days),drinkingNowCat:h,lastDrinkSummary:null}}_callService(e,t,n){this.dispatchEvent(new CustomEvent("fountain-action",{detail:{domain:e,service:t,data:n},bubbles:!0,composed:!0})),this.hass&&this.hass.callService(e,t,n)}_setFlowMode(e){let t=this._entities().flow_mode;this._callService("select","select_option",{entity_id:t??"select.founty_water_flow",option:e})}_toggleHeater(e){let t=this._entities().heater_switch;this._callService("switch",e.heaterEnabled?"turn_off":"turn_on",{entity_id:t??"switch.founty_water_heater"})}_toggleChildLock(e){let t=this._entities().child_lock;this._callService("switch",e.childLock?"turn_off":"turn_on",{entity_id:t??"switch.founty_child_lock"})}_toggleSwitch(e,t,n){this._callService("switch",n?"turn_off":"turn_on",{entity_id:e??t})}_selectOption(e,t,n){this._callService("select","select_option",{entity_id:e??t,option:n})}_pressButton(e,t){this._callService("button","press",{entity_id:e??t})}_setNumber(e,t,n){this._callService("number","set_value",{entity_id:e??t,value:n})}_heaterModuleActive(e){return this._heaterModuleOverride!==null?this._heaterModuleOverride:this._config?.heater_module!==void 0?!!this._config.heater_module:e.heaterInstalled}_toggleHeaterModule(e){this._heaterModuleOverride=!e,this.dispatchEvent(new CustomEvent("fountain-heater-module-changed",{detail:{enabled:this._heaterModuleOverride},bubbles:!0,composed:!0}))}_onFlushConfirmed(){this._busyLabel="Flushing\u2026",this._pressButton(this._entities().flush_button,"button.founty_flush_tray"),window.setTimeout(()=>{this._busyLabel=null},1800)}_openSettings(e="general"){if(e==="general"&&this._config?.settings_hash){let t=this._config.settings_hash.startsWith("#")?this._config.settings_hash:`#${this._config.settings_hash}`;window.location.hash=t;return}this._settingsFocus=e,this._settingsOpen=!0}_closeSettings(){this._settingsOpen=!1}_openDevicePage(){let e=this._config?.device_id;e&&(window.history.pushState(null,"",`/config/devices/device/${e}`),window.dispatchEvent(new CustomEvent("location-changed")),this._settingsOpen=!1)}_resolveTitle(){if(this._config?.name?.trim())return this._config.name.trim();let e=this._config?.device_id,t=this.hass?.devices;if(e&&t?.[e]){let n=t[e].name_by_user||t[e].name;if(n?.trim())return n.trim()}return"Founty"}render(){let e=this._entities(),t=this._snapshot(),n=!!this.hass?.themes?.darkMode,s=this._resolveTitle(),o=mh(t),a=uh(t),l=ph(t),p=this._config?.temp_unit??"F",h=Xa(t.waterTempC,p),d=this._heaterModuleActive(t),f=os(t.cleanLevel,t.cleanPercent,t.cleanTankInstalled),m=as(t.wasteLevel,t.wastePercent,t.wasteTankInstalled),b=this._entryId(),v=this._config?.scrypted_id??this._config?.scrypted_device_id,g=!!this._busyLabel||t.activity==="flushing"||t.activity==="draining"||t.activity==="refilling",k=t.activity==="flushing"?"Flushing":t.activity==="draining"?"Draining":t.activity==="refilling"?"Refilling":"Flush tray",T=!l.allowed&&!g?l.reason??"Unavailable":"Hold to flush";return c`
+      <ha-card>
+        <div class="container">
+          <div class="root">
+            <!-- Flush 16:9 Live Camera Hero (matches kibble-card.ts) -->
+            <div class="hero">
+              <div class="hero-media">
+                ${this.hass&&(e.camera||v)?c`
+                      <kibble-live-hero
+                        .hass=${this.hass}
+                        .cache=${this._imageCache}
+                        .cameraEntity=${e.camera}
+                        .scryptedId=${v}
+                        .entryId=${b}
+                        .externalPin=${this._settingsOpen}
+                        @overlay-idle-changed=${this._onHeroOverlayIdleChanged}
+                        @media-aspect-changed=${this._onMediaAspectChanged}
+                      ></kibble-live-hero>
+                    `:c`<div class="hero-placeholder"></div>`}
+              </div>
+
+              <div class="hero-status">
+                <span class="live-dot" ?hidden=${!t.online}></span>
+                <span class="hero-status-text">${o}</span>
+              </div>
+
+              ${this.hass&&b?c`
+                    <div class="hero-review">
+                      <kibble-review-entry
+                        variant="chip"
+                        .hass=${this.hass}
+                        .entryId=${b}
+                        .cache=${this._imageCache}
+                      ></kibble-review-entry>
+                    </div>
+                  `:u}
+
+              <button
+                type="button"
+                class="gear-button ${this._heroControlsVisible?"":"idle-hidden"}"
+                aria-label="Settings"
+                @click=${()=>this._openSettings("general")}
+              >
+                ${_("cog")}
+              </button>
+
+              <div class="name-chip">
+                <span>${s}</span>
+                ${t.childLock?c`<span class="lock-dot">· Locked</span>`:u}
+              </div>
+            </div>
+
+            <!-- Calm Side/Bottom Hardware & Controls Panel (matches kibble-card.ts) -->
+            <div class="side">
+              <div class="panel">
+                <kibble-fountain-art
+                  class="fountain-art"
+                  .darkMode=${n}
+                  .online=${t.online}
+                  .cleanLevel=${t.cleanLevel}
+                  .cleanPercent=${t.cleanPercent}
+                  .cleanInstalled=${t.cleanTankInstalled}
+                  .wasteLevel=${t.wasteLevel}
+                  .wastePercent=${t.wastePercent}
+                  .wasteInstalled=${t.wasteTankInstalled}
+                  .trayInstalled=${t.trayInstalled}
+                  .activity=${t.activity}
+                  .heatingNow=${d&&t.heatingNow}
+                  .childLock=${t.childLock}
+                  .nightVision=${this.previewMeta?.nightVision==="night"}
+                  .waterTempText=${h}
+                  .hasHeater=${d}
+                  .heaterEnabled=${t.heaterEnabled}
+                  @tank-detail-requested=${S=>this._openSettings(S.detail.tank)}
+                  @heater-toggle-requested=${()=>this._toggleHeater(t)}
+                ></kibble-fountain-art>
+
+                <div class="controls">
+                  ${a?c`<div class="attention" data-tone=${a.tone} role="status">${a.message}</div>`:u}
+
+                  <div class="controls-deck">
+                    <div class="flow-vertical" role="group" aria-label="Water flow mode">
+                      ${dv.map(S=>c`
+                          <button
+                            type="button"
+                            class="flow-opt"
+                            aria-pressed=${String(t.flowMode===S.value)}
+                            ?disabled=${!t.online}
+                            @click=${()=>this._setFlowMode(S.value)}
+                          >
+                            <span class="flow-opt-main">${S.icon}<span>${S.label}</span></span>
+                            <span class="flow-opt-hint">${S.hint}</span>
+                          </button>
+                        `)}
+                    </div>
+
+                    <kibble-flush-button
+                      .label=${k}
+                      .sublabel=${T}
+                      .disabled=${!l.allowed}
+                      .pending=${g}
+                      @flush-confirmed=${this._onFlushConfirmed}
+                    ></kibble-flush-button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ha-card>
+
+      ${this._settingsOpen?this._renderSettingsDrawer(t,f,m,h,d,e.camera,b):u}
+
+      ${this.hass&&e.camera&&b?c`
+            <kibble-detection-areas-dialog
+              .hass=${this.hass}
+              .cameraEntity=${e.camera}
+              .entryId=${b}
+              ?open=${this._detectionAreasOpen}
+              @close-requested=${()=>{this._detectionAreasOpen=!1}}
+            ></kibble-detection-areas-dialog>
+          `:u}
+    `}_renderSettingsDrawer(e,t,n,s,o,a,l){let p=e.cubeDaysLeft!==null?`${Math.max(0,Math.round(e.cubeDaysLeft))} days remaining`:"Not tracked",h=this._settingsFocus==="clean"?t.detail:this._settingsFocus==="waste"?n.detail:null,d=this._entities(),f=this.previewMeta?.socTempC??this._numOf(d.soc_temp),m=this._numOf(d.dc_voltage),b=this._boolOf(d.auto_flush)??!0,v=this._boolOf(d.auto_refill)??!0,g=(this._stateOf(d.flush_intensity)??"standard").toLowerCase(),k=this._numOf(d.flush_interval)??24,T=this._numOf(d.water_change_cycle)??3,S=this._numOf(d.target_temp)??26,M=this._boolOf(d.cloud_switch)??!1,j=this._boolOf(d.light_assist)??!1,W=this._boolOf(d.do_not_disturb)??!1,w=this._boolOf(d.night_vision)??this.previewMeta?.nightVision==="night",E=this._boolOf(d.status_leds)??!0,O=this._boolOf(d.microphone)??!0,N=this._boolOf(d.sound_enable)??!0,F=this._boolOf(d.drink_detection)??!0;return c`
+      <div class="drawer-host">
+        <div class="backdrop" @click=${this._closeSettings}></div>
+        <div class="drawer" role="dialog" aria-modal="true" aria-label="Fountain settings">
+          <header>
+            <h2>Settings</h2>
+            <button type="button" class="drawer-close" aria-label="Close" @click=${this._closeSettings}>
+              ${_("close")}
+            </button>
+          </header>
+
+          <div class="drawer-body">
+            ${h?c`<section><div class="attention" data-tone="warn">${h}</div></section>`:u}
+
+            <section>
+              <h3>Water and tanks</h3>
+              <div class="stat-list">
+                <div class="stat-row">
+                  <span class="stat-k">Clean tank</span>
+                  <span class="stat-v">${t.stateWord} · ${Ya(t.fillFraction,hh,t.installed,t.tone)}</span>
+                </div>
+                <div class="stat-row">
+                  <span class="stat-k">Waste tank</span>
+                  <span class="stat-v">${n.stateWord} · ${Ya(n.fillFraction,fh,n.installed,n.tone)}</span>
+                </div>
+                <div class="stat-row">
+                  <span class="stat-k">Water temperature</span>
+                  <span class="stat-v">${s}</span>
+                </div>
+                <div class="stat-row">
+                  <span class="stat-k">Stainless tray</span>
+                  <span class="stat-v">${e.trayInstalled===null?"\u2014":e.trayInstalled?"Seated":"Lifted"}</span>
+                </div>
+              </div>
+              <div class="action-stack">
+                <button
+                  type="button"
+                  class="outline-btn"
+                  ?disabled=${!e.online||e.cleanLevel==="empty"||e.wasteLevel==="full"}
+                  @click=${()=>this._pressButton(d.turbo_flush_button,"button.founty_turbo_flush")}
+                >
+                  Turbo flush
+                </button>
+                <button
+                  type="button"
+                  class="outline-btn"
+                  ?disabled=${!e.online||e.wasteLevel==="full"}
+                  @click=${()=>this._pressButton(d.drain_button,"button.founty_manual_tray_drain")}
+                >
+                  Manual tray drain
+                </button>
+                <button
+                  type="button"
+                  class="outline-btn"
+                  ?disabled=${!e.online||e.cleanLevel==="empty"}
+                  @click=${()=>this._pressButton(d.refill_button,"button.founty_refill_tray")}
+                >
+                  Refill tray
+                </button>
+              </div>
+            </section>
+
+            <section>
+              <h3>Automation and cycles</h3>
+              <button
+                type="button"
+                class="toggle-row"
+                role="switch"
+                aria-checked=${String(b)}
+                ?disabled=${!e.online}
+                @click=${()=>this._toggleSwitch(d.auto_flush,"switch.founty_auto_flush",b)}
+              >
+                <span class="toggle-label">Auto flush</span>
+                <span class="toggle-pill ${b?"on":""}"><span class="toggle-knob"></span></span>
+              </button>
+              <p class="hint">Flush intensity</p>
+              <div class="mini-seg" role="group" aria-label="Flush intensity">
+                ${["gentle","standard","turbo"].map(fe=>c`
+                    <button
+                      type="button"
+                      class="mini-seg-btn"
+                      aria-pressed=${String(g===fe)}
+                      ?disabled=${!e.online}
+                      @click=${()=>this._selectOption(d.flush_intensity,"select.founty_flush_intensity",fe)}
+                    >
+                      ${fe==="gentle"?"Gentle":fe==="standard"?"Standard":"Turbo"}
+                    </button>
+                  `)}
+              </div>
+              <button
+                type="button"
+                class="toggle-row"
+                role="switch"
+                aria-checked=${String(v)}
+                ?disabled=${!e.online}
+                @click=${()=>this._toggleSwitch(d.auto_refill,"switch.founty_auto_refill",v)}
+              >
+                <span class="toggle-label">Auto refill</span>
+                <span class="toggle-pill ${v?"on":""}"><span class="toggle-knob"></span></span>
+              </button>
+              <div class="stepper-row">
+                <span class="stepper-label">Flush interval</span>
+                <div class="stepper-ctrl">
+                  <button
+                    type="button"
+                    class="step-btn"
+                    aria-label="Decrease flush interval"
+                    ?disabled=${!e.online||k<=1}
+                    @click=${()=>this._setNumber(d.flush_interval,"number.founty_flush_interval",Math.max(1,k-1))}
+                  >
+                    −
+                  </button>
+                  <span class="step-val">${Math.round(k)} h</span>
+                  <button
+                    type="button"
+                    class="step-btn"
+                    aria-label="Increase flush interval"
+                    ?disabled=${!e.online||k>=72}
+                    @click=${()=>this._setNumber(d.flush_interval,"number.founty_flush_interval",Math.min(72,k+1))}
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+              <div class="stepper-row">
+                <span class="stepper-label">Water change cycle</span>
+                <div class="stepper-ctrl">
+                  <button
+                    type="button"
+                    class="step-btn"
+                    aria-label="Decrease water change cycle"
+                    ?disabled=${!e.online||T<=1}
+                    @click=${()=>this._setNumber(d.water_change_cycle,"number.founty_water_change_cycle",Math.max(1,T-1))}
+                  >
+                    −
+                  </button>
+                  <span class="step-val">${Math.round(T)} d</span>
+                  <button
+                    type="button"
+                    class="step-btn"
+                    aria-label="Increase water change cycle"
+                    ?disabled=${!e.online||T>=14}
+                    @click=${()=>this._setNumber(d.water_change_cycle,"number.founty_water_change_cycle",Math.min(14,T+1))}
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <section>
+              <h3>Maintenance and safety</h3>
+              <button
+                type="button"
+                class="toggle-row"
+                role="switch"
+                aria-checked=${String(o)}
+                @click=${()=>this._toggleHeaterModule(o)}
+              >
+                <span class="toggle-label">Heater module installed</span>
+                <span class="toggle-pill ${o?"on":""}"><span class="toggle-knob"></span></span>
+              </button>
+              ${o?c`
+                    <div class="stepper-row">
+                      <span class="stepper-label">Target water temp</span>
+                      <div class="stepper-ctrl">
+                        <button
+                          type="button"
+                          class="step-btn"
+                          aria-label="Decrease target temperature"
+                          ?disabled=${!e.online||S<=18}
+                          @click=${()=>this._setNumber(d.target_temp,"number.founty_target_temperature",Math.max(18,S-1))}
+                        >
+                          −
+                        </button>
+                        <span class="step-val">${Xa(S,this._config?.temp_unit??"F")}</span>
+                        <button
+                          type="button"
+                          class="step-btn"
+                          aria-label="Increase target temperature"
+                          ?disabled=${!e.online||S>=34}
+                          @click=${()=>this._setNumber(d.target_temp,"number.founty_target_temperature",Math.min(34,S+1))}
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+                  `:u}
+              <button
+                type="button"
+                class="toggle-row"
+                role="switch"
+                aria-checked=${String(e.childLock)}
+                ?disabled=${!e.online}
+                @click=${()=>this._toggleChildLock(e)}
+              >
+                <span class="toggle-label">Child lock</span>
+                <span class="toggle-pill ${e.childLock?"on":""}"><span class="toggle-knob"></span></span>
+              </button>
+              <p class="hint">Fountain Cube C: ${p}</p>
+              <div class="action-stack">
+                <button
+                  type="button"
+                  class="outline-btn"
+                  ?disabled=${!e.online}
+                  @click=${()=>this._pressButton(d.reset_cube_button,"button.founty_reset_fountain_cube_c")}
+                >
+                  Reset Fountain Cube C
+                </button>
+                <button
+                  type="button"
+                  class="outline-btn"
+                  ?disabled=${!e.online}
+                  @click=${()=>this._pressButton(d.reset_lift_button,"button.founty_reset_flowlift_valve")}
+                >
+                  Reset FlowLift valve
+                </button>
+                <button
+                  type="button"
+                  class="outline-btn"
+                  ?disabled=${!e.online}
+                  @click=${()=>this._pressButton(d.reset_pump_button,"button.founty_reset_circulation_pump")}
+                >
+                  Reset circulation pump
+                </button>
+              </div>
+            </section>
+
+            <section>
+              <h3>Camera, lights and sound</h3>
+              ${a&&l?c`
+                    <button
+                      type="button"
+                      class="outline-btn"
+                      @click=${()=>{this._detectionAreasOpen=!0}}
+                    >
+                      Detection areas
+                    </button>
+                  `:u}
+              <button
+                type="button"
+                class="toggle-row"
+                role="switch"
+                aria-checked=${String(w)}
+                ?disabled=${!e.online}
+                @click=${()=>this._toggleSwitch(d.night_vision,"switch.founty_night_vision",w)}
+              >
+                <span class="toggle-label">Night vision</span>
+                <span class="toggle-pill ${w?"on":""}"><span class="toggle-knob"></span></span>
+              </button>
+              <button
+                type="button"
+                class="toggle-row"
+                role="switch"
+                aria-checked=${String(j)}
+                ?disabled=${!e.online}
+                @click=${()=>this._toggleSwitch(d.light_assist,"switch.founty_white_fill_light",j)}
+              >
+                <span class="toggle-label">White fill light</span>
+                <span class="toggle-pill ${j?"on":""}"><span class="toggle-knob"></span></span>
+              </button>
+              <button
+                type="button"
+                class="toggle-row"
+                role="switch"
+                aria-checked=${String(E)}
+                ?disabled=${!e.online}
+                @click=${()=>this._toggleSwitch(d.status_leds,"switch.founty_status_led_schedule",E)}
+              >
+                <span class="toggle-label">Status lights</span>
+                <span class="toggle-pill ${E?"on":""}"><span class="toggle-knob"></span></span>
+              </button>
+              <button
+                type="button"
+                class="toggle-row"
+                role="switch"
+                aria-checked=${String(F)}
+                ?disabled=${!e.online}
+                @click=${()=>this._toggleSwitch(d.drink_detection,"switch.founty_drinking_detection",F)}
+              >
+                <span class="toggle-label">Drinking detection</span>
+                <span class="toggle-pill ${F?"on":""}"><span class="toggle-knob"></span></span>
+              </button>
+              <button
+                type="button"
+                class="toggle-row"
+                role="switch"
+                aria-checked=${String(O)}
+                ?disabled=${!e.online}
+                @click=${()=>this._toggleSwitch(d.microphone,"switch.founty_microphone",O)}
+              >
+                <span class="toggle-label">Microphone</span>
+                <span class="toggle-pill ${O?"on":""}"><span class="toggle-knob"></span></span>
+              </button>
+              <button
+                type="button"
+                class="toggle-row"
+                role="switch"
+                aria-checked=${String(N)}
+                ?disabled=${!e.online}
+                @click=${()=>this._toggleSwitch(d.sound_enable,"switch.founty_sound_enabled",N)}
+              >
+                <span class="toggle-label">Sound prompts</span>
+                <span class="toggle-pill ${N?"on":""}"><span class="toggle-knob"></span></span>
+              </button>
+              <button
+                type="button"
+                class="toggle-row"
+                role="switch"
+                aria-checked=${String(W)}
+                ?disabled=${!e.online}
+                @click=${()=>this._toggleSwitch(d.do_not_disturb,"switch.founty_do_not_disturb",W)}
+              >
+                <span class="toggle-label">Do-not-disturb</span>
+                <span class="toggle-pill ${W?"on":""}"><span class="toggle-knob"></span></span>
+              </button>
+            </section>
+
+            <section>
+              <h3>Device</h3>
+              <button
+                type="button"
+                class="toggle-row"
+                role="switch"
+                aria-checked=${String(M)}
+                ?disabled=${!e.online}
+                @click=${()=>this._toggleSwitch(d.cloud_switch,"switch.founty_petkit_cloud",M)}
+              >
+                <span class="toggle-label">Petkit cloud</span>
+                <span class="toggle-pill ${M?"on":""}"><span class="toggle-knob"></span></span>
+              </button>
+              <div class="stat-list">
+                <div class="stat-row">
+                  <span class="stat-k">Firmware</span>
+                  <span class="stat-v">${this.previewMeta?.stack??"KibbleOS"} ${this.previewMeta?.firmware??"456"}</span>
+                </div>
+                <div class="stat-row">
+                  <span class="stat-k">Processor temperature</span>
+                  <span class="stat-v">${f!==null?`${f.toFixed(1)} \xB0C`:"\u2014"}</span>
+                </div>
+                ${m!==null?c`
+                      <div class="stat-row">
+                        <span class="stat-k">Supply voltage</span>
+                        <span class="stat-v">${m.toFixed(2)} V</span>
+                      </div>
+                    `:u}
+              </div>
+              ${this._config?.device_id?c`
+                    <button type="button" class="device-link" @click=${this._openDevicePage}>
+                      Open device page ${_("openInNew")}
+                    </button>
+                  `:u}
+            </section>
+          </div>
+        </div>
+      </div>
+    `}};customElements.get("kibble-fountain-card")||customElements.define("kibble-fountain-card",tl);var _h=window.customCards??=[];_h.some(i=>i.type==="kibble-fountain-card")||_h.push({type:"kibble-fountain-card",name:"Kibble Fountain",description:"Live camera, Eversweet Ultra dual tanks, flow selector, and hold-to-flush control matching Kibble Feeder",preview:!0});var il=class extends sr{setConfig(r){super.setConfig({...r,mode:r.mode??"fountain",name:r.name??"Founty activity"})}};customElements.get("kibble-fountain-timeline-card")||customElements.define("kibble-fountain-timeline-card",il);var vh=window.customCards??=[];vh.some(i=>i.type==="kibble-fountain-timeline-card")||vh.push({type:"kibble-fountain-timeline-card",name:"Kibble Fountain Activity",description:"Drinking log, per-cat hydration summary, cat tagging for model training, and tray cycles for Founty",preview:!0});var pv={deviceId:"",catPresence:[]},yh=[1,2,3,4,5],hv=yh.map(i=>({value:String(i),label:String(i)})),fv=`
   .bubble-button-card-container { background: var(--kibble-feed, #43a96a) !important; height: 56px !important; }
   .bubble-name { font-size: 17px; font-weight: 600; }
   .bubble-name, .bubble-icon { color: var(--kibble-ink-on-amber, #241a07) !important; }
   .bubble-icon-container { background: color-mix(in srgb, var(--kibble-ink-on-amber, #241a07) 12%, transparent) !important; }
-`;function x_(t,r){return`
-  .bubble-button-card-container { height: var(--kibble-touch-target, 48px) !important; ${t?"background: var(--kibble-feed, #43a96a) !important;":""} ${r?"opacity: 0.5;":""} }
+`;function mv(i,r){return`
+  .bubble-button-card-container { height: var(--kibble-touch-target, 48px) !important; ${i?"background: var(--kibble-feed, #43a96a) !important;":""} ${r?"opacity: 0.5;":""} }
   .bubble-button-card { padding: 0 !important; }
   .bubble-name-container { margin: 0 !important; width: 100%; justify-content: center; }
-  .bubble-name { width: 100%; justify-content: center; text-align: center; font-size: 17px; font-weight: 600; ${t?"color: var(--kibble-ink-on-amber, #241a07) !important;":""} }
-`}var w_=`
+  .bubble-name { width: 100%; justify-content: center; text-align: center; font-size: 17px; font-weight: 600; ${i?"color: var(--kibble-ink-on-amber, #241a07) !important;":""} }
+`}var bv=`
   .bubble-button-card-container { background: var(--error-color, #d9534f) !important; height: 56px !important; }
   .bubble-name { font-size: 17px; font-weight: 600; }
   .bubble-name, .bubble-icon { color: #fff !important; }
-`,Ia=class extends v{constructor(){super();this._entities=__;this._wasFeedingForRequest=!1;this._timelineGeneration=0;this._timelineQuery=new X(()=>this.requestUpdate());this._imageCache=new xe;this._catsQuery=new X(()=>this.requestUpdate());this._calibrationQuery=new X(()=>this.requestUpdate());this._calibrationGeneration=0;this._calibrationOpen=!1;this._detectionAreasOpen=!1;this._hopperSheetOpen=!1;this._onBubbleAction=e=>{let i=e.detail,s=i?.config?.[`${i.action}_action`];s?.action!=="fire-dom-event"||!s.kibble||(e.stopPropagation(),s.kibble==="portion"&&typeof s.portion=="number"&&this._entities.feedAmount?this.hass.callService("number","set_value",{value:s.portion},{entity_id:this._entities.feedAmount}):s.kibble==="feed"?this._onFeedActivate():s.kibble==="cancel"?this._onCancelActivate():s.kibble==="calibrate"&&(this._calibrationOpen=!0))};this._onHopper1PortionSelected=e=>{this._setHopperPortion(this._entities.feedAmountHopper1,e)};this._onHopper2PortionSelected=e=>{this._setHopperPortion(this._entities.feedAmountHopper2,e)};this._onFeedActivate=async()=>{if(!this._entities.deviceId||this._feedRequest.phase==="requesting")return;let i=this._singleHopper()?{hopper:"both",amount:this._numberState(this._entities.feedAmount)??1}:Jl(this._numberState(this._entities.feedAmountHopper1)??0,this._numberState(this._entities.feedAmountHopper2)??0);if(i){this._clearFeedRequestTimeoutTimer(),this._clearFeedErrorTimer(),this._feedError=null,this._feedRequest=tc(),this._armFeedRequestTimeout(),this._pourSource=i.hopper;try{await this.hass.callService("kibble","feed",{device_id:this._entities.deviceId,hopper:i.hopper,amount:i.amount,...i.amount2!==void 0?{amount2:i.amount2}:{}})}catch{this._clearFeedRequestTimeoutTimer(),this._feedRequest=$n(),this._pourSource=null,this._feedError="Try hold again",this._resetFeedErrorAfter(5e3)}}};this._onCancelActivate=()=>{this._entities.deviceId&&this.hass.callService("kibble","cancel_feed",{device_id:this._entities.deviceId})};this._openSettings=()=>{this._notifyHeroActivity();let e=this._config?.settings_hash;if(e){history.pushState(null,"",e),window.dispatchEvent(new CustomEvent("location-changed",{detail:{replace:!1}}));return}this._settingsOpen=!0};this._notifyHeroActivity=()=>{this.renderRoot.querySelector("kibble-live-hero")?.notifyActivity()};this._onHeroOverlayIdleChanged=e=>{this._heroControlsVisible=e.detail.visible};this._onMediaAspectChanged=e=>{let i=e.detail?.ratio;!Number.isFinite(i)||i<=0||this.renderRoot.querySelector(".hero")?.style.setProperty("--kibble-hero-aspect",String(i))};this._closeSettings=()=>{this._settingsOpen=!1};this._onHashChange=()=>{let e=kn(window.location.hash,this._config);e==="calibrate"&&(this._calibrationOpen=!0),e==="detection-areas"&&(this._detectionAreasOpen=!0)};this._closeCalibration=e=>{e.stopPropagation(),this._calibrationOpen=!1,this._clearPopupHash()};this._closeDetectionAreas=e=>{e.stopPropagation(),this._detectionAreasOpen=!1,this._clearPopupHash()};this._openHopperSheet=()=>{this._hopperSheetOpen=!0};this._closeHopperSheet=e=>{e.stopPropagation(),this._hopperSheetOpen=!1};this._onCalibrationChanged=()=>{this._calibrationGeneration+=1,this.requestUpdate()};this._settingsOpen=!1,this._bubble=!1,this._feedRequest=Ir,this._feedError=null,this._pourSource=null,this._heroControlsVisible=!0,wu().then(e=>{this._bubble=e})}static{this.properties={hass:{attribute:!1},_config:{state:!0},_settingsOpen:{state:!0},_calibrationOpen:{state:!0},_detectionAreasOpen:{state:!0},_hopperSheetOpen:{state:!0},_bubble:{state:!0},_feedRequest:{state:!0},_feedError:{state:!0},_pourSource:{state:!0},_heroControlsVisible:{state:!0}}}setConfig(e){if(!e.device_id)throw new Error("Kibble card: a device is required. Choose it in the card editor.");this._config=e}getCardSize(){return 6}static getStubConfig(e){return{type:"custom:kibble-card",device_id:Object.values(e.entities??{}).find(s=>s.platform==="kibble")?.device_id??""}}static getConfigElement(){return document.createElement("kibble-card-editor")}connectedCallback(){super.connectedCallback(),window.addEventListener("hashchange",this._onHashChange),window.addEventListener("location-changed",this._onHashChange),this._onHashChange(),this._resizeObserver=new ResizeObserver(e=>{let i=e[0]?.contentRect,s=i?.height??this.getBoundingClientRect().height,n=i?.width??this.getBoundingClientRect().width;this.classList.toggle("kiosk",s>=440),this.classList.toggle("compact",n<640&&s>0&&s<=520)}),this._resizeObserver.observe(this)}disconnectedCallback(){window.removeEventListener("hashchange",this._onHashChange),window.removeEventListener("location-changed",this._onHashChange),this._clearFeedRequestTimeoutTimer(),this._clearFeedErrorTimer(),super.disconnectedCallback(),this._resizeObserver?.disconnect(),this._imageCache.dispose()}willUpdate(){let e=this._config?.device_id;this.classList.toggle("dual-hopper",this.hass?!this._singleHopper():!1),this.hass&&e&&(this.hass.entities!==this._resolvedEntities||this.hass.devices!==this._resolvedDevices||e!==this._resolvedDeviceId)&&(this._resolvedEntities=this.hass.entities,this._resolvedDevices=this.hass.devices,this._resolvedDeviceId=e,this._entities=Ue(this.hass.entities??{},e),this._entryId=Ot(this.hass.devices??{},e));let i=this.hass?.callWS;if(this.hass&&this._entryId&&i&&this._entities.lastSeenPet){let s=this._entryId;this._catsQuery.sync(ll(this.hass,[this._entities.lastSeenPet]),()=>i({type:"kibble/cats",entry_id:s}).then(n=>n))}if(this.hass&&this._entryId&&i&&this._entities.bowlFill){let s=this._entryId;this._calibrationQuery.sync(`${s}:${this._calibrationGeneration}`,()=>i({type:"kibble/calibration",entry_id:s}).then(n=>n))}if(this.hass&&this._entities.feeding){let s=this.hass.states[this._entities.feeding]?.state==="on";s!==this._wasFeedingForRequest&&(this._wasFeedingForRequest=s,this._feedRequest=rc(this._feedRequest,s),s?(this._clearFeedRequestTimeoutTimer(),this._feedError=null):this._pourSource=null,this._timelineGeneration+=1)}if(this.hass&&this._entryId&&i){let s=this._entryId;this._timelineQuery.sync(`${s}:${this._timelineGeneration}`,()=>i({type:"kibble/timeline",entry_id:s,limit:5}).then(n=>n))}}render(){if(!this._config||!this.hass)return d;let e=this._entities,i=e.feeding?this.hass.states[e.feeding]?.state:void 0,n=[e.feeding,e.bowlFill,e.schedule].filter(de=>!!de).map(de=>this.hass.states[de]?.state),o=ol(n,i),a=i==="on",l=this._numberState(e.bowlFill),u=e.bowlFill?this.hass.states[e.bowlFill]?.attributes?.source??null:null,h=jl(this._calibrationQuery.state.data),p=_n(e.hopperLevel1&&this.hass.states[e.hopperLevel1]?.state),f=_n(e.hopperLevel2&&this.hass.states[e.hopperLevel2]?.state),m=e.hopperRemaining1?vn(this.hass.states[e.hopperRemaining1]):null,b=e.hopperRemaining2?vn(this.hass.states[e.hopperRemaining2]):null,y=this._singleHopper(),_=e.hopperFood1?zt(this.hass.states[e.hopperFood1]):null,$=e.hopperFood2?zt(this.hass.states[e.hopperFood2]):null,D=this._scheduleEntries(),z=this._numberState(e.feedAmount)??1,R=this._numberState(e.feedAmountHopper1)??0,V=this._numberState(e.feedAmountHopper2)??0,G=y?z:R+V,w=this._heroOverlay(o),E=this._feedError??(this._feedRequest.phase==="requesting"?"Requesting\u2026":"Hold to feed"),L=a?"Feeding":E,j=!y&&R===0&&V===0,N=o==="unreachable"||!a&&this._feedRequest.phase==="requesting"||j,At=!a&&this._feedRequest.phase==="requesting",le=this.hass.themes?.darkMode===!0,ce=ec(this._timelineQuery.state.data?.items??[],y);return c`
+`,rl=class extends y{constructor(){super();this._entities=pv;this._wasFeedingForRequest=!1;this._timelineGeneration=0;this._timelineQuery=new Z(()=>this.requestUpdate());this._imageCache=new pe;this._catsQuery=new Z(()=>this.requestUpdate());this._calibrationQuery=new Z(()=>this.requestUpdate());this._calibrationGeneration=0;this._calibrationOpen=!1;this._detectionAreasOpen=!1;this._hopperSheetOpen=!1;this._onBubbleAction=e=>{let t=e.detail,n=t?.config?.[`${t.action}_action`];n?.action!=="fire-dom-event"||!n.kibble||(e.stopPropagation(),n.kibble==="portion"&&typeof n.portion=="number"&&this._entities.feedAmount?this.hass.callService("number","set_value",{value:n.portion},{entity_id:this._entities.feedAmount}):n.kibble==="feed"?this._onFeedActivate():n.kibble==="cancel"?this._onCancelActivate():n.kibble==="calibrate"&&(this._calibrationOpen=!0))};this._onHopper1PortionSelected=e=>{this._setHopperPortion(this._entities.feedAmountHopper1,e)};this._onHopper2PortionSelected=e=>{this._setHopperPortion(this._entities.feedAmountHopper2,e)};this._onFeedActivate=async()=>{if(!this._entities.deviceId||this._feedRequest.phase==="requesting")return;let t=this._singleHopper()?{hopper:"both",amount:this._numberState(this._entities.feedAmount)??1}:wc(this._numberState(this._entities.feedAmountHopper1)??0,this._numberState(this._entities.feedAmountHopper2)??0);if(t){this._clearFeedRequestTimeoutTimer(),this._clearFeedErrorTimer(),this._feedError=null,this._feedRequest=$c(),this._armFeedRequestTimeout(),this._pourSource=t.hopper;try{await this.hass.callService("kibble","feed",{device_id:this._entities.deviceId,hopper:t.hopper,amount:t.amount,...t.amount2!==void 0?{amount2:t.amount2}:{}})}catch{this._clearFeedRequestTimeoutTimer(),this._feedRequest=Ds(),this._pourSource=null,this._feedError="Try hold again",this._resetFeedErrorAfter(5e3)}}};this._onCancelActivate=()=>{this._entities.deviceId&&this.hass.callService("kibble","cancel_feed",{device_id:this._entities.deviceId})};this._openSettings=()=>{this._notifyHeroActivity();let e=this._config?.settings_hash;if(e){history.pushState(null,"",e),window.dispatchEvent(new CustomEvent("location-changed",{detail:{replace:!1}}));return}this._settingsOpen=!0};this._notifyHeroActivity=()=>{this.renderRoot.querySelector("kibble-live-hero")?.notifyActivity()};this._onHeroOverlayIdleChanged=e=>{this._heroControlsVisible=e.detail.visible};this._onMediaAspectChanged=e=>{let t=e.detail?.ratio;!Number.isFinite(t)||t<=0||this.renderRoot.querySelector(".hero")?.style.setProperty("--kibble-hero-aspect",String(t))};this._closeSettings=()=>{this._settingsOpen=!1};this._onHashChange=()=>{let e=Fs(window.location.hash,this._config);e==="calibrate"&&(this._calibrationOpen=!0),e==="detection-areas"&&(this._detectionAreasOpen=!0)};this._closeCalibration=e=>{e.stopPropagation(),this._calibrationOpen=!1,this._clearPopupHash()};this._closeDetectionAreas=e=>{e.stopPropagation(),this._detectionAreasOpen=!1,this._clearPopupHash()};this._openHopperSheet=()=>{this._hopperSheetOpen=!0};this._closeHopperSheet=e=>{e.stopPropagation(),this._hopperSheetOpen=!1};this._onCalibrationChanged=()=>{this._calibrationGeneration+=1,this.requestUpdate()};this._settingsOpen=!1,this._bubble=!1,this._feedRequest=Br,this._feedError=null,this._pourSource=null,this._heroControlsVisible=!0,jp().then(e=>{this._bubble=e})}static{this.properties={hass:{attribute:!1},_config:{state:!0},_settingsOpen:{state:!0},_calibrationOpen:{state:!0},_detectionAreasOpen:{state:!0},_hopperSheetOpen:{state:!0},_bubble:{state:!0},_feedRequest:{state:!0},_feedError:{state:!0},_pourSource:{state:!0},_heroControlsVisible:{state:!0}}}setConfig(e){if(!e.device_id)throw new Error("Kibble card: a device is required. Choose it in the card editor.");this._config=e}getCardSize(){return 6}static getStubConfig(e){return{type:"custom:kibble-card",device_id:Object.values(e.entities??{}).find(n=>n.platform==="kibble")?.device_id??""}}static getConfigElement(){return document.createElement("kibble-card-editor")}connectedCallback(){super.connectedCallback(),window.addEventListener("hashchange",this._onHashChange),window.addEventListener("location-changed",this._onHashChange),this._onHashChange(),this._resizeObserver=new ResizeObserver(e=>{let t=e[0]?.contentRect,n=t?.height??this.getBoundingClientRect().height,s=t?.width??this.getBoundingClientRect().width;this.classList.toggle("kiosk",n>=440),this.classList.toggle("compact",s<640&&n>0&&n<=520)}),this._resizeObserver.observe(this)}disconnectedCallback(){window.removeEventListener("hashchange",this._onHashChange),window.removeEventListener("location-changed",this._onHashChange),this._clearFeedRequestTimeoutTimer(),this._clearFeedErrorTimer(),super.disconnectedCallback(),this._resizeObserver?.disconnect(),this._imageCache.dispose()}willUpdate(){let e=this._config?.device_id;this.classList.toggle("dual-hopper",this.hass?!this._singleHopper():!1),this.hass&&e&&(this.hass.entities!==this._resolvedEntities||this.hass.devices!==this._resolvedDevices||e!==this._resolvedDeviceId)&&(this._resolvedEntities=this.hass.entities,this._resolvedDevices=this.hass.devices,this._resolvedDeviceId=e,this._entities=Ke(this.hass.entities??{},e),this._entryId=Ge(this.hass.devices??{},e));let t=this.hass?.callWS;if(this.hass&&this._entryId&&t&&this._entities.lastSeenPet){let n=this._entryId;this._catsQuery.sync(Ml(this.hass,[this._entities.lastSeenPet]),()=>t({type:"kibble/cats",entry_id:n}).then(s=>s))}if(this.hass&&this._entryId&&t&&this._entities.bowlFill){let n=this._entryId;this._calibrationQuery.sync(`${n}:${this._calibrationGeneration}`,()=>t({type:"kibble/calibration",entry_id:n}).then(s=>s))}if(this.hass&&this._entities.feeding){let n=this.hass.states[this._entities.feeding]?.state==="on";n!==this._wasFeedingForRequest&&(this._wasFeedingForRequest=n,this._feedRequest=Sc(this._feedRequest,n),n?(this._clearFeedRequestTimeoutTimer(),this._feedError=null):this._pourSource=null,this._timelineGeneration+=1)}if(this.hass&&this._entryId&&t){let n=this._entryId;this._timelineQuery.sync(`${n}:${this._timelineGeneration}`,()=>t({type:"kibble/timeline",entry_id:n,limit:5}).then(s=>s))}}render(){if(!this._config||!this.hass)return u;let e=this._entities,t=e.feeding?this.hass.states[e.feeding]?.state:void 0,s=[e.feeding,e.bowlFill,e.schedule].filter(de=>!!de).map(de=>this.hass.states[de]?.state),o=Ll(s,t),a=t==="on",l=this._numberState(e.bowlFill),p=e.bowlFill?this.hass.states[e.bowlFill]?.attributes?.source??null:null,h=dc(this._calibrationQuery.state.data),d=Rs(e.hopperLevel1&&this.hass.states[e.hopperLevel1]?.state),f=Rs(e.hopperLevel2&&this.hass.states[e.hopperLevel2]?.state),m=e.hopperRemaining1?Ms(this.hass.states[e.hopperRemaining1]):null,b=e.hopperRemaining2?Ms(this.hass.states[e.hopperRemaining2]):null,v=this._singleHopper(),g=e.hopperFood1?Ut(this.hass.states[e.hopperFood1]):null,k=e.hopperFood2?Ut(this.hass.states[e.hopperFood2]):null,T=this._scheduleEntries(),S=this._numberState(e.feedAmount)??1,M=this._numberState(e.feedAmountHopper1)??0,j=this._numberState(e.feedAmountHopper2)??0,W=v?S:M+j,w=this._heroOverlay(o),E=this._feedError??(this._feedRequest.phase==="requesting"?"Requesting\u2026":"Hold to feed"),O=a?"Feeding":E,N=!v&&M===0&&j===0,F=o==="unreachable"||!a&&this._feedRequest.phase==="requesting"||N,fe=!a&&this._feedRequest.phase==="requesting",le=this.hass.themes?.darkMode===!0,ce=kc(this._timelineQuery.state.data?.items??[],v);return c`
       <ha-card>
         <div class="container">
           <div class="root">
@@ -7782,7 +10109,7 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
                       .colorIndex=${w.colorIndex}
                       .asset=${w.avatarAsset}
                       .cache=${this._imageCache}
-                    ></kibble-avatar>`:d}
+                    ></kibble-avatar>`:u}
                 <span class="hero-status-text" data-tone=${w.tone}>${w.text}</span>
               </div>
               <div class="hero-review">
@@ -7801,26 +10128,26 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
                 @click=${this._openSettings}
                 @focus=${this._notifyHeroActivity}
               >
-                ${g("cog")}
+                ${_("cog")}
               </button>
-              ${this._config.name?c`<div class="name-chip">${this._config.name}</div>`:d}
+              ${this._config.name?c`<div class="name-chip">${this._config.name}</div>`:u}
             </div>
             <div class="side">
             <div class="panel">
             <kibble-bowl
               class="bowl-art"
               .fill=${l}
-              .fillSource=${u}
+              .fillSource=${p}
               .calibration=${h}
-              .hopperLevel1=${p}
+              .hopperLevel1=${d}
               .hopperLevel2=${f}
               .hopperRemaining1=${m}
               .hopperRemaining2=${b}
-              .singleHopper=${y}
-              .food1=${_}
-              .food2=${$}
+              .singleHopper=${v}
+              .food1=${g}
+              .food2=${k}
               .feeding=${a}
-              .portions=${G}
+              .portions=${W}
               .darkMode=${le}
               .bowlMix=${ce}
               .pourSource=${this._pourSource}
@@ -7833,62 +10160,62 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
                    none to drive), and on Android a long press raised the OS text-selection
                    magnifier because that row suppresses neither selection nor the callout.
                    A press-and-hold control has to own its own pointer handling. -->
-              ${y?c`
+              ${v?c`
                     <kibble-segmented-picker
                       class="picker-full"
-                      .value=${String(z)}
-                      .options=${v_}
+                      .value=${String(S)}
+                      .options=${hv}
                       group-label="Feed amount, portions"
                       ?disabled=${o==="unreachable"||a}
                       @option-selected=${this._onPortionSelected}
                     ></kibble-segmented-picker>
                     <kibble-stepper
                       class="picker-compact"
-                      .value=${z}
+                      .value=${S}
                       ?disabled=${o==="unreachable"||a}
                       @value-selected=${this._onPortionSelected}
                     ></kibble-stepper>
                   `:c`
                     <div class="hopper-row">
-                      <span class="hopper-row-label">${_??"Hopper 1"}</span>
+                      <span class="hopper-row-label">${g??"Hopper 1"}</span>
                       <kibble-stepper
-                        .value=${R}
+                        .value=${M}
                         .min=${0}
                         .max=${5}
-                        aria-label="${_??"Hopper 1"} portions"
+                        aria-label="${g??"Hopper 1"} portions"
                         ?disabled=${o==="unreachable"||a}
                         @value-selected=${this._onHopper1PortionSelected}
                       ></kibble-stepper>
                     </div>
                     <div class="hopper-row">
-                      <span class="hopper-row-label">${$??"Hopper 2"}</span>
+                      <span class="hopper-row-label">${k??"Hopper 2"}</span>
                       <kibble-stepper
-                        .value=${V}
+                        .value=${j}
                         .min=${0}
                         .max=${5}
-                        aria-label="${$??"Hopper 2"} portions"
+                        aria-label="${k??"Hopper 2"} portions"
                         ?disabled=${o==="unreachable"||a}
                         @value-selected=${this._onHopper2PortionSelected}
                       ></kibble-stepper>
                     </div>
                   `}
               <kibble-hold-button
-                .label=${L}
+                .label=${O}
                 .variant=${a?"cancel":"feed"}
-                ?disabled=${N}
-                ?pending=${At}
+                ?disabled=${F}
+                ?pending=${fe}
                 @activate=${a?this._onCancelActivate:this._onFeedActivate}
               ></kibble-hold-button>
             </div>
             </div>
-            ${this._config.schedule_hash?d:c`<kibble-schedule-summary
+            ${this._config.schedule_hash?u:c`<kibble-schedule-summary
                   class="schedule-row"
                   .hass=${this.hass}
-                  .entries=${D}
-                  .singleHopper=${y}
+                  .entries=${T}
+                  .singleHopper=${v}
                   .deviceId=${e.deviceId}
-                  .food1=${_}
-                  .food2=${$}
+                  .food1=${g}
+                  .food2=${k}
                 ></kibble-schedule-summary>`}
             </div>
           </div>
@@ -7898,9 +10225,9 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
         .hass=${this.hass}
         .entities=${e}
         .entryId=${this._entryId}
-        .singleHopper=${y}
-        .food1=${_}
-        .food2=${$}
+        .singleHopper=${v}
+        .food1=${g}
+        .food2=${k}
         ?open=${this._settingsOpen}
         @close-requested=${this._closeSettings}
         @calibration-changed=${this._onCalibrationChanged}
@@ -7909,21 +10236,21 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
         .hass=${this.hass}
         .entities=${e}
         ?open=${this._hopperSheetOpen}
-        .hopperLevel1=${p}
+        .hopperLevel1=${d}
         .hopperLevel2=${f}
         .hopperRemaining1=${m}
         .hopperRemaining2=${b}
-        .singleHopper=${y}
-        .food1=${_}
-        .food2=${$}
+        .singleHopper=${v}
+        .food1=${g}
+        .food2=${k}
         @close-requested=${this._closeHopperSheet}
       ></kibble-hopper-sheet>
       <kibble-calibration-dialog
         .hass=${this.hass}
         .entryId=${this._entryId}
-        .singleHopper=${y}
-        .food1=${_}
-        .food2=${$}
+        .singleHopper=${v}
+        .food1=${g}
+        .food2=${k}
         ?open=${this._calibrationOpen}
         @close-requested=${this._closeCalibration}
         @calibration-changed=${this._onCalibrationChanged}
@@ -7935,18 +10262,18 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
         ?open=${this._detectionAreasOpen}
         @close-requested=${this._closeDetectionAreas}
       ></kibble-detection-areas-dialog>
-    `}_numberState(e){if(!e)return null;let i=Number(this.hass.states[e]?.state);return Number.isFinite(i)?i:null}_heroOverlay(e){let i=this._entities.camera,s=i?this.hass.states[i]:void 0,n=s!==void 0&&s.state!=="unavailable";if(e==="unreachable")return{text:an(e,null),tone:"error",live:n,catName:null,colorIndex:null,avatarAsset:null};if(e==="dispensing")return{text:an(e,null),tone:"amber",live:n,catName:null,colorIndex:null,avatarAsset:null};let o=this._catSeen(),a=this._entities.eating,l=a!==void 0&&this.hass.states[a]?.state==="on";if(!o)return{text:l?"Eating now":"Ready to feed",tone:"normal",live:n,catName:null,colorIndex:null,avatarAsset:null};let u=this._catsQuery.state.data?.cats.find(h=>h.name===o.name)??null;return{text:l?`${o.name} is eating`:`${o.name} seen ${o.relative}`,tone:"normal",live:n,catName:o.name,colorIndex:u?.color??null,avatarAsset:u?.avatar??null}}_catSeen(){let e=this._entities.lastSeenPet,i=e?this.hass.states[e]:void 0;if(!i||i.state==="unavailable"||i.state.toLowerCase()==="unknown")return null;let s=i.attributes?.last_identified,n=typeof s=="string"?new Date(s):new Date(i.last_changed),o=Number.isNaN(n.getTime())?new Date(i.last_changed):n;return{name:i.state,relative:Ht(o,new Date)}}_scheduleEntries(){let e=this._entities.schedule;return vr(e?this.hass.states[e]:void 0)}_portionConfigs(e,i){let s={action:"none"};return qu.map(n=>{let o={tap_action:i?s:{action:"fire-dom-event",kibble:"portion",portion:n},double_tap_action:s,hold_action:s};return{card_type:"button",button_type:"name",name:String(n),show_icon:!1,show_state:!1,styles:x_(n===e,i),...o,button_action:o}})}_feedRowConfig(e,i){let s={action:"none"},n={tap_action:e&&!i?{action:"fire-dom-event",kibble:"cancel"}:s,double_tap_action:s,hold_action:!e&&!i?{action:"fire-dom-event",kibble:"feed"}:s};return{card_type:"button",button_type:"name",name:i?"Feeder unreachable":e?"Feeding\u2026 tap to cancel":"Hold to feed",icon:e?"mdi:stop-circle-outline":"mdi:bowl-mix",styles:e?w_:y_,...n,button_action:n}}_onPortionSelected(e){this._setHopperPortion(this._entities.feedAmount,e)}_setHopperPortion(e,i){if(!e)return;let s=Number(i.detail.value);Number.isFinite(s)&&this.hass.callService("number","set_value",{value:s},{entity_id:e})}_singleHopper(){let e=this._entities.hopperDivider;return e!=null&&this.hass.states[e]?.state==="off"}_armFeedRequestTimeout(){this._clearFeedRequestTimeoutTimer(),this._feedRequestTimeoutTimer=setTimeout(()=>{this._feedRequestTimeoutTimer=void 0,this._feedRequest.phase==="requesting"&&(this._feedRequest=ic(this._feedRequest,Or.timeoutMs,Or),this._pourSource=null,this._feedError="No response from the feeder",this._resetFeedErrorAfter(5e3))},Or.timeoutMs)}_clearFeedRequestTimeoutTimer(){this._feedRequestTimeoutTimer!==void 0&&clearTimeout(this._feedRequestTimeoutTimer),this._feedRequestTimeoutTimer=void 0}_resetFeedErrorAfter(e){this._clearFeedErrorTimer(),this._feedErrorTimer=setTimeout(()=>{this._feedErrorTimer=void 0,this._feedError=null,this._feedRequest=$n()},e)}_clearFeedErrorTimer(){this._feedErrorTimer!==void 0&&clearTimeout(this._feedErrorTimer),this._feedErrorTimer=void 0}_clearPopupHash(){kn(window.location.hash,this._config)!==null&&history.replaceState(null,"",`${window.location.pathname}${window.location.search}`)}static{this.styles=x`
+    `}_numberState(e){if(!e)return null;let t=Number(this.hass.states[e]?.state);return Number.isFinite(t)?t:null}_heroOverlay(e){let t=this._entities.camera,n=t?this.hass.states[t]:void 0,s=n!==void 0&&n.state!=="unavailable";if(e==="unreachable")return{text:xs(e,null),tone:"error",live:s,catName:null,colorIndex:null,avatarAsset:null};if(e==="dispensing")return{text:xs(e,null),tone:"amber",live:s,catName:null,colorIndex:null,avatarAsset:null};let o=this._catSeen(),a=this._entities.eating,l=a!==void 0&&this.hass.states[a]?.state==="on";if(!o)return{text:l?"Eating now":"Ready to feed",tone:"normal",live:s,catName:null,colorIndex:null,avatarAsset:null};let p=this._catsQuery.state.data?.cats.find(h=>h.name===o.name)??null;return{text:l?`${o.name} is eating`:`${o.name} seen ${o.relative}`,tone:"normal",live:s,catName:o.name,colorIndex:p?.color??null,avatarAsset:p?.avatar??null}}_catSeen(){let e=this._entities.lastSeenPet,t=e?this.hass.states[e]:void 0;if(!t||t.state==="unavailable"||t.state.toLowerCase()==="unknown")return null;let n=t.attributes?.last_identified,s=typeof n=="string"?new Date(n):new Date(t.last_changed),o=Number.isNaN(s.getTime())?new Date(t.last_changed):s;return{name:t.state,relative:Nt(o,new Date)}}_scheduleEntries(){let e=this._entities.schedule;return Cr(e?this.hass.states[e]:void 0)}_portionConfigs(e,t){let n={action:"none"};return yh.map(s=>{let o={tap_action:t?n:{action:"fire-dom-event",kibble:"portion",portion:s},double_tap_action:n,hold_action:n};return{card_type:"button",button_type:"name",name:String(s),show_icon:!1,show_state:!1,styles:mv(s===e,t),...o,button_action:o}})}_feedRowConfig(e,t){let n={action:"none"},s={tap_action:e&&!t?{action:"fire-dom-event",kibble:"cancel"}:n,double_tap_action:n,hold_action:!e&&!t?{action:"fire-dom-event",kibble:"feed"}:n};return{card_type:"button",button_type:"name",name:t?"Feeder unreachable":e?"Feeding\u2026 tap to cancel":"Hold to feed",icon:e?"mdi:stop-circle-outline":"mdi:bowl-mix",styles:e?bv:fv,...s,button_action:s}}_onPortionSelected(e){this._setHopperPortion(this._entities.feedAmount,e)}_setHopperPortion(e,t){if(!e)return;let n=Number(t.detail.value);Number.isFinite(n)&&this.hass.callService("number","set_value",{value:n},{entity_id:e})}_singleHopper(){let e=this._entities.hopperDivider;return e!=null&&this.hass.states[e]?.state==="off"}_armFeedRequestTimeout(){this._clearFeedRequestTimeoutTimer(),this._feedRequestTimeoutTimer=setTimeout(()=>{this._feedRequestTimeoutTimer=void 0,this._feedRequest.phase==="requesting"&&(this._feedRequest=Cc(this._feedRequest,jr.timeoutMs,jr),this._pourSource=null,this._feedError="No response from the feeder",this._resetFeedErrorAfter(5e3))},jr.timeoutMs)}_clearFeedRequestTimeoutTimer(){this._feedRequestTimeoutTimer!==void 0&&clearTimeout(this._feedRequestTimeoutTimer),this._feedRequestTimeoutTimer=void 0}_resetFeedErrorAfter(e){this._clearFeedErrorTimer(),this._feedErrorTimer=setTimeout(()=>{this._feedErrorTimer=void 0,this._feedError=null,this._feedRequest=Ds()},e)}_clearFeedErrorTimer(){this._feedErrorTimer!==void 0&&clearTimeout(this._feedErrorTimer),this._feedErrorTimer=void 0}_clearPopupHash(){Fs(window.location.hash,this._config)!==null&&history.replaceState(null,"",`${window.location.pathname}${window.location.search}`)}static{this.styles=x`
     :host {
       display: block;
       height: 100%;
-      --kibble-amber: ${K(Al)};
-      --kibble-amber-dark: ${K(Cr)};
+      --kibble-amber: ${V(Lr)};
+      --kibble-amber-dark: ${V(qt)};
       /* The feed action, deliberately not the food's amber -- see the token's own doc. */
-      --kibble-feed: ${K(kr)};
-      --kibble-feed-dark: ${K(Pl)};
-      --kibble-ink-on-feed: ${K($r)};
-      --kibble-ink-on-amber: ${K(Rl)};
-      --kibble-live: ${K(Ml)};
+      --kibble-feed: ${V(Pr)};
+      --kibble-feed-dark: ${V(ec)};
+      --kibble-ink-on-feed: ${V(Ar)};
+      --kibble-ink-on-amber: ${V(tc)};
+      --kibble-live: ${V(Rr)};
       --kibble-touch-target: 48px;
       --kibble-feed-button-height: 56px;
       --kibble-number-size: 34px;
@@ -8342,7 +10669,7 @@ ${r.peerName}:${r.selfName}`)}};tt.RPCResultError=Se;try{let t=FinalizationRegis
         align-self: start;
       }
     }
-  `}};console.info(`%c KIBBLE-CARD %c ${El} `,"background:#43A96A;color:#10301D;font-weight:700","background:#10301D;color:#fff");customElements.define("kibble-card",Ia);window.customCards=window.customCards||[];window.customCards.push({type:"kibble-card",name:"Kibble",description:"The full daily control surface for a Kibble Petkit feeder: live camera, who's been by, feed, and schedule.",preview:!0});export{Ia as KibbleCard};
+  `}};console.info(`%c KIBBLE-CARD %c ${Zl} `,"background:#43A96A;color:#10301D;font-weight:700","background:#10301D;color:#fff");customElements.define("kibble-card",rl);window.customCards=window.customCards||[];window.customCards.push({type:"kibble-card",name:"Kibble",description:"The full daily control surface for a Kibble Petkit feeder: live camera, who's been by, feed, and schedule.",preview:!0});export{rl as KibbleCard};
 /*! Bundled license information:
 
 @lit/reactive-element/css-tag.js:

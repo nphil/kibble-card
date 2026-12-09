@@ -109,6 +109,8 @@ export interface KibbleTimelineCardConfig {
   type: string;
   device_id: string;
   name?: string;
+  /** Optional explicit device mode; auto-detected from `hass.devices[device_id].model` when omitted. */
+  mode?: "feeder" | "fountain";
   /** Rows shown before "Show more"; the WS command itself caps at 100. */
   limit?: number;
   /** Tallest the scrolling rail may get, any CSS length. Default

@@ -25,6 +25,52 @@ export function findScryptedToken(hass: HomeAssistant): string | undefined {
   return undefined;
 }
 
+/** Voice-capture constraints tuned for the feeder/fountain 48 kHz L16 backchannel: browser AEC
+ * and NS keep half-duplex talkback crisp while matching the device's native 48 kHz mono rate. */
+export const TALKBACK_AUDIO_CONSTRAINTS: MediaTrackConstraints = {
+  echoCancellation: true,
+  noiseSuppression: true,
+  autoGainControl: true,
+  channelCount: 1,
+  sampleRate: 48000,
+};
+
+/** Hints the browser's WebRTC jitter buffer to target minimum playout delay (Chrome/Safari/WebKit
+ * expose `playoutDelayHint` and/or `jitterBufferTarget` on `RTCRtpReceiver`). Safe no-op where
+ * unsupported. */
+export function applyLowLatencyReceiverHint(receiver: RTCRtpReceiver | null | undefined): void {
+  if (!receiver) return;
+  const r = receiver as RTCRtpReceiver & {
+    playoutDelayHint?: number;
+    jitterBufferTarget?: number | null;
+  };
+  try {
+    if ("playoutDelayHint" in r) r.playoutDelayHint = 0;
+  } catch {
+    // Ignore browsers that expose a read-only property.
+  }
+  try {
+    if ("jitterBufferTarget" in r) r.jitterBufferTarget = 0;
+  } catch {
+    // Ignore unsupported values.
+  }
+}
+
+/** Requests a clean 48 kHz mono talkback mic stream, falling back to plain `{ audio: true }` if
+ * an older browser or WebView rejects any specific audio constraint. */
+export async function requestTalkbackMicrophone(
+  mediaDevices: Pick<MediaDevices, "getUserMedia"> = navigator.mediaDevices,
+): Promise<MediaStream> {
+  try {
+    return await mediaDevices.getUserMedia({ audio: TALKBACK_AUDIO_CONSTRAINTS, video: false });
+  } catch (err) {
+    if (err instanceof DOMException && (err.name === "NotAllowedError" || err.name === "NotFoundError")) {
+      throw err;
+    }
+    return await mediaDevices.getUserMedia({ audio: true, video: false });
+  }
+}
+
 export type LiveState = "idle" | "connecting" | "live" | "error";
 
 /** Minimal `RTCSignalingSession` the Scrypted WebRTC plugin drives over RPC (its
@@ -65,6 +111,7 @@ class BrowserSignalingSession {
     });
     const remote = new MediaStream();
     pc.addEventListener("track", (ev) => {
+      applyLowLatencyReceiverHint(ev.receiver);
       remote.addTrack(ev.track);
       this.onTrack?.(remote);
     });
@@ -118,7 +165,7 @@ class BrowserSignalingSession {
   async setMicrophone(enabled: boolean): Promise<void> {
     if (!this.microphone) throw new Error("this stream has no return-audio channel");
     if (enabled && !this.micTrack) {
-      const mic = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      const mic = await requestTalkbackMicrophone();
       this.micTrack = mic.getAudioTracks()[0];
       await this.microphone.replaceTrack(this.micTrack);
     }

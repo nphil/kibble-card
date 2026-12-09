@@ -291,3 +291,111 @@ export function railStyle(maxHeight: string | undefined): string {
   if (value === "none") return "";
   return `max-height:${value || DEFAULT_RAIL_MAX_HEIGHT}`;
 }
+
+export type TimelineDeviceMode = "feeder" | "fountain";
+export type TimelineFilter = "all" | "cats" | "device";
+
+export interface TodayCatStat {
+  cat: string;
+  sessions: number;
+  visits: number;
+  totalSeconds: number;
+  estimatedMl: number;
+}
+
+/** Typical feline lapping rate (~0.25 mL/sec of active drinking) for duration-derived hydration estimates. */
+export const FOUNTAIN_ESTIMATED_ML_PER_SEC = 0.25;
+
+export function detectTimelineMode(
+  configMode?: TimelineDeviceMode,
+  deviceModel?: string | null,
+): TimelineDeviceMode {
+  if (configMode === "fountain" || configMode === "feeder") return configMode;
+  if (deviceModel && /eversweet|w7h|fountain/i.test(deviceModel)) return "fountain";
+  return "feeder";
+}
+
+export function estimateFountainMl(durationSeconds: number | null): number | null {
+  if (durationSeconds === null || !Number.isFinite(durationSeconds) || durationSeconds <= 0) return null;
+  return Math.max(2, Math.round(durationSeconds * FOUNTAIN_ESTIMATED_ML_PER_SEC));
+}
+
+export function eventDurationSeconds(event: Pick<TimelineEvent, "kind" | "start" | "end" | "open">): number | null {
+  if (event.kind !== "eat" || event.open || event.end == null || event.end <= event.start) return null;
+  return Math.max(1, Math.round(event.end - event.start));
+}
+
+export function modeCatVerb(event: Pick<TimelineEvent, "kind" | "open">, mode: TimelineDeviceMode): string {
+  if (mode === "fountain") {
+    if (event.open) return event.kind === "eat" ? "is drinking" : "is here";
+    return event.kind === "eat" ? "drank" : "came by";
+  }
+  return catVerb(event);
+}
+
+export function modeEventTitle(
+  event: Pick<TimelineEvent, "kind" | "cat" | "open" | "feed">,
+  mode: TimelineDeviceMode,
+): string {
+  if (mode !== "fountain") return eventTitle(event);
+  if (event.kind === "feed") return "Flushed the tray";
+  if (!event.cat) return event.kind === "eat" ? "Someone is drinking" : "Someone is here";
+  return `${event.cat} ${modeCatVerb(event, "fountain")}`;
+}
+
+export function modeGroupCountLabel(
+  kind: TimelineEvent["kind"],
+  count: number,
+  mode: TimelineDeviceMode,
+): string {
+  if (mode === "fountain") {
+    const noun = kind === "eat" ? "drink" : kind === "feed" ? "cycle" : "visit";
+    return `${count} ${noun}${count === 1 ? "" : "s"}`;
+  }
+  return groupCountLabel(kind, count);
+}
+
+export function filterTimelineItems(
+  events: readonly TimelineEvent[],
+  filter: TimelineFilter,
+  catFilter: string | null = null,
+): TimelineEvent[] {
+  return events.filter((ev) => {
+    if (catFilter && ev.cat !== catFilter) return false;
+    if (filter === "cats") return ev.kind !== "feed";
+    if (filter === "device") return ev.kind === "feed";
+    return true;
+  });
+}
+
+/** Per-cat summary of today's completed meals/drinks and visits for the compact top summary strip. */
+export function summarizeTodayByCat(
+  events: readonly TimelineEvent[],
+  now: Date,
+): TodayCatStat[] {
+  const today = dayKey(now);
+  const byCat = new Map<string, TodayCatStat>();
+  for (const ev of events) {
+    if (ev.kind === "feed" || !ev.cat || ev.open) continue;
+    if (dayKey(new Date(ev.start * 1000)) !== today) continue;
+    const prev = byCat.get(ev.cat) ?? {
+      cat: ev.cat,
+      sessions: 0,
+      visits: 0,
+      totalSeconds: 0,
+      estimatedMl: 0,
+    };
+    if (ev.kind === "eat") {
+      prev.sessions += 1;
+      const secs = eventDurationSeconds(ev) ?? 0;
+      prev.totalSeconds += secs;
+      prev.estimatedMl += estimateFountainMl(secs > 0 ? secs : null) ?? 0;
+    } else {
+      prev.visits += 1;
+    }
+    byCat.set(ev.cat, prev);
+  }
+  return [...byCat.values()].sort(
+    (a, b) => b.sessions - a.sessions || b.estimatedMl - a.estimatedMl || a.cat.localeCompare(b.cat),
+  );
+}

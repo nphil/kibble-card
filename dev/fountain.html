@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kibble Fountain Card — Interactive Preview</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --primary-background-color: #0e131b;
+      --ha-card-background: #171e29;
+      --card-background-color: #171e29;
+      --primary-text-color: #f1f5f9;
+      --secondary-text-color: #94a3b8;
+      --divider-color: rgba(255, 255, 255, 0.1);
+      --error-color: #ef4444;
+      --ha-card-border-radius: 16px;
+      --ha-font-family-body: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --primary-background-color: #eef3f8;
+      --ha-card-background: #ffffff;
+      --card-background-color: #ffffff;
+      --primary-text-color: #0f172a;
+      --secondary-text-color: #475569;
+      --divider-color: rgba(15, 23, 42, 0.1);
+      --error-color: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: var(--primary-background-color);
+      color: var(--primary-text-color);
+      font-family: var(--ha-font-family-body);
+      padding: 16px;
+      overflow-x: hidden;
+    }
+    .toolbar {
+      max-width: 1120px;
+      margin: 0 auto 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--card-background-color);
+      border: 1px solid var(--divider-color);
+    }
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .toolbar-sep {
+      width: 1px;
+      height: 24px;
+      background: var(--divider-color);
+      margin: 0 4px;
+    }
+    button.tool-btn {
+      appearance: none;
+      min-height: 34px;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: 1px solid var(--divider-color);
+      background: transparent;
+      color: var(--secondary-text-color);
+      font: 500 13px/1 var(--ha-font-family-body);
+      cursor: pointer;
+    }
+    button.tool-btn[aria-pressed="true"] {
+      background: #0284c7;
+      border-color: #0284c7;
+      color: #ffffff;
+    }
+    .viewport-frame {
+      margin: 0 auto;
+      width: 100%;
+      max-width: 1120px;
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+      gap: 16px;
+      align-items: start;
+      transition: max-width 200ms ease;
+    }
+    .viewport-frame[data-stacked="true"] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .main-col,
+    .side-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+    .sec-head {
+      margin: 0 0 -6px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--primary-text-color);
+    }
+    .cat-tile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--ha-card-background);
+      border: 1px solid var(--divider-color);
+    }
+    .cat-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 15px;
+      flex: 0 0 auto;
+    }
+    .cat-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .cat-copy strong {
+      font-size: 14.5px;
+    }
+    .cat-copy span {
+      font-size: 12.5px;
+      color: var(--secondary-text-color);
+    }
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .ha-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--ha-card-background);
+      border: 1px solid var(--divider-color);
+      color: var(--primary-text-color);
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+    @media (max-width: 820px) {
+      .viewport-frame {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    .event-log {
+      max-width: 1120px;
+      margin: 14px auto 0;
+      font-size: 12.5px;
+      color: var(--secondary-text-color);
+      min-height: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar" role="toolbar" aria-label="Fountain preview controls">
+    <div class="toolbar-group" id="scenarios"></div>
+    <div class="toolbar-sep"></div>
+    <div class="toolbar-group" id="themes">
+      <button type="button" class="tool-btn" data-theme="dark" aria-pressed="true">Dark</button>
+      <button type="button" class="tool-btn" data-theme="light" aria-pressed="false">Light</button>
+    </div>
+    <div class="toolbar-sep"></div>
+    <div class="toolbar-group" id="widths">
+      <button type="button" class="tool-btn" data-width="390px" aria-pressed="false">Phone 390</button>
+      <button type="button" class="tool-btn" data-width="720px" aria-pressed="false">Tablet 720</button>
+      <button type="button" class="tool-btn" data-width="1060px" aria-pressed="true">Desktop</button>
+    </div>
+  </div>
+
+  <div class="viewport-frame" id="frame">
+    <div class="main-col">
+      <kibble-fountain-card id="card"></kibble-fountain-card>
+      <kibble-fountain-timeline-card id="timeline"></kibble-fountain-timeline-card>
+    </div>
+    <div class="side-col">
+      <h3 class="sec-head">Cats</h3>
+      <div class="cat-tile">
+        <div class="cat-icon" style="color:#3FA7A0;background:rgba(63,167,160,0.16)">K</div>
+        <div class="cat-copy"><strong>Kitty</strong><span>Last drank 11 min ago</span></div>
+      </div>
+      <div class="cat-tile">
+        <div class="cat-icon" style="color:#9A5B9E;background:rgba(154,91,158,0.16)">P</div>
+        <div class="cat-copy"><strong>Pancake</strong><span>Last drank 1 hr ago</span></div>
+      </div>
+      <div class="chips-row">
+        <span class="ha-chip">6 today</span>
+        <span class="ha-chip">Cube C 24 days</span>
+        <span class="ha-chip">Local only</span>
+      </div>
+    </div>
+  </div>
+  <div class="event-log" id="log">Try switching Flow modes, holding Flush tray, tapping the tanks on the graphic, or opening Settings.</div>
+
+  <script type="module">
+    import "./dist/kibble-card.js";
+
+    const BASE = {
+      online: true,
+      cleanLevel: "full",
+      cleanPercent: 88,
+      wasteLevel: "ok",
+      wastePercent: 22,
+      trayInstalled: true,
+      cleanTankInstalled: true,
+      wasteTankInstalled: true,
+      flowMode: "smart",
+      activity: "circulating",
+      waterTempC: 21.8,
+      heaterInstalled: false,
+      heaterEnabled: false,
+      heatingNow: false,
+      childLock: false,
+      cubeDaysLeft: 24,
+      drinkingNowCat: null,
+      lastDrinkSummary: "Kitty drank 11 min ago",
+    };
+
+    const SCENARIOS = {
+      circulating: { label: "Circulating", patch: { activity: "circulating", flowMode: "continuous" } },
+      drinking: { label: "Cat drinking", patch: { activity: "drinking", drinkingNowCat: "Pancake", flowMode: "smart" } },
+      refilling: { label: "Refilling", patch: { activity: "refilling", cleanPercent: 76, flowMode: "smart" } },
+      draining: { label: "Draining", patch: { activity: "draining", wasteLevel: "ok", wastePercent: 48 } },
+      flushing: { label: "Flushing", patch: { activity: "flushing", cleanPercent: 72, wastePercent: 42 } },
+      heating: { label: "Warming", patch: { activity: "circulating", heaterInstalled: true, heaterEnabled: true, heatingNow: true, waterTempC: 25.4 } },
+      idle: { label: "Idle", patch: { activity: "idle", flowMode: "smart" } },
+      attention: { label: "Waste full", patch: { activity: "idle", cleanLevel: "low", cleanPercent: 18, wasteLevel: "full", wastePercent: 97 } },
+      tray_lifted: { label: "Tray lifted", patch: { activity: "idle", trayInstalled: false } },
+      offline: { label: "Offline", patch: { online: false, activity: "offline" } },
+    };
+
+    const card = document.getElementById("card");
+    const timeline = document.getElementById("timeline");
+    const frame = document.getElementById("frame");
+    const log = document.getElementById("log");
+    const scenEl = document.getElementById("scenarios");
+
+    const nowSec = Math.floor(Date.now() / 1000);
+    const makeEv = (partial) => ({
+      uid: partial.uid,
+      kind: partial.kind,
+      start: partial.start,
+      end: partial.end ?? null,
+      open: Boolean(partial.open),
+      cat: partial.cat ?? null,
+      identity: partial.cat ? "auto" : null,
+      confidence: partial.cat ? 0.94 : null,
+      thumb: null,
+      scene: null,
+      before: null,
+      after: null,
+      sample_count: partial.kind === "feed" ? 0 : 3,
+      session: null,
+      feed: partial.kind === "feed" ? { portions: 1, scheduled: true, confirmed: true, single: true, sides: [] } : undefined,
+    });
+
+    let previewEvents = [
+      makeEv({ uid: "ev-1", kind: "eat", start: nowSec - 660, end: nowSec - 572, cat: "Kitty" }),
+      makeEv({ uid: "ev-who", kind: "visit", start: nowSec - 1700, end: nowSec - 1665, cat: null }),
+      makeEv({ uid: "ev-2", kind: "feed", start: nowSec - 2800, end: nowSec - 2755, cat: null }),
+      makeEv({ uid: "ev-3", kind: "eat", start: nowSec - 5400, end: nowSec - 5328, cat: "Pancake" }),
+      makeEv({ uid: "ev-4", kind: "visit", start: nowSec - 8900, end: nowSec - 8885, cat: "Pancake" }),
+      makeEv({ uid: "ev-5", kind: "eat", start: nowSec - 14200, end: nowSec - 14096, cat: "Kitty" }),
+      makeEv({ uid: "ev-7", kind: "eat", start: nowSec - 92000, end: nowSec - 91912, cat: "Kitty" }),
+      makeEv({ uid: "ev-8", kind: "eat", start: nowSec - 98000, end: nowSec - 97936, cat: "Pancake" }),
+    ];
+    let pendingCount = 2;
+
+    let current = { ...BASE, ...SCENARIOS.circulating.patch };
+    let darkMode = true;
+
+    function sync() {
+      document.documentElement.dataset.theme = darkMode ? "dark" : "light";
+      const fakeHass = { themes: { darkMode }, states: {}, entities: {}, devices: {}, callService: async () => {} };
+      card.hass = fakeHass;
+      card.setConfig({ type: "custom:kibble-fountain-card", name: "Founty", temp_unit: "F" });
+      card.previewSnapshot = { ...current };
+      card.previewMeta = { firmware: "456", stack: "KibbleOS", socTempC: 42.3, nightVision: darkMode ? "night" : "day" };
+
+      const liveRow =
+        current.activity === "drinking" && current.drinkingNowCat
+          ? [makeEv({ uid: "ev-live", kind: "eat", start: Math.floor(Date.now() / 1000) - 18, end: null, open: true, cat: current.drinkingNowCat })]
+          : [];
+      timeline.previewEvents = [...liveRow, ...previewEvents];
+      timeline.previewCats = [{ name: "Kitty", color: 0 }, { name: "Pancake", color: 1 }];
+      timeline.previewPendingCount = pendingCount;
+      timeline.hass = fakeHass;
+      timeline.setConfig({ type: "custom:kibble-fountain-timeline-card", device_id: "preview_founty", name: "Founty activity" });
+    }
+
+    timeline.addEventListener("timeline-event-selected", (ev) => {
+      const target = ev.detail.event;
+      if (!target.cat && target.kind !== "feed") {
+        // In preview, tapping "Who was here?" demonstrates quick 1-tap cat tagging
+        const nextCat = Math.random() > 0.5 ? "Kitty" : "Pancake";
+        previewEvents = previewEvents.map((row) =>
+          row.uid === target.uid ? { ...row, cat: nextCat, identity: "review" } : row,
+        );
+        pendingCount = Math.max(0, pendingCount - 1);
+        log.textContent = `Tagged "${nextCat}" for model training (in HA this opens the full photo review sheet).`;
+        sync();
+      } else {
+        log.textContent = `Opened event sheet for ${target.cat ?? "tray cycle"} (in HA this shows full crops, clip, and cat re-tagging).`;
+      }
+    });
+
+    timeline.addEventListener("timeline-review-requested", () => {
+      log.textContent = `Opened "Check photos" batch training queue (${pendingCount} photos waiting).`;
+    });
+
+    window.addEventListener("haptic", (ev) => {
+      log.textContent = `Haptic fired -> ${ev.detail} (with mobile vibration in HA app)`;
+    });
+
+    card.addEventListener("fountain-heater-module-changed", (ev) => {
+      current.heaterInstalled = ev.detail.enabled;
+      if (!ev.detail.enabled) {
+        current.heaterEnabled = false;
+        current.heatingNow = false;
+      }
+      log.textContent = `Heater module ${ev.detail.enabled ? "enabled" : "disabled"} in Settings`;
+      sync();
+    });
+
+    card.addEventListener("fountain-action", (ev) => {
+      const { domain, service, data } = ev.detail;
+      log.textContent = `Action sent -> ${domain}.${service}(${JSON.stringify(data)})`;
+      if (domain === "select" && service === "select_option") {
+        current.flowMode = data.option;
+        current.activity = data.option === "off" ? "idle" : "circulating";
+        sync();
+      } else if (domain === "switch" && String(data.entity_id).includes("heater")) {
+        const on = service === "turn_on";
+        current.heaterEnabled = on;
+        current.heatingNow = on;
+        current.waterTempC = on ? 25.6 : 21.8;
+        sync();
+      } else if (domain === "switch" && String(data.entity_id).includes("lock")) {
+        current.childLock = service === "turn_on";
+        sync();
+      } else if (domain === "button" && String(data.entity_id).includes("flush")) {
+        current.activity = "flushing";
+        previewEvents = [
+          makeEv({ uid: `ev-flush-${Date.now()}`, kind: "feed", start: Math.floor(Date.now() / 1000), end: Math.floor(Date.now() / 1000) + 45, cat: null }),
+          ...previewEvents,
+        ];
+        sync();
+        setTimeout(() => {
+          current.activity = "refilling";
+          current.wastePercent = Math.min(95, (current.wastePercent ?? 20) + 12);
+          sync();
+          setTimeout(() => {
+            current.activity = current.flowMode === "off" ? "idle" : "circulating";
+            sync();
+          }, 2600);
+        }, 2800);
+      } else if (domain === "button" && String(data.entity_id).includes("drain")) {
+        current.activity = "draining";
+        sync();
+      } else if (domain === "button" && String(data.entity_id).includes("refill")) {
+        current.activity = "refilling";
+        sync();
+      }
+    });
+
+    Object.entries(SCENARIOS).forEach(([key, cfg]) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tool-btn";
+      btn.textContent = cfg.label;
+      btn.dataset.scenario = key;
+      btn.setAttribute("aria-pressed", String(key === "circulating"));
+      btn.addEventListener("click", () => {
+        current = { ...BASE, ...cfg.patch };
+        scenEl.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+        sync();
+      });
+      scenEl.appendChild(btn);
+    });
+
+    document.getElementById("themes").addEventListener("click", (ev) => {
+      const btn = ev.target.closest("button[data-theme]");
+      if (!btn) return;
+      darkMode = btn.dataset.theme === "dark";
+      document.querySelectorAll("#themes button").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+      sync();
+    });
+
+    document.getElementById("widths").addEventListener("click", (ev) => {
+      const btn = ev.target.closest("button[data-width]");
+      if (!btn) return;
+      frame.style.maxWidth = btn.dataset.width;
+      frame.dataset.stacked = String(btn.dataset.width !== "1060px");
+      document.querySelectorAll("#widths button").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+    });
+
+    const params = new URLSearchParams(location.search);
+    if (params.get("theme") === "light") darkMode = false;
+    if (params.get("scenario") && SCENARIOS[params.get("scenario")]) {
+      const k = params.get("scenario");
+      current = { ...BASE, ...SCENARIOS[k].patch };
+      scenEl.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.scenario === k)));
+    }
+    if (params.get("width")) frame.style.maxWidth = `${params.get("width")}px`;
+    sync();
+  </script>
+</body>
+</html>

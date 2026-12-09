@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { compareAssets, DEFAULT_RAIL_MAX_HEIGHT, eventDuration, eventTitle, feedTitle, groupByDay, groupConsecutive, needsIdentification, railStyle, rowThumbAsset, spanDuration, timeLabel, togetherTitle, visitWhenLabel } from "../src/lib/timeline";
+import { compareAssets, DEFAULT_RAIL_MAX_HEIGHT, detectTimelineMode, estimateFountainMl, eventDuration, eventTitle, feedTitle, filterTimelineItems, groupByDay, groupConsecutive, modeCatVerb, modeEventTitle, modeGroupCountLabel, needsIdentification, railStyle, rowThumbAsset, spanDuration, summarizeTodayByCat, timeLabel, togetherTitle, visitWhenLabel } from "../src/lib/timeline";
 import type { Asset, TimelineEvent } from "../src/types";
 
 const BODY: Asset = { id: "body", url: "/body" };
@@ -375,5 +375,40 @@ describe("visitWhenLabel", () => {
 
   test("older than a week shows the date", () => {
     expect(visitWhenLabel(at(17, 9), now, "en-US")).toBe("Nov 17 " + timeLabel(at(17, 9), "en-US"));
+  });
+});
+
+describe("unified feeder/fountain timeline helpers", () => {
+  const now = new Date(2026, 11, 8, 18, 0);
+  const todaySec = Math.floor(now.getTime() / 1000);
+
+  test("auto-detects fountain mode from Eversweet / W7H model or explicit config", () => {
+    expect(detectTimelineMode(undefined, "Eversweet Ultra AI")).toBe("fountain");
+    expect(detectTimelineMode(undefined, "YumShare Dual 2")).toBe("feeder");
+    expect(detectTimelineMode("fountain", "YumShare Dual 2")).toBe("fountain");
+  });
+
+  test("renders fountain drinking copy, count labels, and hydration volume estimates", () => {
+    const ev = makeEvent({ uid: "d1", kind: "eat", start: todaySec - 200, end: todaySec - 120, cat: "Kitty" });
+    expect(modeCatVerb(ev, "fountain")).toBe("drank");
+    expect(modeEventTitle(ev, "fountain")).toBe("Kitty drank");
+    expect(modeGroupCountLabel("eat", 2, "fountain")).toBe("2 drinks");
+    expect(modeGroupCountLabel("feed", 2, "fountain")).toBe("2 cycles");
+    expect(estimateFountainMl(80)).toBe(20);
+  });
+
+  test("summarizes today by cat and filters by category or cat pill", () => {
+    const items = [
+      makeEvent({ uid: "1", kind: "eat", start: todaySec - 500, end: todaySec - 420, cat: "Kitty" }),
+      makeEvent({ uid: "2", kind: "eat", start: todaySec - 900, end: todaySec - 840, cat: "Pancake" }),
+      makeEvent({ uid: "3", kind: "feed", start: todaySec - 1200, cat: null }),
+    ];
+    expect(summarizeTodayByCat(items, now)).toEqual([
+      { cat: "Kitty", sessions: 1, visits: 0, totalSeconds: 80, estimatedMl: 20 },
+      { cat: "Pancake", sessions: 1, visits: 0, totalSeconds: 60, estimatedMl: 15 },
+    ]);
+    expect(filterTimelineItems(items, "cats").map((e) => e.uid)).toEqual(["1", "2"]);
+    expect(filterTimelineItems(items, "device").map((e) => e.uid)).toEqual(["3"]);
+    expect(filterTimelineItems(items, "all", "Kitty").map((e) => e.uid)).toEqual(["1"]);
   });
 });

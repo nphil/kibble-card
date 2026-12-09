@@ -32,21 +32,31 @@ import type { AteChosenDetail } from "./components/kibble-who-ate";
 import {
   catVerb,
   compareAssets,
+  detectTimelineMode,
+  estimateFountainMl,
   eventDuration,
+  eventDurationSeconds,
   eventTitle,
   feedTitle,
+  filterTimelineItems,
   groupByDay,
   groupConsecutive,
-  groupCountLabel,
+  modeCatVerb,
+  modeEventTitle,
+  modeGroupCountLabel,
   needsIdentification,
   orderTogetherEvents,
   railStyle,
   rowThumbAsset,
+  summarizeTodayByCat,
   timeLabel,
   togetherTitle,
   spanDuration,
   type EventGroup,
   type TimelineDay,
+  type TimelineDeviceMode,
+  type TimelineFilter,
+  type TodayCatStat,
 } from "./lib/timeline";
 import { catSilhouette } from "./lib/brand-shapes";
 import { mdiIcon } from "./lib/mdi-icons";
@@ -72,6 +82,11 @@ export class KibbleTimelineCard extends LitElement {
   static properties = {
     hass: { attribute: false },
     _config: { state: true },
+    previewEvents: { attribute: false },
+    previewCats: { attribute: false },
+    previewPendingCount: { type: Number },
+    _filter: { state: true },
+    _catFilter: { state: true },
     _sheetSummary: { state: true },
     _sheetSamples: { state: true },
     _sheetSceneSubjects: { state: true },
@@ -85,6 +100,12 @@ export class KibbleTimelineCard extends LitElement {
 
   declare hass: HomeAssistant;
   declare _config: KibbleTimelineCardConfig | undefined;
+  /** Optional preview data injected by the local interactive harness. */
+  declare previewEvents: TimelineEvent[] | undefined;
+  declare previewCats: Array<{ name: string; color: number }> | undefined;
+  declare previewPendingCount: number;
+  declare _filter: TimelineFilter;
+  declare _catFilter: string | null;
   declare _sheetSummary: TimelineEvent | null;
   declare _sheetSamples: EventDetail["samples"] | null;
   declare _sheetSceneSubjects: EventDetail["scene_subjects"];
@@ -122,6 +143,9 @@ export class KibbleTimelineCard extends LitElement {
 
   constructor() {
     super();
+    this.previewPendingCount = 0;
+    this._filter = "all";
+    this._catFilter = null;
     this._sheetSummary = null;
     this._sheetSamples = null;
     this._sheetSceneSubjects = [];
@@ -134,7 +158,7 @@ export class KibbleTimelineCard extends LitElement {
   }
 
   setConfig(config: KibbleTimelineCardConfig): void {
-    if (!config.device_id) {
+    if (!config.device_id && !this.previewEvents) {
       throw new Error("Kibble Timeline card: a device is required. Choose it in the card editor.");
     }
     this._config = config;
@@ -282,39 +306,154 @@ export class KibbleTimelineCard extends LitElement {
     return this.hass?.locale?.language ?? this.hass?.language;
   }
 
+  private _mode(): TimelineDeviceMode {
+    const deviceId = this._config?.device_id;
+    const devices = this.hass?.devices as
+      | Record<string, { model?: string | null }>
+      | undefined;
+    const model = deviceId ? devices?.[deviceId]?.model : null;
+    return detectTimelineMode(this._config?.mode, model);
+  }
+
   private _catColor(name: string | null): string | null {
     if (!name) return null;
+    const preview = this.previewCats?.find((c) => c.name === name);
+    if (preview) return catColorAt(preview.color);
     const cat = this._catsQuery.state.data?.cats.find((c) => c.name === name);
     return cat ? catColorAt(cat.color) : fallbackCatColor(name);
   }
 
+  private _renderSummaryStrip(stats: TodayCatStat[], mode: TimelineDeviceMode) {
+    if (stats.length === 0) return nothing;
+    return html`
+      <div class="summary-strip" role="group" aria-label="Today by cat">
+        ${stats.map((stat) => {
+          const color = this._catColor(stat.cat) ?? "var(--secondary-text-color)";
+          const active = this._catFilter === stat.cat;
+          const unit = mode === "fountain" ? "drink" : "meal";
+          const mainCount =
+            stat.sessions > 0
+              ? `${stat.sessions} ${unit}${stat.sessions === 1 ? "" : "s"}`
+              : `${stat.visits} visit${stat.visits === 1 ? "" : "s"}`;
+          const vol = mode === "fountain" && stat.estimatedMl > 0 ? ` · ~${stat.estimatedMl} mL` : "";
+          return html`
+            <button
+              type="button"
+              class="cat-pill ${active ? "active" : ""}"
+              style=${`--cat-color:${color}`}
+              aria-pressed=${String(active)}
+              @click=${() => {
+                this._catFilter = active ? null : stat.cat;
+              }}
+            >
+              <span class="cat-pill-dot"></span>
+              <span class="cat-pill-name">${stat.cat}</span>
+              <span class="cat-pill-stats">${mainCount}${vol}</span>
+            </button>
+          `;
+        })}
+      </div>
+    `;
+  }
+
   render() {
     if (!this._config || !this.hass) return nothing;
+    const mode = this._mode();
+    const isPreview = this.previewEvents !== undefined;
     const timelineState = this._timelineFeed.state;
-    const groups = groupConsecutive(timelineState.items ?? [], Date.now() / 1000);
-    const days = groupByDay(groups, new Date());
-    const hasMore = timelineState.hasMore;
-    const showEmpty = !timelineState.error && !timelineState.loading && timelineState.items !== null && days.length === 0;
+    const rawItems = isPreview ? (this.previewEvents ?? []) : (timelineState.items ?? []);
+    const now = new Date();
+    const todayStats = summarizeTodayByCat(rawItems, now);
+    const filteredItems = filterTimelineItems(rawItems, this._filter, this._catFilter);
+    const groups = groupConsecutive(filteredItems, now.getTime() / 1000);
+    const days = groupByDay(groups, now);
+    const hasMore = !isPreview && timelineState.hasMore;
+    const showEmpty =
+      !isPreview &&
+      !timelineState.error &&
+      !timelineState.loading &&
+      timelineState.items !== null &&
+      days.length === 0;
+    const showFilteredEmpty = days.length === 0 && rawItems.length > 0;
+    const heading = this._config.name?.trim() || (mode === "fountain" ? "Fountain activity" : "Activity");
+    const filterLabels: ReadonlyArray<{ value: TimelineFilter; label: string }> =
+      mode === "fountain"
+        ? [
+            { value: "all", label: "All" },
+            { value: "cats", label: "Drinks" },
+            { value: "device", label: "Cycles" },
+          ]
+        : [
+            { value: "all", label: "All" },
+            { value: "cats", label: "Cats" },
+            { value: "device", label: "Feeds" },
+          ];
 
     return html`
-      <ha-card>
+      <ha-card data-mode=${mode}>
         <div class="container">
-          ${this._config.name ? html`<div class="label">${this._config.name}</div>` : nothing}
-          <kibble-review-entry
-            class="review-entry"
-            .hass=${this.hass}
-            .entryId=${this._entryId}
-            .cats=${this._catsQuery.state.data?.cats ?? []}
-            .cache=${this._imageCache}
-            .revision=${timelineState.items}
-          ></kibble-review-entry>
+          <div class="card-header">
+            <h3 class="label">${heading}</h3>
+            <div class="filters" role="group" aria-label="Filter activity">
+              ${filterLabels.map(
+                (f) => html`
+                  <button
+                    type="button"
+                    class="filter-btn"
+                    aria-pressed=${String(this._filter === f.value)}
+                    @click=${() => {
+                      this._filter = f.value;
+                    }}
+                  >
+                    ${f.label}
+                  </button>
+                `,
+              )}
+            </div>
+          </div>
+
+          ${this._renderSummaryStrip(todayStats, mode)}
+
+          ${isPreview && this.previewPendingCount > 0
+            ? html`
+                <button
+                  type="button"
+                  class="preview-review-bar"
+                  @click=${() =>
+                    this.dispatchEvent(
+                      new CustomEvent("timeline-review-requested", { bubbles: true, composed: true }),
+                    )}
+                >
+                  <span class="preview-review-copy">
+                    <strong>Check photos</strong>
+                    <span>${this.previewPendingCount} waiting to confirm for training</span>
+                  </span>
+                  <span class="preview-review-badge">${this.previewPendingCount}</span>
+                </button>
+              `
+            : !isPreview
+              ? html`
+                  <kibble-review-entry
+                    class="review-entry"
+                    .hass=${this.hass}
+                    .entryId=${this._entryId}
+                    .cats=${this._catsQuery.state.data?.cats ?? []}
+                    .cache=${this._imageCache}
+                    .revision=${timelineState.items}
+                  ></kibble-review-entry>
+                `
+              : nothing}
+
           <div class="rail-wrap">
             <div class="rail" style=${railStyle(this._config.max_height)} @scroll=${this._onRailScroll} ${ref(this._railRef)}>
-              ${timelineState.error ? this._renderError(timelineState.error) : nothing}
-              ${showEmpty ? this._renderEmpty() : nothing}
+              ${!isPreview && timelineState.error ? this._renderError(timelineState.error) : nothing}
+              ${showEmpty ? this._renderEmpty(mode) : nothing}
+              ${showFilteredEmpty
+                ? html`<p class="empty">No matching events for this filter.</p>`
+                : nothing}
               ${days.map((day) => this._renderDay(day))}
               ${hasMore ? html`<div class="sentinel" ${ref(this._sentinelRef)}></div>` : nothing}
-              ${timelineState.loadingMore ? html`<p class="loading-more">Loading older events…</p>` : nothing}
+              ${!isPreview && timelineState.loadingMore ? html`<p class="loading-more">Loading older events…</p>` : nothing}
             </div>
             <div class="edge-fade edge-fade-top ${this._edgeTop ? "visible" : ""}"></div>
             <div class="edge-fade edge-fade-bottom ${this._edgeBottom ? "visible" : ""}"></div>
@@ -343,8 +482,12 @@ export class KibbleTimelineCard extends LitElement {
     `;
   }
 
-  private _renderEmpty() {
-    return html`<p class="empty">Nothing to show yet. Feeds and visits appear here as they happen.</p>`;
+  private _renderEmpty(mode: TimelineDeviceMode) {
+    return html`<p class="empty">
+      ${mode === "fountain"
+        ? "Nothing to show yet. Drinks, visits, and tray cycles appear here as they happen."
+        : "Nothing to show yet. Feeds and visits appear here as they happen."}
+    </p>`;
   }
 
   private _renderError(message: string) {
@@ -367,9 +510,11 @@ export class KibbleTimelineCard extends LitElement {
 
   private _renderRow(group: EventGroup) {
     const event = group.event;
+    const mode = this._mode();
     const together = group.together === true;
     const time = timeLabel(group.start ?? event.start, this._locale());
-    const color = together ? "var(--secondary-text-color)" : this._catColor(event.cat) ?? "var(--secondary-text-color)";
+    const cycleColor = mode === "fountain" && event.kind === "feed" ? "#0284c7" : "var(--secondary-text-color)";
+    const color = together ? "var(--secondary-text-color)" : this._catColor(event.cat) ?? cycleColor;
     const animate = group.events.some((member) => this._animateUids.has(member.uid));
     return html`
       <div class="row ${animate ? "row-enter" : ""}">
@@ -454,19 +599,23 @@ export class KibbleTimelineCard extends LitElement {
 
   private _renderTitle(group: EventGroup, color: string) {
     const event = group.event;
+    const mode = this._mode();
     const titleBody = event.kind === "feed"
-      ? html`${feedTitle(event)}`
+      ? html`${mode === "fountain" ? "Flushed the tray" : feedTitle(event)}`
       : event.cat
-        ? html`<span class="cat-name" style="color:${color}">${event.cat}</span> ${catVerb(event)}`
-        : html`${event.open ? (event.kind === "eat" ? "Someone is eating" : "Someone is here") : "Who was here?"}`;
+        ? html`<span class="cat-name" style="color:${color}">${event.cat}</span> ${modeCatVerb(event, mode)}`
+        : html`${event.open ? (event.kind === "eat" ? (mode === "fountain" ? "Someone is drinking" : "Someone is eating") : "Someone is here") : "Who was here?"}`;
     const asks = needsIdentification(event);
-    const label = asks ? `Who was here? ${timeLabel(event.start, this._locale())}` : `Review ${eventTitle(event)}, ${timeLabel(event.start, this._locale())}`;
+    const spokenTitle = modeEventTitle(event, mode);
+    const label = asks ? `Who was here? ${timeLabel(event.start, this._locale())}` : `Review ${spokenTitle}, ${timeLabel(event.start, this._locale())}`;
+    const drinkMl = mode === "fountain" && event.kind === "eat" ? estimateFountainMl(eventDurationSeconds(event)) : null;
     return html`<button type="button" class="title-open ${asks ? "asks" : ""}" aria-label=${label} @click=${(click: Event) => this._openSheet(group, click.currentTarget as HTMLElement)}>
       <span class="title-line">
         <span class="title">${titleBody}</span>
         ${asks ? html`<span class="ask-chevron">${mdiIcon("chevronRight")}</span>` : nothing}
         ${event.open ? this._renderLiveRing(color) : nothing}
-        ${group.events.length > 1 ? html`<span class="count-badge">${groupCountLabel(event.kind, group.events.length)}</span>` : nothing}
+        ${drinkMl !== null ? html`<span class="volume-badge">~${drinkMl} mL</span>` : nothing}
+        ${group.events.length > 1 ? html`<span class="count-badge">${modeGroupCountLabel(event.kind, group.events.length, mode)}</span>` : nothing}
       </span></button>`;
   }
 
@@ -480,7 +629,10 @@ export class KibbleTimelineCard extends LitElement {
   }
 
   private _renderMeta(event: TimelineEvent) {
-    if (event.kind === "feed") return nothing;
+    const mode = this._mode();
+    if (event.kind === "feed") {
+      return mode === "fountain" ? html`<span class="meta">Fresh OneWay rinse</span>` : nothing;
+    }
     const duration = eventDuration(event);
     return duration ? html`<span class="meta">for ${duration}</span>` : nothing;
   }
@@ -594,6 +746,16 @@ export class KibbleTimelineCard extends LitElement {
   }
 
   private _openSheet(group: EventGroup, trigger: HTMLElement): void {
+    if (this.previewEvents !== undefined) {
+      this.dispatchEvent(
+        new CustomEvent("timeline-event-selected", {
+          detail: { event: group.event },
+          bubbles: true,
+          composed: true,
+        }),
+      );
+      return;
+    }
     this._sheetTrigger = trigger;
     this._sheetGroup = group.events;
     this._sheetTogether = group.together === true;
@@ -677,19 +839,177 @@ export class KibbleTimelineCard extends LitElement {
     ha-card {
       overflow: hidden;
       background: var(--ha-card-background, var(--card-background-color, #fff));
-      border-radius: var(--ha-card-border-radius, 12px);
+      border-radius: var(--ha-card-border-radius, 16px);
       box-shadow: var(--ha-card-box-shadow, none);
+      --kibble-tl-accent: var(--kibble-feed, #de8a3a);
+      --kibble-tl-accent-ink: #ffffff;
+    }
+    ha-card[data-mode="fountain"] {
+      --kibble-tl-accent: #0284c7;
+      --kibble-tl-accent-ink: #ffffff;
     }
     .container {
       container-type: inline-size;
       background: var(--ha-card-background, var(--card-background-color, #fff));
-      padding: 4px 0 12px;
+      padding: 0 0 12px;
+      min-width: 0;
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
     }
     .label {
-      padding: 12px 16px 0;
-      font-size: var(--kibble-text-body);
+      margin: 0;
+      font-size: 16px;
       font-weight: 600;
+      letter-spacing: -0.01em;
       color: var(--primary-text-color);
+    }
+    .filters {
+      display: inline-flex;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
+      border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+    }
+    .filter-btn {
+      appearance: none;
+      min-height: 32px;
+      padding: 0 11px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--secondary-text-color);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease;
+    }
+    .filter-btn[aria-pressed="true"] {
+      background: var(--kibble-tl-accent);
+      color: var(--kibble-tl-accent-ink);
+    }
+    .filter-btn:hover:not([aria-pressed="true"]) {
+      color: var(--primary-text-color);
+    }
+    .filter-btn:focus-visible {
+      outline: 2px solid var(--kibble-tl-accent);
+      outline-offset: 2px;
+    }
+    .summary-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 16px;
+      border-bottom: 1px solid color-mix(in srgb, var(--primary-text-color) 7%, transparent);
+      background: color-mix(in srgb, var(--primary-text-color) 2.2%, transparent);
+    }
+    .cat-pill {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 34px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--primary-text-color) 11%, transparent);
+      background: color-mix(in srgb, var(--card-background-color, transparent) 72%, transparent);
+      color: var(--primary-text-color);
+      font-family: inherit;
+      font-size: 12.5px;
+      line-height: 1.2;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease;
+    }
+    .cat-pill:hover {
+      background: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+    }
+    .cat-pill.active {
+      border-color: var(--cat-color);
+      background: color-mix(in srgb, var(--cat-color) 16%, transparent);
+    }
+    .cat-pill:focus-visible {
+      outline: 2px solid var(--kibble-tl-accent);
+      outline-offset: 2px;
+    }
+    .cat-pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cat-color);
+      flex: 0 0 auto;
+    }
+    .cat-pill-name {
+      font-weight: 700;
+      color: var(--cat-color);
+    }
+    .cat-pill-stats {
+      color: var(--secondary-text-color);
+      font-variant-numeric: tabular-nums;
+    }
+    .preview-review-bar {
+      appearance: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: calc(100% - 32px);
+      margin: 12px 16px 2px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      border: 1px solid color-mix(in srgb, var(--kibble-tl-accent) 34%, transparent);
+      background: color-mix(in srgb, var(--kibble-tl-accent) 11%, transparent);
+      color: var(--primary-text-color);
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: background 150ms ease;
+    }
+    .preview-review-bar:hover {
+      background: color-mix(in srgb, var(--kibble-tl-accent) 16%, transparent);
+    }
+    .preview-review-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 13px;
+      min-width: 0;
+    }
+    .preview-review-copy span {
+      font-size: 12px;
+      color: var(--secondary-text-color);
+    }
+    .preview-review-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      height: 26px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: var(--kibble-tl-accent);
+      color: var(--kibble-tl-accent-ink);
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      flex: 0 0 auto;
+    }
+    .volume-badge {
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.13);
+      border-radius: 999px;
+      padding: 2px 8px;
+      white-space: nowrap;
     }
     .review-entry {
       margin: 12px 16px 4px;
@@ -1064,7 +1384,13 @@ export class KibbleTimelineCard extends LitElement {
       font-size: var(--kibble-text-caption);
       color: var(--secondary-text-color);
     }
-    @container (max-width: 380px) {
+    @container (max-width: 440px) {
+      .card-header {
+        padding: 12px 14px 10px;
+      }
+      .summary-strip {
+        padding: 9px 14px;
+      }
       .day-label {
         padding-left: 74px;
       }
@@ -1072,17 +1398,34 @@ export class KibbleTimelineCard extends LitElement {
         margin-left: 74px;
       }
       .row {
-        padding-left: 18px;
+        padding: 0 14px 0 18px;
       }
       .time {
         left: -74px;
         width: 60px;
+        font-size: 12px;
       }
       .photo-third {
         max-width: 92px;
       }
       .compare-tile {
         height: 108px;
+      }
+    }
+    @container (max-width: 340px) {
+      .day-label {
+        padding-left: 64px;
+      }
+      .day-items {
+        margin-left: 64px;
+      }
+      .time {
+        left: -64px;
+        width: 52px;
+        font-size: 11px;
+      }
+      .compare-tile {
+        height: 92px;
       }
     }
   `;

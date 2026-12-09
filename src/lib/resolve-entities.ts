@@ -187,3 +187,262 @@ export function resolveKibbleEntities(
   result.catPresence.sort((a, b) => a.name.localeCompare(b.name));
   return result;
 }
+
+export interface FountainEntities {
+  deviceId: string;
+  camera?: string;
+  cleanLevel?: string;
+  wasteLevel?: string;
+  waterTemp?: string;
+  activity?: string;
+  flowMode?: string;
+  drinking?: string;
+  trayInstalled?: string;
+  cleanInstalled?: string;
+  wasteInstalled?: string;
+  childLock?: string;
+  heaterSwitch?: string;
+  heatingBinary?: string;
+  targetTemp?: string;
+  cubeDays?: string;
+  flushButton?: string;
+  turboFlushButton?: string;
+  drainButton?: string;
+  refillButton?: string;
+  resetCubeButton?: string;
+  resetLiftButton?: string;
+  resetPumpButton?: string;
+  autoFlush?: string;
+  autoRefill?: string;
+  flushIntensity?: string;
+  flushInterval?: string;
+  waterChangeCycle?: string;
+  lightAssist?: string;
+  doNotDisturb?: string;
+  drinkDetection?: string;
+  statusLeds?: string;
+  soundEnable?: string;
+  microphone?: string;
+  cloudSwitch?: string;
+  nightVision?: string;
+  socTemp?: string;
+  dcVoltage?: string;
+  lastSeenPet?: string;
+}
+
+type FountainRuleRole = Exclude<keyof FountainEntities, "deviceId" | "camera">;
+
+const FOUNTAIN_RULES: Record<FountainRuleRole, RoleRule> = {
+  cleanLevel: {
+    domain: "sensor",
+    translationKeys: ["fountain_clean_level"],
+    idSuffixes: ["_clean_tank", "_fountain_clean_level"],
+  },
+  wasteLevel: {
+    domain: "sensor",
+    translationKeys: ["fountain_waste_level"],
+    idSuffixes: ["_waste_tank", "_fountain_waste_level"],
+  },
+  waterTemp: {
+    domain: "sensor",
+    translationKeys: ["fountain_water_temperature"],
+    idSuffixes: ["_water_temperature", "_fountain_water_temperature"],
+  },
+  activity: {
+    domain: "sensor",
+    translationKeys: ["fountain_activity"],
+    idSuffixes: ["_activity", "_fountain_activity"],
+  },
+  flowMode: {
+    domain: "select",
+    translationKeys: ["fountain_flow_mode"],
+    idSuffixes: ["_water_flow", "_flow_mode", "_fountain_flow_mode"],
+  },
+  drinking: {
+    domain: "binary_sensor",
+    translationKeys: ["fountain_drinking"],
+    idSuffixes: ["_drinking", "_fountain_drinking"],
+  },
+  trayInstalled: {
+    domain: "binary_sensor",
+    translationKeys: ["fountain_tray_installed"],
+    idSuffixes: ["_drinking_tray", "_tray_installed", "_fountain_tray_installed"],
+  },
+  cleanInstalled: {
+    domain: "binary_sensor",
+    translationKeys: ["fountain_clean_tank_installed"],
+    idSuffixes: ["_clean_tank_seated", "_clean_tank_installed", "_fountain_clean_tank_installed"],
+  },
+  wasteInstalled: {
+    domain: "binary_sensor",
+    translationKeys: ["fountain_waste_tank_installed"],
+    idSuffixes: ["_waste_tank_seated", "_waste_tank_installed", "_fountain_waste_tank_installed"],
+  },
+  childLock: {
+    domain: "switch",
+    translationKeys: ["fountain_child_lock"],
+    idSuffixes: ["_child_lock", "_fountain_child_lock"],
+  },
+  heaterSwitch: {
+    domain: "switch",
+    translationKeys: ["fountain_heater"],
+    idSuffixes: ["_water_heater", "_fountain_heater"],
+  },
+  heatingBinary: {
+    domain: "binary_sensor",
+    translationKeys: ["fountain_heating"],
+    idSuffixes: ["_heating", "_fountain_heating"],
+  },
+  targetTemp: {
+    domain: "number",
+    translationKeys: ["fountain_target_temp"],
+    idSuffixes: ["_target_water_temperature", "_fountain_target_temp"],
+  },
+  cubeDays: {
+    domain: "sensor",
+    translationKeys: ["fountain_cube_days"],
+    idSuffixes: ["_fountain_cube_c_remaining", "_cube_days", "_fountain_cube_days"],
+  },
+  flushButton: {
+    domain: "button",
+    translationKeys: ["fountain_flush"],
+    idSuffixes: ["_flush_tray", "_fountain_flush"],
+  },
+  turboFlushButton: {
+    domain: "button",
+    translationKeys: ["fountain_turbo_flush"],
+    idSuffixes: ["_turbo_flush", "_fountain_turbo_flush"],
+  },
+  drainButton: {
+    domain: "button",
+    translationKeys: ["fountain_drain"],
+    idSuffixes: ["_manual_tray_drain", "_fountain_drain"],
+  },
+  refillButton: {
+    domain: "button",
+    translationKeys: ["fountain_refill"],
+    idSuffixes: ["_refill_tray", "_fountain_refill"],
+  },
+  resetCubeButton: {
+    domain: "button",
+    translationKeys: ["fountain_reset_cube"],
+    idSuffixes: ["_reset_fountain_cube_c", "_fountain_reset_cube"],
+  },
+  resetLiftButton: {
+    domain: "button",
+    translationKeys: ["fountain_reset_lift"],
+    idSuffixes: ["_reset_flowlift_valve", "_fountain_reset_lift"],
+  },
+  resetPumpButton: {
+    domain: "button",
+    translationKeys: ["fountain_reset_pump"],
+    idSuffixes: ["_reset_circulation_pump", "_fountain_reset_pump"],
+  },
+  autoFlush: {
+    domain: "switch",
+    translationKeys: ["fountain_auto_flush"],
+    idSuffixes: ["_auto_flush", "_fountain_auto_flush"],
+  },
+  autoRefill: {
+    domain: "switch",
+    translationKeys: ["fountain_auto_refill"],
+    idSuffixes: ["_auto_refill", "_fountain_auto_refill"],
+  },
+  flushIntensity: {
+    domain: "select",
+    translationKeys: ["fountain_flush_intensity"],
+    idSuffixes: ["_flush_intensity", "_fountain_flush_intensity"],
+  },
+  flushInterval: {
+    domain: "number",
+    translationKeys: ["fountain_flush_interval"],
+    idSuffixes: ["_auto_flush_interval", "_fountain_flush_interval"],
+  },
+  waterChangeCycle: {
+    domain: "number",
+    translationKeys: ["fountain_water_change_cycle"],
+    idSuffixes: ["_water_change_cycle", "_fountain_water_change_cycle"],
+  },
+  lightAssist: {
+    domain: "switch",
+    translationKeys: ["fountain_light_assist"],
+    idSuffixes: ["_white_fill_light", "_fountain_light_assist"],
+  },
+  doNotDisturb: {
+    domain: "switch",
+    translationKeys: ["fountain_do_not_disturb"],
+    idSuffixes: ["_do_not_disturb", "_fountain_do_not_disturb"],
+  },
+  drinkDetection: {
+    domain: "switch",
+    translationKeys: ["fountain_drink_detection"],
+    idSuffixes: ["_drinking_detection", "_fountain_drink_detection"],
+  },
+  statusLeds: {
+    domain: "switch",
+    translationKeys: ["light_mode"],
+    idSuffixes: ["_status_led_schedule", "_light_mode"],
+  },
+  soundEnable: {
+    domain: "switch",
+    translationKeys: ["sound_enable"],
+    idSuffixes: ["_sound_enabled", "_sound_enable"],
+  },
+  microphone: {
+    domain: "switch",
+    translationKeys: ["microphone"],
+    idSuffixes: ["_microphone"],
+  },
+  cloudSwitch: {
+    domain: "switch",
+    translationKeys: ["cloud", "petkit_cloud"],
+    idSuffixes: ["_cloud", "_petkit_cloud"],
+  },
+  nightVision: {
+    domain: "switch",
+    translationKeys: ["night", "night_vision"],
+    idSuffixes: ["_night", "_night_vision"],
+  },
+  socTemp: {
+    domain: "sensor",
+    translationKeys: ["fountain_soc_temperature"],
+    idSuffixes: ["_soc_temperature", "_fountain_soc_temperature"],
+  },
+  dcVoltage: {
+    domain: "sensor",
+    translationKeys: ["fountain_dc_voltage"],
+    idSuffixes: ["_supply_voltage", "_fountain_dc_voltage"],
+  },
+  lastSeenPet: {
+    domain: "sensor",
+    translationKeys: ["last_seen_pet"],
+    idSuffixes: ["_last_seen_pet"],
+  },
+};
+
+/** Resolve every fountain entity role for one Kibble W7H device from `hass.entities`. */
+export function resolveFountainEntities(
+  entities: Record<string, EntityRegistryEntry>,
+  deviceId: string,
+): FountainEntities {
+  const result: FountainEntities = { deviceId };
+  const forDevice = Object.values(entities).filter(
+    (e) => e.device_id === deviceId && !e.disabled_by,
+  );
+
+  for (const entry of forDevice) {
+    if (domainOf(entry.entity_id) === "camera" && !result.camera) {
+      result.camera = entry.entity_id;
+      continue;
+    }
+    for (const [role, rule] of Object.entries(FOUNTAIN_RULES) as Array<[FountainRuleRole, RoleRule]>) {
+      if (result[role]) continue;
+      if (matchesRule(entry, rule)) {
+        result[role] = entry.entity_id;
+        break;
+      }
+    }
+  }
+
+  return result;
+}

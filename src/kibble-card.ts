@@ -52,6 +52,7 @@ import "./kibble-cats-card";
 import "./kibble-schedule-card";
 import "./kibble-fountain-card";
 import "./kibble-fountain-timeline-card";
+import "./kibble-deep-clean-card";
 import "./kibble-cat-health-card";
 
 const EMPTY_ENTITIES: KibbleEntities = { deviceId: "", catPresence: [] };

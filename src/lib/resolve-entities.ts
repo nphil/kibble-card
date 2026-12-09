@@ -371,12 +371,12 @@ const FOUNTAIN_RULES: Record<FountainRuleRole, RoleRule> = {
     idSuffixes: ["_water_change_cycle", "_fountain_water_change_cycle"],
   },
   cleanTankLight: {
-    domain: "switch",
+    domain: "light",
     translationKeys: ["fountain_clean_tank_light"],
     idSuffixes: ["_clean_tank_red_light", "_fountain_clean_tank_light"],
   },
   wasteTankLight: {
-    domain: "switch",
+    domain: "light",
     translationKeys: ["fountain_waste_tank_light"],
     idSuffixes: ["_waste_tank_red_light", "_fountain_waste_tank_light"],
   },

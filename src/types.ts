@@ -141,6 +141,14 @@ export interface KibbleCatHealthCardConfig {
   daily_water_goal_ml?: number;
 }
 
+export interface KibbleDeepCleanCardConfig {
+  type: string;
+  device_id?: string;
+  temp_unit?: "F" | "C";
+  /** When true (e.g. inside a Bubble Card pop-up or settings drawer modal), omits outer ha-card chrome and padding duplication. */
+  embedded?: boolean;
+}
+
 export interface HouseholdCatStats {
   name: string;
   avatar: string | null;

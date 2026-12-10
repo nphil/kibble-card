@@ -229,7 +229,16 @@ export interface FountainEntities {
   doNotDisturb?: string;
   drinkDetection?: string;
   statusLeds?: string;
-  soundEnable?: string;
+  beeps?: string;
+  autoWaterChange?: string;
+  quietHours?: string;
+  flowOnMinutes?: string;
+  flowOffMinutes?: string;
+  nextFlush?: string;
+  lastRefill?: string;
+  problem?: string;
+  clearAlertsButton?: string;
+  firmware?: string;
   microphone?: string;
   cloudSwitch?: string;
   nightVision?: string;
@@ -410,7 +419,7 @@ const FOUNTAIN_RULES: Record<FountainRuleRole, RoleRule> = {
   doNotDisturb: {
     domain: "switch",
     translationKeys: ["fountain_do_not_disturb"],
-    idSuffixes: ["_do_not_disturb", "_fountain_do_not_disturb"],
+    idSuffixes: ["_quiet_hours", "_do_not_disturb", "_fountain_do_not_disturb"],
   },
   drinkDetection: {
     domain: "switch",
@@ -422,10 +431,55 @@ const FOUNTAIN_RULES: Record<FountainRuleRole, RoleRule> = {
     translationKeys: ["light_mode"],
     idSuffixes: ["_status_led_schedule", "_light_mode"],
   },
-  soundEnable: {
+  beeps: {
     domain: "switch",
-    translationKeys: ["sound_enable"],
-    idSuffixes: ["_sound_enabled", "_sound_enable"],
+    translationKeys: ["fountain_beeps"],
+    idSuffixes: ["_beeps", "_fountain_beeps"],
+  },
+  autoWaterChange: {
+    domain: "switch",
+    translationKeys: ["fountain_auto_water_change"],
+    idSuffixes: ["_auto_water_change", "_fountain_auto_water_change"],
+  },
+  quietHours: {
+    domain: "text",
+    translationKeys: ["fountain_quiet_hours"],
+    idSuffixes: ["_quiet_hours_times", "_fountain_quiet_hours"],
+  },
+  flowOnMinutes: {
+    domain: "number",
+    translationKeys: ["fountain_flow_on_minutes"],
+    idSuffixes: ["_flow_on_time", "_fountain_flow_on_minutes"],
+  },
+  flowOffMinutes: {
+    domain: "number",
+    translationKeys: ["fountain_flow_off_minutes"],
+    idSuffixes: ["_flow_pause_time", "_fountain_flow_off_minutes"],
+  },
+  nextFlush: {
+    domain: "sensor",
+    translationKeys: ["fountain_next_flush"],
+    idSuffixes: ["_next_flush", "_fountain_next_flush"],
+  },
+  lastRefill: {
+    domain: "sensor",
+    translationKeys: ["fountain_last_refill"],
+    idSuffixes: ["_last_tray_refill", "_fountain_last_refill"],
+  },
+  problem: {
+    domain: "binary_sensor",
+    translationKeys: ["fountain_problem"],
+    idSuffixes: ["_problem", "_fountain_problem"],
+  },
+  clearAlertsButton: {
+    domain: "button",
+    translationKeys: ["fountain_clear_alerts"],
+    idSuffixes: ["_clear_alerts", "_fountain_clear_alerts"],
+  },
+  firmware: {
+    domain: "sensor",
+    translationKeys: ["firmware"],
+    idSuffixes: ["_firmware"],
   },
   microphone: {
     domain: "switch",

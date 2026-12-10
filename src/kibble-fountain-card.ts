@@ -26,16 +26,30 @@ import {
   canTriggerFlush,
   deepCleanStageLabel,
   formatDeepCleanRemaining,
+  FLOW_MODE_HINTS,
+  alertMessages,
   describeWaterCalibration,
+  flushStatusLine,
+  formatOptionalTemp,
   formatTankEstimate,
   formatTankVolume,
   formatWaterTemp,
   fountainAttention,
   fountainHeadline,
   isDeepCleanHot,
+  minutesToTimeValue,
+  parseAlertCodes,
   parseCleanLevel,
   parseDeepCleanStage,
   parseFlowMode,
+  parseQuietHours,
+  parseTimestamp,
+  pickNumber,
+  quietHoursSummary,
+  quietHoursValue,
+  refillStatusLine,
+  timeFormatFromHass,
+  timeValueToMinutes,
   parseWasteLevel,
   parseWaterCalibration,
   presentCleanTank,
@@ -101,19 +115,25 @@ const FLOW_MODES: ReadonlyArray<{
   {
     value: "continuous",
     label: "Flow",
-    hint: "Steady",
+    hint: FLOW_MODE_HINTS.continuous,
     icon: html`<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,2.69L17.66,8.35C20.78,11.47 20.78,16.53 17.66,19.65C14.53,22.78 9.47,22.78 6.34,19.65C3.22,16.53 3.22,11.47 6.34,8.35L12,2.69Z"/></svg>`,
   },
   {
     value: "smart",
     label: "Smart",
-    hint: "Auto",
+    hint: FLOW_MODE_HINTS.smart,
     icon: html`<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,9L20.25,6.25L23,5L20.25,3.75L19,1L17.75,3.75L15,5L17.75,6.25L19,9M11.5,9.5L9,4L6.5,9.5L1,12L6.5,14.5L9,20L11.5,14.5L17,12L11.5,9.5M19,15L17.75,17.75L15,19L17.75,20.25L19,23L20.25,20.25L23,19L20.25,17.75L19,15Z"/></svg>`,
+  },
+  {
+    value: "intermittent",
+    label: "Intermittent",
+    hint: FLOW_MODE_HINTS.intermittent,
+    icon: html`<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22C6.47,22 2,17.5 2,12A10,10 0 0,1 12,2M12.5,7V12.25L17,14.92L16.25,16.15L11,13V7H12.5Z"/></svg>`,
   },
   {
     value: "off",
     label: "Off",
-    hint: "Paused",
+    hint: FLOW_MODE_HINTS.off,
     icon: html`<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14,19H18V5H14M6,19H10V5H6V19Z"/></svg>`,
   },
 ];
@@ -410,8 +430,8 @@ export class KibbleFountainCard extends LitElement {
 
     .flow-vertical {
       display: grid;
-      grid-template-rows: repeat(3, minmax(40px, 1fr));
-      gap: 4px;
+      grid-template-rows: repeat(4, minmax(46px, 1fr));
+      gap: 3px;
       padding: 5px;
       border-radius: 14px;
       min-width: 0;
@@ -423,39 +443,56 @@ export class KibbleFountainCard extends LitElement {
       appearance: none;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      min-height: 40px;
-      padding: 0 11px;
+      gap: 9px;
+      min-height: 46px;
+      min-width: 0;
+      padding: 0 10px;
       border: none;
       border-radius: 10px;
       background: transparent;
       color: var(--secondary-text-color);
       font-family: inherit;
-      font-size: 13.5px;
-      font-weight: 600;
+      text-align: left;
       cursor: pointer;
       transition: background 150ms ease, color 150ms ease;
     }
 
-    .flow-opt-main {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      min-width: 0;
-      white-space: nowrap;
-    }
-
-    .flow-opt-main svg {
+    .flow-opt > svg {
       opacity: 0.72;
       flex: 0 0 auto;
+    }
+
+    .flow-opt-text {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    @media (max-width: 380px) {
+      .flow-opt {
+        padding: 0 8px;
+        gap: 0;
+      }
+
+      .flow-opt > svg {
+        display: none;
+      }
+    }
+
+    .flow-opt-label {
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.15;
+      white-space: nowrap;
     }
 
     .flow-opt-hint {
       font-size: 11.5px;
       font-weight: 500;
-      opacity: 0.68;
-      white-space: nowrap;
+      line-height: 1.2;
+      opacity: 0.72;
+      overflow-wrap: anywhere;
     }
 
     .flow-opt[aria-pressed="true"] {
@@ -464,7 +501,7 @@ export class KibbleFountainCard extends LitElement {
       box-shadow: 0 1px 4px rgba(2, 132, 199, 0.28);
     }
 
-    .flow-opt[aria-pressed="true"] .flow-opt-main svg,
+    .flow-opt[aria-pressed="true"] > svg,
     .flow-opt[aria-pressed="true"] .flow-opt-hint {
       opacity: 0.94;
     }
@@ -551,27 +588,42 @@ export class KibbleFountainCard extends LitElement {
     }
 
     .drawer {
+      --_safe-top: max(env(safe-area-inset-top, 0px), var(--kibble-sim-safe-top, 0px));
+      --_safe-right: max(env(safe-area-inset-right, 0px), var(--kibble-sim-safe-right, 0px));
+      --_safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--kibble-sim-safe-bottom, 0px));
+      --_safe-left: max(env(safe-area-inset-left, 0px), var(--kibble-sim-safe-left, 0px));
       position: absolute;
       right: 0;
       top: 0;
       bottom: 0;
-      width: min(380px, 100vw);
+      width: min(420px, 100%);
+      max-height: 100dvh;
       background: var(--ha-card-background, var(--card-background-color, #171e29));
       color: var(--primary-text-color);
       box-shadow: var(--ha-card-box-shadow, 0 2px 12px rgba(0, 0, 0, 0.35));
       display: flex;
       flex-direction: column;
-      overflow-y: auto;
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    /* Phones: a true full-width sheet, no sliver of the dashboard behind it. */
+    @media (max-width: 600px) {
+      .drawer {
+        left: 0;
+        width: 100%;
+      }
     }
 
     .drawer header {
+      flex: none;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 16px;
+      gap: 8px;
+      min-height: 56px;
+      padding: calc(var(--_safe-top) + 4px) max(8px, var(--_safe-right)) 4px max(16px, var(--_safe-left));
       border-bottom: 1px solid var(--divider-color);
-      position: sticky;
-      top: 0;
       background: inherit;
       z-index: 2;
     }
@@ -593,24 +645,90 @@ export class KibbleFountainCard extends LitElement {
       align-items: center;
       justify-content: center;
       font-size: 24px;
+      border-radius: 50%;
+    }
+
+    .drawer-close:focus-visible,
+    .drawer summary:focus-visible,
+    .drawer .toggle-row:focus-visible,
+    .drawer .outline-btn:focus-visible,
+    .drawer .step-btn:focus-visible,
+    .drawer .mini-seg-btn:focus-visible {
+      outline: 2px solid var(--kibble-hydro);
+      outline-offset: 2px;
     }
 
     .drawer-body {
-      padding: 8px 16px 24px;
+      flex: 1 1 auto;
+      min-height: 0;
+      min-width: 0;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      padding: 4px max(16px, var(--_safe-right)) calc(24px + var(--_safe-bottom)) max(16px, var(--_safe-left));
       display: flex;
       flex-direction: column;
     }
 
-    .drawer section {
-      padding: 14px 0;
+    .drawer-body > .attention {
+      margin: 12px 0 4px;
+    }
+
+    .drawer .sec {
       border-bottom: 1px solid var(--divider-color);
+      min-width: 0;
+    }
+
+    .drawer .sec > summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 52px;
+      cursor: pointer;
+    }
+
+    .drawer .sec > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .drawer .sec > summary::after {
+      content: "";
+      flex: 0 0 auto;
+      width: 8px;
+      height: 8px;
+      margin-right: 6px;
+      border-right: 2px solid var(--secondary-text-color);
+      border-bottom: 2px solid var(--secondary-text-color);
+      transform: rotate(45deg);
+      transition: transform 150ms ease;
+    }
+
+    .drawer .sec[open] > summary::after {
+      transform: rotate(-135deg);
+    }
+
+    .sec-body {
+      padding: 0 0 16px;
+      min-width: 0;
+    }
+
+    .care-group {
+      padding: 6px 0;
+      min-width: 0;
+    }
+
+    .care-group + .care-group {
+      border-top: 1px solid color-mix(in srgb, var(--divider-color) 70%, transparent);
     }
 
     .drawer h3 {
-      margin: 0 0 8px;
+      margin: 0;
       font-size: 15px;
       font-weight: 600;
-      color: var(--secondary-text-color);
+      color: var(--primary-text-color);
     }
 
     .drawer .hint {
@@ -618,6 +736,12 @@ export class KibbleFountainCard extends LitElement {
       font-size: 13px;
       color: var(--secondary-text-color);
       line-height: 1.4;
+    }
+
+    .field-label {
+      margin: 8px 0 0;
+      font-size: 13px;
+      color: var(--secondary-text-color);
     }
 
     .toggle-row {
@@ -639,10 +763,23 @@ export class KibbleFountainCard extends LitElement {
       cursor: default;
     }
 
-    .toggle-label {
+    .toggle-copy {
       flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
       text-align: left;
+    }
+
+    .toggle-label {
       font-size: 14.5px;
+    }
+
+    .toggle-sub {
+      font-size: 12.5px;
+      line-height: 1.3;
+      color: var(--secondary-text-color);
     }
 
     .toggle-pill {
@@ -674,16 +811,22 @@ export class KibbleFountainCard extends LitElement {
       transform: translateX(18px);
     }
 
-    .action-stack {
-      display: flex;
-      flex-direction: column;
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(104px, 100%), 1fr));
       gap: 8px;
       margin-top: 10px;
     }
 
+    .action-grid:empty {
+      display: none;
+    }
+
     .outline-btn {
       width: 100%;
-      min-height: 46px;
+      min-height: 48px;
+      padding: 6px 8px;
+      line-height: 1.2;
       border-radius: 8px;
       border: 2px solid var(--divider-color);
       background: none;
@@ -697,6 +840,12 @@ export class KibbleFountainCard extends LitElement {
 
     .outline-btn:hover:not(:disabled) {
       background: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+    }
+
+    .outline-btn.quiet {
+      border-width: 1px;
+      color: var(--secondary-text-color);
+      font-weight: 500;
     }
 
     .outline-btn:disabled {
@@ -873,7 +1022,7 @@ export class KibbleFountainCard extends LitElement {
 
     .mini-seg-btn {
       appearance: none;
-      min-height: 36px;
+      min-height: 44px;
       border: none;
       border-radius: 7px;
       background: transparent;
@@ -894,11 +1043,12 @@ export class KibbleFountainCard extends LitElement {
 
     .stepper-row {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      min-height: 48px;
-      padding: 6px 0;
+      gap: 6px 12px;
+      min-height: 52px;
+      padding: 4px 0;
     }
 
     .effect-select {
@@ -914,6 +1064,8 @@ export class KibbleFountainCard extends LitElement {
     }
 
     .stepper-label {
+      flex: 1 1 130px;
+      min-width: 0;
       font-size: 14.5px;
       color: var(--primary-text-color);
     }
@@ -926,8 +1078,8 @@ export class KibbleFountainCard extends LitElement {
 
     .step-btn {
       appearance: none;
-      width: 34px;
-      height: 34px;
+      width: 44px;
+      height: 44px;
       border-radius: 8px;
       border: 1px solid var(--divider-color);
       background: color-mix(in srgb, var(--primary-text-color) 4%, transparent);
@@ -942,7 +1094,8 @@ export class KibbleFountainCard extends LitElement {
     }
 
     .step-val {
-      min-width: 56px;
+      min-width: 64px;
+      max-width: 96px;
       text-align: center;
       font-size: 13.5px;
       font-weight: 600;
@@ -953,21 +1106,35 @@ export class KibbleFountainCard extends LitElement {
     .stat-list {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
     }
 
     .stat-row {
       display: flex;
+      flex-wrap: wrap;
       align-items: baseline;
       justify-content: space-between;
-      gap: 12px;
+      gap: 2px 12px;
       font-size: 14px;
+      min-width: 0;
     }
 
-    .stat-note {
-      margin: -4px 0 0;
-      font-size: 12px;
+    .stat-v {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      min-width: 0;
+      margin-left: auto;
       text-align: right;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+
+    .stat-sub {
+      font-size: 12px;
+      font-weight: 400;
       color: var(--secondary-text-color);
     }
 
@@ -977,13 +1144,92 @@ export class KibbleFountainCard extends LitElement {
     }
 
     .stat-k {
+      flex: 0 0 auto;
       color: var(--secondary-text-color);
     }
 
-    .stat-v {
+    .time-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+      gap: 8px;
+      padding: 2px 0 8px;
+    }
+
+    .time-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12.5px;
+      color: var(--secondary-text-color);
+      min-width: 0;
+    }
+
+    .time-field input {
+      font: inherit;
+      font-size: 15px;
+      min-height: 44px;
+      min-width: 0;
+      width: 100%;
+      color: var(--primary-text-color);
+      color-scheme: inherit;
+      background: color-mix(in srgb, var(--primary-text-color) 7%, var(--card-background-color, transparent));
+      border: 1px solid color-mix(in srgb, var(--primary-text-color) 16%, transparent);
+      border-radius: 10px;
+      padding: 6px 10px;
+    }
+
+    .time-field input:disabled {
+      opacity: 0.45;
+    }
+
+    .effect-select {
+      min-height: 44px;
+      max-width: 100%;
+    }
+
+    .step-val[data-empty="true"] {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--secondary-text-color);
+    }
+
+    .alert-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .alert-lines {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .alert-lines p {
+      margin: 0;
+    }
+
+    .alert-lines p + p {
+      margin-top: 4px;
+    }
+
+    .alert-clear {
+      flex: 0 0 auto;
+      min-width: 64px;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1.5px solid color-mix(in srgb, var(--error-color, #db4437) 60%, transparent);
+      background: none;
+      color: var(--primary-text-color);
+      font: inherit;
+      font-size: 13.5px;
       font-weight: 600;
-      font-variant-numeric: tabular-nums;
-      text-align: right;
+      cursor: pointer;
+    }
+
+    .alert-clear:focus-visible {
+      outline: 2px solid var(--kibble-hydro);
+      outline-offset: 2px;
     }
 
     .device-link {
@@ -998,6 +1244,7 @@ export class KibbleFountainCard extends LitElement {
       font-size: 13px;
       cursor: pointer;
       padding: 8px 0;
+      min-height: 44px;
       align-self: flex-start;
     }
   `;
@@ -1064,7 +1311,16 @@ export class KibbleFountainCard extends LitElement {
       do_not_disturb: auto?.doNotDisturb,
       drink_detection: auto?.drinkDetection,
       status_leds: auto?.statusLeds,
-      sound_enable: auto?.soundEnable,
+      beeps: auto?.beeps,
+      auto_water_change: auto?.autoWaterChange,
+      quiet_hours: auto?.quietHours,
+      flow_on: auto?.flowOnMinutes,
+      flow_off: auto?.flowOffMinutes,
+      next_flush: auto?.nextFlush,
+      last_refill: auto?.lastRefill,
+      problem: auto?.problem,
+      clear_alerts_button: auto?.clearAlertsButton,
+      firmware: auto?.firmware,
       microphone: auto?.microphone,
       cloud_switch: auto?.cloudSwitch,
       target_temp: auto?.targetTemp,
@@ -1132,6 +1388,9 @@ export class KibbleFountainCard extends LitElement {
     let activity: FountainActivity = validActs.includes(rawAct as FountainActivity)
       ? (rawAct as FountainActivity)
       : "idle";
+    // The activity sensor exists but HA reports it unavailable: the fountain is unreachable,
+    // not idle.
+    if (e.activity && this.hass?.states[e.activity]?.state === "unavailable") activity = "offline";
     if (activity === "idle" && this._boolOf(e.drinking) === true) {
       activity = "drinking";
     }
@@ -1477,6 +1736,7 @@ export class KibbleFountainCard extends LitElement {
                 ></kibble-fountain-art>
 
                 <div class="controls">
+                  ${this._renderAlertBanner(ents)}
                   ${attention
                     ? html`<div class="attention" data-tone=${attention.tone} role="status">${attention.message}</div>`
                     : nothing}
@@ -1492,8 +1752,11 @@ export class KibbleFountainCard extends LitElement {
                             ?disabled=${!snap.online}
                             @click=${() => this._setFlowMode(m.value)}
                           >
-                            <span class="flow-opt-main">${m.icon}<span>${m.label}</span></span>
-                            <span class="flow-opt-hint">${m.hint}</span>
+                            ${m.icon}
+                            <span class="flow-opt-text">
+                              <span class="flow-opt-label">${m.label}</span>
+                              <span class="flow-opt-hint">${m.hint}</span>
+                            </span>
                           </button>
                         `,
                       )}
@@ -1534,6 +1797,319 @@ export class KibbleFountainCard extends LitElement {
     `;
   }
 
+  /** Preview harness without a real device: every row shows, with sensible defaults. */
+  private _previewMode(): boolean {
+    return Boolean(this.previewSnapshot) && !this._config?.device_id;
+  }
+
+  /** A row is shown only when its entity exists (or in the device-less preview). */
+  private _has(entityId: string | undefined): boolean {
+    return this._previewMode() || Boolean(entityId);
+  }
+
+  private _timeFormat() {
+    const h = this.hass as unknown as
+      | { locale?: { language?: string; time_format?: string; time_zone?: string }; config?: { time_zone?: string } }
+      | undefined;
+    return timeFormatFromHass(h?.locale, h?.config?.time_zone);
+  }
+
+  private _attrOf(entityId: string | undefined, attr: string): unknown {
+    if (!entityId || !this.hass) return undefined;
+    return this.hass.states[entityId]?.attributes?.[attr];
+  }
+
+  private _timeOf(entityId: string | undefined): Date | null {
+    return parseTimestamp(this._stateOf(entityId));
+  }
+
+  /** Plain sentences for the fountain's active alerts (empty when all is well). */
+  private _alerts(ents: ReturnType<KibbleFountainCard["_entities"]>): string[] {
+    if (this._boolOf(ents.problem) !== true) return [];
+    const codes = parseAlertCodes(this._attrOf(ents.problem, "alerts"));
+    return alertMessages(codes.length ? codes : ["unknown"]);
+  }
+
+  private _renderAlertBanner(ents: ReturnType<KibbleFountainCard["_entities"]>) {
+    const lines = this._alerts(ents);
+    if (!lines.length) return nothing;
+    return html`
+      <div class="attention alert-banner" data-tone="alert" role="alert">
+        <div class="alert-lines">${lines.map((l) => html`<p>${l}</p>`)}</div>
+        ${ents.clear_alerts_button
+          ? html`<button
+              type="button"
+              class="alert-clear"
+              @click=${() => this._pressButton(ents.clear_alerts_button, "button.founty_clear_alerts")}
+            >
+              Clear
+            </button>`
+          : nothing}
+      </div>
+    `;
+  }
+
+  /** One switch row: label, optional one-line status, and the pill. Hidden without an entity. */
+  private _toggleRow(
+    snap: FountainSnapshot,
+    label: string,
+    entityId: string | undefined,
+    fallback: string,
+    opts: { sub?: string | null; defaultOn?: boolean } = {},
+  ) {
+    if (!this._has(entityId)) return nothing;
+    const value = this._boolOf(entityId);
+    const broken = Boolean(entityId) && value === null;
+    const on = value ?? opts.defaultOn ?? false;
+    const sub = broken ? "Not available right now" : opts.sub;
+    return html`
+      <button
+        type="button"
+        class="toggle-row"
+        role="switch"
+        aria-checked=${String(on)}
+        ?disabled=${!snap.online || broken}
+        @click=${() => this._toggleSwitch(entityId, fallback, on)}
+      >
+        <span class="toggle-copy">
+          <span class="toggle-label">${label}</span>
+          ${sub ? html`<span class="toggle-sub">${sub}</span>` : nothing}
+        </span>
+        <span class="toggle-pill ${on ? "on" : ""}"><span class="toggle-knob"></span></span>
+      </button>
+    `;
+  }
+
+  /** A − value + row. Hidden without an entity; reads "Unavailable" (controls off) when the state is unusable. */
+  private _stepperRow(
+    snap: FountainSnapshot,
+    label: string,
+    entityId: string | undefined,
+    fallback: string,
+    range: { min: number; max: number; unit: string; defaultValue: number },
+  ) {
+    if (!this._has(entityId)) return nothing;
+    const raw = this._numOf(entityId);
+    const broken = Boolean(entityId) && raw === null;
+    const value = raw ?? (broken ? null : range.defaultValue);
+    const dis = !snap.online || value === null;
+    return html`
+      <div class="stepper-row">
+        <span class="stepper-label">${label}</span>
+        <div class="stepper-ctrl">
+          <button
+            type="button"
+            class="step-btn"
+            aria-label=${`Decrease ${label.toLowerCase()}`}
+            ?disabled=${dis || (value ?? 0) <= range.min}
+            @click=${() => this._setNumber(entityId, fallback, Math.max(range.min, (value ?? range.min) - 1))}
+          >
+            −
+          </button>
+          <span class="step-val" data-empty=${String(value === null)}>
+            ${value === null ? "Unavailable" : `${Math.round(value)} ${range.unit}`}
+          </span>
+          <button
+            type="button"
+            class="step-btn"
+            aria-label=${`Increase ${label.toLowerCase()}`}
+            ?disabled=${dis || (value ?? 0) >= range.max}
+            @click=${() => this._setNumber(entityId, fallback, Math.min(range.max, (value ?? range.max) + 1))}
+          >
+            +
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  private _onQuietTime(which: "from" | "till", current: { from: number; till: number }, ents: ReturnType<KibbleFountainCard["_entities"]>, ev: Event) {
+    const minutes = timeValueToMinutes((ev.target as HTMLInputElement).value);
+    if (minutes === null) return;
+    const next = which === "from" ? { from: minutes, till: current.till } : { from: current.from, till: minutes };
+    const value = quietHoursValue(next.from, next.till);
+    if (!value) return;
+    this._callService("text", "set_value", { entity_id: ents.quiet_hours ?? "text.founty_quiet_hours_times", value });
+  }
+
+  private _renderQuietHours(snap: FountainSnapshot, ents: ReturnType<KibbleFountainCard["_entities"]>, fmt: ReturnType<KibbleFountainCard["_timeFormat"]>) {
+    if (!this._has(ents.do_not_disturb) && !this._has(ents.quiet_hours)) return nothing;
+    const parsed = ents.quiet_hours
+      ? parseQuietHours(this._stateOf(ents.quiet_hours), this.hass?.states[ents.quiet_hours]?.attributes)
+      : this._previewMode()
+        ? { from: 1320, till: 420 }
+        : null;
+    const summary = parsed ? quietHoursSummary(parsed.from, parsed.till, fmt) : null;
+    const textBroken = Boolean(ents.quiet_hours) && parsed === null;
+    return html`
+      <div class="care-group">
+        ${this._toggleRow(snap, "Quiet hours", ents.do_not_disturb, "switch.founty_quiet_hours", {
+          sub: summary ? `No beeps, flushes or water changes · ${summary}` : "No beeps, flushes or water changes",
+        })}
+        ${this._has(ents.quiet_hours)
+          ? html`
+              <div class="time-row">
+                <label class="time-field">
+                  <span>From</span>
+                  <input
+                    type="time"
+                    .value=${minutesToTimeValue(parsed?.from) ?? ""}
+                    ?disabled=${!snap.online || parsed === null}
+                    @change=${(ev: Event) => parsed && this._onQuietTime("from", parsed, ents, ev)}
+                  />
+                </label>
+                <label class="time-field">
+                  <span>Until</span>
+                  <input
+                    type="time"
+                    .value=${minutesToTimeValue(parsed?.till) ?? ""}
+                    ?disabled=${!snap.online || parsed === null}
+                    @change=${(ev: Event) => parsed && this._onQuietTime("till", parsed, ents, ev)}
+                  />
+                </label>
+              </div>
+              ${textBroken ? html`<p class="hint">Quiet hours times are not available right now.</p>` : nothing}
+            `
+          : nothing}
+      </div>
+    `;
+  }
+
+  private _renderAutomaticCare(snap: FountainSnapshot, ents: ReturnType<KibbleFountainCard["_entities"]>) {
+    const now = new Date();
+    const fmt = this._timeFormat();
+    const preview = this._previewMode();
+    const autoRefill = this._boolOf(ents.auto_refill) ?? preview;
+    const autoFlush = this._boolOf(ents.auto_flush) ?? preview;
+    const refillSub = refillStatusLine({
+      enabled: autoRefill,
+      lastRefill: this._timeOf(ents.last_refill),
+      waiting: this._stringAttr(ents.last_refill, "waiting_for"),
+      pausedUntil: parseTimestamp(this._attrOf(ents.last_refill, "paused_until")),
+      now,
+      fmt,
+    });
+    const flushSub = flushStatusLine({
+      enabled: autoFlush,
+      nextFlush: this._timeOf(ents.next_flush),
+      waiting: this._stringAttr(ents.next_flush, "waiting_for"),
+      now,
+      fmt,
+    });
+    const flushIntensity = (this._stateOf(ents.flush_intensity) ?? (preview ? "standard" : "")).toLowerCase();
+    const waterChangeDays = this._numOf(ents.water_change_cycle);
+    return html`
+      <div class="care-group">
+        ${this._toggleRow(snap, "Auto refill", ents.auto_refill, "switch.founty_auto_refill", { sub: refillSub })}
+      </div>
+      <div class="care-group">
+        ${this._toggleRow(snap, "Auto flush", ents.auto_flush, "switch.founty_auto_flush", { sub: flushSub })}
+        ${this._stepperRow(snap, "Flush every", ents.flush_interval, "number.founty_flush_interval", {
+          min: 1,
+          max: 72,
+          unit: "h",
+          defaultValue: 24,
+        })}
+        ${this._has(ents.flush_intensity)
+          ? html`
+              <p class="field-label">Flush strength</p>
+              <div class="mini-seg" role="group" aria-label="Flush strength">
+                ${(["gentle", "standard", "turbo"] as const).map(
+                  (lvl) => html`
+                    <button
+                      type="button"
+                      class="mini-seg-btn"
+                      aria-pressed=${String(flushIntensity === lvl)}
+                      ?disabled=${!snap.online || (Boolean(ents.flush_intensity) && !this._stateOf(ents.flush_intensity))}
+                      @click=${() => this._selectOption(ents.flush_intensity, "select.founty_flush_intensity", lvl)}
+                    >
+                      ${lvl === "gentle" ? "Gentle" : lvl === "standard" ? "Standard" : "Turbo"}
+                    </button>
+                  `,
+                )}
+              </div>
+            `
+          : nothing}
+      </div>
+      <div class="care-group">
+        ${this._toggleRow(snap, "Auto water change", ents.auto_water_change, "switch.founty_auto_water_change", {
+          sub: waterChangeDays !== null ? `Replaces the tray water at least every ${Math.round(waterChangeDays)} days` : "Replaces the tray water on a schedule",
+        })}
+        ${this._stepperRow(snap, "Change every", ents.water_change_cycle, "number.founty_water_change_cycle", {
+          min: 1,
+          max: 14,
+          unit: "d",
+          defaultValue: 3,
+        })}
+      </div>
+      ${this._renderQuietHours(snap, ents, fmt)}
+      ${snap.flowMode === "intermittent"
+        ? html`
+            <div class="care-group">
+              <p class="field-label">Intermittent flow rhythm</p>
+              ${this._stepperRow(snap, "Water flows for", ents.flow_on, "number.founty_flow_on_time", {
+                min: 1,
+                max: 60,
+                unit: "min",
+                defaultValue: 5,
+              })}
+              ${this._stepperRow(snap, "Then rests for", ents.flow_off, "number.founty_flow_pause_time", {
+                min: 1,
+                max: 60,
+                unit: "min",
+                defaultValue: 20,
+              })}
+            </div>
+          `
+        : nothing}
+      <div class="care-group">
+        ${this._toggleRow(snap, "Beeps", ents.beeps, "switch.founty_beeps", { defaultOn: true })}
+      </div>
+    `;
+  }
+
+  private _stringAttr(entityId: string | undefined, attr: string): string | null {
+    const v = this._attrOf(entityId, attr);
+    return typeof v === "string" && v.trim() ? v.trim().toLowerCase() : null;
+  }
+
+  private _onDrawerKeydown = (ev: KeyboardEvent) => {
+    if (ev.key === "Escape") {
+      ev.stopPropagation();
+      this._closeSettings();
+      return;
+    }
+    if (ev.key !== "Tab") return;
+    const drawer = this.renderRoot.querySelector<HTMLElement>(".drawer");
+    if (!drawer) return;
+    const focusables = Array.from(
+      drawer.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), summary, input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ),
+    ).filter((el) => el.offsetParent !== null);
+    if (!focusables.length) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    const active = (this.renderRoot as ShadowRoot).activeElement;
+    if (ev.shiftKey && active === first) {
+      ev.preventDefault();
+      last.focus();
+    } else if (!ev.shiftKey && active === last) {
+      ev.preventDefault();
+      first.focus();
+    }
+  };
+
+  protected updated(changed: Map<string, unknown>): void {
+    if (changed.has("_settingsOpen")) {
+      if (this._settingsOpen) {
+        this.renderRoot.querySelector<HTMLElement>(".drawer .drawer-close")?.focus();
+      } else if (changed.get("_settingsOpen") === true) {
+        this.renderRoot.querySelector<HTMLElement>(".gear-button")?.focus();
+      }
+    }
+  }
+
   private _renderSettingsDrawer(
     snap: FountainSnapshot,
     clean: ReturnType<typeof presentCleanTank>,
@@ -1552,22 +2128,24 @@ export class KibbleFountainCard extends LitElement {
           ? waste.detail
           : null;
     const ents = this._entities();
-    const soc = this.previewMeta?.socTempC ?? this._numOf(ents.soc_temp);
-    const dcV = this._numOf(ents.dc_voltage);
-    const autoFlush = this._boolOf(ents.auto_flush) ?? true;
-    const autoRefill = this._boolOf(ents.auto_refill) ?? true;
-    const flushIntensity = (this._stateOf(ents.flush_intensity) ?? "standard").toLowerCase();
-    const flushIntervalH = this._numOf(ents.flush_interval) ?? 24;
-    const waterChangeDays = this._numOf(ents.water_change_cycle) ?? 3;
+    const unit = this._config?.temp_unit ?? "F";
+    // The processor-temperature / supply-voltage sensors are disabled by default; the activity
+    // sensor (always on) carries copies as attributes. Hide the row when neither has a number.
+    const soc = pickNumber(
+      this.previewMeta?.socTempC,
+      this._tempCOf(ents.soc_temp),
+      this._attrNumOf(ents.activity, "processor_temperature_c"),
+    );
+    const socText = formatOptionalTemp(soc, unit);
+    const dcV = pickNumber(this._numOf(ents.dc_voltage), this._attrNumOf(ents.activity, "supply_voltage_v"));
+    const firmwareRaw = this._stateOf(ents.firmware) ?? this._stringAttrRaw(ents.activity, "firmware");
+    const firmwareText = firmwareRaw
+      ? `${this.previewMeta?.stack ?? "KibbleOS"} ${firmwareRaw}`
+      : this.previewMeta?.firmware
+        ? `${this.previewMeta?.stack ?? "KibbleOS"} ${this.previewMeta.firmware}`
+        : null;
+    const preview = this._previewMode();
     const targetTempC = this._tempCOf(ents.target_temp) ?? 26;
-    const cloudOn = this._boolOf(ents.cloud_switch) ?? false;
-    const doNotDisturb = this._boolOf(ents.do_not_disturb) ?? false;
-    const nightVision = this._boolOf(ents.night_vision) ?? this.previewMeta?.nightVision === "night";
-    const timeDisplay = this._boolOf(ents.time_display) ?? false;
-    const statusLeds = this._boolOf(ents.status_leds) ?? true;
-    const microphone = this._boolOf(ents.microphone) ?? true;
-    const soundEnable = this._boolOf(ents.sound_enable) ?? true;
-    const drinkDetect = this._boolOf(ents.drink_detection) ?? true;
     const deepCleanStage = snap.deepCleanStage ?? "idle";
     const deepCleanActive = deepCleanStage !== "idle";
     const deepCleanHot = isDeepCleanHot(deepCleanStage);
@@ -1583,9 +2161,23 @@ export class KibbleFountainCard extends LitElement {
         : formatTankEstimate("waste", snap.wasteLiters, wasteCapacity, snap.wasteTracking);
     const waterCal = snap.waterCalibration ?? null;
     const waterCalDetails = waterCal ? waterCalibrationDetails(waterCal, snap.wasteCapacityLiters) : [];
+    const noReading = "Not available";
+    const actionBtn = (label: string, entityId: string | undefined, fallback: string, disabled: boolean, quiet = false) =>
+      this._has(entityId)
+        ? html`<button
+            type="button"
+            class="outline-btn ${quiet ? "quiet" : ""}"
+            ?disabled=${disabled}
+            @click=${() => this._pressButton(entityId, fallback)}
+          >
+            ${label}
+          </button>`
+        : nothing;
+    const tankText = (t: typeof clean, est: typeof cleanEstimate, cap: number) =>
+      `${t.stateWord} · ${est?.text ?? formatTankVolume(t.fillFraction, cap, t.installed, t.tone)}`;
 
     return html`
-      <div class="drawer-host">
+      <div class="drawer-host" @keydown=${this._onDrawerKeydown}>
         <div class="backdrop" @click=${this._closeSettings}></div>
         <div class="drawer" role="dialog" aria-modal="true" aria-label="Fountain settings">
           <header>
@@ -1596,476 +2188,205 @@ export class KibbleFountainCard extends LitElement {
           </header>
 
           <div class="drawer-body">
-            ${focusNote
-              ? html`<section><div class="attention" data-tone="warn">${focusNote}</div></section>`
-              : nothing}
+            ${focusNote ? html`<div class="attention" data-tone="warn">${focusNote}</div>` : nothing}
 
-            <section>
-              <h3>Water and tanks</h3>
-              <div class="stat-list">
-                <div class="stat-row">
-                  <span class="stat-k">Clean tank</span>
-                  <span class="stat-v">${clean.stateWord} · ${cleanEstimate?.text ?? formatTankVolume(clean.fillFraction, CLEAN_TANK_LITERS, clean.installed, clean.tone)}</span>
+            <details class="sec" open>
+              <summary><h3>Water and tanks</h3></summary>
+              <div class="sec-body">
+                <div class="stat-list">
+                  <div class="stat-row">
+                    <span class="stat-k">Clean tank</span>
+                    <span class="stat-v">
+                      <span>${tankText(clean, cleanEstimate, CLEAN_TANK_LITERS)}</span>
+                      ${cleanEstimate?.hint ? html`<span class="stat-sub">${cleanEstimate.hint}</span>` : nothing}
+                    </span>
+                  </div>
+                  <div class="stat-row">
+                    <span class="stat-k">Waste tank</span>
+                    <span class="stat-v">
+                      <span>${tankText(waste, wasteEstimate, wasteCapacity)}</span>
+                      ${wasteEstimate?.hint ? html`<span class="stat-sub">${wasteEstimate.hint}</span>` : nothing}
+                    </span>
+                  </div>
+                  <div class="stat-row">
+                    <span class="stat-k">Water temperature</span>
+                    <span class="stat-v"><span>${tempText === "—" ? noReading : tempText}</span></span>
+                  </div>
+                  <div class="stat-row">
+                    <span class="stat-k">Stainless tray</span>
+                    <span class="stat-v"><span>${snap.trayInstalled === null ? noReading : snap.trayInstalled ? "Seated" : "Lifted"}</span></span>
+                  </div>
                 </div>
-                ${cleanEstimate?.hint ? html`<p class="stat-note">${cleanEstimate.hint}</p>` : nothing}
-                <div class="stat-row">
-                  <span class="stat-k">Waste tank</span>
-                  <span class="stat-v">${waste.stateWord} · ${wasteEstimate?.text ?? formatTankVolume(waste.fillFraction, wasteCapacity, waste.installed, waste.tone)}</span>
-                </div>
-                ${wasteEstimate?.hint ? html`<p class="stat-note">${wasteEstimate.hint}</p>` : nothing}
-                <div class="stat-row">
-                  <span class="stat-k">Water temperature</span>
-                  <span class="stat-v">${tempText}</span>
-                </div>
-                <div class="stat-row">
-                  <span class="stat-k">Stainless tray</span>
-                  <span class="stat-v">${snap.trayInstalled === null ? "—" : snap.trayInstalled ? "Seated" : "Lifted"}</span>
+                <div class="action-grid">
+                  ${actionBtn("Turbo flush", ents.turbo_flush_button, "button.founty_turbo_flush", !snap.online || snap.cleanLevel === "empty" || snap.wasteLevel === "full" || deepCleanActive)}
+                  ${actionBtn("Manual tray drain", ents.drain_button, "button.founty_manual_tray_drain", !snap.online || snap.wasteLevel === "full" || deepCleanHot)}
+                  ${actionBtn("Refill tray", ents.refill_button, "button.founty_refill_tray", !snap.online || snap.cleanLevel === "empty" || deepCleanActive)}
                 </div>
               </div>
-              <div class="action-stack">
-                <button
-                  type="button"
-                  class="outline-btn"
-                  ?disabled=${!snap.online || snap.cleanLevel === "empty" || snap.wasteLevel === "full" || deepCleanActive}
-                  @click=${() => this._pressButton(ents.turbo_flush_button, "button.founty_turbo_flush")}
-                >
-                  Turbo flush
-                </button>
-                <button
-                  type="button"
-                  class="outline-btn"
-                  ?disabled=${!snap.online || snap.wasteLevel === "full" || deepCleanHot}
-                  @click=${() => this._pressButton(ents.drain_button, "button.founty_manual_tray_drain")}
-                >
-                  Manual tray drain
-                </button>
-                <button
-                  type="button"
-                  class="outline-btn"
-                  ?disabled=${!snap.online || snap.cleanLevel === "empty" || deepCleanActive}
-                  @click=${() => this._pressButton(ents.refill_button, "button.founty_refill_tray")}
-                >
-                  Refill tray
-                </button>
-              </div>
-            </section>
+            </details>
+
+            <details class="sec" open>
+              <summary><h3>Automatic care</h3></summary>
+              <div class="sec-body">${this._renderAutomaticCare(snap, ents)}</div>
+            </details>
 
             ${waterCal
               ? html`
-                  <section>
-                    <h3>Water level calibration</h3>
-                    <p class="hint">
-                      ${describeWaterCalibration(waterCal)}.${waterCalDetails.length
-                        ? html`<br />${waterCalDetails.join(". ")}.`
-                        : nothing}
-                    </p>
-                    <div class="action-stack">
-                      <button
-                        type="button"
-                        class="outline-btn"
-                        ?disabled=${!snap.online}
-                        @click=${() =>
-                          this._pressButton(ents.clean_tank_refilled_button, "button.founty_clean_tank_refilled")}
-                      >
-                        Clean tank refilled
-                      </button>
-                      <button
-                        type="button"
-                        class="outline-btn"
-                        data-armed=${String(this._resetCalibrationArmed)}
-                        ?disabled=${!snap.online}
-                        @click=${this._resetWaterCalibration}
-                      >
-                        ${this._resetCalibrationArmed ? "Tap again to forget what it learned" : "Reset calibration"}
-                      </button>
+                  <details class="sec">
+                    <summary><h3>Water level calibration</h3></summary>
+                    <div class="sec-body">
+                      <p class="hint">
+                        ${describeWaterCalibration(waterCal)}.${waterCalDetails.length
+                          ? html`<br />${waterCalDetails.join(". ")}.`
+                          : nothing}
+                      </p>
+                      <div class="action-grid">
+                        ${actionBtn("Clean tank refilled", ents.clean_tank_refilled_button, "button.founty_clean_tank_refilled", !snap.online)}
+                        ${this._has(ents.reset_water_calibration_button)
+                          ? html`<button
+                              type="button"
+                              class="outline-btn quiet"
+                              data-armed=${String(this._resetCalibrationArmed)}
+                              ?disabled=${!snap.online}
+                              @click=${this._resetWaterCalibration}
+                            >
+                              ${this._resetCalibrationArmed ? "Tap again to forget what it learned" : "Reset calibration"}
+                            </button>`
+                          : nothing}
+                      </div>
+                      <p class="hint">Tap "Clean tank refilled" after topping the tank up to the MAX line through the lid.</p>
                     </div>
-                    <p class="hint">
-                      Tap "Clean tank refilled" after topping the tank up to the MAX line through the lid.
-                    </p>
-                  </section>
+                  </details>
                 `
               : nothing}
 
-            <section>
-              <h3>Boiling water deep clean</h3>
-              <button
-                type="button"
-                class="deep-clean-row"
-                data-active=${String(deepCleanActive)}
-                @click=${this._openDeepCleanWizard}
-              >
-                <span class="deep-clean-row-copy">
-                  <span class="deep-clean-row-title">Boiling water deep clean</span>
-                  <span class="deep-clean-row-sub">
-                    ${deepCleanActive
-                      ? deepCleanCountdown
-                        ? `${deepCleanStageLabel(deepCleanStage)} — ${deepCleanCountdown}`
-                        : deepCleanStageLabel(deepCleanStage)
-                      : "Guided 5-min sanitize with automatic cool-down"}
+            <details class="sec" open>
+              <summary><h3>Deep clean</h3></summary>
+              <div class="sec-body">
+                <button
+                  type="button"
+                  class="deep-clean-row"
+                  data-active=${String(deepCleanActive)}
+                  @click=${this._openDeepCleanWizard}
+                >
+                  <span class="deep-clean-row-copy">
+                    <span class="deep-clean-row-title">Boiling water deep clean</span>
+                    <span class="deep-clean-row-sub">
+                      ${deepCleanActive
+                        ? deepCleanCountdown
+                          ? `${deepCleanStageLabel(deepCleanStage)} — ${deepCleanCountdown}`
+                          : deepCleanStageLabel(deepCleanStage)
+                        : "Guided 5-min sanitize with automatic cool-down"}
+                    </span>
                   </span>
-                </span>
-                <span class="deep-clean-row-chevron" aria-hidden="true">${mdiIcon("chevronRight")}</span>
-              </button>
-            </section>
-
-            <section>
-              <h3>Automation and cycles</h3>
-              <button
-                type="button"
-                class="toggle-row"
-                role="switch"
-                aria-checked=${String(autoFlush)}
-                ?disabled=${!snap.online}
-                @click=${() => this._toggleSwitch(ents.auto_flush, "switch.founty_auto_flush", autoFlush)}
-              >
-                <span class="toggle-label">Auto flush</span>
-                <span class="toggle-pill ${autoFlush ? "on" : ""}"><span class="toggle-knob"></span></span>
-              </button>
-              <p class="hint">Flush intensity</p>
-              <div class="mini-seg" role="group" aria-label="Flush intensity">
-                ${(["gentle", "standard", "turbo"] as const).map(
-                  (lvl) => html`
-                    <button
-                      type="button"
-                      class="mini-seg-btn"
-                      aria-pressed=${String(flushIntensity === lvl)}
-                      ?disabled=${!snap.online}
-                      @click=${() => this._selectOption(ents.flush_intensity, "select.founty_flush_intensity", lvl)}
-                    >
-                      ${lvl === "gentle" ? "Gentle" : lvl === "standard" ? "Standard" : "Turbo"}
-                    </button>
-                  `,
-                )}
-              </div>
-              <button
-                type="button"
-                class="toggle-row"
-                role="switch"
-                aria-checked=${String(autoRefill)}
-                ?disabled=${!snap.online}
-                @click=${() => this._toggleSwitch(ents.auto_refill, "switch.founty_auto_refill", autoRefill)}
-              >
-                <span class="toggle-label">Auto refill</span>
-                <span class="toggle-pill ${autoRefill ? "on" : ""}"><span class="toggle-knob"></span></span>
-              </button>
-              <div class="stepper-row">
-                <span class="stepper-label">Flush interval</span>
-                <div class="stepper-ctrl">
-                  <button
-                    type="button"
-                    class="step-btn"
-                    aria-label="Decrease flush interval"
-                    ?disabled=${!snap.online || flushIntervalH <= 1}
-                    @click=${() =>
-                      this._setNumber(ents.flush_interval, "number.founty_flush_interval", Math.max(1, flushIntervalH - 1))}
-                  >
-                    −
-                  </button>
-                  <span class="step-val">${Math.round(flushIntervalH)} h</span>
-                  <button
-                    type="button"
-                    class="step-btn"
-                    aria-label="Increase flush interval"
-                    ?disabled=${!snap.online || flushIntervalH >= 72}
-                    @click=${() =>
-                      this._setNumber(ents.flush_interval, "number.founty_flush_interval", Math.min(72, flushIntervalH + 1))}
-                  >
-                    +
-                  </button>
-                </div>
-              </div>
-              <div class="stepper-row">
-                <span class="stepper-label">Water change cycle</span>
-                <div class="stepper-ctrl">
-                  <button
-                    type="button"
-                    class="step-btn"
-                    aria-label="Decrease water change cycle"
-                    ?disabled=${!snap.online || waterChangeDays <= 1}
-                    @click=${() =>
-                      this._setNumber(
-                        ents.water_change_cycle,
-                        "number.founty_water_change_cycle",
-                        Math.max(1, waterChangeDays - 1),
-                      )}
-                  >
-                    −
-                  </button>
-                  <span class="step-val">${Math.round(waterChangeDays)} d</span>
-                  <button
-                    type="button"
-                    class="step-btn"
-                    aria-label="Increase water change cycle"
-                    ?disabled=${!snap.online || waterChangeDays >= 14}
-                    @click=${() =>
-                      this._setNumber(
-                        ents.water_change_cycle,
-                        "number.founty_water_change_cycle",
-                        Math.min(14, waterChangeDays + 1),
-                      )}
-                  >
-                    +
-                  </button>
-                </div>
-              </div>
-            </section>
-
-            <section>
-              <h3>Maintenance and safety</h3>
-              <button
-                type="button"
-                class="toggle-row"
-                role="switch"
-                aria-checked=${String(hasHeater)}
-                @click=${() => this._toggleHeaterModule(hasHeater)}
-              >
-                <span class="toggle-label">Heater module installed</span>
-                <span class="toggle-pill ${hasHeater ? "on" : ""}"><span class="toggle-knob"></span></span>
-              </button>
-              ${hasHeater
-                ? html`
-                    <div class="stepper-row">
-                      <span class="stepper-label">Target water temp</span>
-                      <div class="stepper-ctrl">
-                        <button
-                          type="button"
-                          class="step-btn"
-                          aria-label="Decrease target temperature"
-                          ?disabled=${!snap.online || targetTempC <= 18}
-                          @click=${() =>
-                            this._setNumber(ents.target_temp, "number.founty_target_temperature", Math.max(18, targetTempC - 1))}
-                        >
-                          −
-                        </button>
-                        <span class="step-val">${formatWaterTemp(targetTempC, this._config?.temp_unit ?? "F")}</span>
-                        <button
-                          type="button"
-                          class="step-btn"
-                          aria-label="Increase target temperature"
-                          ?disabled=${!snap.online || targetTempC >= 34}
-                          @click=${() =>
-                            this._setNumber(ents.target_temp, "number.founty_target_temperature", Math.min(34, targetTempC + 1))}
-                        >
-                          +
-                        </button>
-                      </div>
-                    </div>
-                  `
-                : nothing}
-              <button
-                type="button"
-                class="toggle-row"
-                role="switch"
-                aria-checked=${String(snap.childLock)}
-                ?disabled=${!snap.online}
-                @click=${() => this._toggleChildLock(snap)}
-              >
-                <span class="toggle-label">Child lock</span>
-                <span class="toggle-pill ${snap.childLock ? "on" : ""}"><span class="toggle-knob"></span></span>
-              </button>
-              <p class="hint">Fountain Cube C: ${cubeText}</p>
-              <div class="action-stack">
-                <button
-                  type="button"
-                  class="outline-btn"
-                  ?disabled=${!snap.online}
-                  @click=${() => this._pressButton(ents.reset_cube_button, "button.founty_reset_fountain_cube_c")}
-                >
-                  Reset Fountain Cube C
-                </button>
-                <button
-                  type="button"
-                  class="outline-btn"
-                  ?disabled=${!snap.online}
-                  @click=${() => this._pressButton(ents.reset_lift_button, "button.founty_reset_flowlift_valve")}
-                >
-                  Reset FlowLift valve
-                </button>
-                <button
-                  type="button"
-                  class="outline-btn"
-                  ?disabled=${!snap.online}
-                  @click=${() => this._pressButton(ents.reset_pump_button, "button.founty_reset_circulation_pump")}
-                >
-                  Reset circulation pump
+                  <span class="deep-clean-row-chevron" aria-hidden="true">${mdiIcon("chevronRight")}</span>
                 </button>
               </div>
-            </section>
+            </details>
 
-            <section>
-              <h3>Camera, lights and sound</h3>
-              ${cameraEntity && entryId
-                ? html`
-                    <button
-                      type="button"
-                      class="outline-btn"
-                      @click=${() => {
-                        this._detectionAreasOpen = true;
-                      }}
-                    >
-                      Detection areas
-                    </button>
-                  `
-                : nothing}
-              <button
-                type="button"
-                class="toggle-row"
-                role="switch"
-                aria-checked=${String(nightVision)}
-                ?disabled=${!snap.online}
-                @click=${() => this._toggleSwitch(ents.night_vision, "switch.founty_night_vision", nightVision)}
-              >
-                <span class="toggle-label">Night vision</span>
-                <span class="toggle-pill ${nightVision ? "on" : ""}"><span class="toggle-knob"></span></span>
-              </button>
-              <button
-                type="button"
-                class="toggle-row"
-                role="switch"
-                aria-checked=${String(timeDisplay)}
-                ?disabled=${!snap.online}
-                @click=${() =>
-                  this._toggleSwitch(ents.time_display, "switch.founty_video_timestamp_overlay", timeDisplay)}
-              >
-                <span class="toggle-label">Video timestamp</span>
-                <span class="toggle-pill ${timeDisplay ? "on" : ""}"><span class="toggle-knob"></span></span>
-              </button>
-              <div class="stepper-row">
-                <span class="stepper-label">Clean tank red light</span>
-                <select
-                  class="effect-select"
-                  aria-label="Clean tank red light effect"
-                  ?disabled=${!snap.online}
-                  .value=${this._tankLightMode(ents.clean_tank_light)}
-                  @change=${(e: Event) =>
-                    this._setTankLightMode(
-                      ents.clean_tank_light,
-                      "light.founty_clean_tank_red_light",
-                      (e.target as HTMLSelectElement).value,
-                    )}
+            <details class="sec">
+              <summary><h3>Maintenance and safety</h3></summary>
+              <div class="sec-body">
+                <button
+                  type="button"
+                  class="toggle-row"
+                  role="switch"
+                  aria-checked=${String(hasHeater)}
+                  @click=${() => this._toggleHeaterModule(hasHeater)}
                 >
-                  ${this._tankLightEffects(ents.clean_tank_light).map(
-                    (opt) => html`<option value=${opt} ?selected=${opt === this._tankLightMode(ents.clean_tank_light)}>${opt}</option>`,
-                  )}
-                </select>
-              </div>
-              <div class="stepper-row">
-                <span class="stepper-label">Waste tank red light</span>
-                <select
-                  class="effect-select"
-                  aria-label="Waste tank red light effect"
-                  ?disabled=${!snap.online}
-                  .value=${this._tankLightMode(ents.waste_tank_light)}
-                  @change=${(e: Event) =>
-                    this._setTankLightMode(
-                      ents.waste_tank_light,
-                      "light.founty_waste_tank_red_light",
-                      (e.target as HTMLSelectElement).value,
-                    )}
-                >
-                  ${this._tankLightEffects(ents.waste_tank_light).map(
-                    (opt) => html`<option value=${opt} ?selected=${opt === this._tankLightMode(ents.waste_tank_light)}>${opt}</option>`,
-                  )}
-                </select>
-              </div>
-              <button
-                type="button"
-                class="toggle-row"
-                role="switch"
-                aria-checked=${String(statusLeds)}
-                ?disabled=${!snap.online}
-                @click=${() => this._toggleSwitch(ents.status_leds, "switch.founty_status_led_schedule", statusLeds)}
-              >
-                <span class="toggle-label">Status lights</span>
-                <span class="toggle-pill ${statusLeds ? "on" : ""}"><span class="toggle-knob"></span></span>
-              </button>
-              <button
-                type="button"
-                class="toggle-row"
-                role="switch"
-                aria-checked=${String(drinkDetect)}
-                ?disabled=${!snap.online}
-                @click=${() => this._toggleSwitch(ents.drink_detection, "switch.founty_drinking_detection", drinkDetect)}
-              >
-                <span class="toggle-label">Drinking detection</span>
-                <span class="toggle-pill ${drinkDetect ? "on" : ""}"><span class="toggle-knob"></span></span>
-              </button>
-              <button
-                type="button"
-                class="toggle-row"
-                role="switch"
-                aria-checked=${String(microphone)}
-                ?disabled=${!snap.online}
-                @click=${() => this._toggleSwitch(ents.microphone, "switch.founty_microphone", microphone)}
-              >
-                <span class="toggle-label">Microphone</span>
-                <span class="toggle-pill ${microphone ? "on" : ""}"><span class="toggle-knob"></span></span>
-              </button>
-              <button
-                type="button"
-                class="toggle-row"
-                role="switch"
-                aria-checked=${String(soundEnable)}
-                ?disabled=${!snap.online}
-                @click=${() => this._toggleSwitch(ents.sound_enable, "switch.founty_sound_enabled", soundEnable)}
-              >
-                <span class="toggle-label">Sound prompts</span>
-                <span class="toggle-pill ${soundEnable ? "on" : ""}"><span class="toggle-knob"></span></span>
-              </button>
-              <button
-                type="button"
-                class="toggle-row"
-                role="switch"
-                aria-checked=${String(doNotDisturb)}
-                ?disabled=${!snap.online}
-                @click=${() => this._toggleSwitch(ents.do_not_disturb, "switch.founty_do_not_disturb", doNotDisturb)}
-              >
-                <span class="toggle-label">Do-not-disturb</span>
-                <span class="toggle-pill ${doNotDisturb ? "on" : ""}"><span class="toggle-knob"></span></span>
-              </button>
-            </section>
-
-            <section>
-              <h3>Device</h3>
-              <button
-                type="button"
-                class="toggle-row"
-                role="switch"
-                aria-checked=${String(cloudOn)}
-                ?disabled=${!snap.online}
-                @click=${() => this._toggleSwitch(ents.cloud_switch, "switch.founty_petkit_cloud", cloudOn)}
-              >
-                <span class="toggle-label">Petkit cloud</span>
-                <span class="toggle-pill ${cloudOn ? "on" : ""}"><span class="toggle-knob"></span></span>
-              </button>
-              <div class="stat-list">
-                <div class="stat-row">
-                  <span class="stat-k">Firmware</span>
-                  <span class="stat-v">${this.previewMeta?.stack ?? "KibbleOS"} ${this.previewMeta?.firmware ?? "456"}</span>
-                </div>
-                <div class="stat-row">
-                  <span class="stat-k">Processor temperature</span>
-                  <span class="stat-v">${soc !== null ? `${soc.toFixed(1)} °C` : "—"}</span>
-                </div>
-                ${dcV !== null
+                  <span class="toggle-copy"><span class="toggle-label">Heater module installed</span></span>
+                  <span class="toggle-pill ${hasHeater ? "on" : ""}"><span class="toggle-knob"></span></span>
+                </button>
+                ${hasHeater && this._has(ents.target_temp)
                   ? html`
-                      <div class="stat-row">
-                        <span class="stat-k">Supply voltage</span>
-                        <span class="stat-v">${dcV.toFixed(2)} V</span>
+                      <div class="stepper-row">
+                        <span class="stepper-label">Target water temp</span>
+                        <div class="stepper-ctrl">
+                          <button type="button" class="step-btn" aria-label="Decrease target temperature"
+                            ?disabled=${!snap.online || targetTempC <= 18}
+                            @click=${() => this._setNumber(ents.target_temp, "number.founty_target_temperature", Math.max(18, targetTempC - 1))}>−</button>
+                          <span class="step-val">${formatWaterTemp(targetTempC, unit)}</span>
+                          <button type="button" class="step-btn" aria-label="Increase target temperature"
+                            ?disabled=${!snap.online || targetTempC >= 34}
+                            @click=${() => this._setNumber(ents.target_temp, "number.founty_target_temperature", Math.min(34, targetTempC + 1))}>+</button>
+                        </div>
                       </div>
                     `
                   : nothing}
+                ${this._toggleRow(snap, "Child lock", ents.child_lock, "switch.founty_child_lock", { defaultOn: snap.childLock })}
+                <p class="hint">Fountain Cube C: ${cubeText}</p>
+                <div class="action-grid">
+                  ${actionBtn("Reset Fountain Cube C", ents.reset_cube_button, "button.founty_reset_fountain_cube_c", !snap.online, true)}
+                  ${actionBtn("Reset FlowLift valve", ents.reset_lift_button, "button.founty_reset_flowlift_valve", !snap.online, true)}
+                  ${actionBtn("Reset circulation pump", ents.reset_pump_button, "button.founty_reset_circulation_pump", !snap.online, true)}
+                </div>
               </div>
-              ${this._config?.device_id
-                ? html`
-                    <button type="button" class="device-link" @click=${this._openDevicePage}>
+            </details>
+
+            <details class="sec">
+              <summary><h3>Camera and lights</h3></summary>
+              <div class="sec-body">
+                ${cameraEntity && entryId
+                  ? html`<button type="button" class="outline-btn" @click=${() => { this._detectionAreasOpen = true; }}>Detection areas</button>`
+                  : nothing}
+                ${this._toggleRow(snap, "Night vision", ents.night_vision, "switch.founty_night_vision", { defaultOn: this.previewMeta?.nightVision === "night" })}
+                ${this._toggleRow(snap, "Video timestamp", ents.time_display, "switch.founty_video_timestamp_overlay")}
+                ${this._renderTankLightRow(snap, "Clean tank red light", ents.clean_tank_light, "light.founty_clean_tank_red_light")}
+                ${this._renderTankLightRow(snap, "Waste tank red light", ents.waste_tank_light, "light.founty_waste_tank_red_light")}
+                ${this._toggleRow(snap, "Status lights", ents.status_leds, "switch.founty_status_led_schedule", { defaultOn: true })}
+                ${this._toggleRow(snap, "Drinking detection", ents.drink_detection, "switch.founty_drinking_detection", { defaultOn: true })}
+                ${this._toggleRow(snap, "Microphone", ents.microphone, "switch.founty_microphone", { defaultOn: true })}
+              </div>
+            </details>
+
+            <details class="sec">
+              <summary><h3>Device</h3></summary>
+              <div class="sec-body">
+                ${this._toggleRow(snap, "Petkit cloud", ents.cloud_switch, "switch.founty_petkit_cloud")}
+                <div class="stat-list">
+                  ${firmwareText || preview
+                    ? html`<div class="stat-row"><span class="stat-k">Firmware</span><span class="stat-v"><span>${firmwareText ?? noReading}</span></span></div>`
+                    : nothing}
+                  ${socText
+                    ? html`<div class="stat-row"><span class="stat-k">Processor temperature</span><span class="stat-v"><span>${socText}</span></span></div>`
+                    : nothing}
+                  ${dcV !== null
+                    ? html`<div class="stat-row"><span class="stat-k">Supply voltage</span><span class="stat-v"><span>${dcV.toFixed(2)} V</span></span></div>`
+                    : nothing}
+                </div>
+                ${this._config?.device_id
+                  ? html`<button type="button" class="device-link" @click=${this._openDevicePage}>
                       Open device page ${mdiIcon("openInNew")}
-                    </button>
-                  `
-                : nothing}
-            </section>
+                    </button>`
+                  : nothing}
+              </div>
+            </details>
           </div>
         </div>
+      </div>
+    `;
+  }
+
+  private _stringAttrRaw(entityId: string | undefined, attr: string): string | null {
+    const v = this._attrOf(entityId, attr);
+    return typeof v === "string" && v.trim() ? v.trim() : null;
+  }
+
+  private _renderTankLightRow(snap: FountainSnapshot, label: string, entityId: string | undefined, fallback: string) {
+    if (!this._has(entityId)) return nothing;
+    const mode = this._tankLightMode(entityId);
+    return html`
+      <div class="stepper-row">
+        <span class="stepper-label">${label}</span>
+        <select
+          class="effect-select"
+          aria-label=${`${label} effect`}
+          ?disabled=${!snap.online}
+          .value=${mode}
+          @change=${(e: Event) => this._setTankLightMode(entityId, fallback, (e.target as HTMLSelectElement).value)}
+        >
+          ${this._tankLightEffects(entityId).map((opt) => html`<option value=${opt} ?selected=${opt === mode}>${opt}</option>`)}
+        </select>
       </div>
     `;
   }

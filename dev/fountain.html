@@ -176,9 +176,17 @@
     </div>
     <div class="toolbar-sep"></div>
     <div class="toolbar-group" id="widths">
-      <button type="button" class="tool-btn" data-width="390px" aria-pressed="false">Phone 390</button>
-      <button type="button" class="tool-btn" data-width="720px" aria-pressed="false">Tablet 720</button>
+      <button type="button" class="tool-btn" data-width="320px" aria-pressed="false">320</button>
+      <button type="button" class="tool-btn" data-width="360px" aria-pressed="false">360</button>
+      <button type="button" class="tool-btn" data-width="390px" aria-pressed="false">390</button>
+      <button type="button" class="tool-btn" data-width="412px" aria-pressed="false">412</button>
+      <button type="button" class="tool-btn" data-width="768px" aria-pressed="false">768</button>
       <button type="button" class="tool-btn" data-width="1060px" aria-pressed="true">Desktop</button>
+    </div>
+    <div class="toolbar-sep"></div>
+    <div class="toolbar-group">
+      <button type="button" class="tool-btn" id="notch" aria-pressed="false" title="Pretend a phone notch / home indicator (dev only)">Notch</button>
+      <button type="button" class="tool-btn" id="open-settings">Open settings</button>
     </div>
   </div>
 
@@ -230,6 +238,130 @@
       lastDrinkSummary: "Kitty drank 11 min ago",
     };
 
+    // --- "Live" scenarios: a fake Home Assistant with a device, entity registry and states, so the
+    // card resolves entities exactly as it does for real (hidden rows, unavailable states, the
+    // diagnostic sensors being absent). Scenarios without `care` use the plain preview snapshot.
+    const HOUR = 3600_000;
+    const iso = (offsetMs) => new Date(Date.now() + offsetMs).toISOString();
+    // [role id, domain, translation_key]
+    const ENTITY_TABLE = [
+      ["activity", "sensor", "fountain_activity"],
+      ["flow", "select", "fountain_flow_mode"],
+      ["clean", "sensor", "fountain_clean_level"],
+      ["waste", "sensor", "fountain_waste_level"],
+      ["autoRefill", "switch", "fountain_auto_refill"],
+      ["autoFlush", "switch", "fountain_auto_flush"],
+      ["autoWater", "switch", "fountain_auto_water_change"],
+      ["dnd", "switch", "fountain_do_not_disturb"],
+      ["quiet", "text", "fountain_quiet_hours"],
+      ["beeps", "switch", "fountain_beeps"],
+      ["interval", "number", "fountain_flush_interval"],
+      ["cycle", "number", "fountain_water_change_cycle"],
+      ["intensity", "select", "fountain_flush_intensity"],
+      ["flowOn", "number", "fountain_flow_on_minutes"],
+      ["flowOff", "number", "fountain_flow_off_minutes"],
+      ["nextFlush", "sensor", "fountain_next_flush"],
+      ["lastRefill", "sensor", "fountain_last_refill"],
+      ["problem", "binary_sensor", "fountain_problem"],
+      ["clearAlerts", "button", "fountain_clear_alerts"],
+      ["turbo", "button", "fountain_turbo_flush"],
+      ["drain", "button", "fountain_drain"],
+      ["refill", "button", "fountain_refill"],
+      ["resetCube", "button", "fountain_reset_cube"],
+      ["resetLift", "button", "fountain_reset_lift"],
+      ["resetPump", "button", "fountain_reset_pump"],
+      ["refilled", "button", "fountain_clean_tank_refilled"],
+      ["resetCal", "button", "fountain_reset_water_calibration"],
+      ["childLock", "switch", "fountain_child_lock"],
+      ["status", "switch", "light_mode"],
+      ["detect", "switch", "fountain_drink_detection"],
+      ["mic", "switch", "microphone"],
+      ["cloud", "switch", "petkit_cloud"],
+      ["time", "switch", "time_display"],
+      ["night", "switch", "night_vision"],
+      ["tank1", "light", "fountain_clean_tank_light"],
+      ["tank2", "light", "fountain_waste_tank_light"],
+      // Disabled in the real integration by default; only present when a scenario opts in.
+      ["soc", "sensor", "fountain_soc_temperature"],
+      ["dcv", "sensor", "fountain_dc_voltage"],
+      ["firmware", "sensor", "firmware"],
+    ];
+    const OPT_IN = new Set(["soc", "dcv", "firmware"]);
+
+    function careDefaults() {
+      return {
+        flow: "smart",
+        autoRefill: true, autoFlush: true, autoWater: true, dnd: true, beeps: true,
+        quiet: "22:00-07:00", interval: 24, cycle: 3, intensity: "standard", flowOn: 5, flowOff: 20,
+        nextFlush: iso(11 * HOUR), lastRefill: iso(-2 * HOUR),
+        flushWaiting: null, refillWaiting: null, refillPaused: null, alerts: [],
+        soc: 45.4, dcv: 12.35, firmware: "456",
+        optIn: [],            // which of soc / dcv / firmware exist as their own entities
+        absent: [],           // role ids with no entity at all
+        unavailable: [],      // role ids whose state is "unavailable"
+        heater: false,
+      };
+    }
+
+    function buildLive(care, snap, darkMode) {
+      const c = { ...careDefaults(), ...care };
+      const entities = {};
+      const states = {};
+      const idOf = (role) => `${ENTITY_TABLE.find((r) => r[0] === role)[1]}.founty_${role}`;
+      const value = {
+        activity: snap.activity,
+        flow: c.flow,
+        clean: snap.cleanLevel ?? "ok",
+        waste: snap.wasteLevel ?? "ok",
+        autoRefill: c.autoRefill ? "on" : "off",
+        autoFlush: c.autoFlush ? "on" : "off",
+        autoWater: c.autoWater ? "on" : "off",
+        dnd: c.dnd ? "on" : "off",
+        quiet: c.quiet,
+        beeps: c.beeps ? "on" : "off",
+        interval: c.interval, cycle: c.cycle, intensity: c.intensity, flowOn: c.flowOn, flowOff: c.flowOff,
+        nextFlush: c.nextFlush ?? "unknown",
+        lastRefill: c.lastRefill ?? "unknown",
+        problem: c.alerts.length ? "on" : "off",
+        childLock: "off", status: "on", detect: "on", mic: "on", cloud: "on", time: "off", night: darkMode ? "on" : "off",
+        tank1: "on", tank2: "off",
+        soc: c.soc, dcv: c.dcv, firmware: c.firmware,
+      };
+      const attrs = {
+        activity: {
+          deep_clean_stage: "idle",
+          deep_clean_remaining_s: 0,
+          processor_temperature_c: c.soc,
+          supply_voltage_v: c.dcv,
+          firmware: c.firmware ?? null,
+        },
+        clean: {
+          percent: snap.cleanPercent, estimated_liters: snap.cleanLiters, tracking: snap.cleanTracking,
+          ...(snap.waterCalibration ? { calibration: snap.waterCalibration.status } : {}),
+        },
+        waste: { percent: snap.wastePercent, estimated_liters: snap.wasteLiters, capacity_liters: snap.wasteCapacityLiters, tracking: snap.wasteTracking },
+        lastRefill: { waiting_for: c.refillWaiting, paused_until: c.refillPaused, refills_24h: 3 },
+        nextFlush: { waiting_for: c.flushWaiting },
+        problem: { alerts: c.alerts, message: c.alerts.join(", ") },
+        quiet: { start_minute: 1320, end_minute: 420, quiet_now: false },
+        tank1: { effect_list: ["Auto", "Solid", "Breathe"], effect: "Solid" },
+        tank2: { effect_list: ["Auto", "Solid", "Breathe"] },
+        intensity: { options: ["gentle", "standard", "turbo"] },
+      };
+      for (const [role, domain, key] of ENTITY_TABLE) {
+        if (c.absent.includes(role)) continue;
+        if (OPT_IN.has(role) && !c.optIn.includes(role)) continue;
+        const id = idOf(role);
+        entities[id] = { entity_id: id, device_id: "dev_founty", translation_key: key, disabled_by: null };
+        states[id] = {
+          entity_id: id,
+          state: c.unavailable.includes(role) ? "unavailable" : String(value[role] ?? "unknown"),
+          attributes: attrs[role] ?? {},
+        };
+      }
+      return { themes: { darkMode }, locale: { language: "en", time_format: "12", time_zone: "local" }, config: { time_zone: "UTC" }, states, entities, devices: {}, callService: async () => {} };
+    }
+
     const SCENARIOS = {
       circulating: { label: "Circulating", patch: { activity: "circulating", flowMode: "continuous" } },
       drinking: { label: "Cat drinking", patch: { activity: "drinking", drinkingNowCat: "Pancake", flowMode: "smart" } },
@@ -259,6 +391,45 @@
       attention: { label: "Waste full", patch: { activity: "idle", cleanLevel: "low", cleanPercent: 18, wasteLevel: "full", wastePercent: 97 } },
       tray_lifted: { label: "Tray lifted", patch: { activity: "idle", trayInstalled: false } },
       offline: { label: "Offline", patch: { online: false, activity: "offline" } },
+      care_idle: {
+        label: "Care: all on",
+        patch: { activity: "circulating", flowMode: "smart" },
+        care: {},
+      },
+      care_waiting: {
+        label: "Care: waiting",
+        patch: { activity: "idle", flowMode: "intermittent" },
+        care: { flow: "intermittent", flushWaiting: "quiet_hours", refillWaiting: "pet_present", lastRefill: null },
+      },
+      care_alert: {
+        label: "Care: alert",
+        patch: { activity: "idle", flowMode: "continuous", cleanLevel: "low", cleanPercent: 12 },
+        care: { flow: "continuous", alerts: ["refill_timeout", "pump_fault"], refillPaused: iso(1.5 * HOUR), refillWaiting: "paused", dnd: false },
+      },
+      care_long: {
+        label: "Care: long values",
+        patch: {
+          activity: "idle", flowMode: "intermittent",
+          cleanLevel: "full", cleanPercent: 100, cleanLiters: 5.0, cleanTracking: false,
+          wasteLevel: "full", wastePercent: 100, wasteLiters: 1.8, wasteCapacityLiters: 1.8, wasteTracking: false,
+          waterTempC: 24.2,
+        },
+        care: {
+          flow: "intermittent", flowOn: 60, flowOff: 60, interval: 72, cycle: 14,
+          alerts: ["refill_timeout", "refill_frequent", "lift_fault", "pump_fault"],
+          flushWaiting: "clean_low", refillWaiting: "paused", refillPaused: iso(26 * HOUR),
+          soc: 106.7, dcv: 12.35, optIn: ["soc", "dcv", "firmware"], firmware: "2026.12.10-longbuild.456",
+        },
+      },
+      care_missing: {
+        label: "Care: diagnostics absent",
+        patch: { activity: "idle", flowMode: "smart", waterTempC: null, trayInstalled: null },
+        care: {
+          soc: null, dcv: null, firmware: null,
+          absent: ["autoWater", "beeps", "tank2", "resetPump", "mic"],
+          unavailable: ["interval", "quiet", "autoFlush", "nextFlush"],
+        },
+      },
     };
 
     const card = document.getElementById("card");
@@ -299,15 +470,27 @@
     let pendingCount = 2;
 
     let current = { ...BASE, ...SCENARIOS.circulating.patch };
+    let currentCare = null;
+    let notch = false;
     let darkMode = true;
 
     function sync() {
       document.documentElement.dataset.theme = darkMode ? "dark" : "light";
-      const fakeHass = { themes: { darkMode }, states: {}, entities: {}, devices: {}, callService: async () => {} };
+      document.documentElement.style.setProperty("--kibble-sim-safe-top", notch ? "47px" : "0px");
+      document.documentElement.style.setProperty("--kibble-sim-safe-bottom", notch ? "34px" : "0px");
+      const fakeHass = currentCare
+        ? buildLive(currentCare, current, darkMode)
+        : { themes: { darkMode }, states: {}, entities: {}, devices: {}, callService: async () => {} };
       card.hass = fakeHass;
-      card.setConfig({ type: "custom:kibble-fountain-card", name: "Founty", temp_unit: "F" });
+      card.setConfig(
+        currentCare
+          ? { type: "custom:kibble-fountain-card", name: "Founty", temp_unit: "F", device_id: "dev_founty" }
+          : { type: "custom:kibble-fountain-card", name: "Founty", temp_unit: "F" },
+      );
       card.previewSnapshot = { ...current };
-      card.previewMeta = { firmware: "456", stack: "KibbleOS", socTempC: 42.3, nightVision: darkMode ? "night" : "day" };
+      card.previewMeta = currentCare
+        ? undefined
+        : { firmware: "456", stack: "KibbleOS", socTempC: 42.3, nightVision: darkMode ? "night" : "day" };
 
       const liveRow =
         current.activity === "drinking" && current.drinkingNowCat
@@ -357,8 +540,20 @@
     card.addEventListener("fountain-action", (ev) => {
       const { domain, service, data } = ev.detail;
       log.textContent = `Action sent -> ${domain}.${service}(${JSON.stringify(data)})`;
-      if (domain === "select" && service === "select_option") {
+      if (currentCare && domain === "switch") {
+        const key = Object.entries({ autoRefill: "auto_refill", autoFlush: "auto_flush", autoWater: "auto_water_change", dnd: "do_not_disturb", beeps: "beeps" })
+          .find(([, id]) => String(data.entity_id).includes(id));
+        if (key) currentCare[key[0]] = service === "turn_on";
+        sync();
+      } else if (currentCare && domain === "button" && String(data.entity_id).includes("clear_alerts")) {
+        currentCare.alerts = [];
+        sync();
+      } else if (currentCare && domain === "text") {
+        currentCare.quiet = data.value;
+        sync();
+      } else if (domain === "select" && service === "select_option" && !String(data.entity_id).includes("flush_intensity")) {
         current.flowMode = data.option;
+        if (currentCare) currentCare.flow = data.option;
         current.activity = data.option === "off" ? "idle" : "circulating";
         sync();
       } else if (domain === "switch" && String(data.entity_id).includes("heater")) {
@@ -404,6 +599,7 @@
       btn.setAttribute("aria-pressed", String(key === "circulating"));
       btn.addEventListener("click", () => {
         current = { ...BASE, ...cfg.patch };
+        currentCare = cfg.care ?? null;
         scenEl.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
         sync();
       });
@@ -431,10 +627,25 @@
     if (params.get("scenario") && SCENARIOS[params.get("scenario")]) {
       const k = params.get("scenario");
       current = { ...BASE, ...SCENARIOS[k].patch };
+      currentCare = SCENARIOS[k].care ?? null;
       scenEl.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.scenario === k)));
     }
-    if (params.get("width")) frame.style.maxWidth = `${params.get("width")}px`;
+    if (params.get("width")) {
+      frame.style.maxWidth = `${params.get("width")}px`;
+      frame.dataset.stacked = String(params.get("width") !== "1060");
+    }
+    if (params.get("notch") === "1") {
+      notch = true;
+      document.getElementById("notch").setAttribute("aria-pressed", "true");
+    }
+    document.getElementById("notch").addEventListener("click", (ev) => {
+      notch = !notch;
+      ev.currentTarget.setAttribute("aria-pressed", String(notch));
+      sync();
+    });
+    document.getElementById("open-settings").addEventListener("click", () => card._openSettings("general"));
     sync();
+    if (params.get("open") === "settings") card._openSettings("general");
   </script>
 </body>
 </html>

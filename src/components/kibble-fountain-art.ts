@@ -462,14 +462,16 @@ export class KibbleFountainArt extends LitElement {
                 aria-pressed=${String(this.heaterEnabled)}
                 ?disabled=${!this.online}
                 @click=${this._toggleHeater}
-                aria-label=${`Warm water heater ${this.heaterEnabled ? "on" : "off"}, current water temperature ${this.waterTempText}`}
+                aria-label=${`Warm water heater ${this.heaterEnabled ? "on" : "off"}, current water temperature ${this.waterTempText === "—" ? "not available" : this.waterTempText}`}
                 title="Toggle warm water heater"
               >
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15,13V5A3,3 0 0,0 9,5V13A5,5 0 1,0 15,13M12,4A1,1 0 0,1 13,5V8H11V5A1,1 0 0,1 12,4Z"/></svg>
                 <span>${this.waterTempText}</span>
               </button>
             `
-          : html`
+          : this.waterTempText === "—"
+            ? nothing
+            : html`
               <div
                 class="temp-badge"
                 aria-label=${`Water temperature ${this.waterTempText}`}

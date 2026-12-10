@@ -115,4 +115,42 @@ describe("resolveFountainEntities", () => {
     expect(res.resetWaterCalibrationButton).toBe("button.renamed_a");
     expect(res.cleanTankRefilledButton).toBe("button.renamed_b");
   });
+
+  it("resolves the automatic-care entities by translation_key and by id suffix", () => {
+    const byKey: Record<string, EntityRegistryEntry> = Object.fromEntries([
+      entry("switch.a", "fountain_auto_water_change"),
+      entry("switch.b", "fountain_beeps"),
+      entry("switch.c", "fountain_do_not_disturb"),
+      entry("text.d", "fountain_quiet_hours"),
+      entry("number.e", "fountain_flow_on_minutes"),
+      entry("number.f", "fountain_flow_off_minutes"),
+      entry("sensor.g", "fountain_next_flush"),
+      entry("sensor.h", "fountain_last_refill"),
+      entry("binary_sensor.i", "fountain_problem"),
+      entry("button.j", "fountain_clear_alerts"),
+    ]);
+    const res = resolveFountainEntities(byKey, "dev_founty");
+    expect(res.autoWaterChange).toBe("switch.a");
+    expect(res.beeps).toBe("switch.b");
+    expect(res.doNotDisturb).toBe("switch.c");
+    expect(res.quietHours).toBe("text.d");
+    expect(res.flowOnMinutes).toBe("number.e");
+    expect(res.flowOffMinutes).toBe("number.f");
+    expect(res.nextFlush).toBe("sensor.g");
+    expect(res.lastRefill).toBe("sensor.h");
+    expect(res.problem).toBe("binary_sensor.i");
+    expect(res.clearAlertsButton).toBe("button.j");
+
+    const bySuffix: Record<string, EntityRegistryEntry> = Object.fromEntries([
+      entry("switch.plant_room_founty_quiet_hours", ""),
+      entry("switch.plant_room_founty_beeps", ""),
+      entry("text.plant_room_founty_quiet_hours_times", ""),
+      entry("sensor.plant_room_founty_last_tray_refill", ""),
+    ]);
+    const res2 = resolveFountainEntities(bySuffix, "dev_founty");
+    expect(res2.doNotDisturb).toBe("switch.plant_room_founty_quiet_hours");
+    expect(res2.beeps).toBe("switch.plant_room_founty_beeps");
+    expect(res2.quietHours).toBe("text.plant_room_founty_quiet_hours_times");
+    expect(res2.lastRefill).toBe("sensor.plant_room_founty_last_tray_refill");
+  });
 });

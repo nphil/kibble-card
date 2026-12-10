@@ -178,6 +178,26 @@ tiles at once. A storage line at the bottom reads the actual usage and retention
 184 MB, keeping 14 days"), plus the feeder's own transient buffer when the daemon reports it. Add
 or delete a cat from the header; deleting is a tap-twice confirm — it drops every labelled sample.
 
+### Fountain card: automatic care
+
+`kibble-fountain-card` shows Founty's automatic care in its settings drawer (the gear): an
+"Automatic care" section above the water-level calibration with Auto refill, Auto flush (interval
+and Gentle/Standard/Turbo strength), Auto water change, Quiet hours (From/Until), the on/off
+rhythm for **Intermittent** flow, and Beeps. Each row has a one-line status ("Next flush
+Tue 03:10", "Waiting for the cat to leave"). A row whose entity does not exist is hidden; one that
+is unavailable is greyed with "Not available right now". Firmware alerts show as a banner on the
+card with a **Clear** button. Rows resolve by `translation_key` (the dedicated sensor first, then
+the `fountain_activity` attributes `processor_temperature_c`, `supply_voltage_v`, `firmware`), so
+renaming an entity in HA changes nothing.
+
+The drawer is a bottom/side sheet that goes full width at 600px and below, respects the device's
+safe areas (notch, home bar), scrolls inside itself, and keeps every tap target at 44px or more.
+Sections collapse; focus is trapped while it is open and Escape closes it.
+
+Harness page `fountain.html` extras: scenarios `care_idle`, `care_waiting`, `care_alert`,
+`care_long`, `care_missing`; params `open=settings`, `width` (320/360/390/412/768/desktop),
+`theme`, and `notch=1` (simulates a 47px top and 34px bottom safe area).
+
 ## Schedule
 
 The same expanded schedule is also the standalone `kibble-schedule-card` (config above): put it

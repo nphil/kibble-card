@@ -15,7 +15,23 @@ import {
   fountainAttention,
   fountainHeadline,
   isDeepCleanHot,
+  ALERT_MESSAGES,
+  alertMessages,
+  flushStatusLine,
+  formatAgo,
+  formatClockTime,
+  formatOptionalTemp,
+  minutesToTimeValue,
+  parseAlertCodes,
   parseCleanLevel,
+  parseQuietHours,
+  parseTimestamp,
+  pickNumber,
+  quietHoursSummary,
+  quietHoursValue,
+  refillStatusLine,
+  timeFormatFromHass,
+  timeValueToMinutes,
   parseDeepCleanStage,
   parseFlowMode,
   parseWasteLevel,
@@ -56,7 +72,7 @@ describe("fountain status parsers", () => {
     expect(parseWasteLevel("almost_full")).toBe("high");
     expect(parseWasteLevel("full")).toBe("full");
     expect(parseWasteLevel(undefined)).toBe("unknown");
-    expect(parseFlowMode("intermittent")).toBe("smart");
+    expect(parseFlowMode("intermittent")).toBe("intermittent");
     expect(parseFlowMode("continuous")).toBe("continuous");
     expect(parseFlowMode("off")).toBe("off");
     expect(parseFlowMode("unknown")).toBe("unknown");
@@ -157,8 +173,8 @@ describe("learned water ledger", () => {
   });
 
   test("an untracked estimate gets a plain-words hint; unknown tracking does not", () => {
-    expect(formatTankEstimate("clean", 2, 5, false)?.hint).toBe("Rough estimate until the next refill");
-    expect(formatTankEstimate("waste", 0.5, 1.8, false)?.hint).toContain("emptied");
+    expect(formatTankEstimate("clean", 2, 5, false)?.hint).toBe("Rough estimate");
+    expect(formatTankEstimate("waste", 0.5, 1.8, false)?.hint).toBe("Rough estimate");
     expect(formatTankEstimate("clean", 2, 5, null)?.hint).toBeNull();
     expect(formatTankEstimate("clean", 2, 5, undefined)?.hint).toBeNull();
   });
@@ -209,5 +225,128 @@ describe("learned water ledger", () => {
     ]);
     expect(waterCalibrationDetails({ ...cal, flowMlPerS: null }, null)).toEqual([]);
     expect(waterCalibrationDetails({ ...cal, flowMlPerS: 0 }, undefined)).toEqual([]);
+  });
+});
+
+describe("automatic care helpers", () => {
+  const fmt = { locale: "en-US", timeZone: "UTC" };
+  const now = new Date("2026-12-10T20:00:00Z");
+
+  test("alerts: known codes get plain sentences, unknown ones a calm generic line, junk is dropped", () => {
+    expect(parseAlertCodes(["refill_timeout", " PUMP_FAULT ", "refill_timeout", 3, ""])).toEqual([
+      "refill_timeout",
+      "pump_fault",
+    ]);
+    expect(parseAlertCodes("refill_timeout")).toEqual([]);
+    expect(alertMessages(["lift_fault", "mystery"])).toEqual([
+      ALERT_MESSAGES.lift_fault,
+      "The fountain reported a problem.",
+    ]);
+  });
+
+  test("clock times are relative to today in the chosen time zone", () => {
+    expect(formatClockTime(new Date("2026-12-10T21:30:00Z"), now, fmt)).toBe("9:30 PM");
+    expect(formatClockTime(new Date("2026-12-11T07:00:00Z"), now, fmt)).toBe("tomorrow 7:00 AM");
+    expect(formatClockTime(new Date("2026-12-09T07:00:00Z"), now, fmt)).toBe("yesterday 7:00 AM");
+    expect(formatClockTime(new Date("2026-12-13T07:00:00Z"), now, fmt)).toBe("Sun 7:00 AM");
+    expect(formatClockTime(new Date("2026-12-30T07:00:00Z"), now, fmt)).toBe("Dec 30, 7:00 AM");
+    // 23:30 UTC is already tomorrow in Tokyo (UTC+9).
+    expect(
+      formatClockTime(new Date("2026-12-11T23:30:00Z"), now, { locale: "en-US", timeZone: "Asia/Tokyo" }),
+    ).toBe("tomorrow 8:30 AM");
+    expect(formatClockTime(new Date("2026-12-10T21:30:00Z"), now, { ...fmt, hour12: false })).toBe("21:30");
+  });
+
+  test("HA profile -> time format", () => {
+    expect(timeFormatFromHass({ language: "en", time_format: "24", time_zone: "server" }, "Europe/London")).toEqual({
+      locale: "en",
+      timeZone: "Europe/London",
+      hour12: false,
+    });
+    expect(timeFormatFromHass({ language: "en", time_format: "language", time_zone: "local" }, "Europe/London")).toEqual({
+      locale: "en",
+      timeZone: undefined,
+      hour12: undefined,
+    });
+  });
+
+  test("timestamps: only real times parse", () => {
+    expect(parseTimestamp("2026-12-10T21:30:00+00:00")?.toISOString()).toBe("2026-12-10T21:30:00.000Z");
+    expect(parseTimestamp(1_780_000_000)).toBeInstanceOf(Date);
+    for (const bad of ["unknown", "unavailable", "", "soon", null, undefined, 0, {}]) {
+      expect(parseTimestamp(bad)).toBeNull();
+    }
+  });
+
+  test("ago wording", () => {
+    expect(formatAgo(new Date(now.getTime() - 30_000), now)).toBe("just now");
+    expect(formatAgo(new Date(now.getTime() - 12 * 60_000), now)).toBe("12 min ago");
+    expect(formatAgo(new Date(now.getTime() - 2 * 3600_000), now)).toBe("2 h ago");
+    expect(formatAgo(new Date(now.getTime() - 3 * 86_400_000), now)).toBe("3 days ago");
+    expect(formatAgo(new Date(now.getTime() + 60_000), now)).toBe("just now");
+  });
+
+  test("refill status line", () => {
+    const base = { enabled: true, lastRefill: null, waiting: null, pausedUntil: null, now, fmt };
+    expect(refillStatusLine({ ...base, enabled: false })).toBeNull();
+    expect(refillStatusLine({ ...base, lastRefill: new Date(now.getTime() - 2 * 3600_000) })).toBe("Topped up 2 h ago");
+    expect(refillStatusLine({ ...base })).toBe("Tops up when the tray runs low");
+    expect(refillStatusLine({ ...base, waiting: "pet_present" })).toBe("Waiting: cat is drinking");
+    expect(refillStatusLine({ ...base, waiting: "something_new" })).toBe("Waiting");
+    expect(
+      refillStatusLine({ ...base, waiting: "paused", pausedUntil: new Date("2026-12-10T21:30:00Z") }),
+    ).toBe("Paused until 9:30 PM after a problem");
+    expect(refillStatusLine({ ...base, pausedUntil: new Date("2026-12-10T21:30:00Z") })).toBe(
+      "Paused until 9:30 PM after a problem",
+    );
+    // A pause that already ended no longer shows.
+    expect(refillStatusLine({ ...base, pausedUntil: new Date("2026-12-10T19:00:00Z") })).toBe(
+      "Tops up when the tray runs low",
+    );
+  });
+
+  test("flush status line", () => {
+    const base = { enabled: true, nextFlush: null, waiting: null, now, fmt };
+    expect(flushStatusLine({ ...base, enabled: false })).toBeNull();
+    expect(flushStatusLine({ ...base, nextFlush: new Date("2026-12-11T07:00:00Z") })).toBe(
+      "Next flush around tomorrow 7:00 AM",
+    );
+    expect(flushStatusLine({ ...base, waiting: "quiet_hours", nextFlush: new Date("2026-12-11T07:00:00Z") })).toBe(
+      "Waiting: quiet hours",
+    );
+    expect(flushStatusLine({ ...base, waiting: "clean_low" })).toBe("Skipped: clean tank is low");
+    expect(flushStatusLine({ ...base })).toBe("Next flush time not known yet");
+  });
+
+  test("quiet hours conversions", () => {
+    expect(minutesToTimeValue(1320)).toBe("22:00");
+    expect(minutesToTimeValue(0)).toBe("00:00");
+    expect(minutesToTimeValue(1440)).toBeNull();
+    expect(minutesToTimeValue(null)).toBeNull();
+    expect(timeValueToMinutes("07:05")).toBe(425);
+    expect(timeValueToMinutes("24:00")).toBeNull();
+    expect(timeValueToMinutes("")).toBeNull();
+    expect(quietHoursValue(1320, 420)).toBe("22:00-07:00");
+    expect(quietHoursValue(1320, 9999)).toBeNull();
+    expect(quietHoursSummary(1320, 420, fmt)).toBe("10:00 PM to 7:00 AM");
+    expect(quietHoursSummary(60, 60, fmt)).toBe("All day");
+    expect(quietHoursSummary(null, 60, fmt)).toBeNull();
+    expect(parseQuietHours("22:00-07:00", undefined)).toEqual({ from: 1320, till: 420 });
+    expect(parseQuietHours("unknown", { start_minute: 60, end_minute: 120 })).toEqual({ from: 60, till: 120 });
+    expect(parseQuietHours("unknown", undefined)).toBeNull();
+    expect(parseQuietHours("25:00-07:00", undefined)).toBeNull();
+  });
+
+  test("pickNumber falls through missing, null and NaN, but keeps zero", () => {
+    expect(pickNumber(undefined, null, Number.NaN, 0, 5)).toBe(0);
+    expect(pickNumber(null, 45.4)).toBe(45.4);
+    expect(pickNumber(undefined, null)).toBeNull();
+  });
+
+  test("optional temperature row is hidden without a reading and uses the chosen unit", () => {
+    expect(formatOptionalTemp(null)).toBeNull();
+    expect(formatOptionalTemp(Number.NaN)).toBeNull();
+    expect(formatOptionalTemp(45, "C")).toBe(formatWaterTemp(45, "C"));
+    expect(formatOptionalTemp(45, "F")).toBe(formatWaterTemp(45, "F"));
   });
 });

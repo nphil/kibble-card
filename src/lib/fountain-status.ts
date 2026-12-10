@@ -11,7 +11,7 @@
 export type TankTone = "ok" | "warn" | "alert" | "unknown";
 export type CleanTankLevel = "full" | "ok" | "low" | "empty" | "unknown";
 export type WasteTankLevel = "empty" | "ok" | "high" | "full" | "unknown";
-export type FountainFlowMode = "off" | "smart" | "continuous" | "unknown";
+export type FountainFlowMode = "off" | "smart" | "intermittent" | "continuous" | "unknown";
 export type FountainActivity = "idle" | "circulating" | "refilling" | "draining" | "flushing" | "drinking" | "offline";
 export type DeepCleanStage = "idle" | "draining" | "add_water" | "circulating" | "cooling";
 
@@ -92,7 +92,8 @@ export function parseWasteLevel(raw: string | undefined): WasteTankLevel {
 export function parseFlowMode(raw: string | undefined): FountainFlowMode {
   const s = (raw ?? "").trim().toLowerCase();
   if (s === "off" || s === "paused") return "off";
-  if (s === "smart" || s === "intermittent" || s === "auto" || s === "motion") return "smart";
+  if (s === "intermittent") return "intermittent";
+  if (s === "smart" || s === "auto" || s === "motion") return "smart";
   if (s === "continuous" || s === "normal" || s === "on") return "continuous";
   return "unknown";
 }
@@ -345,12 +346,7 @@ export function formatTankEstimate(
   const est = Math.max(0, Math.min(capacityLiters, liters));
   const text =
     tank === "clean" ? `~${est.toFixed(1)} L left` : `~${est.toFixed(1)} of ${capacityLiters.toFixed(1)} L`;
-  const hint =
-    tracking === false
-      ? tank === "clean"
-        ? "Rough estimate until the next refill"
-        : "Rough estimate until the waste tank is next emptied"
-      : null;
+  const hint = tracking === false ? "Rough estimate" : null;
   return { text, hint };
 }
 
@@ -430,6 +426,243 @@ export function fountainHeadline(snap: FountainSnapshot): string {
   if (snap.lastDrinkSummary) return snap.lastDrinkSummary;
   if (snap.flowMode === "continuous") return "Continuous flow active";
   if (snap.flowMode === "smart") return "Smart flow ready";
+  if (snap.flowMode === "intermittent") return "Intermittent flow on";
   if (snap.flowMode === "off") return "Water flow paused";
   return "Fresh water ready";
 }
+
+// ---------------------------------------------------------------------------------------------
+// Automatic care: alerts, status lines, quiet hours, value fallbacks
+// ---------------------------------------------------------------------------------------------
+
+/** Plain-language sentence for each alert code the fountain firmware can raise. */
+export const ALERT_MESSAGES: Record<string, string> = {
+  refill_timeout: "The tray did not fill. Check the clean tank and its hose.",
+  refill_frequent: "The tray keeps needing water. Check for a leak.",
+  lift_fault: "The drain valve did not move.",
+  pump_fault: "The fountain pump is not running. It may be blocked.",
+};
+
+/** Alert codes out of the problem sensor's `alerts` attribute (anything else is ignored). */
+export function parseAlertCodes(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  const out: string[] = [];
+  for (const item of raw) {
+    if (typeof item !== "string") continue;
+    const code = item.trim().toLowerCase();
+    if (code && !out.includes(code)) out.push(code);
+  }
+  return out;
+}
+
+/** One sentence per alert; an unknown code still gets a calm generic sentence. */
+export function alertMessages(codes: readonly string[]): string[] {
+  return codes.map((c) => ALERT_MESSAGES[c] ?? "The fountain reported a problem.");
+}
+
+/** How a time of day is written: the user's HA language, time zone and 12/24 h choice. */
+export interface TimeFormat {
+  locale?: string;
+  timeZone?: string;
+  hour12?: boolean;
+}
+
+/** Reads HA's profile (`locale.time_format` "12"|"24"|"language"|"system", `locale.time_zone`
+ * "local"|"server") plus the server's own zone into a `TimeFormat`. */
+export function timeFormatFromHass(
+  locale: { language?: string; time_format?: string; time_zone?: string } | undefined,
+  serverTimeZone: string | undefined,
+): TimeFormat {
+  const tf = locale?.time_format;
+  return {
+    locale: locale?.language,
+    timeZone: locale?.time_zone === "server" ? serverTimeZone : undefined,
+    hour12: tf === "12" ? true : tf === "24" ? false : undefined,
+  };
+}
+
+/** Quiet hours as minutes of day, from the text entity's attributes or its "HH:MM-HH:MM" state. */
+export function parseQuietHours(
+  state: string | undefined,
+  attrs: Record<string, unknown> | undefined,
+): { from: number; till: number } | null {
+  const a = attrs?.start_minute;
+  const b = attrs?.end_minute;
+  if (typeof a === "number" && typeof b === "number" && minutesToTimeValue(a) && minutesToTimeValue(b)) {
+    return { from: a, till: b };
+  }
+  const m = state ? /^(\d{2}:\d{2})-(\d{2}:\d{2})$/.exec(state.trim()) : null;
+  if (!m) return null;
+  const from = timeValueToMinutes(m[1]);
+  const till = timeValueToMinutes(m[2]);
+  return from === null || till === null ? null : { from, till };
+}
+
+/** A sensor state (ISO text) or unix seconds as a Date; unknown/unavailable/garbage -> null. */
+export function parseTimestamp(raw: unknown): Date | null {
+  if (raw === null || raw === undefined) return null;
+  if (typeof raw === "number") return Number.isFinite(raw) && raw > 0 ? new Date(raw * 1000) : null;
+  if (typeof raw !== "string") return null;
+  const t = raw.trim();
+  if (!t || t === "unknown" || t === "unavailable" || t === "none") return null;
+  const ms = Date.parse(t);
+  return Number.isFinite(ms) ? new Date(ms) : null;
+}
+
+function dayKey(date: Date, timeZone?: string): number {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(date);
+  const [y, m, d] = parts.split("-").map(Number);
+  return Date.UTC(y, m - 1, d) / 86_400_000;
+}
+
+function clock(date: Date, fmt: TimeFormat): string {
+  return new Intl.DateTimeFormat(fmt.locale, {
+    timeZone: fmt.timeZone,
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: fmt.hour12,
+  }).format(date);
+}
+
+/** "9:30 PM" today, "tomorrow 7:00 AM", "Fri 7:00 AM" within a week, else "Dec 20, 7:00 AM". */
+export function formatClockTime(date: Date, now: Date, fmt: TimeFormat = {}): string {
+  const diff = dayKey(date, fmt.timeZone) - dayKey(now, fmt.timeZone);
+  const time = clock(date, fmt);
+  if (diff === 0) return time;
+  if (diff === 1) return `tomorrow ${time}`;
+  if (diff === -1) return `yesterday ${time}`;
+  if (diff > 1 && diff < 7) {
+    const wd = new Intl.DateTimeFormat(fmt.locale, { timeZone: fmt.timeZone, weekday: "short" }).format(date);
+    return `${wd} ${time}`;
+  }
+  const md = new Intl.DateTimeFormat(fmt.locale, { timeZone: fmt.timeZone, month: "short", day: "numeric" }).format(date);
+  return `${md}, ${time}`;
+}
+
+/** "just now", "12 min ago", "2 h ago", "3 days ago". */
+export function formatAgo(date: Date, now: Date): string {
+  const sec = Math.max(0, Math.round((now.getTime() - date.getTime()) / 1000));
+  if (sec < 90) return "just now";
+  const min = Math.round(sec / 60);
+  if (min < 60) return `${min} min ago`;
+  const h = Math.round(min / 60);
+  if (h < 48) return `${h} h ago`;
+  return `${Math.round(h / 24)} days ago`;
+}
+
+const REFILL_WAITING: Record<string, string> = {
+  pet_present: "Waiting: cat is drinking",
+  clean_empty: "Waiting: clean tank is empty",
+  clean_missing: "Waiting: clean tank is missing",
+  waste_missing: "Waiting: waste tank is missing",
+  tray_missing: "Waiting: tray is lifted",
+  busy: "Waiting: fountain is busy",
+};
+
+export interface RefillStatusInput {
+  enabled: boolean;
+  lastRefill: Date | null;
+  waiting: string | null;
+  pausedUntil: Date | null;
+  now: Date;
+  fmt?: TimeFormat;
+}
+
+/** One short line under the Auto refill toggle; null when the switch is off. */
+export function refillStatusLine(i: RefillStatusInput): string | null {
+  if (!i.enabled) return null;
+  const paused = i.pausedUntil !== null && i.pausedUntil.getTime() > i.now.getTime();
+  if (paused || i.waiting === "paused") {
+    return i.pausedUntil && paused
+      ? `Paused until ${formatClockTime(i.pausedUntil, i.now, i.fmt)} after a problem`
+      : "Paused after a problem";
+  }
+  if (i.waiting) return REFILL_WAITING[i.waiting] ?? "Waiting";
+  if (i.lastRefill) return `Topped up ${formatAgo(i.lastRefill, i.now)}`;
+  return "Tops up when the tray runs low";
+}
+
+const FLUSH_WAITING: Record<string, string> = {
+  quiet_hours: "Waiting: quiet hours",
+  pet_present: "Waiting: cat is drinking",
+  clean_low: "Skipped: clean tank is low",
+  clean_empty: "Skipped: clean tank is empty",
+  waste_full: "Skipped: waste tank is full",
+  waste_missing: "Skipped: waste tank is missing",
+  tray_missing: "Waiting: tray is lifted",
+  hot_water: "Waiting: water is hot",
+  busy: "Waiting: fountain is busy",
+};
+
+export interface FlushStatusInput {
+  enabled: boolean;
+  nextFlush: Date | null;
+  waiting: string | null;
+  now: Date;
+  fmt?: TimeFormat;
+}
+
+/** One short line under the Auto flush toggle; null when the switch is off. */
+export function flushStatusLine(i: FlushStatusInput): string | null {
+  if (!i.enabled) return null;
+  if (i.waiting) return FLUSH_WAITING[i.waiting] ?? "Waiting";
+  if (i.nextFlush) return `Next flush around ${formatClockTime(i.nextFlush, i.now, i.fmt)}`;
+  return "Next flush time not known yet";
+}
+
+/** Minute of day (0..1439) -> "HH:MM" for `<input type="time">`; out of range -> null. */
+export function minutesToTimeValue(min: number | null | undefined): string | null {
+  if (typeof min !== "number" || !Number.isFinite(min) || min < 0 || min > 1439) return null;
+  const m = Math.round(min);
+  return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+}
+
+/** "HH:MM" from `<input type="time">` -> minute of day; anything else -> null. */
+export function timeValueToMinutes(value: string): number | null {
+  const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(value.trim());
+  return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+}
+
+/** The `HH:MM-HH:MM` text the quiet-hours text entity accepts. */
+export function quietHoursValue(fromMin: number, tillMin: number): string | null {
+  const a = minutesToTimeValue(fromMin);
+  const b = minutesToTimeValue(tillMin);
+  return a && b ? `${a}-${b}` : null;
+}
+
+/** "10:00 PM to 7:00 AM", or "All day" when start == end (the fountain's own convention). */
+export function quietHoursSummary(fromMin: number | null, tillMin: number | null, fmt: TimeFormat = {}): string | null {
+  if (fromMin === null || tillMin === null) return null;
+  if (fromMin === tillMin) return "All day";
+  const at = (m: number) => {
+    const d = new Date(Date.UTC(2000, 0, 1, Math.floor(m / 60), m % 60));
+    return clock(d, { ...fmt, timeZone: "UTC" });
+  };
+  return `${at(fromMin)} to ${at(tillMin)}`;
+}
+
+/** First usable number: a value that is missing, null or not finite falls through to the next. */
+export function pickNumber(...values: Array<number | null | undefined>): number | null {
+  for (const v of values) {
+    if (typeof v === "number" && Number.isFinite(v)) return v;
+  }
+  return null;
+}
+
+/** Reading shown in the drawer, or null when the row should be hidden. */
+export function formatOptionalTemp(tempC: number | null, unit: "F" | "C" = "F"): string | null {
+  return tempC === null || !Number.isFinite(tempC) ? null : formatWaterTemp(tempC, unit);
+}
+
+/** Plain-language one-liner for each flow mode (shown on the picker). */
+export const FLOW_MODE_HINTS: Record<Exclude<FountainFlowMode, "unknown">, string> = {
+  continuous: "Always running",
+  smart: "When a cat is here",
+  intermittent: "On and off in turns",
+  off: "Water stopped",
+};

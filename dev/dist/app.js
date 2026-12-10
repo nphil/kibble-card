@@ -7625,6 +7625,7 @@ var RULES = {
   stackSelect: { domain: "select", translationKeys: ["stack"], idSuffixes: ["_stack"] },
   cloudConnection: { domain: "sensor", translationKeys: ["cloud_connection"], idSuffixes: ["_cloud_connection"] },
   nightVisionSwitch: { domain: "switch", translationKeys: ["night", "night_vision"], idSuffixes: ["_night", "_night_vision"] },
+  timeDisplaySwitch: { domain: "switch", translationKeys: ["time_display"], idSuffixes: ["_video_timestamp_overlay", "_time_display"] },
   statusLedSwitch: { domain: "switch", translationKeys: ["light", "status_led"], idSuffixes: ["_light", "_status_led"] },
   microphoneSwitch: { domain: "switch", translationKeys: ["microphone"], idSuffixes: ["_microphone"] },
   lastSeenPet: { domain: "sensor", translationKeys: ["last_seen_pet"], idSuffixes: ["_last_seen_pet"] },
@@ -7692,6 +7693,293 @@ function resolveKibbleEntities(entities, deviceId) {
     }
   }
   result.catPresence.sort((a3, b3) => a3.name.localeCompare(b3.name));
+  return result;
+}
+var FOUNTAIN_RULES = {
+  cleanLevel: {
+    domain: "sensor",
+    translationKeys: ["fountain_clean_level"],
+    idSuffixes: ["_clean_tank", "_fountain_clean_level"]
+  },
+  wasteLevel: {
+    domain: "sensor",
+    translationKeys: ["fountain_waste_level"],
+    idSuffixes: ["_waste_tank", "_fountain_waste_level"]
+  },
+  waterTemp: {
+    domain: "sensor",
+    translationKeys: ["fountain_water_temperature"],
+    idSuffixes: ["_water_temperature", "_fountain_water_temperature"]
+  },
+  activity: {
+    domain: "sensor",
+    translationKeys: ["fountain_activity"],
+    idSuffixes: ["_activity", "_fountain_activity"]
+  },
+  flowMode: {
+    domain: "select",
+    translationKeys: ["fountain_flow_mode"],
+    idSuffixes: ["_water_flow", "_flow_mode", "_fountain_flow_mode"]
+  },
+  drinking: {
+    domain: "binary_sensor",
+    translationKeys: ["fountain_drinking"],
+    idSuffixes: ["_drinking", "_fountain_drinking"]
+  },
+  trayInstalled: {
+    domain: "binary_sensor",
+    translationKeys: ["fountain_tray_installed"],
+    idSuffixes: ["_drinking_tray", "_tray_installed", "_fountain_tray_installed"]
+  },
+  cleanInstalled: {
+    domain: "binary_sensor",
+    translationKeys: ["fountain_clean_tank_installed"],
+    idSuffixes: ["_clean_tank_seated", "_clean_tank_installed", "_fountain_clean_tank_installed"]
+  },
+  wasteInstalled: {
+    domain: "binary_sensor",
+    translationKeys: ["fountain_waste_tank_installed"],
+    idSuffixes: ["_waste_tank_seated", "_waste_tank_installed", "_fountain_waste_tank_installed"]
+  },
+  childLock: {
+    domain: "switch",
+    translationKeys: ["fountain_child_lock"],
+    idSuffixes: ["_child_lock", "_fountain_child_lock"]
+  },
+  heaterSwitch: {
+    domain: "switch",
+    translationKeys: ["fountain_heater"],
+    idSuffixes: ["_water_heater", "_fountain_heater"]
+  },
+  heatingBinary: {
+    domain: "binary_sensor",
+    translationKeys: ["fountain_heating"],
+    idSuffixes: ["_heating", "_fountain_heating"]
+  },
+  targetTemp: {
+    domain: "number",
+    translationKeys: ["fountain_target_temp"],
+    idSuffixes: ["_target_water_temperature", "_fountain_target_temp"]
+  },
+  cubeDays: {
+    domain: "sensor",
+    translationKeys: ["fountain_cube_days"],
+    idSuffixes: ["_fountain_cube_c_remaining", "_cube_days", "_fountain_cube_days"]
+  },
+  flushButton: {
+    domain: "button",
+    translationKeys: ["fountain_flush"],
+    idSuffixes: ["_flush_tray", "_fountain_flush"]
+  },
+  turboFlushButton: {
+    domain: "button",
+    translationKeys: ["fountain_turbo_flush"],
+    idSuffixes: ["_turbo_flush", "_fountain_turbo_flush"]
+  },
+  drainButton: {
+    domain: "button",
+    translationKeys: ["fountain_drain"],
+    idSuffixes: ["_manual_tray_drain", "_fountain_drain"]
+  },
+  refillButton: {
+    domain: "button",
+    translationKeys: ["fountain_refill"],
+    idSuffixes: ["_refill_tray", "_fountain_refill"]
+  },
+  resetCubeButton: {
+    domain: "button",
+    translationKeys: ["fountain_reset_cube"],
+    idSuffixes: ["_reset_fountain_cube_c", "_fountain_reset_cube"]
+  },
+  resetLiftButton: {
+    domain: "button",
+    translationKeys: ["fountain_reset_lift"],
+    idSuffixes: ["_reset_flowlift_valve", "_fountain_reset_lift"]
+  },
+  resetPumpButton: {
+    domain: "button",
+    translationKeys: ["fountain_reset_pump"],
+    idSuffixes: ["_reset_circulation_pump", "_fountain_reset_pump"]
+  },
+  resetWaterCalibrationButton: {
+    domain: "button",
+    translationKeys: ["fountain_reset_water_calibration"],
+    idSuffixes: ["_reset_water_level_calibration", "_fountain_reset_water_calibration"]
+  },
+  cleanTankRefilledButton: {
+    domain: "button",
+    translationKeys: ["fountain_clean_tank_refilled"],
+    idSuffixes: ["_clean_tank_refilled", "_fountain_clean_tank_refilled"]
+  },
+  autoFlush: {
+    domain: "switch",
+    translationKeys: ["fountain_auto_flush"],
+    idSuffixes: ["_auto_flush", "_fountain_auto_flush"]
+  },
+  autoRefill: {
+    domain: "switch",
+    translationKeys: ["fountain_auto_refill"],
+    idSuffixes: ["_auto_refill", "_fountain_auto_refill"]
+  },
+  flushIntensity: {
+    domain: "select",
+    translationKeys: ["fountain_flush_intensity"],
+    idSuffixes: ["_flush_intensity", "_fountain_flush_intensity"]
+  },
+  flushInterval: {
+    domain: "number",
+    translationKeys: ["fountain_flush_interval"],
+    idSuffixes: ["_auto_flush_interval", "_fountain_flush_interval"]
+  },
+  waterChangeCycle: {
+    domain: "number",
+    translationKeys: ["fountain_water_change_cycle"],
+    idSuffixes: ["_water_change_cycle", "_fountain_water_change_cycle"]
+  },
+  cleanTankLight: {
+    domain: "light",
+    translationKeys: ["fountain_clean_tank_light"],
+    idSuffixes: ["_clean_tank_red_light", "_fountain_clean_tank_light"]
+  },
+  wasteTankLight: {
+    domain: "light",
+    translationKeys: ["fountain_waste_tank_light"],
+    idSuffixes: ["_waste_tank_red_light", "_fountain_waste_tank_light"]
+  },
+  deepCleanStart: {
+    domain: "button",
+    translationKeys: ["fountain_deep_clean_start"],
+    idSuffixes: ["_start_boiling_water_deep_clean", "_fountain_deep_clean_start"]
+  },
+  deepCleanConfirm: {
+    domain: "button",
+    translationKeys: ["fountain_deep_clean_confirm"],
+    idSuffixes: ["_confirm_boiling_water_added", "_fountain_deep_clean_confirm"]
+  },
+  deepCleanStop: {
+    domain: "button",
+    translationKeys: ["fountain_deep_clean_stop"],
+    idSuffixes: ["_stop_deep_clean", "_fountain_deep_clean_stop"]
+  },
+  doNotDisturb: {
+    domain: "switch",
+    translationKeys: ["fountain_do_not_disturb"],
+    idSuffixes: ["_quiet_hours", "_do_not_disturb", "_fountain_do_not_disturb"]
+  },
+  drinkDetection: {
+    domain: "switch",
+    translationKeys: ["fountain_drink_detection"],
+    idSuffixes: ["_drinking_detection", "_fountain_drink_detection"]
+  },
+  statusLeds: {
+    domain: "switch",
+    translationKeys: ["light_mode"],
+    idSuffixes: ["_status_led_schedule", "_light_mode"]
+  },
+  beeps: {
+    domain: "switch",
+    translationKeys: ["fountain_beeps"],
+    idSuffixes: ["_beeps", "_fountain_beeps"]
+  },
+  autoWaterChange: {
+    domain: "switch",
+    translationKeys: ["fountain_auto_water_change"],
+    idSuffixes: ["_auto_water_change", "_fountain_auto_water_change"]
+  },
+  quietHours: {
+    domain: "text",
+    translationKeys: ["fountain_quiet_hours"],
+    idSuffixes: ["_quiet_hours_times", "_fountain_quiet_hours"]
+  },
+  flowOnMinutes: {
+    domain: "number",
+    translationKeys: ["fountain_flow_on_minutes"],
+    idSuffixes: ["_flow_on_time", "_fountain_flow_on_minutes"]
+  },
+  flowOffMinutes: {
+    domain: "number",
+    translationKeys: ["fountain_flow_off_minutes"],
+    idSuffixes: ["_flow_pause_time", "_fountain_flow_off_minutes"]
+  },
+  nextFlush: {
+    domain: "sensor",
+    translationKeys: ["fountain_next_flush"],
+    idSuffixes: ["_next_flush", "_fountain_next_flush"]
+  },
+  lastRefill: {
+    domain: "sensor",
+    translationKeys: ["fountain_last_refill"],
+    idSuffixes: ["_last_tray_refill", "_fountain_last_refill"]
+  },
+  problem: {
+    domain: "binary_sensor",
+    translationKeys: ["fountain_problem"],
+    idSuffixes: ["_problem", "_fountain_problem"]
+  },
+  clearAlertsButton: {
+    domain: "button",
+    translationKeys: ["fountain_clear_alerts"],
+    idSuffixes: ["_clear_alerts", "_fountain_clear_alerts"]
+  },
+  firmware: {
+    domain: "sensor",
+    translationKeys: ["firmware"],
+    idSuffixes: ["_firmware"]
+  },
+  microphone: {
+    domain: "switch",
+    translationKeys: ["microphone"],
+    idSuffixes: ["_microphone"]
+  },
+  cloudSwitch: {
+    domain: "switch",
+    translationKeys: ["cloud", "petkit_cloud"],
+    idSuffixes: ["_cloud", "_petkit_cloud"]
+  },
+  nightVision: {
+    domain: "switch",
+    translationKeys: ["night", "night_vision"],
+    idSuffixes: ["_night", "_night_vision"]
+  },
+  timeDisplay: {
+    domain: "switch",
+    translationKeys: ["time_display"],
+    idSuffixes: ["_video_timestamp_overlay", "_time_display"]
+  },
+  socTemp: {
+    domain: "sensor",
+    translationKeys: ["fountain_soc_temperature"],
+    idSuffixes: ["_soc_temperature", "_fountain_soc_temperature"]
+  },
+  dcVoltage: {
+    domain: "sensor",
+    translationKeys: ["fountain_dc_voltage"],
+    idSuffixes: ["_supply_voltage", "_fountain_dc_voltage"]
+  },
+  lastSeenPet: {
+    domain: "sensor",
+    translationKeys: ["last_seen_pet"],
+    idSuffixes: ["_last_seen_pet"]
+  }
+};
+function resolveFountainEntities(entities, deviceId) {
+  const result = { deviceId };
+  const forDevice = Object.values(entities).filter(
+    (e6) => e6.device_id === deviceId && !e6.disabled_by
+  );
+  for (const entry2 of forDevice) {
+    if (domainOf(entry2.entity_id) === "camera" && !result.camera) {
+      result.camera = entry2.entity_id;
+      continue;
+    }
+    for (const [role, rule] of Object.entries(FOUNTAIN_RULES)) {
+      if (result[role]) continue;
+      if (matchesRule(entry2, rule)) {
+        result[role] = entry2.entity_id;
+        break;
+      }
+    }
+  }
   return result;
 }
 function resolveEntryId(devices, deviceId) {
@@ -8293,12 +8581,13 @@ var MDI = {
   chevronRight: "M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z",
   arrowExpand: "M10,21V19H6.41L10.91,14.5L9.5,13.09L5,17.59V14H3V21H10M14.5,10.91L19,6.41V10H21V3H14V5H17.59L13.09,9.5L14.5,10.91Z",
   arrowCollapse: "M19.5,3.09L15,7.59V4H13V11H20V9H16.41L20.91,4.5L19.5,3.09M4,13V15H7.59L3.09,19.5L4.5,20.91L9,16.41V20H11V13H4Z",
-  imageMultiple: "M21,17H7V3H21M21,1H7A2,2 0 0,0 5,3V17A2,2 0 0,0 7,19H21A2,2 0 0,0 23,17V3A2,2 0 0,0 21,1M3,5H1V21A2,2 0 0,0 3,23H19V21H3M15.96,10.29L13.21,13.83L11.25,11.47L8.5,15H19.5L15.96,10.29Z"
+  imageMultiple: "M21,17H7V3H21M21,1H7A2,2 0 0,0 5,3V17A2,2 0 0,0 7,19H21A2,2 0 0,0 23,17V3A2,2 0 0,0 21,1M3,5H1V21A2,2 0 0,0 3,23H19V21H3M15.96,10.29L13.21,13.83L11.25,11.47L8.5,15H19.5L15.96,10.29Z",
+  clockOutline: "M12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22C6.47,22 2,17.5 2,12A10,10 0 0,1 12,2M12.5,7V12.25L17,14.92L16.25,16.15L11,13V7H12.5Z"
 };
 function mdiIcon(name) {
   return w`<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d=${MDI[name]}></path></svg>`;
 }
-var version = "0.29.4";
+var version = "0.30.7";
 var KIOSK_MIN_HEIGHT_PX = 440;
 var HOLD_TO_FEED_MS = 1500;
 var KIBBLE_FALL_DURATION_MS = 900;
@@ -13315,6 +13604,7 @@ var KibbleSettingsDialog = class extends i4 {
   _renderToggles() {
     const candidates = [
       { id: this.entities.nightVisionSwitch, icon: "weatherNight", label: "Night vision" },
+      { id: this.entities.timeDisplaySwitch, icon: "clockOutline", label: "Video timestamp" },
       { id: this.entities.statusLedSwitch, icon: "ledOn", label: "Status LED" },
       { id: this.entities.microphoneSwitch, icon: "microphone", label: "Microphone" }
     ];
@@ -14931,17 +15221,32 @@ function orderTogetherEvents(events) {
     (left, right) => Number(right.kind === "eat") - Number(left.kind === "eat") || Number(left.cat === null) - Number(right.cat === null)
   );
 }
-function togetherTitle(events) {
+function togetherTitle(events, mode = "feeder") {
   const lanes = orderTogetherEvents(events);
   const names = lanes.map((lane) => lane.cat ?? "Who?");
   const sameKind = lanes.every((lane) => lane.kind === lanes[0]?.kind);
   const sameState = lanes.every((lane) => lane.open === lanes[0]?.open);
   if (sameKind && sameState && lanes[0]?.kind !== "feed") {
-    const kind = lanes[0]?.kind;
-    const verb = lanes[0]?.open ? kind === "eat" ? "are eating" : "are here" : kind === "eat" ? "ate" : "came by";
+    const first = lanes[0];
+    const plural = names.length > 1;
+    const verb = first.open ? first.kind === "eat" ? mode === "fountain" ? plural ? "are drinking" : "is drinking" : plural ? "are eating" : "is eating" : plural ? "are here" : "is here" : modeCatVerb(first, mode);
     return joinedNames(names) + " " + verb;
   }
-  return lanes.map((lane, index) => names[index] + " " + catVerb(lane)).join(", ");
+  return lanes.map((lane, index) => names[index] + " " + modeCatVerb(lane, mode)).join(", ");
+}
+function togetherDrinkMl(events, mode) {
+  if (mode !== "fountain") return null;
+  let total = 0;
+  let any = false;
+  for (const lane of events) {
+    if (lane.kind !== "eat" || lane.open) continue;
+    const ml = estimateFountainMl(activeBowlSeconds(lane));
+    if (ml !== null) {
+      total += ml;
+      any = true;
+    }
+  }
+  return any ? total : null;
 }
 function groupConsecutive(events, now = Date.now() / 1e3) {
   const sessions = /* @__PURE__ */ new Map();
@@ -14989,7 +15294,8 @@ function groupConsecutive(events, now = Date.now() / 1e3) {
     }
     const last = groups[groups.length - 1];
     const sameFeedState = (last?.event.feed?.skipped ?? false) === (event.feed?.skipped ?? false);
-    if (last && !last.together && last.event.kind === event.kind && last.event.cat === event.cat && sameFeedState && last.event.start - event.start <= COLLAPSE_WINDOW_SECONDS) {
+    const gap = last ? last.event.start - event.start : Number.POSITIVE_INFINITY;
+    if (last && !last.together && last.event.open === event.open && last.event.kind === event.kind && last.event.cat === event.cat && sameFeedState && gap >= 0 && gap <= COLLAPSE_WINDOW_SECONDS) {
       last.events.push(event);
       continue;
     }
@@ -15029,6 +15335,83 @@ function railStyle(maxHeight) {
   const value = (maxHeight ?? "").trim();
   if (value === "none") return "";
   return `max-height:${value || DEFAULT_RAIL_MAX_HEIGHT}`;
+}
+var FOUNTAIN_ESTIMATED_ML_PER_SEC = 0.25;
+function detectTimelineMode(configMode, deviceModel) {
+  if (configMode === "fountain" || configMode === "feeder") return configMode;
+  if (deviceModel && /eversweet|w7h|fountain/i.test(deviceModel)) return "fountain";
+  return "feeder";
+}
+function estimateFountainMl(durationSeconds) {
+  if (durationSeconds === null || !Number.isFinite(durationSeconds) || durationSeconds <= 0) return null;
+  return Math.max(2, Math.round(durationSeconds * FOUNTAIN_ESTIMATED_ML_PER_SEC));
+}
+function eventDurationSeconds(event) {
+  if (event.kind !== "eat" || event.open || event.end == null || event.end <= event.start) return null;
+  return Math.max(1, Math.round(event.end - event.start));
+}
+function activeBowlSeconds(event) {
+  if (event.kind !== "eat" || event.open) return null;
+  if (typeof event.bowl_s === "number" && Number.isFinite(event.bowl_s) && event.bowl_s > 0) {
+    return event.bowl_s;
+  }
+  return eventDurationSeconds(event);
+}
+function modeCatVerb(event, mode) {
+  if (mode === "fountain") {
+    if (event.open) return event.kind === "eat" ? "is drinking" : "is here";
+    return event.kind === "eat" ? "drank" : "came by";
+  }
+  return catVerb(event);
+}
+function modeEventTitle(event, mode) {
+  if (mode !== "fountain") return eventTitle(event);
+  if (event.kind === "feed") return "Flushed the tray";
+  if (!event.cat) return event.kind === "eat" ? "Someone is drinking" : "Someone is here";
+  return `${event.cat} ${modeCatVerb(event, "fountain")}`;
+}
+function modeGroupCountLabel(kind, count2, mode) {
+  if (mode === "fountain") {
+    const noun = kind === "eat" ? "drink" : kind === "feed" ? "cycle" : "visit";
+    return `${count2} ${noun}${count2 === 1 ? "" : "s"}`;
+  }
+  return groupCountLabel(kind, count2);
+}
+function filterTimelineItems(events, filter, catFilter = null) {
+  return events.filter((ev) => {
+    if (catFilter && ev.cat !== catFilter) return false;
+    if (filter === "cats") return ev.kind !== "feed";
+    if (filter === "device") return ev.kind === "feed";
+    return true;
+  });
+}
+function summarizeTodayByCat(events, now) {
+  const today = dayKey(now);
+  const byCat = /* @__PURE__ */ new Map();
+  for (const ev of events) {
+    if (ev.kind === "feed" || !ev.cat || ev.open) continue;
+    if (dayKey(new Date(ev.start * 1e3)) !== today) continue;
+    const prev = byCat.get(ev.cat) ?? {
+      cat: ev.cat,
+      sessions: 0,
+      visits: 0,
+      totalSeconds: 0,
+      estimatedMl: 0
+    };
+    if (ev.kind === "eat") {
+      prev.sessions += 1;
+      const active = activeBowlSeconds(ev);
+      const secs = active !== null ? Math.max(1, Math.round(active)) : 0;
+      prev.totalSeconds += secs;
+      prev.estimatedMl += estimateFountainMl(active) ?? 0;
+    } else {
+      prev.visits += 1;
+    }
+    byCat.set(ev.cat, prev);
+  }
+  return [...byCat.values()].sort(
+    (a3, b3) => b3.sessions - a3.sessions || b3.estimatedMl - a3.estimatedMl || a3.cat.localeCompare(b3.cat)
+  );
 }
 var PREFETCH_AT = 4;
 function freshItems(page, known, hidden) {
@@ -15109,9 +15492,10 @@ function photosLeft(state2) {
 function photosLeftLabel(count2, locale) {
   return `${countOf(count2, "photo", "photos", locale)} left`;
 }
-function photoCaption(visit, now, locale) {
+function photoCaption(visit, now, locale, mode = "feeder") {
   const day = visitDayLabel(visit.start, now, locale) ?? "Today";
-  return `${day}, ${timeLabel(visit.start, locale)}, ${visit.kind === "eat" ? "meal" : "visit"}`;
+  const noun = visit.kind === "eat" ? mode === "fountain" ? "drink" : "meal" : "visit";
+  return `${day}, ${timeLabel(visit.start, locale)}, ${noun}`;
 }
 var SCENE_FALLBACK_NOTE = "Another moment from this visit";
 function photoScene(photo) {
@@ -16034,6 +16418,7 @@ var KibbleWhoAte = class extends i4 {
     };
     this.question = null;
     this.roster = [];
+    this.deviceMode = "feeder";
     this.hotkeys = false;
     this.skippable = false;
   }
@@ -16043,6 +16428,7 @@ var KibbleWhoAte = class extends i4 {
       cache: { attribute: false },
       question: { attribute: false },
       roster: { attribute: false },
+      deviceMode: { type: String },
       hotkeys: { type: Boolean },
       skippable: { type: Boolean }
     };
@@ -16070,9 +16456,10 @@ var KibbleWhoAte = class extends i4 {
     if (!question) return A;
     const locale = this.hass?.locale?.language ?? this.hass?.language;
     const when = visitWhenLabel(question.start, /* @__PURE__ */ new Date(), locale);
+    const prompt = this.deviceMode === "fountain" ? "Who drank?" : "Who ate?";
     return b2`
       <section aria-labelledby="ask">
-        <h3 id="ask">Who ate? <span class="when">${when}</span></h3>
+        <h3 id="ask">${prompt} <span class="when">${when}</span></h3>
         <div class="options">
           ${ateOptions(question.cats).map((option, index) => {
       const cats = option.ate.map((name) => this._choiceCat(name, question.cats.indexOf(name)));
@@ -16309,11 +16696,13 @@ var KibbleReviewQueue = class extends i4 {
     };
     this.cats = [];
     this.mode = "photos";
+    this.deviceMode = "feeder";
   }
   static {
     this.properties = {
       hass: { attribute: false },
       entryId: { type: String },
+      deviceMode: { type: String },
       cats: { attribute: false },
       cache: { attribute: false },
       mode: { type: String, reflect: true },
@@ -16568,7 +16957,7 @@ var KibbleReviewQueue = class extends i4 {
         <div class="panel view-${view}">
           ${this._renderTop(view, queue)}
           <div class="stage">${this._renderStage(view, queue, photo)}</div>
-          <div class="answers" tabindex="-1" role="group" aria-label=${view === "ate" ? "Who ate?" : "Who is in this photo?"}>${this._renderAnswers(view, photo)}</div>
+          <div class="answers" tabindex="-1" role="group" aria-label=${view === "ate" ? this.deviceMode === "fountain" ? "Who drank?" : "Who ate?" : "Who is in this photo?"}>${this._renderAnswers(view, photo)}</div>
           ${this._renderFooter(view, queue)}
           <p class="sr-only" aria-live="polite">${photo ? this._spoken(photo) : ""}</p>
         </div>
@@ -16581,7 +16970,7 @@ var KibbleReviewQueue = class extends i4 {
   _spoken(photo) {
     const guess = guessCaption(photo.sample);
     const doubt = doubtSentence(photo);
-    return `Photo, ${photoCaption(photo.visit, /* @__PURE__ */ new Date(), this._locale())}.${doubt ? " " + doubt + "." : guess ? " " + guess + "." : ""}`;
+    return `Photo, ${photoCaption(photo.visit, /* @__PURE__ */ new Date(), this._locale(), this.deviceMode)}.${doubt ? " " + doubt + "." : guess ? " " + guess + "." : ""}`;
   }
   _renderTop(view, queue) {
     const left = queue && view === "photo" ? photosLeftLabel(photosLeft(queue), this._locale()) : null;
@@ -16632,7 +17021,7 @@ var KibbleReviewQueue = class extends i4 {
       <div class="meta">
         <p class="when">
           ${doubtSentence(photo) ? b2`<span class="doubt">${doubtSentence(photo)}</span>` : A}
-          <span class="date">${photoCaption(photo.visit, /* @__PURE__ */ new Date(), this._locale())}</span>
+          <span class="date">${photoCaption(photo.visit, /* @__PURE__ */ new Date(), this._locale(), this.deviceMode)}</span>
         </p>
         ${photoScene(photo).asset ? b2`<button type="button" class="scene-btn" aria-pressed=${this._scene} @click=${this._toggleScene}>${mdiIcon(this._scene ? "arrowCollapse" : "arrowExpand")}<span>${this._scene ? "Back to close-up" : "See whole picture"}</span></button>` : A}
       </div>
@@ -16664,7 +17053,7 @@ var KibbleReviewQueue = class extends i4 {
       this._imageFailed = true;
     }}
       >
-        ${this._scene ? this._renderScene(photo) : this._renderPhoto(crop, photoCaption(photo.visit, /* @__PURE__ */ new Date(), this._locale()))}
+        ${this._scene ? this._renderScene(photo) : this._renderPhoto(crop, photoCaption(photo.visit, /* @__PURE__ */ new Date(), this._locale(), this.deviceMode))}
         ${this._imageFailed ? b2`<div class="photo-error">${mdiIcon("imageBroken")}<span>Photo didn\u2019t load</span><button type="button" class="pill-btn" @click=${this._retryImage}>Retry</button></div>` : A}
         ${swipe && first && second ? b2`
               <span class="stamp left">${this._renderStampBody([first], first.name)}</span>
@@ -16705,6 +17094,7 @@ var KibbleReviewQueue = class extends i4 {
       .cache=${this.cache}
       .question=${this._ateQueue[0] ?? null}
       .roster=${this._roster()}
+      .deviceMode=${this.deviceMode}
       hotkeys
       skippable
       @ate-chosen=${this._onAteChosen}
@@ -17570,6 +17960,7 @@ var KibbleReviewEntry = class extends i4 {
         // an older Kibble has no such list: the row simply stays away
       );
     };
+    this.deviceMode = "feeder";
     this.cats = [];
     this.variant = "bar";
   }
@@ -17577,6 +17968,7 @@ var KibbleReviewEntry = class extends i4 {
     this.properties = {
       hass: { attribute: false },
       entryId: { type: String },
+      deviceMode: { type: String },
       cats: { attribute: false },
       cache: { attribute: false },
       variant: { type: String, reflect: true },
@@ -17644,8 +18036,8 @@ var KibbleReviewEntry = class extends i4 {
             <span class="sub-count">${doubts}</span>
             <span class="bar-chevron">${mdiIcon("chevronRight")}</span>
           </button>` : A}
-      <kibble-review-queue mode="photos" .hass=${this.hass} .entryId=${this.entryId} .cats=${this.cats} .cache=${this.cache} @review-closed=${this._loadCount}></kibble-review-queue>
-      ${this.variant === "chip" ? A : b2`<kibble-review-queue mode="doubts" .hass=${this.hass} .entryId=${this.entryId} .cats=${this.cats} .cache=${this.cache} @review-closed=${this._loadCount}></kibble-review-queue>`}
+      <kibble-review-queue mode="photos" .deviceMode=${this.deviceMode} .hass=${this.hass} .entryId=${this.entryId} .cats=${this.cats} .cache=${this.cache} @review-closed=${this._loadCount}></kibble-review-queue>
+      ${this.variant === "chip" ? A : b2`<kibble-review-queue mode="doubts" .deviceMode=${this.deviceMode} .hass=${this.hass} .entryId=${this.entryId} .cats=${this.cats} .cache=${this.cache} @review-closed=${this._loadCount}></kibble-review-queue>`}
     `;
   }
   static {
@@ -17784,6 +18176,35 @@ function findScryptedToken(hass) {
   }
   return void 0;
 }
+var TALKBACK_AUDIO_CONSTRAINTS = {
+  echoCancellation: true,
+  noiseSuppression: true,
+  autoGainControl: true,
+  channelCount: 1,
+  sampleRate: 48e3
+};
+function applyLowLatencyReceiverHint(receiver) {
+  if (!receiver) return;
+  const r6 = receiver;
+  try {
+    if ("playoutDelayHint" in r6) r6.playoutDelayHint = 0;
+  } catch {
+  }
+  try {
+    if ("jitterBufferTarget" in r6) r6.jitterBufferTarget = 0;
+  } catch {
+  }
+}
+async function requestTalkbackMicrophone(mediaDevices = navigator.mediaDevices) {
+  try {
+    return await mediaDevices.getUserMedia({ audio: TALKBACK_AUDIO_CONSTRAINTS, video: false });
+  } catch (err) {
+    if (err instanceof DOMException && (err.name === "NotAllowedError" || err.name === "NotFoundError")) {
+      throw err;
+    }
+    return await mediaDevices.getUserMedia({ audio: true, video: false });
+  }
+}
 var BrowserSignalingSession = class {
   constructor() {
     this.options = {
@@ -17809,6 +18230,7 @@ var BrowserSignalingSession = class {
     });
     const remote = new MediaStream();
     pc.addEventListener("track", (ev) => {
+      applyLowLatencyReceiverHint(ev.receiver);
       remote.addTrack(ev.track);
       this.onTrack?.(remote);
     });
@@ -17852,7 +18274,7 @@ var BrowserSignalingSession = class {
   async setMicrophone(enabled) {
     if (!this.microphone) throw new Error("this stream has no return-audio channel");
     if (enabled && !this.micTrack) {
-      const mic = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      const mic = await requestTalkbackMicrophone();
       this.micTrack = mic.getAudioTracks()[0];
       await this.microphone.replaceTrack(this.micTrack);
     }
@@ -18968,10 +19390,12 @@ var LiveSignal = class {
     this._unsubscribe = null;
     this._subscribing = false;
   }
-  /** Call on every `willUpdate`; only (re)subscribes when `entryId` actually changes. */
+  /** Call on every `willUpdate`; (re)subscribes when `entryId` or the HA WS connection changes. */
   sync(hass, entryId) {
-    if (entryId === this._entryId) return;
+    const conn = hass?.connection;
+    if (entryId === this._entryId && conn === this._connection) return;
     this._entryId = entryId;
+    this._connection = conn;
     void this._resubscribe(hass, entryId);
   }
   async _resubscribe(hass, entryId) {
@@ -18979,17 +19403,18 @@ var LiveSignal = class {
     this._unsubscribe = null;
     if (previous) await previous().catch(() => {
     });
-    if (!hass?.connection || !entryId || this._subscribing) return;
+    const conn = hass?.connection;
+    if (!conn || !entryId || this._subscribing) return;
     this._subscribing = true;
     try {
-      const unsubscribe = await hass.connection.subscribeMessage(
+      const unsubscribe = await conn.subscribeMessage(
         () => {
-          if (this._entryId === entryId) this._onChanged();
+          if (this._entryId === entryId && this._connection === conn) this._onChanged();
         },
         { type: "kibble/timeline/subscribe", entry_id: entryId }
       );
       this._subscribing = false;
-      if (this._entryId !== entryId) {
+      if (this._entryId !== entryId || this._connection !== conn) {
         void unsubscribe().catch(() => {
         });
         return;
@@ -18997,12 +19422,14 @@ var LiveSignal = class {
       this._unsubscribe = unsubscribe;
     } catch {
       this._subscribing = false;
+      if (this._connection === conn) this._connection = void 0;
     }
   }
   dispose() {
     const unsubscribe = this._unsubscribe;
     this._unsubscribe = null;
     this._entryId = void 0;
+    this._connection = void 0;
     if (unsubscribe) void unsubscribe().catch(() => {
     });
   }
@@ -19031,9 +19458,12 @@ var TimelineFeed = class {
     this._lastLimit = limit;
     this._live.sync(hass, entryId);
     const key = entryId ? `${entryId}:${limit}` : null;
+    if (!hass?.callWS || !entryId) {
+      this._key = null;
+      return;
+    }
     if (key === this._key) return;
     this._key = key;
-    if (!hass?.callWS || !entryId) return;
     void this._readPage(hass, entryId, limit, null, ++this._generation, true);
   }
   /** Appends one older page. No-op while a request is outstanding or history is exhausted. */
@@ -19089,7 +19519,15 @@ var TimelineFeed = class {
         ...cursor ? { cursor } : {}
       });
       if (generation !== this._generation) return;
-      const items = replace ? result.items : [...this.state.items ?? [], ...result.items];
+      const incoming = Array.isArray(result?.items) ? result.items : [];
+      let items;
+      if (replace) {
+        items = incoming;
+      } else {
+        const existing = this.state.items ?? [];
+        const seen = new Set(existing.map((item) => item.uid));
+        items = [...existing, ...incoming.filter((item) => !seen.has(item.uid))];
+      }
       this.state = { items, loading: false, loadingMore: false, cursor: result.cursor, hasMore: result.has_more, error: null };
     } catch (err) {
       if (generation !== this._generation) return;
@@ -19097,9 +19535,11 @@ var TimelineFeed = class {
     }
     this._onChange();
   }
-  /** Invalidates in-flight requests and drops the live subscription. */
+  /** Invalidates in-flight requests and drops the live subscription. Resets `_key` so a reconnected card reloads cleanly. */
   dispose() {
     this._generation += 1;
+    this._key = null;
+    this.state = { ...this.state, loading: false, loadingMore: false };
     this._live.dispose();
   }
 };
@@ -19112,17 +19552,21 @@ function joinNames(names) {
   if (names.length === 2) return names[0] + " and " + names[1];
   return names.slice(0, -1).join(", ") + ", and " + names[names.length - 1];
 }
-function sessionTitle(cats, event) {
+function sessionTitle(cats, event, mode = "feeder") {
   if (event.identity === "not_a_cat") return "Not a cat";
   if (cats.length === 0) return "Who was here?";
   const groups = /* @__PURE__ */ new Map();
   for (const cat of cats) {
-    const verb = event.open ? cat.ate ? "is eating" : "is here" : cat.ate ? "ate" : "came by";
-    const names = groups.get(verb) ?? [];
+    const bucket = cat.ate ? "active" : "visit";
+    const names = groups.get(bucket) ?? [];
     names.push(cat.cat);
-    groups.set(verb, names);
+    groups.set(bucket, names);
   }
-  return [...groups].map(([verb, names]) => joinNames(names) + " " + verb).join(", ");
+  return [...groups].map(([bucket, names]) => {
+    const plural = names.length > 1;
+    const verb = event.open ? bucket === "active" ? mode === "fountain" ? plural ? "are drinking" : "is drinking" : plural ? "are eating" : "is eating" : plural ? "are here" : "is here" : bucket === "active" ? mode === "fountain" ? "drank" : "ate" : "came by";
+    return joinNames(names) + " " + verb;
+  }).join(", ");
 }
 function groupSessionPhotos(samples, cats) {
   if (cats.length < 2) return [];
@@ -19663,6 +20107,7 @@ var KibbleLabelSheet = class extends i4 {
       this.dispatchEvent(new CustomEvent("close-requested", { bubbles: true, composed: true }));
     };
     this.open = false;
+    this.deviceMode = "feeder";
     this.cats = [];
     this.summary = null;
     this.samples = null;
@@ -19678,6 +20123,7 @@ var KibbleLabelSheet = class extends i4 {
       open: { type: Boolean, reflect: true },
       hass: { attribute: false },
       entryId: { type: String },
+      deviceMode: { type: String },
       cache: { attribute: false },
       cats: { attribute: false },
       summary: { attribute: false },
@@ -19743,7 +20189,8 @@ var KibbleLabelSheet = class extends i4 {
     const sessionCats = this._sessionCatsFor(event);
     const isFeed = event.kind === "feed";
     const locale = this.hass?.locale?.language ?? this.hass?.language;
-    const title = isFeed ? feedTitle(event) : sessionTitle(sessionCats, event);
+    const mode = this.deviceMode === "fountain" ? "fountain" : "feeder";
+    const title = isFeed ? mode === "fountain" ? "Flushed the tray" : feedTitle(event) : sessionTitle(sessionCats, event, mode);
     const stageKind = this._stageKind(event);
     return b2`
       <div class="backdrop" @click=${this._close}>
@@ -20010,7 +20457,7 @@ var KibbleLabelSheet = class extends i4 {
     const question = event.needs_ate && cats.length >= 2 ? { visitUid: event.uid, cats, start: event.start } : null;
     return b2`
       <div class="ask">
-        ${question ? b2`<kibble-who-ate .hass=${this.hass} .cache=${this.cache} .question=${question} .roster=${this.cats}></kibble-who-ate>` : A}
+        ${question ? b2`<kibble-who-ate .hass=${this.hass} .cache=${this.cache} .question=${question} .roster=${this.cats} .deviceMode=${this.deviceMode}></kibble-who-ate>` : A}
         ${this.samples?.length ? b2`<p class="hint">Tap a photo to say who is in it.</p>` : A}
       </div>
     `;
@@ -20802,6 +21249,9 @@ var KibbleTimelineCard = class extends i4 {
     this._retryTimeline = () => {
       this._timelineFeed.refresh(this.hass, this._entryId, this._config?.limit ?? DEFAULT_LIMIT);
     };
+    this.previewPendingCount = 0;
+    this._filter = "all";
+    this._catFilter = null;
     this._sheetSummary = null;
     this._sheetSamples = null;
     this._sheetSceneSubjects = [];
@@ -20816,6 +21266,11 @@ var KibbleTimelineCard = class extends i4 {
     this.properties = {
       hass: { attribute: false },
       _config: { state: true },
+      previewEvents: { attribute: false },
+      previewCats: { attribute: false },
+      previewPendingCount: { type: Number },
+      _filter: { state: true },
+      _catFilter: { state: true },
       _sheetSummary: { state: true },
       _sheetSamples: { state: true },
       _sheetSceneSubjects: { state: true },
@@ -20828,7 +21283,7 @@ var KibbleTimelineCard = class extends i4 {
     };
   }
   setConfig(config) {
-    if (!config.device_id) {
+    if (!config.device_id && !this.previewEvents) {
       throw new Error("Kibble Timeline card: a device is required. Choose it in the card editor.");
     }
     this._config = config;
@@ -20865,6 +21320,7 @@ var KibbleTimelineCard = class extends i4 {
     this._imageCache.dispose();
     this._timelineFeed.dispose();
     this._sentinelObserver?.disconnect();
+    this._catsEntryId = void 0;
     this._detailGeneration += 1;
   }
   willUpdate() {
@@ -20878,11 +21334,11 @@ var KibbleTimelineCard = class extends i4 {
     }
     if (this.hass && this._entryId) this._joinOutbox(answerOutbox(this.hass, this._entryId));
     this._timelineFeed.sync(this.hass, this._entryId, this._config?.limit ?? DEFAULT_LIMIT);
-    const callWS = this.hass?.callWS;
-    if (this.hass && this._entryId && callWS && this._entryId !== this._catsEntryId) {
+    const hass = this.hass;
+    if (hass && this._entryId && hass.callWS && this._entryId !== this._catsEntryId) {
       this._catsEntryId = this._entryId;
       const entryId = this._entryId;
-      this._catsQuery.sync(entryId, () => callWS({ type: "kibble/cats", entry_id: entryId }).then((r6) => r6));
+      this._catsQuery.sync(entryId, () => hass.callWS({ type: "kibble/cats", entry_id: entryId }).then((r6) => r6));
     }
     this._syncAnimation();
   }
@@ -20955,37 +21411,131 @@ var KibbleTimelineCard = class extends i4 {
   _locale() {
     return this.hass?.locale?.language ?? this.hass?.language;
   }
+  _mode() {
+    const deviceId = this._config?.device_id;
+    const devices = this.hass?.devices;
+    const model = deviceId ? devices?.[deviceId]?.model : null;
+    return detectTimelineMode(this._config?.mode, model);
+  }
   _catColor(name) {
     if (!name) return null;
+    const preview = this.previewCats?.find((c6) => c6.name === name);
+    if (preview) return catColorAt(preview.color);
     const cat = this._catsQuery.state.data?.cats.find((c6) => c6.name === name);
     return cat ? catColorAt(cat.color) : fallbackCatColor(name);
   }
+  _renderSummaryStrip(stats, mode) {
+    if (stats.length === 0) return A;
+    return b2`
+      <div class="summary-strip" role="group" aria-label="Today by cat">
+        ${stats.map((stat) => {
+      const color = this._catColor(stat.cat) ?? "var(--secondary-text-color)";
+      const active = this._catFilter === stat.cat;
+      const unit = mode === "fountain" ? "drink" : "meal";
+      const mainCount = stat.sessions > 0 ? `${stat.sessions} ${unit}${stat.sessions === 1 ? "" : "s"}` : `${stat.visits} visit${stat.visits === 1 ? "" : "s"}`;
+      const vol = mode === "fountain" && stat.estimatedMl > 0 ? ` \xB7 ~${stat.estimatedMl} mL` : "";
+      return b2`
+            <button
+              type="button"
+              class="cat-pill ${active ? "active" : ""}"
+              style=${`--cat-color:${color}`}
+              aria-pressed=${String(active)}
+              @click=${() => {
+        this._catFilter = active ? null : stat.cat;
+      }}
+            >
+              <span class="cat-pill-dot"></span>
+              <span class="cat-pill-name">${stat.cat}</span>
+              <span class="cat-pill-stats">${mainCount}${vol}</span>
+            </button>
+          `;
+    })}
+      </div>
+    `;
+  }
   render() {
     if (!this._config || !this.hass) return A;
+    const mode = this._mode();
+    const isPreview = this.previewEvents !== void 0;
     const timelineState = this._timelineFeed.state;
-    const groups = groupConsecutive(timelineState.items ?? [], Date.now() / 1e3);
-    const days = groupByDay(groups, /* @__PURE__ */ new Date());
-    const hasMore = timelineState.hasMore;
-    const showEmpty = !timelineState.error && !timelineState.loading && timelineState.items !== null && days.length === 0;
+    const rawItems = isPreview ? this.previewEvents ?? [] : timelineState.items ?? [];
+    const now = /* @__PURE__ */ new Date();
+    const todayStats = summarizeTodayByCat(rawItems, now);
+    const filteredItems = filterTimelineItems(rawItems, this._filter, this._catFilter);
+    const groups = groupConsecutive(filteredItems, now.getTime() / 1e3);
+    const days = groupByDay(groups, now);
+    const hasMore = !isPreview && timelineState.hasMore;
+    const showEmpty = !isPreview && !timelineState.error && !timelineState.loading && timelineState.items !== null && days.length === 0;
+    const showFilteredEmpty = days.length === 0 && rawItems.length > 0;
+    const heading = this._config.name?.trim() || "";
+    const filterLabels = mode === "fountain" ? [
+      { value: "all", label: "All" },
+      { value: "cats", label: "Cats" },
+      { value: "device", label: "Cycles" }
+    ] : [
+      { value: "all", label: "All" },
+      { value: "cats", label: "Cats" },
+      { value: "device", label: "Feeds" }
+    ];
     return b2`
-      <ha-card>
+      <ha-card data-mode=${mode}>
         <div class="container">
-          ${this._config.name ? b2`<div class="label">${this._config.name}</div>` : A}
-          <kibble-review-entry
-            class="review-entry"
-            .hass=${this.hass}
-            .entryId=${this._entryId}
-            .cats=${this._catsQuery.state.data?.cats ?? []}
-            .cache=${this._imageCache}
-            .revision=${timelineState.items}
-          ></kibble-review-entry>
+          <div class="card-header ${heading ? "" : "no-title"}">
+            ${heading ? b2`<h3 class="label">${heading}</h3>` : A}
+            <div class="filters ${heading ? "" : "filters-full"}" role="group" aria-label="Filter activity">
+              ${filterLabels.map(
+      (f4) => b2`
+                  <button
+                    type="button"
+                    class="filter-btn"
+                    aria-pressed=${String(this._filter === f4.value)}
+                    @click=${() => {
+        this._filter = f4.value;
+      }}
+                  >
+                    ${f4.label}
+                  </button>
+                `
+    )}
+            </div>
+          </div>
+
+          ${this._renderSummaryStrip(todayStats, mode)}
+
+          ${isPreview && this.previewPendingCount > 0 ? b2`
+                <button
+                  type="button"
+                  class="preview-review-bar"
+                  @click=${() => this.dispatchEvent(
+      new CustomEvent("timeline-review-requested", { bubbles: true, composed: true })
+    )}
+                >
+                  <span class="preview-review-copy">
+                    <strong>Check photos</strong>
+                    <span>${this.previewPendingCount} waiting to confirm for training</span>
+                  </span>
+                  <span class="preview-review-badge">${this.previewPendingCount}</span>
+                </button>
+              ` : !isPreview ? b2`
+                  <kibble-review-entry
+                    class="review-entry"
+                    .hass=${this.hass}
+                    .entryId=${this._entryId}
+                    .deviceMode=${mode}
+                    .cats=${this._catsQuery.state.data?.cats ?? []}
+                    .cache=${this._imageCache}
+                    .revision=${timelineState.items}
+                  ></kibble-review-entry>
+                ` : A}
+
           <div class="rail-wrap">
             <div class="rail" style=${railStyle(this._config.max_height)} @scroll=${this._onRailScroll} ${n5(this._railRef)}>
-              ${timelineState.error ? this._renderError(timelineState.error) : A}
-              ${showEmpty ? this._renderEmpty() : A}
+              ${!isPreview && timelineState.error ? this._renderError(timelineState.error) : A}
+              ${showEmpty ? this._renderEmpty(mode) : A}
+              ${showFilteredEmpty ? b2`<p class="empty">No matching events for this filter.</p>` : A}
               ${days.map((day) => this._renderDay(day))}
               ${hasMore ? b2`<div class="sentinel" ${n5(this._sentinelRef)}></div>` : A}
-              ${timelineState.loadingMore ? b2`<p class="loading-more">Loading older events…</p>` : A}
+              ${!isPreview && timelineState.loadingMore ? b2`<p class="loading-more">Loading older events…</p>` : A}
             </div>
             <div class="edge-fade edge-fade-top ${this._edgeTop ? "visible" : ""}"></div>
             <div class="edge-fade edge-fade-bottom ${this._edgeBottom ? "visible" : ""}"></div>
@@ -20996,6 +21546,7 @@ var KibbleTimelineCard = class extends i4 {
         ?open=${this._sheetSummary !== null}
         .hass=${this.hass}
         .entryId=${this._entryId}
+        .deviceMode=${mode}
         .cache=${this._imageCache}
         .cats=${this._catsQuery.state.data?.cats ?? []}
         .summary=${this._sheetSummary}
@@ -21013,8 +21564,10 @@ var KibbleTimelineCard = class extends i4 {
       ></kibble-label-sheet>
     `;
   }
-  _renderEmpty() {
-    return b2`<p class="empty">Nothing to show yet. Feeds and visits appear here as they happen.</p>`;
+  _renderEmpty(mode) {
+    return b2`<p class="empty">
+      ${mode === "fountain" ? "Nothing to show yet. Drinks, visits, and tray cycles appear here as they happen." : "Nothing to show yet. Feeds and visits appear here as they happen."}
+    </p>`;
   }
   _renderError(message) {
     return b2`
@@ -21034,9 +21587,11 @@ var KibbleTimelineCard = class extends i4 {
   }
   _renderRow(group) {
     const event = group.event;
+    const mode = this._mode();
     const together = group.together === true;
     const time = timeLabel(group.start ?? event.start, this._locale());
-    const color = together ? "var(--secondary-text-color)" : this._catColor(event.cat) ?? "var(--secondary-text-color)";
+    const cycleColor = mode === "fountain" && event.kind === "feed" ? "#0284c7" : "var(--secondary-text-color)";
+    const color = together ? "var(--secondary-text-color)" : this._catColor(event.cat) ?? cycleColor;
     const animate = group.events.some((member) => this._animateUids.has(member.uid));
     return b2`
       <div class="row ${animate ? "row-enter" : ""}">
@@ -21046,27 +21601,33 @@ var KibbleTimelineCard = class extends i4 {
       </div>`;
   }
   _renderTogether(group) {
-    const title = togetherTitle(group.events);
+    const mode = this._mode();
+    const title = togetherTitle(group.events, mode);
     const duration = group.start != null && group.end != null ? spanDuration(group.start, group.end) : null;
+    const drinkMl = togetherDrinkMl(group.events, mode);
     return b2`
       <div class="together-heading">
         <button type="button" class="together-open" aria-label=${title} @click=${(event) => this._openSheet(group, event.currentTarget)}>
-          <span class="title together-title">${this._renderTogetherTitle(group.events)}</span>
+          <span class="title-line">
+            <span class="title together-title">${this._renderTogetherTitle(group.events, mode)}</span>
+            ${drinkMl !== null ? b2`<span class="volume-badge">~${drinkMl} mL</span>` : A}
+          </span>
         </button>
       </div>
       ${duration ? b2`<span class="meta">for ${duration}</span>` : A}
       ${this._renderTogetherMedia(group)}`;
   }
-  _renderTogetherTitle(events) {
+  _renderTogetherTitle(events, mode) {
     const lanes = orderTogetherEvents(events);
     const names = lanes.map((lane) => lane.cat ? b2`<span class="cat-name" style="color:${this._catColor(lane.cat) ?? "var(--secondary-text-color)"}">${lane.cat}</span>` : b2`<span class="together-unknown-name">Who?</span>`);
     const joinedNames2 = b2`${names.map((name, index) => b2`${index === 0 ? A : index === names.length - 1 ? names.length === 2 ? " and " : ", and " : ", "}${name}`)}`;
     const first = lanes[0];
     if (first && first.kind !== "feed" && lanes.every((lane) => lane.kind === first.kind && lane.open === first.open)) {
-      const verb = first.open ? first.kind === "eat" ? "are eating" : "are here" : catVerb(first);
+      const plural = names.length > 1;
+      const verb = first.open ? first.kind === "eat" ? mode === "fountain" ? plural ? "are drinking" : "is drinking" : plural ? "are eating" : "is eating" : plural ? "are here" : "is here" : modeCatVerb(first, mode);
       return b2`${joinedNames2} ${verb}`;
     }
-    return b2`${lanes.map((lane, index) => b2`${index ? ", " : A}${names[index]} ${catVerb(lane)}`)}`;
+    return b2`${lanes.map((lane, index) => b2`${index ? ", " : A}${names[index]} ${modeCatVerb(lane, mode)}`)}`;
   }
   _togetherDotStyle(events) {
     const lanes = orderTogetherEvents(events);
@@ -21108,15 +21669,19 @@ var KibbleTimelineCard = class extends i4 {
   }
   _renderTitle(group, color) {
     const event = group.event;
-    const titleBody = event.kind === "feed" ? b2`${feedTitle(event)}` : event.cat ? b2`<span class="cat-name" style="color:${color}">${event.cat}</span> ${catVerb(event)}` : b2`${event.open ? event.kind === "eat" ? "Someone is eating" : "Someone is here" : "Who was here?"}`;
+    const mode = this._mode();
+    const titleBody = event.kind === "feed" ? b2`${mode === "fountain" ? "Flushed the tray" : feedTitle(event)}` : event.cat ? b2`<span class="cat-name" style="color:${color}">${event.cat}</span> ${modeCatVerb(event, mode)}` : b2`${event.open ? event.kind === "eat" ? mode === "fountain" ? "Someone is drinking" : "Someone is eating" : "Someone is here" : "Who was here?"}`;
     const asks = needsIdentification(event);
-    const label = asks ? `Who was here? ${timeLabel(event.start, this._locale())}` : `Review ${eventTitle(event)}, ${timeLabel(event.start, this._locale())}`;
+    const spokenTitle = modeEventTitle(event, mode);
+    const label = asks ? `Who was here? ${timeLabel(event.start, this._locale())}` : `Review ${spokenTitle}, ${timeLabel(event.start, this._locale())}`;
+    const drinkMl = mode === "fountain" && event.kind === "eat" ? estimateFountainMl(activeBowlSeconds(event)) : null;
     return b2`<button type="button" class="title-open ${asks ? "asks" : ""}" aria-label=${label} @click=${(click) => this._openSheet(group, click.currentTarget)}>
       <span class="title-line">
         <span class="title">${titleBody}</span>
         ${asks ? b2`<span class="ask-chevron">${mdiIcon("chevronRight")}</span>` : A}
         ${event.open ? this._renderLiveRing(color) : A}
-        ${group.events.length > 1 ? b2`<span class="count-badge">${groupCountLabel(event.kind, group.events.length)}</span>` : A}
+        ${drinkMl !== null ? b2`<span class="volume-badge">~${drinkMl} mL</span>` : A}
+        ${group.events.length > 1 ? b2`<span class="count-badge">${modeGroupCountLabel(event.kind, group.events.length, mode)}</span>` : A}
       </span></button>`;
   }
   _renderLiveRing(color) {
@@ -21128,7 +21693,10 @@ var KibbleTimelineCard = class extends i4 {
     `;
   }
   _renderMeta(event) {
-    if (event.kind === "feed") return A;
+    const mode = this._mode();
+    if (event.kind === "feed") {
+      return mode === "fountain" ? b2`<span class="meta">Fresh OneWay rinse</span>` : A;
+    }
     const duration = eventDuration(event);
     return duration ? b2`<span class="meta">for ${duration}</span>` : A;
   }
@@ -21154,7 +21722,7 @@ var KibbleTimelineCard = class extends i4 {
   _renderPhotoButton(group, asset, extraClass) {
     const event = group.event;
     const hasClip = event.kind === "eat" && Boolean(event.clip);
-    const label = `View and correct: ${eventTitle(event)}, ${timeLabel(event.start, this._locale())}${hasClip ? ". Has video." : ""}`;
+    const label = `View and correct: ${modeEventTitle(event, this._mode())}, ${timeLabel(event.start, this._locale())}${hasClip ? ". Has video." : ""}`;
     return b2`
       <button type="button" class="${extraClass}" aria-label=${label} @click=${(e6) => this._openSheet(group, e6.currentTarget)}>
         ${asset ? b2`<kibble-image .hass=${this.hass} .asset=${asset} .cache=${this._imageCache} alt=""></kibble-image>` : b2`<span class="neutral-icon">${catSilhouette()}</span>`}
@@ -21163,7 +21731,7 @@ var KibbleTimelineCard = class extends i4 {
     `;
   }
   _renderComparePair(group, compare, size) {
-    const label = `View and correct: ${eventTitle(group.event)}, ${timeLabel(group.event.start, this._locale())}`;
+    const label = `View and correct: ${modeEventTitle(group.event, this._mode())}, ${timeLabel(group.event.start, this._locale())}`;
     return b2`
       <div class="compare-pair ${size === "full" ? "compare-full" : "compare-third"}">
         <button type="button" class="compare-tile" aria-label=${`${label}. Before.`} @click=${(e6) => this._openSheet(group, e6.currentTarget)}>
@@ -21180,9 +21748,8 @@ var KibbleTimelineCard = class extends i4 {
   _refreshCats() {
     const hass = this.hass;
     const entryId = this._entryId;
-    const callWS = hass?.callWS;
-    if (!callWS || !entryId) return;
-    this._catsQuery.refresh(() => callWS({ type: "kibble/cats", entry_id: entryId }).then((r6) => r6));
+    if (!hass?.callWS || !entryId) return;
+    this._catsQuery.refresh(() => hass.callWS({ type: "kibble/cats", entry_id: entryId }).then((r6) => r6));
   }
   /** Shows a session's detail. Answers still waiting in the outbox are laid over it, so a refresh
    * never flips a photo that was just answered back to unanswered. */
@@ -21210,13 +21777,13 @@ var KibbleTimelineCard = class extends i4 {
       this._sheetSamplesFailed = false;
     }
     const generation = ++this._detailGeneration;
-    const callWS = this.hass?.callWS;
+    const hass = this.hass;
     const entryId = this._entryId;
-    if (!callWS || !entryId) {
+    if (!hass?.callWS || !entryId) {
       this._sheetSamplesFailed = !keepData;
       return;
     }
-    callWS({ type: "kibble/event", entry_id: entryId, uid }).then((result) => {
+    hass.callWS({ type: "kibble/event", entry_id: entryId, uid }).then((result) => {
       if (generation !== this._detailGeneration) return;
       this._applySheetDetail(result);
     }).catch(() => {
@@ -21226,6 +21793,16 @@ var KibbleTimelineCard = class extends i4 {
     });
   }
   _openSheet(group, trigger) {
+    if (this.previewEvents !== void 0) {
+      this.dispatchEvent(
+        new CustomEvent("timeline-event-selected", {
+          detail: { event: group.event },
+          bubbles: true,
+          composed: true
+        })
+      );
+      return;
+    }
     this._sheetTrigger = trigger;
     this._sheetGroup = group.events;
     this._sheetTogether = group.together === true;
@@ -21260,17 +21837,181 @@ var KibbleTimelineCard = class extends i4 {
       background: var(--ha-card-background, var(--card-background-color, #fff));
       border-radius: var(--ha-card-border-radius, 12px);
       box-shadow: var(--ha-card-box-shadow, none);
+      --kibble-tl-accent: var(--kibble-feed, #de8a3a);
+      --kibble-tl-accent-ink: #ffffff;
+    }
+    ha-card[data-mode="fountain"] {
+      --kibble-tl-accent: #0284c7;
+      --kibble-tl-accent-ink: #ffffff;
     }
     .container {
       container-type: inline-size;
-      background: var(--ha-card-background, var(--card-background-color, #fff));
-      padding: 4px 0 12px;
+      padding: 0 0 12px;
+      min-width: 0;
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--divider-color, color-mix(in srgb, var(--primary-text-color) 10%, transparent));
+    }
+    .card-header.no-title {
+      justify-content: stretch;
     }
     .label {
-      padding: 12px 16px 0;
-      font-size: var(--kibble-text-body);
+      margin: 0;
+      font-size: 16px;
       font-weight: 600;
+      letter-spacing: -0.01em;
       color: var(--primary-text-color);
+    }
+    .filters {
+      display: inline-grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 3px;
+      padding: 3px;
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
+      border: 1px solid var(--divider-color, color-mix(in srgb, var(--primary-text-color) 10%, transparent));
+    }
+    .filters-full {
+      display: grid;
+      width: 100%;
+    }
+    .filter-btn {
+      appearance: none;
+      min-height: 32px;
+      padding: 0 11px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--secondary-text-color);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease;
+    }
+    .filter-btn[aria-pressed="true"] {
+      background: var(--kibble-tl-accent);
+      color: var(--kibble-tl-accent-ink);
+    }
+    .filter-btn:hover:not([aria-pressed="true"]) {
+      color: var(--primary-text-color);
+    }
+    .filter-btn:focus-visible {
+      outline: 2px solid var(--kibble-tl-accent);
+      outline-offset: 2px;
+    }
+    .summary-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--divider-color, color-mix(in srgb, var(--primary-text-color) 10%, transparent));
+    }
+    .cat-pill {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 34px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--divider-color, color-mix(in srgb, var(--primary-text-color) 12%, transparent));
+      background: color-mix(in srgb, var(--primary-text-color) 4%, transparent);
+      color: var(--primary-text-color);
+      font-family: inherit;
+      font-size: 12.5px;
+      line-height: 1.2;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease;
+    }
+    .cat-pill:hover {
+      background: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+    }
+    .cat-pill.active {
+      border-color: var(--cat-color);
+      background: color-mix(in srgb, var(--cat-color) 16%, transparent);
+    }
+    .cat-pill:focus-visible {
+      outline: 2px solid var(--kibble-tl-accent);
+      outline-offset: 2px;
+    }
+    .cat-pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cat-color);
+      flex: 0 0 auto;
+    }
+    .cat-pill-name {
+      font-weight: 700;
+      color: var(--cat-color);
+    }
+    .cat-pill-stats {
+      color: var(--secondary-text-color);
+      font-variant-numeric: tabular-nums;
+    }
+    .preview-review-bar {
+      appearance: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: calc(100% - 32px);
+      margin: 12px 16px 2px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      border: 1px solid color-mix(in srgb, var(--kibble-tl-accent) 34%, transparent);
+      background: color-mix(in srgb, var(--kibble-tl-accent) 11%, transparent);
+      color: var(--primary-text-color);
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: background 150ms ease;
+    }
+    .preview-review-bar:hover {
+      background: color-mix(in srgb, var(--kibble-tl-accent) 16%, transparent);
+    }
+    .preview-review-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 13px;
+      min-width: 0;
+    }
+    .preview-review-copy span {
+      font-size: 12px;
+      color: var(--secondary-text-color);
+    }
+    .preview-review-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      height: 26px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: var(--kibble-tl-accent);
+      color: var(--kibble-tl-accent-ink);
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      flex: 0 0 auto;
+    }
+    .volume-badge {
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.13);
+      border-radius: 999px;
+      padding: 2px 8px;
+      white-space: nowrap;
     }
     .review-entry {
       margin: 12px 16px 4px;
@@ -21645,7 +22386,13 @@ var KibbleTimelineCard = class extends i4 {
       font-size: var(--kibble-text-caption);
       color: var(--secondary-text-color);
     }
-    @container (max-width: 380px) {
+    @container (max-width: 440px) {
+      .card-header {
+        padding: 12px 14px 10px;
+      }
+      .summary-strip {
+        padding: 9px 14px;
+      }
       .day-label {
         padding-left: 74px;
       }
@@ -21653,17 +22400,34 @@ var KibbleTimelineCard = class extends i4 {
         margin-left: 74px;
       }
       .row {
-        padding-left: 18px;
+        padding: 0 14px 0 18px;
       }
       .time {
         left: -74px;
         width: 60px;
+        font-size: 12px;
       }
       .photo-third {
         max-width: 92px;
       }
       .compare-tile {
         height: 108px;
+      }
+    }
+    @container (max-width: 340px) {
+      .day-label {
+        padding-left: 64px;
+      }
+      .day-items {
+        margin-left: 64px;
+      }
+      .time {
+        left: -64px;
+        width: 52px;
+        font-size: 11px;
+      }
+      .compare-tile {
+        height: 92px;
       }
     }
   `;
@@ -24142,6 +24906,6756 @@ window.customCards.push({
   description: "The feeding schedule, already open: add, edit, pause and skip feeds, with or without the hopper divider. For a dashboard pop-up.",
   preview: true
 });
+function parseCleanLevel(raw) {
+  const s6 = (raw ?? "").trim().toLowerCase();
+  if (s6 === "full") return "full";
+  if (s6 === "ok" || s6 === "normal" || s6 === "good" || s6 === "high") return "ok";
+  if (s6 === "low") return "low";
+  if (s6 === "empty" || s6 === "out") return "empty";
+  return "unknown";
+}
+function parseWasteLevel(raw) {
+  const s6 = (raw ?? "").trim().toLowerCase();
+  if (s6 === "empty" || s6 === "clear") return "empty";
+  if (s6 === "ok" || s6 === "normal" || s6 === "low") return "ok";
+  if (s6 === "high" || s6 === "almost_full") return "high";
+  if (s6 === "full") return "full";
+  return "unknown";
+}
+function parseFlowMode(raw) {
+  const s6 = (raw ?? "").trim().toLowerCase();
+  if (s6 === "off" || s6 === "paused") return "off";
+  if (s6 === "intermittent") return "intermittent";
+  if (s6 === "smart" || s6 === "auto" || s6 === "motion") return "smart";
+  if (s6 === "continuous" || s6 === "normal" || s6 === "on") return "continuous";
+  return "unknown";
+}
+function parseDeepCleanStage(raw) {
+  const s6 = typeof raw === "string" ? raw.trim().toLowerCase() : "";
+  if (s6 === "draining" || s6 === "add_water" || s6 === "circulating" || s6 === "cooling") return s6;
+  return "idle";
+}
+function isDeepCleanHot(stage) {
+  return stage === "circulating" || stage === "cooling";
+}
+function deepCleanStageLabel(stage) {
+  switch (stage) {
+    case "draining":
+      return "Draining tray";
+    case "add_water":
+      return "Ready for boiling water";
+    case "circulating":
+      return "Circulating hot water";
+    case "cooling":
+      return "Cooling down";
+    default:
+      return "Idle";
+  }
+}
+function formatDeepCleanRemaining(seconds) {
+  if (typeof seconds !== "number" || !Number.isFinite(seconds) || seconds <= 0) return null;
+  const total = Math.ceil(seconds);
+  const mins = Math.floor(total / 60);
+  const rem = total % 60;
+  if (mins === 0) return `${rem} sec left`;
+  return rem === 0 ? `${mins} min left` : `${mins} min ${rem} sec left`;
+}
+function clamp01(n6) {
+  if (!Number.isFinite(n6)) return 0;
+  return Math.max(0, Math.min(1, n6));
+}
+function presentCleanTank(level, percent2, installed) {
+  if (installed === false) {
+    return {
+      label: "Clean tank",
+      stateWord: "Removed",
+      detail: "Seat the 5 L fresh-water tank back onto the base.",
+      tone: "alert",
+      fillFraction: 0,
+      installed: false
+    };
+  }
+  const pct = percent2 !== null && Number.isFinite(percent2) ? Math.round(clamp01(percent2 / 100) * 100) : null;
+  switch (level) {
+    case "full":
+      return {
+        label: "Clean tank",
+        stateWord: pct !== null ? `${pct}%` : "Full",
+        detail: "5 L fresh-water reservoir is topped up.",
+        tone: "ok",
+        fillFraction: pct !== null ? clamp01(pct / 100) : 0.92,
+        installed
+      };
+    case "ok":
+      return {
+        label: "Clean tank",
+        stateWord: pct !== null ? `${pct}%` : "Good",
+        detail: "Fresh water ready for OneWay refills.",
+        tone: "ok",
+        fillFraction: pct !== null ? clamp01(pct / 100) : 0.68,
+        installed
+      };
+    case "low":
+      return {
+        label: "Clean tank",
+        stateWord: pct !== null ? `${pct}%` : "Low",
+        detail: "Top up the 5 L clean tank soon.",
+        tone: "warn",
+        fillFraction: pct !== null ? Math.max(0.14, clamp01(pct / 100)) : 0.22,
+        installed
+      };
+    case "empty":
+      return {
+        label: "Clean tank",
+        stateWord: "Empty",
+        detail: "Refill the clean tank so the fountain can refresh the tray.",
+        tone: "alert",
+        fillFraction: 0.04,
+        installed
+      };
+    default:
+      return {
+        label: "Clean tank",
+        stateWord: pct !== null ? `${pct}%` : "\u2014",
+        detail: "Waiting for clean-tank sensor reading.",
+        tone: pct !== null ? pct <= 15 ? "warn" : "ok" : "unknown",
+        fillFraction: pct !== null ? clamp01(pct / 100) : 0,
+        installed
+      };
+  }
+}
+function presentWasteTank(level, percent2, installed) {
+  if (installed === false) {
+    return {
+      label: "Waste tank",
+      stateWord: "Removed",
+      detail: "Slide the 1.8 L waste tank back in before flushing.",
+      tone: "alert",
+      fillFraction: 0,
+      installed: false
+    };
+  }
+  const pct = percent2 !== null && Number.isFinite(percent2) ? Math.round(clamp01(percent2 / 100) * 100) : null;
+  switch (level) {
+    case "empty":
+      return {
+        label: "Waste tank",
+        stateWord: pct !== null ? `${pct}%` : "Empty",
+        detail: "1.8 L waste tank has full room for upcoming flushes.",
+        tone: "ok",
+        fillFraction: pct !== null ? clamp01(pct / 100) : 0.06,
+        installed
+      };
+    case "ok":
+      return {
+        label: "Waste tank",
+        stateWord: pct !== null ? `${pct}%` : "Room left",
+        detail: "Used tray water is isolated from fresh water.",
+        tone: "ok",
+        fillFraction: pct !== null ? clamp01(pct / 100) : 0.34,
+        installed
+      };
+    case "high":
+      return {
+        label: "Waste tank",
+        stateWord: pct !== null ? `${pct}%` : "Nearly full",
+        detail: "Empty the 1.8 L waste tank soon to keep auto-flush active.",
+        tone: "warn",
+        fillFraction: pct !== null ? Math.max(0.72, clamp01(pct / 100)) : 0.78,
+        installed
+      };
+    case "full":
+      return {
+        label: "Waste tank",
+        stateWord: "Full",
+        detail: "Empty the waste tank to resume tray flushes.",
+        tone: "alert",
+        fillFraction: 0.96,
+        installed
+      };
+    default:
+      return {
+        label: "Waste tank",
+        stateWord: pct !== null ? `${pct}%` : "\u2014",
+        detail: "Waiting for waste-tank sensor reading.",
+        tone: pct !== null ? pct >= 80 ? "warn" : "ok" : "unknown",
+        fillFraction: pct !== null ? clamp01(pct / 100) : 0,
+        installed
+      };
+  }
+}
+function fountainAttention(snap) {
+  if (!snap.online) {
+    return { tone: "alert", message: "Fountain is offline. Check power or Wi-Fi." };
+  }
+  if (snap.trayInstalled === false) {
+    return { tone: "alert", message: "Stainless drinking tray is lifted. Seat it to resume water flow." };
+  }
+  if (snap.cleanTankInstalled === false) {
+    return { tone: "alert", message: "Clean water tank is removed. Place it back on the base." };
+  }
+  if (snap.wasteTankInstalled === false) {
+    return { tone: "alert", message: "Waste tank is removed. Reinsert it before flushing." };
+  }
+  if (snap.cleanLevel === "empty") {
+    return { tone: "alert", message: "Clean tank is empty. Refill the 5 L tank with fresh water." };
+  }
+  if (snap.wasteLevel === "full") {
+    return { tone: "alert", message: "Waste tank is full. Empty it to resume automatic flushes." };
+  }
+  if (snap.cleanLevel === "low" && snap.wasteLevel === "high") {
+    return { tone: "warn", message: "Clean tank is low and waste tank is nearly full." };
+  }
+  if (snap.cleanLevel === "low") {
+    return { tone: "warn", message: "Clean tank is getting low. Top up soon." };
+  }
+  if (snap.wasteLevel === "high") {
+    return { tone: "warn", message: "Waste tank is nearly full. Empty soon." };
+  }
+  return null;
+}
+function canTriggerFlush(snap) {
+  if (!snap.online) return { allowed: false, reason: "Fountain is offline" };
+  if (isDeepCleanHot(snap.deepCleanStage)) return { allowed: false, reason: "Locked while water is hot" };
+  if (snap.deepCleanStage && snap.deepCleanStage !== "idle") {
+    return { allowed: false, reason: "Deep clean in progress" };
+  }
+  if (snap.trayInstalled === false) return { allowed: false, reason: "Seat the tray first" };
+  if (snap.cleanTankInstalled === false) return { allowed: false, reason: "Seat the clean tank first" };
+  if (snap.wasteTankInstalled === false) return { allowed: false, reason: "Seat the waste tank first" };
+  if (snap.cleanLevel === "empty") return { allowed: false, reason: "Refill clean tank first" };
+  if (snap.wasteLevel === "full") return { allowed: false, reason: "Empty waste tank first" };
+  if (snap.activity === "flushing" || snap.activity === "draining" || snap.activity === "refilling") {
+    return { allowed: false, reason: "Cycle already running" };
+  }
+  return { allowed: true };
+}
+var CLEAN_TANK_LITERS = 5;
+var WASTE_TANK_LITERS = 1.8;
+function formatTankVolume(fillFraction, capacityLiters, installed, tone) {
+  if (installed === false || tone === "unknown") return `\u2014 / ${capacityLiters.toFixed(1)} L`;
+  const est = Math.max(0, Math.min(capacityLiters, fillFraction * capacityLiters));
+  return `~${est.toFixed(1)} / ${capacityLiters.toFixed(1)} L`;
+}
+function formatTankEstimate(tank, liters, capacityLiters, tracking) {
+  if (typeof liters !== "number" || !Number.isFinite(liters)) return null;
+  const est = Math.max(0, Math.min(capacityLiters, liters));
+  const text = tank === "clean" ? `~${est.toFixed(1)} L left` : `~${est.toFixed(1)} of ${capacityLiters.toFixed(1)} L`;
+  const hint = tracking === false ? "Rough estimate" : null;
+  return { text, hint };
+}
+var CALIBRATION_REFILLS_TARGET = 3;
+function parseWaterCalibration(attrs) {
+  if (!attrs) return null;
+  const raw = typeof attrs.calibration_status === "string" ? attrs.calibration_status.trim().toLowerCase() : "";
+  if (raw !== "default" && raw !== "learning" && raw !== "calibrated") return null;
+  const num = (v3) => typeof v3 === "number" && Number.isFinite(v3) ? v3 : null;
+  return {
+    status: raw,
+    cleanCycles: num(attrs.clean_cycles),
+    wasteCycles: num(attrs.waste_cycles),
+    trayRefills: num(attrs.tray_refills),
+    flowMlPerS: num(attrs.flow_ml_per_s)
+  };
+}
+function describeWaterCalibration(cal) {
+  switch (cal.status) {
+    case "calibrated":
+      return "Calibrated";
+    case "learning": {
+      const done = cal.cleanCycles ?? 0;
+      return done >= CALIBRATION_REFILLS_TARGET ? `Learning, ${done} refills measured` : `Learning, ${done} of ${CALIBRATION_REFILLS_TARGET} refills measured`;
+    }
+    default:
+      return "Using defaults until it has measured a few refills";
+  }
+}
+function waterCalibrationDetails(cal, wasteCapacityLiters) {
+  const lines = [];
+  if (typeof wasteCapacityLiters === "number" && Number.isFinite(wasteCapacityLiters)) {
+    lines.push(`Waste tank holds about ${wasteCapacityLiters.toFixed(1)} L`);
+  }
+  if (cal.flowMlPerS !== null && cal.flowMlPerS > 0) {
+    lines.push(`Refill pump moves about ${Math.round(cal.flowMlPerS)} mL a second`);
+  }
+  return lines;
+}
+function formatWaterTemp(tempC, unit = "F") {
+  if (tempC === null || !Number.isFinite(tempC)) return "\u2014";
+  if (unit === "C") return `${tempC.toFixed(1)} \xB0C`;
+  const f4 = tempC * 9 / 5 + 32;
+  return `${Math.round(f4)} \xB0F`;
+}
+function fountainHeadline(snap) {
+  if (!snap.online) return "Fountain offline";
+  if (snap.deepCleanStage && snap.deepCleanStage !== "idle") {
+    return `Deep clean: ${deepCleanStageLabel(snap.deepCleanStage).toLowerCase()}`;
+  }
+  if (snap.drinkingNowCat) return `${snap.drinkingNowCat} is drinking now`;
+  switch (snap.activity) {
+    case "flushing":
+      return "Flushing tray and refilling fresh water";
+    case "draining":
+      return "Draining used water to waste tank";
+    case "refilling":
+      return "Refilling tray from clean tank";
+    case "circulating":
+      return "SpringFlow circulating fresh water";
+    default:
+      break;
+  }
+  if (snap.lastDrinkSummary) return snap.lastDrinkSummary;
+  if (snap.flowMode === "continuous") return "Continuous flow active";
+  if (snap.flowMode === "smart") return "Smart flow ready";
+  if (snap.flowMode === "intermittent") return "Intermittent flow on";
+  if (snap.flowMode === "off") return "Water flow paused";
+  return "Fresh water ready";
+}
+var ALERT_MESSAGES = {
+  refill_timeout: "The tray did not fill. Check the clean tank and its hose.",
+  refill_frequent: "The tray keeps needing water. Check for a leak.",
+  lift_fault: "The drain valve did not move.",
+  pump_fault: "The fountain pump is not running. It may be blocked."
+};
+function parseAlertCodes(raw) {
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  for (const item of raw) {
+    if (typeof item !== "string") continue;
+    const code = item.trim().toLowerCase();
+    if (code && !out.includes(code)) out.push(code);
+  }
+  return out;
+}
+function alertMessages(codes) {
+  return codes.map((c6) => ALERT_MESSAGES[c6] ?? "The fountain reported a problem.");
+}
+function timeFormatFromHass(locale, serverTimeZone) {
+  const tf = locale?.time_format;
+  return {
+    locale: locale?.language,
+    timeZone: locale?.time_zone === "server" ? serverTimeZone : void 0,
+    hour12: tf === "12" ? true : tf === "24" ? false : void 0
+  };
+}
+function parseQuietHours(state2, attrs) {
+  const a3 = attrs?.start_minute;
+  const b3 = attrs?.end_minute;
+  if (typeof a3 === "number" && typeof b3 === "number" && minutesToTimeValue(a3) && minutesToTimeValue(b3)) {
+    return { from: a3, till: b3 };
+  }
+  const m3 = state2 ? /^(\d{2}:\d{2})-(\d{2}:\d{2})$/.exec(state2.trim()) : null;
+  if (!m3) return null;
+  const from = timeValueToMinutes(m3[1]);
+  const till = timeValueToMinutes(m3[2]);
+  return from === null || till === null ? null : { from, till };
+}
+function parseTimestamp(raw) {
+  if (raw === null || raw === void 0) return null;
+  if (typeof raw === "number") return Number.isFinite(raw) && raw > 0 ? new Date(raw * 1e3) : null;
+  if (typeof raw !== "string") return null;
+  const t5 = raw.trim();
+  if (!t5 || t5 === "unknown" || t5 === "unavailable" || t5 === "none") return null;
+  const ms = Date.parse(t5);
+  return Number.isFinite(ms) ? new Date(ms) : null;
+}
+function dayKey2(date, timeZone) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).format(date);
+  const [y3, m3, d3] = parts.split("-").map(Number);
+  return Date.UTC(y3, m3 - 1, d3) / 864e5;
+}
+function clock(date, fmt) {
+  return new Intl.DateTimeFormat(fmt.locale, {
+    timeZone: fmt.timeZone,
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: fmt.hour12
+  }).format(date);
+}
+function formatClockTime(date, now, fmt = {}) {
+  const diff = dayKey2(date, fmt.timeZone) - dayKey2(now, fmt.timeZone);
+  const time = clock(date, fmt);
+  if (diff === 0) return time;
+  if (diff === 1) return `tomorrow ${time}`;
+  if (diff === -1) return `yesterday ${time}`;
+  if (diff > 1 && diff < 7) {
+    const wd = new Intl.DateTimeFormat(fmt.locale, { timeZone: fmt.timeZone, weekday: "short" }).format(date);
+    return `${wd} ${time}`;
+  }
+  const md = new Intl.DateTimeFormat(fmt.locale, { timeZone: fmt.timeZone, month: "short", day: "numeric" }).format(date);
+  return `${md}, ${time}`;
+}
+function formatAgo(date, now) {
+  const sec = Math.max(0, Math.round((now.getTime() - date.getTime()) / 1e3));
+  if (sec < 90) return "just now";
+  const min = Math.round(sec / 60);
+  if (min < 60) return `${min} min ago`;
+  const h6 = Math.round(min / 60);
+  if (h6 < 48) return `${h6} h ago`;
+  return `${Math.round(h6 / 24)} days ago`;
+}
+var REFILL_WAITING = {
+  pet_present: "Waiting: cat is drinking",
+  clean_empty: "Waiting: clean tank is empty",
+  clean_missing: "Waiting: clean tank is missing",
+  waste_missing: "Waiting: waste tank is missing",
+  tray_missing: "Waiting: tray is lifted",
+  busy: "Waiting: fountain is busy"
+};
+function refillStatusLine(i7) {
+  if (!i7.enabled) return null;
+  const paused = i7.pausedUntil !== null && i7.pausedUntil.getTime() > i7.now.getTime();
+  if (paused || i7.waiting === "paused") {
+    return i7.pausedUntil && paused ? `Paused until ${formatClockTime(i7.pausedUntil, i7.now, i7.fmt)} after a problem` : "Paused after a problem";
+  }
+  if (i7.waiting) return REFILL_WAITING[i7.waiting] ?? "Waiting";
+  if (i7.lastRefill) return `Topped up ${formatAgo(i7.lastRefill, i7.now)}`;
+  return "Tops up when the tray runs low";
+}
+var FLUSH_WAITING = {
+  quiet_hours: "Waiting: quiet hours",
+  pet_present: "Waiting: cat is drinking",
+  clean_low: "Skipped: clean tank is low",
+  clean_empty: "Skipped: clean tank is empty",
+  waste_full: "Skipped: waste tank is full",
+  waste_missing: "Skipped: waste tank is missing",
+  tray_missing: "Waiting: tray is lifted",
+  hot_water: "Waiting: water is hot",
+  busy: "Waiting: fountain is busy"
+};
+function flushStatusLine(i7) {
+  if (!i7.enabled) return null;
+  if (i7.waiting) return FLUSH_WAITING[i7.waiting] ?? "Waiting";
+  if (i7.nextFlush) return `Next flush around ${formatClockTime(i7.nextFlush, i7.now, i7.fmt)}`;
+  return "Next flush time not known yet";
+}
+function minutesToTimeValue(min) {
+  if (typeof min !== "number" || !Number.isFinite(min) || min < 0 || min > 1439) return null;
+  const m3 = Math.round(min);
+  return `${String(Math.floor(m3 / 60)).padStart(2, "0")}:${String(m3 % 60).padStart(2, "0")}`;
+}
+function timeValueToMinutes(value) {
+  const m3 = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(value.trim());
+  return m3 ? Number(m3[1]) * 60 + Number(m3[2]) : null;
+}
+function quietHoursValue(fromMin, tillMin) {
+  const a3 = minutesToTimeValue(fromMin);
+  const b3 = minutesToTimeValue(tillMin);
+  return a3 && b3 ? `${a3}-${b3}` : null;
+}
+function quietHoursSummary(fromMin, tillMin, fmt = {}) {
+  if (fromMin === null || tillMin === null) return null;
+  if (fromMin === tillMin) return "All day";
+  const at = (m3) => {
+    const d3 = new Date(Date.UTC(2e3, 0, 1, Math.floor(m3 / 60), m3 % 60));
+    return clock(d3, { ...fmt, timeZone: "UTC" });
+  };
+  return `${at(fromMin)} to ${at(tillMin)}`;
+}
+function pickNumber(...values) {
+  for (const v3 of values) {
+    if (typeof v3 === "number" && Number.isFinite(v3)) return v3;
+  }
+  return null;
+}
+function formatOptionalTemp(tempC, unit = "F") {
+  return tempC === null || !Number.isFinite(tempC) ? null : formatWaterTemp(tempC, unit);
+}
+var FLOW_MODE_HINTS = {
+  continuous: "Always running",
+  smart: "When a cat is here",
+  intermittent: "On and off in turns",
+  off: "Water stopped"
+};
+var CLEAN_TOP = 34;
+var CLEAN_BOTTOM = 176;
+var CLEAN_SPAN = CLEAN_BOTTOM - CLEAN_TOP;
+var WASTE_TOP = 207;
+var WASTE_BOTTOM = 270;
+var WASTE_SPAN = WASTE_BOTTOM - WASTE_TOP;
+var TONE_DOT = {
+  ok: "var(--kibble-hydro, #0284c7)",
+  warn: "var(--kibble-amber-dark, #d97706)",
+  alert: "var(--error-color, #db4437)",
+  unknown: "var(--secondary-text-color, #8b98a6)"
+};
+var KibbleFountainArt = class extends i4 {
+  static {
+    this.properties = {
+      darkMode: { type: Boolean },
+      online: { type: Boolean },
+      cleanLevel: { type: String },
+      cleanPercent: { type: Number },
+      cleanInstalled: { attribute: false },
+      wasteLevel: { type: String },
+      wastePercent: { type: Number },
+      wasteInstalled: { attribute: false },
+      trayInstalled: { attribute: false },
+      activity: { type: String },
+      heatingNow: { type: Boolean },
+      childLock: { type: Boolean },
+      nightVision: { type: Boolean },
+      waterTempText: { type: String },
+      hasHeater: { type: Boolean },
+      heaterEnabled: { type: Boolean }
+    };
+  }
+  constructor() {
+    super();
+    this.darkMode = false;
+    this.online = true;
+    this.cleanLevel = "unknown";
+    this.cleanPercent = null;
+    this.cleanInstalled = true;
+    this.wasteLevel = "unknown";
+    this.wastePercent = null;
+    this.wasteInstalled = true;
+    this.trayInstalled = true;
+    this.activity = "idle";
+    this.heatingNow = false;
+    this.childLock = false;
+    this.nightVision = false;
+    this.waterTempText = "\u2014";
+    this.hasHeater = false;
+    this.heaterEnabled = false;
+  }
+  static {
+    this.styles = i`
+    :host {
+      display: block;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 6px 0;
+      min-width: 0;
+      background: transparent;
+      border: none;
+    }
+
+    .art-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      box-sizing: border-box;
+    }
+
+    /* Clean architectural water temperature readout (upgrades to heater toggle when module installed) */
+    .temp-badge {
+      position: absolute;
+      top: 0;
+      right: 0;
+      z-index: 2;
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 28px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--primary-text-color) 12%, transparent);
+      background: color-mix(in srgb, var(--primary-text-color) 5%, var(--ha-card-background, var(--card-background-color, #171e29)));
+      color: var(--primary-text-color);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+
+    .temp-badge svg {
+      color: var(--kibble-hydro-bright, #38bdf8);
+      flex: 0 0 auto;
+    }
+
+    button.temp-badge {
+      cursor: pointer;
+    }
+
+    button.temp-badge:hover:not(:disabled) {
+      border-color: color-mix(in srgb, var(--primary-text-color) 24%, transparent);
+    }
+
+    button.temp-badge:focus-visible {
+      outline: 2px solid var(--kibble-hydro, #0284c7);
+      outline-offset: 2px;
+    }
+
+    button.temp-badge:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .temp-badge.heater-on {
+      border-color: color-mix(in srgb, #f59e0b 52%, transparent);
+      background: color-mix(in srgb, #f59e0b 18%, var(--card-background-color, #161b24));
+      color: #fbbf24;
+    }
+
+    .temp-badge.heater-on svg {
+      color: #f59e0b;
+    }
+
+    .tank-hit {
+      cursor: pointer;
+    }
+
+    .stage[data-heating="true"] {
+      background:
+        radial-gradient(
+          ellipse 72% 36% at 50% 68%,
+          color-mix(in srgb, #f59e0b 19%, transparent),
+          transparent 72%
+        ),
+        radial-gradient(
+          ellipse 74% 40% at 50% 28%,
+          color-mix(in srgb, var(--kibble-hydro, #0284c7) 9%, transparent),
+          transparent 74%
+        ),
+        color-mix(in srgb, var(--primary-text-color) 3.6%, transparent);
+    }
+
+    .stage[data-online="false"] {
+      opacity: 0.62;
+    }
+
+    .art {
+      width: 100%;
+      max-width: 274px;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    /* Physically distinct animation layers */
+    .spring-flow,
+    .refill-stream,
+    .clean-wave,
+    .clean-bubbles,
+    .drain-drops,
+    .waste-wave,
+    .heat-wisps {
+      opacity: 0;
+      transition: opacity 240ms ease;
+    }
+
+    /* Circulating / Drinking: center SpringFlow ramp streams into stainless tray */
+    .stage[data-activity="circulating"] .spring-flow,
+    .stage[data-activity="drinking"] .spring-flow {
+      opacity: 1;
+    }
+
+    /* Refilling: fresh water drawn from arched 5 L Clean Tank & poured via left spout */
+    .stage[data-activity="refilling"] .refill-stream,
+    .stage[data-activity="refilling"] .clean-wave,
+    .stage[data-activity="refilling"] .clean-bubbles {
+      opacity: 1;
+    }
+
+    /* Draining: tray drains straight down into bottom 1.8 L Waste Tank */
+    .stage[data-activity="draining"] .drain-drops,
+    .stage[data-activity="draining"] .waste-wave {
+      opacity: 1;
+    }
+
+    /* Flushing: full OneWay rinse (left fresh pour + center flow + bottom waste drain) */
+    .stage[data-activity="flushing"] .refill-stream,
+    .stage[data-activity="flushing"] .spring-flow,
+    .stage[data-activity="flushing"] .clean-wave,
+    .stage[data-activity="flushing"] .clean-bubbles,
+    .stage[data-activity="flushing"] .drain-drops,
+    .stage[data-activity="flushing"] .waste-wave {
+      opacity: 1;
+    }
+
+    .stage[data-heating="true"] .heat-wisps {
+      opacity: 1;
+    }
+
+    .stage[data-activity="circulating"] .ramp-stream,
+    .stage[data-activity="drinking"] .ramp-stream {
+      stroke-dasharray: 7 6;
+      animation: kf-stream 0.9s linear infinite;
+    }
+
+    .stage[data-activity="flushing"] .ramp-stream {
+      stroke-dasharray: 9 5;
+      animation: kf-stream 0.55s linear infinite;
+    }
+
+    .stage[data-activity="refilling"] .refill-jet,
+    .stage[data-activity="flushing"] .refill-jet {
+      stroke-dasharray: 8 5;
+      animation: kf-stream 0.5s linear infinite;
+    }
+
+    .stage[data-activity="circulating"] .ripple-ring,
+    .stage[data-activity="drinking"] .ripple-ring,
+    .stage[data-activity="refilling"] .refill-ripple,
+    .stage[data-activity="flushing"] .ripple-ring,
+    .stage[data-activity="flushing"] .refill-ripple {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: kf-ripple 1.65s ease-out infinite;
+    }
+
+    .ripple-ring-b {
+      animation-delay: 0.8s;
+    }
+
+    .stage[data-activity="refilling"] .clean-wave-path,
+    .stage[data-activity="flushing"] .clean-wave-path {
+      animation: kf-wave 2.3s linear infinite;
+    }
+
+    .stage[data-activity="draining"] .waste-wave-path,
+    .stage[data-activity="flushing"] .waste-wave-path {
+      animation: kf-wave 2.5s linear infinite reverse;
+    }
+
+    .stage[data-activity="refilling"] .bubble,
+    .stage[data-activity="flushing"] .bubble {
+      animation: kf-bubble 2.1s ease-in infinite;
+    }
+    .bubble-b {
+      animation-delay: 0.6s;
+      animation-duration: 2.5s;
+    }
+    .bubble-c {
+      animation-delay: 1.15s;
+      animation-duration: 1.9s;
+    }
+
+    .stage[data-activity="draining"] .drain-drop,
+    .stage[data-activity="flushing"] .drain-drop {
+      animation: kf-drop 0.82s ease-in infinite;
+    }
+    .drain-drop-b {
+      animation-delay: 0.27s;
+    }
+    .drain-drop-c {
+      animation-delay: 0.54s;
+    }
+
+    .stage[data-heating="true"] .heat-wisp {
+      animation: kf-heat 2.3s ease-in-out infinite;
+    }
+    .heat-wisp-b {
+      animation-delay: 0.75s;
+    }
+    .heat-wisp-c {
+      animation-delay: 1.5s;
+    }
+
+    @keyframes kf-wave {
+      from { transform: translateX(0); }
+      to { transform: translateX(-28px); }
+    }
+
+    @keyframes kf-bubble {
+      0% { transform: translateY(0); opacity: 0; }
+      20% { opacity: 0.8; }
+      100% { transform: translateY(-44px); opacity: 0; }
+    }
+
+    @keyframes kf-stream {
+      from { stroke-dashoffset: 13; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes kf-ripple {
+      0% { transform: scale(0.5); opacity: 0.78; }
+      100% { transform: scale(1.48); opacity: 0; }
+    }
+
+    @keyframes kf-drop {
+      0% { transform: translateY(0); opacity: 0; }
+      22% { opacity: 0.88; }
+      100% { transform: translateY(34px); opacity: 0; }
+    }
+
+    @keyframes kf-heat {
+      0% { transform: translateY(3px); opacity: 0; }
+      45% { opacity: 0.62; }
+      100% { transform: translateY(-8px); opacity: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .clean-wave-path,
+      .waste-wave-path,
+      .bubble,
+      .ramp-stream,
+      .refill-jet,
+      .ripple-ring,
+      .refill-ripple,
+      .drain-drop,
+      .heat-wisp {
+        animation: none !important;
+      }
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      flex: 0 0 auto;
+    }
+  `;
+  }
+  _selectTank(tank) {
+    this.dispatchEvent(
+      new CustomEvent("tank-detail-requested", {
+        detail: { tank },
+        bubbles: true,
+        composed: true
+      })
+    );
+  }
+  _toggleHeater() {
+    this.dispatchEvent(
+      new CustomEvent("heater-toggle-requested", {
+        bubbles: true,
+        composed: true
+      })
+    );
+  }
+  render() {
+    const clean = presentCleanTank(this.cleanLevel, this.cleanPercent, this.cleanInstalled);
+    const waste = presentWasteTank(this.wasteLevel, this.wastePercent, this.wasteInstalled);
+    const isDark = this.darkMode;
+    const effectiveActivity = !this.online || this.trayInstalled === false ? "offline" : this.activity;
+    const cleanFillH = Math.round(clean.fillFraction * CLEAN_SPAN);
+    const cleanFillY = CLEAN_BOTTOM - cleanFillH;
+    const wasteFillH = Math.round(waste.fillFraction * WASTE_SPAN);
+    const wasteFillY = WASTE_BOTTOM - wasteFillH;
+    const cleanGrad = clean.tone === "alert" ? "url(#kf-clean-alert)" : clean.tone === "warn" ? "url(#kf-clean-warn)" : "url(#kf-clean-ok)";
+    const wasteGrad = waste.tone === "alert" ? "url(#kf-waste-alert)" : waste.tone === "warn" ? "url(#kf-waste-warn)" : "url(#kf-waste-ok)";
+    const shellFill = isDark ? "url(#kf-shell-dark)" : "url(#kf-shell-light)";
+    const faceFill = isDark ? "url(#kf-face-dark)" : "url(#kf-face-light)";
+    const baseFill = isDark ? "url(#kf-base-dark)" : "url(#kf-base-light)";
+    const shellStroke = isDark ? "rgba(255,255,255,0.16)" : "rgba(15,23,42,0.14)";
+    const glassBg = isDark ? "#0d1623" : "#e3edf6";
+    const drainDropColor = isDark ? "#cbd5e1" : "#64748b";
+    const streamStroke = isDark ? "#7dd3fc" : "#0284c7";
+    const rippleStroke = isDark ? "#bae6fd" : "#0ea5e9";
+    const trayRimFill = isDark ? "#283343" : "#f4f7fb";
+    const trayRimStroke = isDark ? "rgba(255,255,255,0.18)" : "rgba(15,23,42,0.14)";
+    const ariaLabel = `Petkit Eversweet Ultra AI fountain: ${clean.label} ${clean.stateWord}, ${waste.label} ${waste.stateWord}`;
+    return b2`
+      <div
+        class="stage"
+        data-online=${String(this.online)}
+        data-activity=${effectiveActivity}
+        data-heating=${String(this.heatingNow && this.online)}
+      >
+        ${this.hasHeater ? b2`
+              <button
+                type="button"
+                class=${`temp-badge ${this.heaterEnabled ? "heater-on" : ""}`}
+                aria-pressed=${String(this.heaterEnabled)}
+                ?disabled=${!this.online}
+                @click=${this._toggleHeater}
+                aria-label=${`Warm water heater ${this.heaterEnabled ? "on" : "off"}, current water temperature ${this.waterTempText === "\u2014" ? "not available" : this.waterTempText}`}
+                title="Toggle warm water heater"
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15,13V5A3,3 0 0,0 9,5V13A5,5 0 1,0 15,13M12,4A1,1 0 0,1 13,5V8H11V5A1,1 0 0,1 12,4Z"/></svg>
+                <span>${this.waterTempText}</span>
+              </button>
+            ` : this.waterTempText === "\u2014" ? A : b2`
+              <div
+                class="temp-badge"
+                aria-label=${`Water temperature ${this.waterTempText}`}
+                title="Current water temperature"
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15,13V5A3,3 0 0,0 9,5V13A5,5 0 1,0 15,13M12,4A1,1 0 0,1 13,5V8H11V5A1,1 0 0,1 12,4Z"/></svg>
+                <span>${this.waterTempText}</span>
+              </div>
+            `}
+        <div class="art-wrap">
+          <svg class="art" viewBox="0 0 320 294" role="img" aria-label=${ariaLabel}>
+          <defs>
+            <radialGradient id="kf-shadow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#000000" stop-opacity="0.30" />
+              <stop offset="68%" stop-color="#000000" stop-opacity="0.10" />
+              <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+            </radialGradient>
+
+            <linearGradient id="kf-shell-light" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#e5ebf2" />
+              <stop offset="16%" stop-color="#ffffff" />
+              <stop offset="50%" stop-color="#f7f9fc" />
+              <stop offset="84%" stop-color="#ffffff" />
+              <stop offset="100%" stop-color="#dce4ee" />
+            </linearGradient>
+
+            <linearGradient id="kf-shell-dark" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#19222e" />
+              <stop offset="18%" stop-color="#2a3647" />
+              <stop offset="50%" stop-color="#222d3c" />
+              <stop offset="82%" stop-color="#2a3647" />
+              <stop offset="100%" stop-color="#141c26" />
+            </linearGradient>
+
+            <linearGradient id="kf-face-light" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="100%" stop-color="#e9eff6" />
+            </linearGradient>
+
+            <linearGradient id="kf-face-dark" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#202a38" />
+              <stop offset="100%" stop-color="#151d28" />
+            </linearGradient>
+
+            <linearGradient id="kf-base-light" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#eef3f8" />
+              <stop offset="100%" stop-color="#d5dfe9" />
+            </linearGradient>
+
+            <linearGradient id="kf-base-dark" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1d2634" />
+              <stop offset="100%" stop-color="#111722" />
+            </linearGradient>
+
+            <linearGradient id="kf-steel" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#7c8a99" />
+              <stop offset="24%" stop-color="#d4dde7" />
+              <stop offset="50%" stop-color="#f8fafc" />
+              <stop offset="76%" stop-color="#cbd5e1" />
+              <stop offset="100%" stop-color="#6b7886" />
+            </linearGradient>
+
+            <linearGradient id="kf-ramp" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#9aa6b4" />
+              <stop offset="100%" stop-color="#5d6977" />
+            </linearGradient>
+
+            <linearGradient id="kf-clean-ok" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.90" />
+              <stop offset="48%" stop-color="#22b0e8" stop-opacity="0.90" />
+              <stop offset="100%" stop-color="#026aa7" stop-opacity="0.96" />
+            </linearGradient>
+
+            <linearGradient id="kf-clean-warn" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fcd34d" stop-opacity="0.90" />
+              <stop offset="100%" stop-color="#d97706" stop-opacity="0.95" />
+            </linearGradient>
+
+            <linearGradient id="kf-clean-alert" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fca5a5" stop-opacity="0.90" />
+              <stop offset="100%" stop-color="#dc2626" stop-opacity="0.95" />
+            </linearGradient>
+
+            <linearGradient id="kf-waste-ok" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#94a3b8" stop-opacity="0.72" />
+              <stop offset="100%" stop-color="#475569" stop-opacity="0.88" />
+            </linearGradient>
+
+            <linearGradient id="kf-waste-warn" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.82" />
+              <stop offset="100%" stop-color="#b45309" stop-opacity="0.94" />
+            </linearGradient>
+
+            <linearGradient id="kf-waste-alert" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f87171" stop-opacity="0.86" />
+              <stop offset="100%" stop-color="#b91c1c" stop-opacity="0.96" />
+            </linearGradient>
+
+            <radialGradient id="kf-heat-glow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.54" />
+              <stop offset="65%" stop-color="#ea580c" stop-opacity="0.16" />
+              <stop offset="100%" stop-color="#ea580c" stop-opacity="0" />
+            </radialGradient>
+
+            <!-- Inverted-U arched 5.0 L Clean Water Tank wrapping over top & down both sides -->
+            <clipPath id="kf-arch-clean">
+              <path d="M54,46 Q54,34 66,34 L254,34 Q266,34 266,46 L266,170 Q266,176 260,176 L242,176 Q237,176 237,170 L237,84 Q237,63 216,63 L104,63 Q83,63 83,84 L83,170 Q83,176 78,176 L60,176 Q54,176 54,170 Z" />
+            </clipPath>
+
+            <!-- Translucent 1.8 L Waste Water Tank directly beneath the cantilevered drinking tray -->
+            <clipPath id="kf-waste-clip">
+              <path d="M77,207 L243,207 L235,263 Q234,270 225,270 L95,270 Q86,270 85,263 Z" />
+            </clipPath>
+          </defs>
+
+          <!-- Ground shadow -->
+          <ellipse cx="160" cy="283" rx="116" ry="8" fill="url(#kf-shadow)" />
+
+          <!-- Side carry handle pivot tab (upper right, signature Eversweet Ultra detail) -->
+          <path
+            d="M274,34 L284,41 Q288,44 287,50 L283,59 Q281,62 277,60 L274,56 Z"
+            fill=${shellFill}
+            stroke=${shellStroke}
+            stroke-width="1.1"
+          />
+          <circle cx="279" cy="45" r="2.3" fill="none" stroke=${shellStroke} stroke-width="1" />
+
+          <!-- Lower base housing flanks (left & right columns supporting the unit + waste tank) -->
+          <path
+            d="M46,178 L274,178 L274,258 Q274,274 256,274 L64,274 Q46,274 46,258 Z"
+            fill=${baseFill}
+            stroke=${shellStroke}
+            stroke-width="1.2"
+          />
+          <!-- Lower-right base lock notch (matching real side tank latch) -->
+          <rect x="256" y="228" width="9" height="18" rx="4.5" fill="none" stroke=${shellStroke} stroke-width="1.1" />
+
+          <!-- Upper 5.0 L Clean Water Tank outer shell (lifts slightly if unseated) -->
+          <g
+            class="tank-hit"
+            transform=${clean.installed === false ? "translate(0,-6)" : ""}
+            @click=${() => this._selectTank("clean")}
+          >
+            <title>${`Clean tank: ${clean.stateWord} \u2014 tap for details`}</title>
+            <!-- Outer frosted tank shell -->
+            <path
+              d="M46,36 Q46,20 64,20 L256,20 Q274,20 274,36 L274,174 Q274,182 264,182 L56,182 Q46,182 46,174 Z"
+              fill=${shellFill}
+              stroke=${clean.installed === false ? "#db4437" : shellStroke}
+              stroke-width=${clean.installed === false ? "1.6" : "1.25"}
+              stroke-dasharray=${clean.installed === false ? "5 4" : "none"}
+            />
+            <!-- Sleek matte top lid cap -->
+            <path
+              d="M54,23 Q58,15 74,15 L246,15 Q262,15 266,23 L262,28 L58,28 Z"
+              fill=${isDark ? "#2d3a4b" : "#ffffff"}
+              stroke=${shellStroke}
+              stroke-width="1"
+            />
+
+            <!-- Cutaway frosted glass backdrop of the arched 5.0 L Clean Tank -->
+            <path
+              d="M54,46 Q54,34 66,34 L254,34 Q266,34 266,46 L266,170 Q266,176 260,176 L242,176 Q237,176 237,170 L237,84 Q237,63 216,63 L104,63 Q83,63 83,84 L83,170 Q83,176 78,176 L60,176 Q54,176 54,170 Z"
+              fill=${glassBg}
+              stroke=${isDark ? "rgba(255,255,255,0.12)" : "rgba(15,23,42,0.10)"}
+              stroke-width="1"
+            />
+
+            <!-- Live 5.0 L Clean Water level clipped cleanly inside the inverted-U arch -->
+            <g clip-path="url(#kf-arch-clean)">
+              ${cleanFillH > 0 ? w`
+                    <rect x="52" y=${cleanFillY} width="216" height=${cleanFillH + 6} fill=${cleanGrad} />
+                    <g class="clean-wave">
+                      <path
+                        class="clean-wave-path"
+                        d="M46,${cleanFillY + 1} Q53,${cleanFillY - 4} 60,${cleanFillY + 1} T74,${cleanFillY + 1} T88,${cleanFillY + 1} T102,${cleanFillY + 1} T116,${cleanFillY + 1} T130,${cleanFillY + 1} T144,${cleanFillY + 1} T158,${cleanFillY + 1} T172,${cleanFillY + 1} T186,${cleanFillY + 1} T200,${cleanFillY + 1} T214,${cleanFillY + 1} T228,${cleanFillY + 1} T242,${cleanFillY + 1} T256,${cleanFillY + 1} T270,${cleanFillY + 1} T284,${cleanFillY + 1} T298,${cleanFillY + 1} L298,${cleanFillY + 12} L46,${cleanFillY + 12} Z"
+                        fill="#bae6fd"
+                        opacity="0.46"
+                      />
+                    </g>
+                    <g class="clean-bubbles">
+                      <circle class="bubble" cx="68" cy="168" r="2.1" fill="#e0f2fe" />
+                      <circle class="bubble bubble-b" cx="251" cy="164" r="1.9" fill="#e0f2fe" />
+                      <circle class="bubble bubble-c" cx="73" cy="150" r="1.7" fill="#e0f2fe" />
+                    </g>
+                  ` : A}
+              <!-- Frosted column specular vertical highlights -->
+              <rect x="58" y="42" width="5" height="126" rx="2.5" fill="#ffffff" opacity=${isDark ? "0.10" : "0.42"} />
+              <rect x="257" y="42" width="5" height="126" rx="2.5" fill="#ffffff" opacity=${isDark ? "0.08" : "0.34"} />
+            </g>
+
+            <!-- Volumetric ticks along left frosted tank window -->
+            <g stroke=${isDark ? "#ffffff" : "#334155"} stroke-width="1" stroke-linecap="round" opacity="0.28">
+              <line x1="76" y1="62" x2="81" y2="62" />
+              <line x1="77" y1="106" x2="81" y2="106" />
+              <line x1="76" y1="148" x2="81" y2="148" />
+            </g>
+          </g>
+
+          <!-- RECESSED INNER FACEPLATE (nested under the arched Clean Tank) -->
+          <path
+            d="M88,84 Q88,68 104,68 L216,68 Q232,68 232,84 L232,176 L88,176 Z"
+            fill=${faceFill}
+            stroke=${shellStroke}
+            stroke-width="1.1"
+          />
+
+          <!-- Top Dark Glossy Control & Indicator Pill (matching e.g. mic/cam/wifi + clean/waste icons) -->
+          <rect x="97" y="76" width="126" height="27" rx="13.5" fill="#0f172a" stroke="rgba(255,255,255,0.12)" stroke-width="0.9" />
+          <!-- Left tiny status LEDs: mic, cam, wifi -->
+          <circle cx="111" cy="86" r="1.8" fill=${this.online ? "#94a3b8" : "#475569"} />
+          <circle cx="119" cy="86" r="1.8" fill=${this.online ? "#22c55e" : "#475569"} />
+          <circle cx="115" cy="94" r="1.7" fill=${this.online ? "#38bdf8" : "#475569"} />
+          <!-- Center-left Clean Tank LED button -->
+          <circle cx="151" cy="89.5" r="7.5" fill="#1e293b" stroke=${TONE_DOT[clean.tone]} stroke-width="1.1" />
+          <path d="M151,85.2 C151,85.2 154,88.8 154,90.6 A3,3 0 0,1 148,90.6 C148,88.8 151,85.2 151,85.2 Z" fill=${TONE_DOT[clean.tone]} />
+          <!-- Center-right Waste Tank LED button -->
+          <circle cx="174" cy="89.5" r="7.5" fill="#1e293b" stroke=${TONE_DOT[waste.tone]} stroke-width="1.1" />
+          <path d="M169.8,90.4 Q171.9,88.2 174,90.4 T178.2,90.4" fill="none" stroke=${TONE_DOT[waste.tone]} stroke-width="1.3" stroke-linecap="round" />
+          <!-- Right child-lock pip -->
+          <circle cx="206" cy="89.5" r="2.1" fill=${this.childLock ? "#f59e0b" : "#334155"} />
+
+          <!-- Left-wall Fresh Water Refill Spout (vertical housing on inner left) -->
+          <rect
+            x="95"
+            y="128"
+            width="16"
+            height="34"
+            rx="4"
+            fill=${isDark ? "#283445" : "#eef3f8"}
+            stroke=${shellStroke}
+            stroke-width="1"
+          />
+          <rect x="99" y="162" width="8" height="4.5" rx="2" fill="#7c8a99" />
+
+          <!-- Right-side Sculpted Downward-Angled AI Camera Visor & Lens -->
+          <path
+            d="M178,113 L214,113 Q223,113 223,122 L223,138 Q223,146 214,146 L186,146 Q175,146 175,134 L175,121 Q175,113 178,113 Z"
+            fill=${isDark ? "#263242" : "#ffffff"}
+            stroke=${shellStroke}
+            stroke-width="1"
+          />
+          <ellipse cx="195" cy="130" rx="10.5" ry="9.2" fill="#1e293b" stroke="#64748b" stroke-width="1.1" />
+          <circle cx="195" cy="130" r="5.6" fill="#090d16" />
+          <circle cx="193" cy="128" r="1.9" fill="#38bdf8" opacity="0.58" />
+          ${this.nightVision && this.online ? w`<circle cx="211" cy="129" r="2" fill="#ef4444" opacity="0.72" />` : A}
+
+          <!-- PTC Heater warm thermal glow & rising wisps around the drinking tray -->
+          ${this.heatingNow && this.online ? w`
+                <ellipse cx="160" cy="204" rx="92" ry="12" fill="url(#kf-heat-glow)" />
+                <g class="heat-wisps" fill="none" stroke="#fbbf24" stroke-width="1.3" stroke-linecap="round">
+                  <path class="heat-wisp" d="M126,174 Q123,168 127,163" />
+                  <path class="heat-wisp heat-wisp-b" d="M160,172 Q163,166 159,161" />
+                  <path class="heat-wisp heat-wisp-c" d="M194,174 Q191,168 195,163" />
+                </g>
+              ` : A}
+
+          <!-- BOTTOM: Translucent Frosted 1.8 L Waste Water Tank (directly underneath the drinking tray!) -->
+          <g
+            class="tank-hit"
+            transform=${waste.installed === false ? "translate(0,5)" : ""}
+            @click=${() => this._selectTank("waste")}
+          >
+            <title>${`Waste tank: ${waste.stateWord} \u2014 tap for details`}</title>
+            <path
+              d="M77,207 L243,207 L235,263 Q234,270 225,270 L95,270 Q86,270 85,263 Z"
+              fill=${glassBg}
+              stroke=${waste.installed === false ? "#db4437" : shellStroke}
+              stroke-width=${waste.installed === false ? "1.6" : "1.1"}
+              stroke-dasharray=${waste.installed === false ? "5 4" : "none"}
+            />
+            <g clip-path="url(#kf-waste-clip)">
+              ${wasteFillH > 0 ? w`
+                    <rect x="74" y=${wasteFillY} width="172" height=${wasteFillH + 6} fill=${wasteGrad} />
+                    <g class="waste-wave">
+                      <path
+                        class="waste-wave-path"
+                        d="M70,${wasteFillY + 1} Q77,${wasteFillY - 3} 84,${wasteFillY + 1} T98,${wasteFillY + 1} T112,${wasteFillY + 1} T126,${wasteFillY + 1} T140,${wasteFillY + 1} T154,${wasteFillY + 1} T168,${wasteFillY + 1} T182,${wasteFillY + 1} T196,${wasteFillY + 1} T210,${wasteFillY + 1} T224,${wasteFillY + 1} T238,${wasteFillY + 1} T252,${wasteFillY + 1} T266,${wasteFillY + 1} L266,${wasteFillY + 10} L70,${wasteFillY + 10} Z"
+                        fill="#e2e8f0"
+                        opacity="0.34"
+                      />
+                    </g>
+                  ` : A}
+              <!-- Drain droplets falling directly from tray underside into waste tank -->
+              <g class="drain-drops">
+                <line class="drain-drop" x1="142" y1="208" x2="142" y2="218" stroke=${drainDropColor} stroke-width="2.6" stroke-linecap="round" />
+                <line class="drain-drop drain-drop-b" x1="160" y1="207" x2="160" y2="217" stroke=${drainDropColor} stroke-width="2.6" stroke-linecap="round" />
+                <line class="drain-drop drain-drop-c" x1="178" y1="208" x2="178" y2="218" stroke=${drainDropColor} stroke-width="2.6" stroke-linecap="round" />
+              </g>
+              <!-- Subtle frosted specular reflection on front waste window -->
+              <rect x="90" y="213" width="6" height="50" rx="3" fill="#ffffff" opacity=${isDark ? "0.09" : "0.38"} />
+            </g>
+            <!-- Waste tank level ticks -->
+            <g stroke=${isDark ? "#ffffff" : "#334155"} stroke-width="1" stroke-linecap="round" opacity="0.26">
+              <line x1="227" y1="220" x2="233" y2="220" />
+              <line x1="228" y1="239" x2="232" y2="239" />
+              <line x1="225" y1="258" x2="231" y2="258" />
+            </g>
+          </g>
+
+          <!-- FRONT CANTILEVERED 304 STAINLESS STEEL DRINKING TRAY (above Waste Tank!) -->
+          <g transform=${this.trayInstalled === false ? "translate(0,-7)" : ""} opacity=${this.trayInstalled === false ? "0.62" : "1"}>
+            <!-- Outer white/frosted cantilevered tray shroud -->
+            <path
+              d="M54,180 Q54,174 64,174 L256,174 Q266,174 266,180 L259,202 Q256,208 246,208 L74,208 Q64,208 61,202 Z"
+              fill=${trayRimFill}
+              stroke=${this.trayInstalled === false ? "#db4437" : trayRimStroke}
+              stroke-width=${this.trayInstalled === false ? "1.6" : "1.15"}
+              stroke-dasharray=${this.trayInstalled === false ? "5 4" : "none"}
+            />
+            <!-- Brushed 304 stainless steel shallow inner basin -->
+            <rect x="64" y="179" width="192" height="17" rx="8" fill="url(#kf-steel)" stroke="rgba(15,23,42,0.18)" stroke-width="0.8" />
+            <!-- Calm water surface inside stainless basin -->
+            <ellipse cx="160" cy="187.5" rx="86" ry="5.5" fill="#38bdf8" opacity=${this.online ? "0.46" : "0.14"} />
+
+            <!-- Center ribbed gray FlowLift / SpringFlow ramp descending into basin -->
+            <path
+              d="M150,152 L170,152 L166,187 L154,187 Z"
+              fill="url(#kf-ramp)"
+              stroke="rgba(15,23,42,0.22)"
+              stroke-width="0.8"
+            />
+            <g stroke="rgba(255,255,255,0.26)" stroke-width="0.8">
+              <line x1="156" y1="156" x2="157" y2="184" />
+              <line x1="160" y1="156" x2="160" y2="184" />
+              <line x1="164" y1="156" x2="163" y2="184" />
+            </g>
+
+            <!-- Active SpringFlow laminar stream down center gray ramp + concentric ripples -->
+            <g class="spring-flow">
+              <path
+                class="ramp-stream"
+                d="M160,155 L160,187"
+                fill="none"
+                stroke=${streamStroke}
+                stroke-width="3.4"
+                stroke-linecap="round"
+              />
+              <ellipse class="ripple-ring" cx="160" cy="188" rx="18" ry="3.4" fill="none" stroke=${rippleStroke} stroke-width="1.5" />
+              <ellipse class="ripple-ring ripple-ring-b" cx="160" cy="188" rx="28" ry="4.5" fill="none" stroke=${streamStroke} stroke-width="1.2" />
+            </g>
+
+            <!-- Active Fresh Refill pour from left refill spout into stainless tray -->
+            <g class="refill-stream">
+              <path
+                class="refill-jet"
+                d="M103,166 C103,174 107,181 112,187"
+                fill="none"
+                stroke=${streamStroke}
+                stroke-width="3"
+                stroke-linecap="round"
+              />
+              <ellipse class="refill-ripple" cx="112" cy="188" rx="14" ry="2.8" fill="none" stroke=${rippleStroke} stroke-width="1.4" />
+            </g>
+          </g>
+          </svg>
+        </div>
+      </div>
+    `;
+  }
+};
+if (!customElements.get("kibble-fountain-art")) {
+  customElements.define("kibble-fountain-art", KibbleFountainArt);
+}
+var SETTLE_MS2 = 650;
+var STATIC_GLOW_MS2 = 260;
+var STATIC_GLOW_COMPLETE_MS2 = 450;
+var TIER_COLORS2 = ["#38bdf8", "#0284c7", "#14b8a6"];
+function easeOutCubic2(t5) {
+  const inv = 1 - t5;
+  return 1 - inv * inv * inv;
+}
+var ICON_DROP = b2`<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,2.69L17.66,8.35C20.78,11.47 20.78,16.53 17.66,19.65C14.53,22.78 9.47,22.78 6.34,19.65C3.22,16.53 3.22,11.47 6.34,8.35L12,2.69M12,5.5L7.76,9.76C5.42,12.1 5.42,15.9 7.76,18.24C10.1,20.58 13.9,20.58 16.24,18.24C18.58,15.9 18.58,12.1 16.24,9.76L12,5.5Z"/></svg>`;
+var ICON_CHECK = b2`<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9,16.17L4.83,12L3.41,13.41L9,19L21,7L19.59,5.59L9,16.17Z"/></svg>`;
+var KibbleFlushButton = class extends i4 {
+  constructor() {
+    super();
+    this._holdState = HOLD_IDLE;
+    this._config = DEFAULT_HOLD_CONFIG;
+    this._pointerId = null;
+    this._rafId = null;
+    this._lastFrameMs = 0;
+    this._reducedMotion = false;
+    this._completed = false;
+    this._buttonRef = e5();
+    this._shockRef = e5();
+    this._flashRef = e5();
+    this.label = "Flush";
+    this.sublabel = "Hold";
+    this.disabled = false;
+    this.pending = false;
+    this.holdMs = HOLD_TO_FEED_MS;
+  }
+  static {
+    this.properties = {
+      label: { type: String },
+      sublabel: { type: String },
+      disabled: { type: Boolean },
+      pending: { type: Boolean },
+      holdMs: { type: Number, attribute: "hold-ms" }
+    };
+  }
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this._stopLoop();
+    clearTimeout(this._settleTimer);
+    clearTimeout(this._staticGlowTimer);
+    this._holdState = HOLD_IDLE;
+    this._pointerId = null;
+  }
+  firstUpdated() {
+    this._paintProgress(0);
+  }
+  updated(changed) {
+    if (changed.has("disabled") && this.disabled) this._release();
+    if (changed.has("holdMs")) {
+      const dur = Number.isFinite(this.holdMs) && this.holdMs > 0 ? this.holdMs : HOLD_TO_FEED_MS;
+      this._config = { ...DEFAULT_HOLD_CONFIG, durationMs: dur };
+    }
+  }
+  static {
+    this.styles = i`
+    :host {
+      display: block;
+      min-width: 0;
+      height: 100%;
+    }
+
+    .wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 138px;
+    }
+
+    .button {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      min-height: 138px;
+      padding: 14px 10px;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      isolation: isolate;
+      overflow: visible;
+      cursor: pointer;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      outline: none;
+      font-family: inherit;
+      color: var(--primary-text-color);
+      background: color-mix(in srgb, var(--primary-text-color) 5%, var(--card-background-color, #171e29));
+      border: 1px solid color-mix(in srgb, var(--c, #38bdf8) 38%, color-mix(in srgb, var(--primary-text-color) 12%, transparent));
+      --kibble-flush-glow: color-mix(in srgb, var(--c, #38bdf8) 76%, var(--card-background-color, #171e29) 24%);
+      box-shadow:
+        0 1px 0 0 rgba(255, 255, 255, 0.14) inset,
+        0 3px 10px 0 rgba(0, 0, 0, 0.15),
+        0 0 calc(var(--p, 0) * 11px) color-mix(in srgb, var(--kibble-flush-glow) calc(var(--p, 0) * 48%), transparent);
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease, border-color 160ms ease, background 160ms ease;
+    }
+
+    .button:hover:not(:disabled) {
+      border-color: color-mix(in srgb, var(--c, #38bdf8) 62%, transparent);
+    }
+
+    .button.holding {
+      transform: scale(0.972);
+    }
+
+    .button.tense {
+      animation: kf-hold-tense 80ms linear infinite;
+    }
+
+    .button.completed {
+      background: linear-gradient(180deg, #14b8a6, #0d9488);
+      border-color: transparent;
+      color: #ffffff;
+      animation: kf-hold-pop 380ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .button.pending:not(.completed) .icon-slot {
+      animation: kf-pending-pulse 1.5s ease-in-out infinite;
+    }
+
+    .button:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .button:focus-visible {
+      outline: 2px solid var(--kibble-hydro, #0284c7);
+      outline-offset: 2px;
+    }
+
+    /* Clipped interior holding the vertically draining water column */
+    .clip {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    /* Water column starts FULL (100% height at rest) and empties DOWNWARD as --p goes 0 -> 1 */
+    .water-column {
+      position: absolute;
+      inset: 0;
+      transform-origin: bottom center;
+      transform: scaleY(calc(1 - var(--p, 0)));
+      background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--c, #38bdf8) 32%, transparent) 0%,
+        color-mix(in srgb, var(--c, #38bdf8) 44%, transparent) 55%,
+        color-mix(in srgb, var(--c, #38bdf8) 58%, transparent) 100%
+      );
+      transition: background 180ms ease;
+    }
+
+    .button.completed .water-column,
+    .button.pending .water-column {
+      opacity: 0;
+    }
+
+    /* Descending meniscus + animated liquid wave crest riding at top of the remaining water */
+    .meniscus {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(var(--p, 0) * 100%);
+      height: 3px;
+      transform: translateY(-1px);
+      background: var(--c, #38bdf8);
+      box-shadow: 0 0 10px 1px var(--c, #38bdf8);
+      opacity: calc(0.32 + var(--p, 0) * 0.65);
+    }
+
+    .wave-crest {
+      position: absolute;
+      left: -32px;
+      right: -32px;
+      top: calc(var(--p, 0) * 100% - 7px);
+      height: 10px;
+      opacity: 0;
+      transition: opacity 150ms ease;
+    }
+
+    .button.holding .wave-crest {
+      opacity: 0.72;
+    }
+
+    .button.holding .wave-svg {
+      animation: kf-btn-wave 1.15s linear infinite;
+    }
+
+    .button.completed .meniscus,
+    .button.completed .wave-crest,
+    .button.pending .meniscus,
+    .button.pending .wave-crest {
+      opacity: 0;
+    }
+
+    /* Edge shock glow that hugs the rounded tile on each stage crossing & completion */
+    .shock {
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0;
+      box-shadow: 0 0 0 0 var(--kibble-flush-glow);
+    }
+
+    .shock.pulse {
+      animation: kf-shock-stage 420ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+
+    .shock.pulse-complete {
+      animation: kf-shock-complete 560ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+
+    .shock.static-glow {
+      opacity: 0.7;
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--kibble-flush-glow) 55%, transparent);
+    }
+
+    .flash {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0;
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    .flash.go {
+      animation: kf-flash 380ms ease-out forwards;
+    }
+
+    .content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      pointer-events: none;
+      text-align: center;
+    }
+
+    .icon-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+    }
+
+    .main-label {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+    }
+
+    .sub-label {
+      font-size: 11.5px;
+      font-weight: 500;
+      line-height: 1.15;
+      opacity: 0.78;
+    }
+
+    @keyframes kf-btn-wave {
+      from { transform: translateX(0); }
+      to { transform: translateX(24px); }
+    }
+
+    @keyframes kf-hold-tense {
+      0%, 100% { transform: scale(0.972) translateX(0); }
+      25% { transform: scale(0.972) translateX(-1px); }
+      75% { transform: scale(0.972) translateX(1px); }
+    }
+
+    @keyframes kf-hold-pop {
+      0% { transform: scale(0.96); }
+      45% { transform: scale(1.025); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes kf-shock-stage {
+      0% { opacity: 0.75; box-shadow: 0 0 0 0 color-mix(in srgb, var(--kibble-flush-glow) 75%, transparent); }
+      100% { opacity: 0; box-shadow: 0 0 12px 7px transparent; }
+    }
+
+    @keyframes kf-shock-complete {
+      0% { opacity: 0.9; box-shadow: 0 0 0 0 color-mix(in srgb, #14b8a6 80%, transparent); }
+      100% { opacity: 0; box-shadow: 0 0 18px 10px transparent; }
+    }
+
+    @keyframes kf-flash {
+      0% { opacity: 0.62; }
+      100% { opacity: 0; }
+    }
+
+    @keyframes kf-pending-pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.92); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .button.tense,
+      .button.completed,
+      .button.holding .wave-svg,
+      .button.pending .icon-slot,
+      .shock.pulse,
+      .shock.pulse-complete,
+      .flash.go {
+        animation: none !important;
+      }
+    }
+  `;
+  }
+  _isReducedMotion() {
+    return typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
+  }
+  _tierColor(progress) {
+    const t5 = this._config.stageThresholds;
+    if (progress >= (t5[2] ?? 0.86)) return TIER_COLORS2[2];
+    if (progress >= (t5[1] ?? 0.66)) return TIER_COLORS2[1];
+    return TIER_COLORS2[0];
+  }
+  _paintProgress(progress) {
+    const btn = this._buttonRef.value;
+    if (!btn) return;
+    const clamped = Math.max(0, Math.min(1, progress));
+    btn.style.setProperty("--p", clamped.toFixed(4));
+    btn.style.setProperty("--c", this._tierColor(clamped));
+  }
+  _pulseShock(complete) {
+    const shock = this._shockRef.value;
+    if (!shock) return;
+    clearTimeout(this._staticGlowTimer);
+    shock.classList.remove("pulse", "pulse-complete", "static-glow");
+    if (this._reducedMotion) {
+      shock.classList.add("static-glow");
+      this._staticGlowTimer = window.setTimeout(
+        () => shock.classList.remove("static-glow"),
+        complete ? STATIC_GLOW_COMPLETE_MS2 : STATIC_GLOW_MS2
+      );
+      return;
+    }
+    void shock.offsetWidth;
+    shock.classList.add(complete ? "pulse-complete" : "pulse");
+  }
+  _pulseFlash() {
+    const flash = this._flashRef.value;
+    if (!flash || this._reducedMotion) return;
+    flash.classList.remove("go");
+    void flash.offsetWidth;
+    flash.classList.add("go");
+  }
+  _startLoop() {
+    if (this._rafId !== null) return;
+    this._lastFrameMs = performance.now();
+    const step = (now) => {
+      const delta = Math.max(0, Math.min(100, now - this._lastFrameMs));
+      this._lastFrameMs = now;
+      this._holdState = holdTick(this._holdState, delta, this._config);
+      const raw = holdProgress(this._holdState, this._config);
+      const visual = this._holdState.phase === "draining" ? this._holdState.releaseProgress * (1 - easeOutCubic2(Math.min(1, this._holdState.elapsedMs / this._config.drainMs))) : raw;
+      this._paintProgress(visual);
+      const btn = this._buttonRef.value;
+      const crossed = holdNewlyCrossedStages(this._holdState, this._config);
+      if (crossed.length > 0) {
+        this._holdState = holdMarkStagesFired(this._holdState, crossed);
+        fireHaptic("light");
+        this._pulseShock(false);
+      }
+      if (btn) {
+        btn.classList.toggle("tense", !this._reducedMotion && holdNearComplete(this._holdState, this._config));
+      }
+      if (this._holdState.phase === "completed") {
+        this._stopLoop();
+        this._complete();
+        return;
+      }
+      if (this._holdState.phase === "idle") {
+        this._stopLoop();
+        this._paintProgress(0);
+        btn?.classList.remove("holding", "tense");
+        return;
+      }
+      this._rafId = requestAnimationFrame(step);
+    };
+    this._rafId = requestAnimationFrame(step);
+  }
+  _stopLoop() {
+    if (this._rafId !== null) {
+      cancelAnimationFrame(this._rafId);
+      this._rafId = null;
+    }
+  }
+  _press() {
+    if (this.disabled || this.pending || this._completed) return;
+    this._reducedMotion = this._isReducedMotion();
+    this._holdState = holdPress();
+    this._buttonRef.value?.classList.add("holding");
+    this._startLoop();
+  }
+  _release() {
+    if (this._holdState.phase !== "charging") return;
+    this._holdState = holdRelease(this._holdState, this._config);
+    this._buttonRef.value?.classList.remove("holding", "tense");
+    this._startLoop();
+  }
+  _complete() {
+    this._completed = true;
+    this._pointerId = null;
+    const btn = this._buttonRef.value;
+    btn?.classList.remove("holding", "tense");
+    btn?.classList.add("completed");
+    this._paintProgress(1);
+    fireHaptic("success");
+    this._pulseShock(true);
+    this._pulseFlash();
+    this.requestUpdate();
+    this.dispatchEvent(new CustomEvent("flush-confirmed", { bubbles: true, composed: true }));
+    clearTimeout(this._settleTimer);
+    this._settleTimer = window.setTimeout(() => {
+      this._completed = false;
+      this._holdState = HOLD_IDLE;
+      btn?.classList.remove("completed");
+      this._paintProgress(0);
+      this.requestUpdate();
+    }, SETTLE_MS2);
+  }
+  _onPointerDown(ev) {
+    if (this.disabled || this.pending || this._completed) return;
+    if (ev.pointerType === "mouse" && ev.button !== 0) return;
+    this._pointerId = ev.pointerId;
+    try {
+      ev.currentTarget.setPointerCapture(ev.pointerId);
+    } catch {
+    }
+    this._press();
+  }
+  _onPointerUp(ev) {
+    if (this._pointerId !== null && ev.pointerId !== this._pointerId) return;
+    this._pointerId = null;
+    this._release();
+  }
+  _onKeyDown(ev) {
+    if (ev.repeat) return;
+    if (ev.key !== "Enter" && ev.key !== " ") return;
+    ev.preventDefault();
+    this._press();
+  }
+  _onKeyUp(ev) {
+    if (ev.key !== "Enter" && ev.key !== " ") return;
+    ev.preventDefault();
+    this._release();
+  }
+  render() {
+    const showCheck = this._completed;
+    const mainText = showCheck ? "Flushing" : this.label;
+    const subText = showCheck ? "Starting\u2026" : this.pending ? "Running\u2026" : this.sublabel;
+    return b2`
+      <div class="wrap">
+        <button
+          ${n5(this._buttonRef)}
+          type="button"
+          class=${this.pending ? "button pending" : "button"}
+          ?disabled=${this.disabled}
+          aria-label=${`${this.label} (${this.sublabel})`}
+          @pointerdown=${this._onPointerDown}
+          @pointerup=${this._onPointerUp}
+          @pointercancel=${this._onPointerUp}
+          @lostpointercapture=${this._onPointerUp}
+          @keydown=${this._onKeyDown}
+          @keyup=${this._onKeyUp}
+          @blur=${this._release}
+          @contextmenu=${(e6) => e6.preventDefault()}
+        >
+          <span class="clip" aria-hidden="true">
+            <span class="water-column"></span>
+            <span class="wave-crest">
+              <svg class="wave-svg" width="100%" height="10" viewBox="0 0 120 10" preserveAspectRatio="none">
+                <path
+                  d="M0,5 Q6,1 12,5 T24,5 T36,5 T48,5 T60,5 T72,5 T84,5 T96,5 T108,5 T120,5 L120,10 L0,10 Z"
+                  fill="var(--c, #38bdf8)"
+                  opacity="0.55"
+                />
+              </svg>
+            </span>
+            <span class="meniscus"></span>
+            <span ${n5(this._flashRef)} class="flash"></span>
+          </span>
+          <span ${n5(this._shockRef)} class="shock" aria-hidden="true"></span>
+          <span class="content">
+            <span class="icon-slot">${showCheck ? ICON_CHECK : ICON_DROP}</span>
+            <span class="main-label">${mainText}</span>
+            ${subText ? b2`<span class="sub-label">${subText}</span>` : A}
+          </span>
+        </button>
+      </div>
+    `;
+  }
+};
+if (!customElements.get("kibble-flush-button")) {
+  customElements.define("kibble-flush-button", KibbleFlushButton);
+}
+var DEEP_CLEAN_CIRCULATE_TOTAL_S = 300;
+var DEEP_CLEAN_COOLING_TOTAL_S = 600;
+var DEEP_CLEAN_HOT_TEMP_C = 45;
+var DEEP_CLEAN_START_MAX_TEMP_C = 48;
+var DEEP_CLEAN_STEPS = [
+  { id: "prep", title: "Prepare", shortLabel: "Prep" },
+  { id: "draining", title: "Drain", shortLabel: "Drain" },
+  { id: "add_water", title: "Pour", shortLabel: "Pour" },
+  { id: "circulating", title: "Sanitize", shortLabel: "Sanitize" },
+  { id: "cooling", title: "Cool & rinse", shortLabel: "Rinse" }
+];
+function deepCleanStepIndex(stage, finishReady = false) {
+  switch (stage) {
+    case "draining":
+      return 1;
+    case "add_water":
+      return 2;
+    case "circulating":
+      return 3;
+    case "cooling":
+      return 4;
+    default:
+      return finishReady ? 4 : 0;
+  }
+}
+function deepCleanProgressRing(remainingS, totalS, radius = 64) {
+  const safeRadius = Number.isFinite(radius) && radius > 0 ? radius : 64;
+  const circumference = 2 * Math.PI * safeRadius;
+  if (typeof remainingS !== "number" || !Number.isFinite(remainingS)) {
+    return {
+      circumference,
+      dashOffset: circumference,
+      pct: 0,
+      clockText: "--:--"
+    };
+  }
+  const clampedRem = Math.max(0, remainingS);
+  const displaySec = Math.ceil(clampedRem);
+  const mins = Math.floor(displaySec / 60);
+  const secs = displaySec % 60;
+  const clockText = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  if (!Number.isFinite(totalS) || totalS <= 0) {
+    return {
+      circumference,
+      dashOffset: circumference,
+      pct: 0,
+      clockText
+    };
+  }
+  const boundedRem = Math.min(totalS, clampedRem);
+  const progress = Math.max(0, Math.min(1, (totalS - boundedRem) / totalS));
+  const pct = Math.round(progress * 100);
+  const dashOffset = circumference * (1 - progress);
+  return {
+    circumference,
+    dashOffset,
+    pct,
+    clockText
+  };
+}
+function canStartDeepClean(snap) {
+  if (!snap.online) {
+    return { allowed: false, reason: "Fountain is offline" };
+  }
+  if (snap.trayInstalled === false) {
+    return { allowed: false, reason: "Seat the metal water tray first" };
+  }
+  if (snap.wasteTankInstalled === false) {
+    return { allowed: false, reason: "Seat the waste tank first" };
+  }
+  if (snap.wasteLevel === "full") {
+    return { allowed: false, reason: "Empty the waste tank first" };
+  }
+  if (snap.waterTempC !== null && Number.isFinite(snap.waterTempC) && snap.waterTempC >= DEEP_CLEAN_START_MAX_TEMP_C) {
+    return { allowed: false, reason: "Water is still hot \u2014 wait for it to cool first" };
+  }
+  return { allowed: true, reason: null };
+}
+function formatTempFOrC(tempC, unit = "F") {
+  if (typeof tempC !== "number" || !Number.isFinite(tempC)) {
+    return { text: "\u2014", isHot: false };
+  }
+  const isHot = tempC >= DEEP_CLEAN_HOT_TEMP_C;
+  if (unit === "C") {
+    return { text: `${tempC.toFixed(1)} \xB0C`, isHot };
+  }
+  const f4 = tempC * 9 / 5 + 32;
+  return { text: `${Math.round(f4)} \xB0F`, isHot };
+}
+var FOUNTAIN_DISCOVERY_SUFFIXES = [
+  "_start_boiling_water_deep_clean",
+  "_fountain_deep_clean_start",
+  "_fountain_activity",
+  "_flush_tray",
+  "_fountain_flush",
+  "_fountain_clean_level",
+  "_fountain_water_temperature"
+];
+function findFountainDeviceId(entities) {
+  if (!entities) return null;
+  let fallback = null;
+  for (const entry2 of Object.values(entities)) {
+    if (entry2.disabled_by || !entry2.device_id) continue;
+    const tk = entry2.translation_key ?? "";
+    const id = entry2.entity_id;
+    if (tk === "fountain_deep_clean_start" || tk === "fountain_activity" || id.endsWith("_start_boiling_water_deep_clean") || id.endsWith("_fountain_deep_clean_start")) {
+      return entry2.device_id;
+    }
+    if (!fallback && (tk.startsWith("fountain_") || FOUNTAIN_DISCOVERY_SUFFIXES.some((suffix) => id.endsWith(suffix)))) {
+      fallback = entry2.device_id;
+    }
+  }
+  return fallback;
+}
+var DIAL_RADIUS = 64;
+var KibbleDeepCleanCard = class extends i4 {
+  constructor() {
+    super();
+    this._entities = null;
+    this._seenCooling = false;
+    this._lastStage = "idle";
+    this._lastHaRemainingS = null;
+    this._tickTimer = null;
+    this._stopConfirmTimer = null;
+    this._busyTimer = null;
+    this._onStart = () => {
+      this._finishReady = false;
+      this._pressButton(
+        "start",
+        this._entities?.deepCleanStart,
+        "button.founty_start_boiling_water_deep_clean"
+      );
+    };
+    this._onConfirmAdded = () => {
+      this._pressButton(
+        "confirm",
+        this._entities?.deepCleanConfirm,
+        "button.founty_confirm_boiling_water_added"
+      );
+    };
+    this._onStopImmediate = () => {
+      this._confirmStopArmed = false;
+      this._clearStopConfirmTimer();
+      this._seenCooling = false;
+      this._pressButton("stop", this._entities?.deepCleanStop, "button.founty_stop_deep_clean");
+    };
+    this._onStopWithHotGuard = (isHot) => {
+      if (!isHot) {
+        this._onStopImmediate();
+        return;
+      }
+      if (!this._confirmStopArmed) {
+        this._confirmStopArmed = true;
+        this._clearStopConfirmTimer();
+        this._stopConfirmTimer = setTimeout(() => {
+          this._confirmStopArmed = false;
+          this._stopConfirmTimer = null;
+        }, 6500);
+        return;
+      }
+      this._onStopImmediate();
+    };
+    this._onCancelStopArm = () => {
+      this._confirmStopArmed = false;
+      this._clearStopConfirmTimer();
+    };
+    this._onFlushAfterFinish = () => {
+      this._pressButton("flush", this._entities?.flushButton, "button.founty_flush_tray");
+      this._finishReady = false;
+    };
+    this._onDoneFinish = () => {
+      this._finishReady = false;
+    };
+    this.embedded = false;
+    this.previewFinishReady = false;
+    this._displayRemainingS = null;
+    this._finishReady = false;
+    this._confirmStopArmed = false;
+    this._busyAction = null;
+  }
+  static {
+    this.properties = {
+      hass: { attribute: false },
+      deviceId: { type: String },
+      tempUnit: { type: String },
+      embedded: { type: Boolean, reflect: true },
+      previewSnapshot: { attribute: false },
+      previewFinishReady: { type: Boolean },
+      _config: { state: true },
+      _displayRemainingS: { state: true },
+      _finishReady: { state: true },
+      _confirmStopArmed: { state: true },
+      _busyAction: { state: true }
+    };
+  }
+  setConfig(config) {
+    this._config = { ...config };
+    if (config.embedded !== void 0) {
+      this.embedded = Boolean(config.embedded);
+    }
+  }
+  getCardSize() {
+    return 5;
+  }
+  static getStubConfig(hass) {
+    const deviceId = findFountainDeviceId(hass?.entities);
+    return {
+      type: "custom:kibble-deep-clean-card",
+      ...deviceId ? { device_id: deviceId } : {},
+      temp_unit: "F"
+    };
+  }
+  connectedCallback() {
+    super.connectedCallback();
+    if (this._lastStage === "circulating" || this._lastStage === "cooling") {
+      this._ensureTicker();
+    }
+  }
+  disconnectedCallback() {
+    this._stopTicker();
+    this._clearStopConfirmTimer();
+    this._clearBusyTimer();
+    super.disconnectedCallback();
+  }
+  willUpdate() {
+    this._syncEntities();
+    const { stage, haRemainingS } = this._readLiveStageAndRemaining();
+    if (stage !== this._lastStage) {
+      this._confirmStopArmed = false;
+      this._clearStopConfirmTimer();
+      this._busyAction = null;
+      this._clearBusyTimer();
+    }
+    if (stage === "cooling") {
+      this._seenCooling = true;
+      this._finishReady = false;
+    } else if (stage === "idle") {
+      if (this._seenCooling) {
+        this._finishReady = true;
+        this._seenCooling = false;
+      }
+    } else {
+      this._finishReady = false;
+      if (stage !== "circulating") {
+        this._seenCooling = false;
+      }
+    }
+    if (stage === "circulating" || stage === "cooling") {
+      const defaultTotal = stage === "circulating" ? DEEP_CLEAN_CIRCULATE_TOTAL_S : DEEP_CLEAN_COOLING_TOTAL_S;
+      if (stage !== this._lastStage || haRemainingS !== this._lastHaRemainingS) {
+        this._lastHaRemainingS = haRemainingS;
+        this._displayRemainingS = haRemainingS ?? defaultTotal;
+      }
+      this._ensureTicker();
+    } else {
+      this._stopTicker();
+      this._lastHaRemainingS = null;
+      this._displayRemainingS = null;
+    }
+    this._lastStage = stage;
+  }
+  _effectiveDeviceId() {
+    const explicit = this.deviceId?.trim() || this._config?.device_id?.trim();
+    if (explicit) return explicit;
+    return findFountainDeviceId(this.hass?.entities);
+  }
+  _effectiveTempUnit() {
+    return this.tempUnit ?? this._config?.temp_unit ?? "F";
+  }
+  _isEmbedded() {
+    return Boolean(this.embedded || this._config?.embedded);
+  }
+  _syncEntities() {
+    if (!this.hass?.entities) {
+      this._entities = null;
+      return;
+    }
+    const devId = this._effectiveDeviceId();
+    if (this.hass.entities !== this._resolvedHassEntities || devId !== this._resolvedDeviceId) {
+      this._resolvedHassEntities = this.hass.entities;
+      this._resolvedDeviceId = devId;
+      this._entities = devId ? resolveFountainEntities(this.hass.entities, devId) : null;
+    }
+  }
+  _stateOf(entityId) {
+    if (!entityId || !this.hass) return void 0;
+    const raw = this.hass.states[entityId]?.state;
+    if (raw === "unavailable" || raw === "unknown") return void 0;
+    return raw;
+  }
+  _boolOf(entityId) {
+    const raw = this._stateOf(entityId);
+    if (raw === void 0) return null;
+    return raw === "on" || raw === "true";
+  }
+  _numOf(entityId) {
+    const raw = this._stateOf(entityId);
+    if (raw === void 0) return null;
+    const n6 = Number(raw);
+    return Number.isFinite(n6) ? n6 : null;
+  }
+  _tempCOf(entityId) {
+    const n6 = this._numOf(entityId);
+    if (n6 === null || !entityId || !this.hass) return n6;
+    const unit = String(this.hass.states[entityId]?.attributes?.unit_of_measurement ?? "");
+    if (unit.includes("F")) return (n6 - 32) * 5 / 9;
+    return n6;
+  }
+  _attrNumOf(entityId, attr) {
+    if (!entityId || !this.hass) return null;
+    const raw = this.hass.states[entityId]?.attributes?.[attr];
+    if (typeof raw === "number" && Number.isFinite(raw)) return raw;
+    if (typeof raw === "string") {
+      const n6 = Number(raw);
+      return Number.isFinite(n6) ? n6 : null;
+    }
+    return null;
+  }
+  _readLiveStageAndRemaining() {
+    if (this.previewSnapshot) {
+      return {
+        stage: parseDeepCleanStage(this.previewSnapshot.deepCleanStage),
+        haRemainingS: this.previewSnapshot.deepCleanRemainingS ?? null
+      };
+    }
+    const actId = this._entities?.activity;
+    const attrs = actId && this.hass ? this.hass.states[actId]?.attributes : void 0;
+    return {
+      stage: parseDeepCleanStage(attrs?.deep_clean_stage),
+      haRemainingS: this._attrNumOf(actId, "deep_clean_remaining_s")
+    };
+  }
+  _snapshot() {
+    if (this.previewSnapshot) {
+      const stage2 = parseDeepCleanStage(this.previewSnapshot.deepCleanStage);
+      return {
+        found: true,
+        online: this.previewSnapshot.online ?? true,
+        trayInstalled: this.previewSnapshot.trayInstalled ?? true,
+        wasteTankInstalled: this.previewSnapshot.wasteTankInstalled ?? true,
+        wasteLevel: this.previewSnapshot.wasteLevel ?? "empty",
+        cleanTankInstalled: this.previewSnapshot.cleanTankInstalled ?? true,
+        cleanLevel: this.previewSnapshot.cleanLevel ?? "full",
+        waterTempC: this.previewSnapshot.waterTempC ?? 22,
+        stage: stage2,
+        remainingS: this._displayRemainingS ?? this.previewSnapshot.deepCleanRemainingS ?? null
+      };
+    }
+    const e6 = this._entities;
+    if (!e6) {
+      return {
+        found: false,
+        online: false,
+        trayInstalled: null,
+        wasteTankInstalled: null,
+        wasteLevel: "unknown",
+        cleanTankInstalled: null,
+        cleanLevel: "unknown",
+        waterTempC: null,
+        stage: "idle",
+        remainingS: null
+      };
+    }
+    const rawActivity = e6.activity && this.hass ? this.hass.states[e6.activity]?.state : void 0;
+    const online = rawActivity !== "offline" && rawActivity !== "unavailable";
+    const { stage, haRemainingS } = this._readLiveStageAndRemaining();
+    return {
+      found: true,
+      online,
+      trayInstalled: this._boolOf(e6.trayInstalled),
+      wasteTankInstalled: this._boolOf(e6.wasteInstalled),
+      wasteLevel: parseWasteLevel(this._stateOf(e6.wasteLevel)),
+      cleanTankInstalled: this._boolOf(e6.cleanInstalled),
+      cleanLevel: parseCleanLevel(this._stateOf(e6.cleanLevel)),
+      waterTempC: this._tempCOf(e6.waterTemp),
+      stage,
+      remainingS: this._displayRemainingS ?? haRemainingS
+    };
+  }
+  _ensureTicker() {
+    if (this._tickTimer !== null) return;
+    this._tickTimer = setInterval(() => {
+      if (this._displayRemainingS !== null && this._displayRemainingS > 0) {
+        this._displayRemainingS = Math.max(0, this._displayRemainingS - 1);
+      }
+    }, 1e3);
+  }
+  _stopTicker() {
+    if (this._tickTimer !== null) {
+      clearInterval(this._tickTimer);
+      this._tickTimer = null;
+    }
+  }
+  _clearStopConfirmTimer() {
+    if (this._stopConfirmTimer !== null) {
+      clearTimeout(this._stopConfirmTimer);
+      this._stopConfirmTimer = null;
+    }
+  }
+  _clearBusyTimer() {
+    if (this._busyTimer !== null) {
+      clearTimeout(this._busyTimer);
+      this._busyTimer = null;
+    }
+  }
+  _pressButton(actionKey, entityId, fallback) {
+    const targetEntity = entityId ?? fallback;
+    this._busyAction = actionKey;
+    this._clearBusyTimer();
+    this._busyTimer = setTimeout(() => {
+      this._busyAction = null;
+      this._busyTimer = null;
+    }, 1200);
+    this.dispatchEvent(
+      new CustomEvent("deep-clean-action", {
+        detail: { action: actionKey, entity_id: targetEntity },
+        bubbles: true,
+        composed: true
+      })
+    );
+    if (this.hass) {
+      void this.hass.callService("button", "press", { entity_id: targetEntity });
+    }
+  }
+  static {
+    this.styles = i`
+    :host {
+      display: block;
+      min-width: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+      --dc-hydro: #0284c7;
+      --dc-hydro-bright: #38bdf8;
+      --dc-teal: #0d9488;
+      --dc-warm: #ea580c;
+      --dc-amber: #f59e0b;
+      --dc-hot: #dc2626;
+      --dc-ok: #16a34a;
+      --dc-surface: color-mix(in srgb, var(--primary-text-color) 4.5%, transparent);
+      --dc-surface-strong: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+      --dc-border: color-mix(in srgb, var(--primary-text-color) 11%, transparent);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    ha-card {
+      display: block;
+      overflow: hidden;
+      background: var(--ha-card-background, var(--card-background-color, #fff));
+      border-radius: var(--ha-card-border-radius, 12px);
+      box-shadow: var(--ha-card-box-shadow, none);
+      color: var(--primary-text-color);
+      font-family: var(--ha-font-family-body, var(--paper-font-body1_-_font-family, Roboto, system-ui, sans-serif));
+    }
+
+    .embedded-root {
+      display: block;
+      color: var(--primary-text-color);
+      font-family: var(--ha-font-family-body, var(--paper-font-body1_-_font-family, Roboto, system-ui, sans-serif));
+    }
+
+    .shell {
+      container-type: inline-size;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .embedded-root .shell {
+      padding: 4px 0 2px;
+    }
+
+    @container (min-width: 480px) {
+      .shell {
+        padding: 20px;
+        gap: 16px;
+      }
+      .embedded-root .shell {
+        padding: 4px 2px 4px;
+      }
+    }
+
+    /* Card header (standalone only) */
+    .head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .head-text {
+      min-width: 0;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--primary-text-color);
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 13px;
+      line-height: 1.35;
+      color: var(--secondary-text-color);
+    }
+
+    /* 5-step horizontal stepper */
+    .stepper {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 2px;
+      width: 100%;
+      min-width: 0;
+      padding: 4px 0 2px;
+    }
+
+    .stepper-track {
+      position: absolute;
+      top: 16px;
+      left: 10%;
+      right: 10%;
+      height: 2px;
+      background: var(--dc-border);
+      border-radius: 2px;
+      pointer-events: none;
+    }
+
+    .stepper-track-fill {
+      height: 100%;
+      border-radius: 2px;
+      background: var(--dc-hydro);
+      transition: width 220ms ease, background-color 220ms ease;
+    }
+
+    .stepper[data-tone="warm"] .stepper-track-fill {
+      background: var(--dc-warm);
+    }
+
+    .stepper[data-tone="ok"] .stepper-track-fill {
+      background: var(--dc-ok);
+    }
+
+    .step {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .step-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      background: var(--ha-card-background, var(--card-background-color, #1c1c1e));
+      border: 1.5px solid var(--dc-border);
+      color: var(--secondary-text-color);
+      transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+    }
+
+    .step[data-state="done"] .step-dot {
+      background: var(--dc-hydro);
+      border-color: var(--dc-hydro);
+      color: #fff;
+    }
+
+    .stepper[data-tone="warm"] .step[data-state="done"] .step-dot {
+      background: var(--dc-warm);
+      border-color: var(--dc-warm);
+    }
+
+    .stepper[data-tone="ok"] .step[data-state="done"] .step-dot {
+      background: var(--dc-ok);
+      border-color: var(--dc-ok);
+    }
+
+    .step[data-state="active"] .step-dot {
+      background: var(--dc-hydro);
+      border-color: var(--dc-hydro);
+      color: #fff;
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--dc-hydro) 24%, transparent);
+    }
+
+    .stepper[data-tone="warm"] .step[data-state="active"] .step-dot {
+      background: var(--dc-warm);
+      border-color: var(--dc-warm);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--dc-warm) 26%, transparent);
+    }
+
+    .step-label {
+      font-size: 11px;
+      font-weight: 500;
+      line-height: 1.2;
+      color: var(--secondary-text-color);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .step[data-state="active"] .step-label {
+      color: var(--primary-text-color);
+      font-weight: 600;
+    }
+
+    .step[data-state="done"] .step-label {
+      color: var(--primary-text-color);
+    }
+
+    @container (min-width: 440px) {
+      .step-dot {
+        width: 26px;
+        height: 26px;
+        font-size: 12px;
+      }
+      .stepper-track {
+        top: 17px;
+      }
+      .step-label {
+        font-size: 12px;
+      }
+    }
+
+    /* Live telemetry strip: 2 compact pills */
+    .telemetry {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .tele-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      min-width: 0;
+      background: var(--dc-surface);
+      border: 1px solid var(--dc-border);
+      transition: background-color 180ms ease, border-color 180ms ease;
+    }
+
+    .tele-pill[data-tone="hot"] {
+      background: color-mix(in srgb, var(--dc-warm) 13%, transparent);
+      border-color: color-mix(in srgb, var(--dc-warm) 36%, transparent);
+    }
+
+    .tele-pill[data-tone="alert"] {
+      background: color-mix(in srgb, var(--error-color, var(--dc-hot)) 12%, transparent);
+      border-color: color-mix(in srgb, var(--error-color, var(--dc-hot)) 34%, transparent);
+    }
+
+    .tele-pill[data-tone="ok"] {
+      background: color-mix(in srgb, var(--dc-ok) 10%, transparent);
+      border-color: color-mix(in srgb, var(--dc-ok) 26%, transparent);
+    }
+
+    .tele-icon {
+      flex: 0 0 auto;
+      width: 18px;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--secondary-text-color);
+    }
+
+    .tele-pill[data-tone="hot"] .tele-icon {
+      color: var(--dc-warm);
+    }
+
+    .tele-pill[data-tone="alert"] .tele-icon {
+      color: var(--error-color, var(--dc-hot));
+    }
+
+    .tele-pill[data-tone="ok"] .tele-icon {
+      color: var(--dc-ok);
+    }
+
+    .tele-copy {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      gap: 1px;
+    }
+
+    .tele-k {
+      font-size: 11px;
+      line-height: 1.2;
+      color: var(--secondary-text-color);
+    }
+
+    .tele-v {
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--primary-text-color);
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+
+    .tele-pill[data-tone="hot"] .tele-v {
+      color: color-mix(in srgb, var(--dc-warm) 78%, var(--primary-text-color));
+    }
+
+    /* Stage body */
+    .stage-body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .visual-box {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 0 2px;
+      min-width: 0;
+    }
+
+    .visual-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .visual-svg.tray {
+      max-width: 230px;
+    }
+
+    .visual-svg.pour {
+      max-width: 268px;
+    }
+
+    .stage-headline {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.35;
+      text-align: center;
+      color: var(--primary-text-color);
+      max-width: 38ch;
+    }
+
+    .stage-subtext {
+      margin: -6px 0 0;
+      font-size: 13.5px;
+      line-height: 1.45;
+      text-align: center;
+      color: var(--secondary-text-color);
+      max-width: 44ch;
+    }
+
+    /* Callouts */
+    .callout {
+      width: 100%;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--primary-text-color);
+      background: var(--dc-surface);
+      border: 1px solid var(--dc-border);
+      min-width: 0;
+    }
+
+    .callout[data-tone="warm"] {
+      background: color-mix(in srgb, var(--dc-amber) 12%, transparent);
+      border-color: color-mix(in srgb, var(--dc-warm) 32%, transparent);
+    }
+
+    .callout[data-tone="danger"] {
+      background: color-mix(in srgb, var(--error-color, var(--dc-hot)) 12%, transparent);
+      border-color: color-mix(in srgb, var(--error-color, var(--dc-hot)) 36%, transparent);
+    }
+
+    .callout[data-tone="cool"] {
+      background: color-mix(in srgb, var(--dc-hydro) 10%, transparent);
+      border-color: color-mix(in srgb, var(--dc-hydro) 28%, transparent);
+    }
+
+    .callout-icon {
+      flex: 0 0 auto;
+      width: 18px;
+      height: 18px;
+      margin-top: 1px;
+      color: var(--dc-warm);
+    }
+
+    .callout[data-tone="danger"] .callout-icon {
+      color: var(--error-color, var(--dc-hot));
+    }
+
+    .callout[data-tone="cool"] .callout-icon {
+      color: var(--dc-hydro);
+    }
+
+    .callout-copy {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .callout-copy p {
+      margin: 0;
+    }
+
+    .callout-copy p + p {
+      margin-top: 4px;
+      font-size: 12.5px;
+      color: var(--secondary-text-color);
+    }
+
+    /* Pre-flight check pills */
+    .checks {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.2;
+      background: var(--dc-surface);
+      border: 1px solid var(--dc-border);
+      color: var(--primary-text-color);
+      max-width: 100%;
+    }
+
+    .check-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex: 0 0 auto;
+      background: var(--dc-ok);
+    }
+
+    .check-pill[data-state="warn"] {
+      border-color: color-mix(in srgb, var(--dc-warm) 35%, transparent);
+      background: color-mix(in srgb, var(--dc-warm) 10%, transparent);
+    }
+
+    .check-pill[data-state="warn"] .check-dot {
+      background: var(--dc-warm);
+    }
+
+    .check-pill[data-state="fail"] {
+      border-color: color-mix(in srgb, var(--error-color, var(--dc-hot)) 38%, transparent);
+      background: color-mix(in srgb, var(--error-color, var(--dc-hot)) 11%, transparent);
+    }
+
+    .check-pill[data-state="fail"] .check-dot {
+      background: var(--error-color, var(--dc-hot));
+    }
+
+    .check-pill[data-state="unknown"] .check-dot {
+      background: var(--secondary-text-color);
+    }
+
+    /* Circular SVG countdown dial (152px) */
+    .dial-wrap {
+      position: relative;
+      width: 152px;
+      height: 152px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dial-svg {
+      width: 152px;
+      height: 152px;
+      transform: rotate(-90deg);
+      display: block;
+    }
+
+    .dial-track {
+      fill: none;
+      stroke: color-mix(in srgb, var(--primary-text-color) 11%, transparent);
+      stroke-width: 10;
+    }
+
+    .dial-arc {
+      fill: none;
+      stroke-width: 10;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.75s linear;
+    }
+
+    .dial-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .dial-clock {
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary-text-color);
+    }
+
+    .dial-total {
+      font-size: 12px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--secondary-text-color);
+    }
+
+    /* Draining spinner */
+    .spinner-wrap {
+      position: relative;
+      width: 124px;
+      height: 124px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .spinner-svg {
+      width: 124px;
+      height: 124px;
+      display: block;
+    }
+
+    .spinner-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--dc-hydro);
+    }
+
+    @keyframes dc-spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes dc-steam {
+      0%,
+      100% {
+        opacity: 0.45;
+        transform: translateY(0);
+      }
+      50% {
+        opacity: 0.9;
+        transform: translateY(-4px);
+      }
+    }
+
+    @keyframes dc-pour-flow {
+      to {
+        stroke-dashoffset: -18;
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .spin-ring {
+        transform-origin: 62px 62px;
+        animation: dc-spin 1.4s linear infinite;
+      }
+      .steam-line {
+        animation: dc-steam 2.6s ease-in-out infinite;
+      }
+      .steam-line.s2 {
+        animation-delay: 0.6s;
+      }
+      .steam-line.s3 {
+        animation-delay: 1.2s;
+      }
+      .pour-stream {
+        animation: dc-pour-flow 0.9s linear infinite;
+      }
+    }
+
+    /* Live temp badge under dial */
+    .temp-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      background: var(--dc-surface);
+      border: 1px solid var(--dc-border);
+      color: var(--primary-text-color);
+    }
+
+    .temp-badge[data-hot="true"] {
+      background: color-mix(in srgb, var(--dc-warm) 15%, transparent);
+      border-color: color-mix(in srgb, var(--dc-warm) 38%, transparent);
+      color: color-mix(in srgb, var(--dc-warm) 80%, var(--primary-text-color));
+    }
+
+    /* Finish badge */
+    .finish-badge {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: color-mix(in srgb, var(--dc-ok) 15%, transparent);
+      border: 2px solid color-mix(in srgb, var(--dc-ok) 45%, transparent);
+      color: var(--dc-ok);
+    }
+
+    /* Buttons */
+    .actions {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .btn {
+      appearance: none;
+      width: 100%;
+      min-height: 46px;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.3;
+      text-align: center;
+      cursor: pointer;
+      transition: opacity 150ms ease, background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--dc-hydro);
+      outline-offset: 2px;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      border: none;
+      background: var(--dc-hydro);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      opacity: 0.92;
+    }
+
+    .btn-warm {
+      border: none;
+      background: var(--dc-warm);
+      color: #ffffff;
+    }
+
+    .btn-warm:hover:not(:disabled) {
+      opacity: 0.92;
+    }
+
+    .btn-outline {
+      border: 1.5px solid var(--dc-border);
+      background: transparent;
+      color: var(--primary-text-color);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: var(--dc-surface-strong);
+    }
+
+    .btn-danger {
+      border: 1.5px solid color-mix(in srgb, var(--error-color, var(--dc-hot)) 55%, transparent);
+      background: color-mix(in srgb, var(--error-color, var(--dc-hot)) 14%, transparent);
+      color: var(--error-color, var(--dc-hot));
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--error-color, var(--dc-hot)) 22%, transparent);
+    }
+
+    .btn-quiet {
+      border: none;
+      background: transparent;
+      color: var(--secondary-text-color);
+      min-height: 40px;
+      padding: 8px 12px;
+      font-weight: 500;
+    }
+
+    .btn-quiet:hover:not(:disabled) {
+      color: var(--primary-text-color);
+      background: var(--dc-surface);
+    }
+
+    .gate-note {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.35;
+      text-align: center;
+      color: var(--error-color, var(--dc-hot));
+    }
+
+    .stop-confirm-box {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--error-color, var(--dc-hot)) 10%, transparent);
+      border: 1px solid color-mix(in srgb, var(--error-color, var(--dc-hot)) 34%, transparent);
+    }
+
+    .stop-confirm-text {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.4;
+      color: var(--primary-text-color);
+    }
+
+    .empty-box {
+      padding: 20px 12px;
+      text-align: center;
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--secondary-text-color);
+    }
+  `;
+  }
+  render() {
+    const embedded = this._isEmbedded();
+    const content = this._renderBody(embedded);
+    if (embedded) {
+      return b2`<div class="embedded-root">${content}</div>`;
+    }
+    return b2`<ha-card>${content}</ha-card>`;
+  }
+  _renderBody(embedded) {
+    if (!this.hass && !this.previewSnapshot) {
+      return b2`
+        <div class="shell">
+          <div class="empty-box">Waiting for Home Assistant…</div>
+        </div>
+      `;
+    }
+    const snap = this._snapshot();
+    if (!snap.found) {
+      return b2`
+        <div class="shell">
+          ${!embedded ? b2`
+                <div class="head">
+                  <div class="head-text">
+                    <h2 class="title">Boiling water deep clean</h2>
+                  </div>
+                </div>
+              ` : A}
+          <div class="empty-box">No Kibble fountain found. Add your fountain device in Kibble first.</div>
+        </div>
+      `;
+    }
+    const finishReady = this.previewFinishReady || this._finishReady && snap.stage === "idle";
+    const stepIdx = deepCleanStepIndex(snap.stage, finishReady);
+    const tempInfo = formatTempFOrC(snap.waterTempC, this._effectiveTempUnit());
+    const hotLocked = isDeepCleanHot(snap.stage) || tempInfo.isHot;
+    const stepperTone = finishReady ? "ok" : snap.stage === "add_water" || snap.stage === "circulating" ? "warm" : "cool";
+    const progressWidthPct = finishReady ? 100 : stepIdx / (DEEP_CLEAN_STEPS.length - 1) * 100;
+    const wasteStatus = hotLocked ? { tone: "hot", text: "Drain locked \u2014 hot water" } : snap.wasteTankInstalled === false ? { tone: "alert", text: "Waste tank removed" } : snap.wasteLevel === "full" ? { tone: "alert", text: "Waste tank full" } : { tone: "ok", text: "Waste tank ready" };
+    const subtitle = finishReady ? "Cooled and ready for fresh water" : snap.stage === "draining" ? "Lowering FlowLift and draining tray" : snap.stage === "add_water" ? "Pour boiling water into the metal tray" : snap.stage === "circulating" ? "5-minute hot water sanitization" : snap.stage === "cooling" ? "10-minute automatic safe cool-down" : "5-minute hot water sanitize with safe cool-down";
+    return b2`
+      <div class="shell">
+        ${!embedded ? b2`
+              <div class="head">
+                <div class="head-text">
+                  <h2 class="title">Boiling water deep clean</h2>
+                  <p class="subtitle">${subtitle}</p>
+                </div>
+              </div>
+            ` : A}
+
+        <!-- 5-step horizontal stepper -->
+        <div
+          class="stepper"
+          data-tone=${stepperTone}
+          role="list"
+          aria-label="Deep clean progress"
+        >
+          <div class="stepper-track" aria-hidden="true">
+            <div class="stepper-track-fill" style="width:${progressWidthPct}%"></div>
+          </div>
+          ${DEEP_CLEAN_STEPS.map((step, i7) => {
+      const state2 = finishReady || i7 < stepIdx ? "done" : i7 === stepIdx ? "active" : "todo";
+      return b2`
+              <div
+                class="step"
+                data-state=${state2}
+                role="listitem"
+                aria-current=${state2 === "active" ? "step" : A}
+              >
+                <span class="step-dot" aria-hidden="true">
+                  ${state2 === "done" ? w`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>` : i7 + 1}
+                </span>
+                <span class="step-label" title=${step.title}>${step.shortLabel}</span>
+              </div>
+            `;
+    })}
+        </div>
+
+        <!-- Compact 2-pill live telemetry strip -->
+        <div class="telemetry">
+          <div class="tele-pill" data-tone=${tempInfo.isHot ? "hot" : "neutral"}>
+            <span class="tele-icon" aria-hidden="true">
+              ${w`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.76V5a2 2 0 0 0-4 0v9.76a4 4 0 1 0 4 0Z"/><path d="M12 17.5v-5"/></svg>`}
+            </span>
+            <span class="tele-copy">
+              <span class="tele-k">Water temp</span>
+              <span class="tele-v">${tempInfo.text}${tempInfo.isHot ? " \xB7 Hot" : ""}</span>
+            </span>
+          </div>
+
+          <div class="tele-pill" data-tone=${wasteStatus.tone}>
+            <span class="tele-icon" aria-hidden="true">
+              ${hotLocked ? w`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3Z"/><rect x="9.5" y="11" width="5" height="4.5" rx="1"/><path d="M10.5 11V9.5a1.5 1.5 0 0 1 3 0V11"/></svg>` : w`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3Z"/><path d="M9 12.2l2 2 4-4.2"/></svg>`}
+            </span>
+            <span class="tele-copy">
+              <span class="tele-k">Tank safety</span>
+              <span class="tele-v">${wasteStatus.text}</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Active stage panel -->
+        ${finishReady ? this._renderFinishStage(snap.online) : snap.stage === "draining" ? this._renderDrainingStage(snap.online) : snap.stage === "add_water" ? this._renderAddWaterStage(snap.online) : snap.stage === "circulating" ? this._renderCirculatingStage(snap.online, snap.remainingS, tempInfo) : snap.stage === "cooling" ? this._renderCoolingStage(snap.online, snap.remainingS, tempInfo) : this._renderPrepStage(snap)}
+      </div>
+    `;
+  }
+  _renderPrepStage(snap) {
+    const startGate = canStartDeepClean(snap);
+    const tooHotToStart = snap.waterTempC !== null && Number.isFinite(snap.waterTempC) && snap.waterTempC >= DEEP_CLEAN_START_MAX_TEMP_C;
+    return b2`
+      <div class="stage-body">
+        <div class="visual-box">
+          ${this._renderPrepSvg()}
+        </div>
+
+        <div class="callout" data-tone="warm">
+          <span class="callout-icon" aria-hidden="true">
+            ${w`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`}
+          </span>
+          <div class="callout-copy">
+            <p>
+              Keep pets away. Pour boiling water only into the <strong>metal water tray</strong> —
+              never into the plastic clean tank.
+            </p>
+            <p>Never force the FlowLift module by hand.</p>
+          </div>
+        </div>
+
+        <div class="checks" aria-label="Pre-flight checks">
+          <span class="check-pill" data-state=${snap.online ? "ok" : "fail"}>
+            <span class="check-dot"></span>
+            ${snap.online ? "Fountain online" : "Fountain offline"}
+          </span>
+          <span
+            class="check-pill"
+            data-state=${snap.trayInstalled === false ? "fail" : snap.trayInstalled === null ? "unknown" : "ok"}
+          >
+            <span class="check-dot"></span>
+            ${snap.trayInstalled === false ? "Metal tray lifted" : snap.trayInstalled === null ? "Metal tray unknown" : "Metal tray seated"}
+          </span>
+          <span
+            class="check-pill"
+            data-state=${snap.wasteTankInstalled === false || snap.wasteLevel === "full" ? "fail" : snap.wasteLevel === "high" ? "warn" : "ok"}
+          >
+            <span class="check-dot"></span>
+            ${snap.wasteTankInstalled === false ? "Waste tank removed" : snap.wasteLevel === "full" ? "Waste tank full" : snap.wasteLevel === "high" ? "Waste tank nearly full" : "Waste tank ready"}
+          </span>
+          ${tooHotToStart ? b2`
+                <span class="check-pill" data-state="fail">
+                  <span class="check-dot"></span>
+                  Water still hot
+                </span>
+              ` : A}
+        </div>
+
+        <div class="actions">
+          <button
+            type="button"
+            class="btn btn-primary"
+            ?disabled=${!startGate.allowed || this._busyAction === "start"}
+            @click=${this._onStart}
+          >
+            ${this._busyAction === "start" ? "Starting deep clean\u2026" : "Start deep clean"}
+          </button>
+          ${!startGate.allowed && startGate.reason ? b2`<p class="gate-note" role="status">${startGate.reason}</p>` : A}
+        </div>
+      </div>
+    `;
+  }
+  _renderDrainingStage(online) {
+    return b2`
+      <div class="stage-body">
+        <div class="visual-box">
+          <div class="spinner-wrap" role="progressbar" aria-label="Draining water tray">
+            <svg class="spinner-svg" viewBox="0 0 124 124" aria-hidden="true">
+              <circle
+                cx="62"
+                cy="62"
+                r="52"
+                fill="none"
+                stroke="color-mix(in srgb, var(--primary-text-color) 11%, transparent)"
+                stroke-width="8"
+              ></circle>
+              <circle
+                class="spin-ring"
+                cx="62"
+                cy="62"
+                r="52"
+                fill="none"
+                stroke="var(--dc-hydro)"
+                stroke-width="8"
+                stroke-linecap="round"
+                stroke-dasharray="92 240"
+              ></circle>
+            </svg>
+            <span class="spinner-center" aria-hidden="true">
+              ${w`<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 19h14"/></svg>`}
+            </span>
+          </div>
+        </div>
+
+        <h3 class="stage-headline">Draining water tray &amp; lowering FlowLift…</h3>
+        <p class="stage-subtext">
+          Wait a moment until FlowLift finishes lowering. Never push the FlowLift module by hand.
+        </p>
+
+        <div class="actions">
+          <button
+            type="button"
+            class="btn btn-outline"
+            ?disabled=${!online || this._busyAction === "stop"}
+            @click=${this._onStopImmediate}
+          >
+            ${this._busyAction === "stop" ? "Cancelling\u2026" : "Cancel"}
+          </button>
+        </div>
+      </div>
+    `;
+  }
+  _renderAddWaterStage(online) {
+    return b2`
+      <div class="stage-body">
+        <div class="visual-box">
+          ${this._renderPourSvg()}
+        </div>
+
+        <h3 class="stage-headline">
+          FlowLift is lowered. Slowly pour boiling water into the metal water tray up to the MAX line.
+        </h3>
+        <p class="stage-subtext">
+          Founty starts automatically once it senses hot water (113 °F+), or tap below when finished pouring.
+        </p>
+
+        <div class="callout" data-tone="warm">
+          <span class="callout-icon" aria-hidden="true">
+            ${w`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`}
+          </span>
+          <div class="callout-copy">
+            <p>Pour directly into the stainless-steel tray — never into the plastic clean water tank.</p>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button
+            type="button"
+            class="btn btn-warm"
+            ?disabled=${!online || this._busyAction === "confirm"}
+            @click=${this._onConfirmAdded}
+          >
+            ${this._busyAction === "confirm" ? "Starting 5-min clean\u2026" : "I've poured boiling water \u2014 Start 5-min clean"}
+          </button>
+          <button
+            type="button"
+            class="btn btn-outline"
+            ?disabled=${!online || this._busyAction === "stop"}
+            @click=${this._onStopImmediate}
+          >
+            ${this._busyAction === "stop" ? "Cancelling\u2026" : "Cancel"}
+          </button>
+        </div>
+      </div>
+    `;
+  }
+  _renderCirculatingStage(online, remainingS, tempInfo) {
+    const ring = deepCleanProgressRing(remainingS, DEEP_CLEAN_CIRCULATE_TOTAL_S, DIAL_RADIUS);
+    return b2`
+      <div class="stage-body">
+        <div class="visual-box">
+          <div class="dial-wrap" role="timer" aria-label="Sanitizing countdown ${ring.clockText}">
+            <svg class="dial-svg" viewBox="0 0 152 152" aria-hidden="true">
+              <defs>
+                <linearGradient id="dc-warm-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#f59e0b"></stop>
+                  <stop offset="100%" stop-color="#ea580c"></stop>
+                </linearGradient>
+              </defs>
+              <circle class="dial-track" cx="76" cy="76" r=${DIAL_RADIUS}></circle>
+              <circle
+                class="dial-arc"
+                cx="76"
+                cy="76"
+                r=${DIAL_RADIUS}
+                stroke="url(#dc-warm-grad)"
+                stroke-dasharray=${ring.circumference}
+                stroke-dashoffset=${ring.dashOffset}
+              ></circle>
+            </svg>
+            <div class="dial-center">
+              <span class="dial-clock">${ring.clockText}</span>
+              <span class="dial-total">of 05:00</span>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="stage-headline">Sanitizing pump &amp; tray</h3>
+
+        <span class="temp-badge" data-hot=${String(tempInfo.isHot)}>
+          Water temp ${tempInfo.text}
+        </span>
+
+        <div class="callout" data-tone="warm">
+          <span class="callout-icon" aria-hidden="true">
+            ${w`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3Z"/><rect x="9.5" y="11" width="5" height="4.5" rx="1"/><path d="M10.5 11V9.5a1.5 1.5 0 0 1 3 0V11"/></svg>`}
+          </span>
+          <div class="callout-copy">
+            <p>
+              Drain locked while water is hot so boiling water never warps the plastic waste tank.
+            </p>
+            <p>Keep cats away until the cool-down cycle completes.</p>
+          </div>
+        </div>
+
+        <div class="actions">
+          ${this._confirmStopArmed ? b2`
+                <div class="stop-confirm-box" role="alert">
+                  <p class="stop-confirm-text">
+                    Water is still hot — wait for cool-down before draining so the waste tank isn't damaged.
+                    Tap again to stop pump.
+                  </p>
+                  <button
+                    type="button"
+                    class="btn btn-danger"
+                    ?disabled=${!online || this._busyAction === "stop"}
+                    @click=${() => this._onStopWithHotGuard(true)}
+                  >
+                    ${this._busyAction === "stop" ? "Stopping\u2026" : "Tap again to stop pump"}
+                  </button>
+                  <button type="button" class="btn btn-quiet" @click=${this._onCancelStopArm}>
+                    Keep sanitizing
+                  </button>
+                </div>
+              ` : b2`
+                <button
+                  type="button"
+                  class="btn btn-outline"
+                  ?disabled=${!online || this._busyAction === "stop"}
+                  @click=${() => this._onStopWithHotGuard(true)}
+                >
+                  Stop early
+                </button>
+              `}
+        </div>
+      </div>
+    `;
+  }
+  _renderCoolingStage(online, remainingS, tempInfo) {
+    const ring = deepCleanProgressRing(remainingS, DEEP_CLEAN_COOLING_TOTAL_S, DIAL_RADIUS);
+    return b2`
+      <div class="stage-body">
+        <div class="visual-box">
+          <div class="dial-wrap" role="timer" aria-label="Cooling countdown ${ring.clockText}">
+            <svg class="dial-svg" viewBox="0 0 152 152" aria-hidden="true">
+              <defs>
+                <linearGradient id="dc-cool-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#38bdf8"></stop>
+                  <stop offset="100%" stop-color="#0d9488"></stop>
+                </linearGradient>
+              </defs>
+              <circle class="dial-track" cx="76" cy="76" r=${DIAL_RADIUS}></circle>
+              <circle
+                class="dial-arc"
+                cx="76"
+                cy="76"
+                r=${DIAL_RADIUS}
+                stroke="url(#dc-cool-grad)"
+                stroke-dasharray=${ring.circumference}
+                stroke-dashoffset=${ring.dashOffset}
+              ></circle>
+            </svg>
+            <div class="dial-center">
+              <span class="dial-clock">${ring.clockText}</span>
+              <span class="dial-total">of 10:00</span>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="stage-headline">Cooling down safely</h3>
+
+        <span class="temp-badge" data-hot=${String(tempInfo.isHot)}>
+          Water temp ${tempInfo.text}
+        </span>
+
+        <div class="callout" data-tone="cool">
+          <span class="callout-icon" aria-hidden="true">
+            ${w`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>`}
+          </span>
+          <div class="callout-copy">
+            <p>Fresh water flush unlocks automatically once the water cools down.</p>
+          </div>
+        </div>
+
+        <div class="actions">
+          ${this._confirmStopArmed ? b2`
+                <div class="stop-confirm-box" role="alert">
+                  <p class="stop-confirm-text">
+                    Water is still hot — wait for cool-down before draining so the waste tank isn't damaged.
+                    Tap again to end early.
+                  </p>
+                  <button
+                    type="button"
+                    class="btn btn-danger"
+                    ?disabled=${!online || this._busyAction === "stop"}
+                    @click=${this._onStopImmediate}
+                  >
+                    ${this._busyAction === "stop" ? "Stopping\u2026" : "Tap again to stop"}
+                  </button>
+                  <button type="button" class="btn btn-quiet" @click=${this._onCancelStopArm}>
+                    Keep cooling
+                  </button>
+                </div>
+              ` : b2`
+                <button
+                  type="button"
+                  class="btn btn-outline"
+                  ?disabled=${!online || this._busyAction === "stop"}
+                  @click=${() => this._onStopWithHotGuard(tempInfo.isHot)}
+                >
+                  Stop early
+                </button>
+              `}
+        </div>
+      </div>
+    `;
+  }
+  _renderFinishStage(online) {
+    return b2`
+      <div class="stage-body">
+        <div class="visual-box">
+          <div class="finish-badge" aria-hidden="true">
+            ${w`<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>`}
+          </div>
+        </div>
+
+        <h3 class="stage-headline">Deep clean complete — water has cooled!</h3>
+        <p class="stage-subtext">
+          Flush out the cooled water and refill the metal tray with fresh water from the clean tank.
+        </p>
+
+        <div class="actions">
+          <button
+            type="button"
+            class="btn btn-primary"
+            ?disabled=${!online || this._busyAction === "flush"}
+            @click=${this._onFlushAfterFinish}
+          >
+            ${this._busyAction === "flush" ? "Flushing\u2026" : "Flush & refill fresh water"}
+          </button>
+          <button type="button" class="btn btn-outline" @click=${this._onDoneFinish}>
+            Done
+          </button>
+        </div>
+      </div>
+    `;
+  }
+  /** Clean architectural SVG of the stainless-steel water tray with gentle rising steam curves. */
+  _renderPrepSvg() {
+    return w`
+      <svg class="visual-svg tray" viewBox="0 0 220 116" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="dc-steel" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#94a3b8" stop-opacity="0.45"></stop>
+            <stop offset="50%" stop-color="#e2e8f0" stop-opacity="0.82"></stop>
+            <stop offset="100%" stop-color="#94a3b8" stop-opacity="0.45"></stop>
+          </linearGradient>
+          <linearGradient id="dc-steel-body" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#cbd5e1" stop-opacity="0.58"></stop>
+            <stop offset="100%" stop-color="#64748b" stop-opacity="0.32"></stop>
+          </linearGradient>
+        </defs>
+
+        <!-- Gentle rising steam curves -->
+        <path
+          class="steam-line s1"
+          d="M78 46 C73 36, 83 28, 78 16"
+          stroke="#f59e0b"
+          stroke-width="2.4"
+          stroke-linecap="round"
+        ></path>
+        <path
+          class="steam-line s2"
+          d="M110 42 C105 30, 115 22, 110 10"
+          stroke="#ea580c"
+          stroke-width="2.6"
+          stroke-linecap="round"
+        ></path>
+        <path
+          class="steam-line s3"
+          d="M142 46 C137 36, 147 28, 142 16"
+          stroke="#f59e0b"
+          stroke-width="2.4"
+          stroke-linecap="round"
+        ></path>
+
+        <!-- Base pedestal hint -->
+        <rect
+          x="52"
+          y="92"
+          width="116"
+          height="14"
+          rx="6"
+          fill="currentColor"
+          fill-opacity="0.08"
+          stroke="currentColor"
+          stroke-opacity="0.16"
+          stroke-width="1.2"
+        ></rect>
+
+        <!-- Cantilevered 304 stainless-steel drinking tray -->
+        <path
+          d="M28 60 L192 60 L176 92 L44 92 Z"
+          fill="url(#dc-steel-body)"
+          stroke="currentColor"
+          stroke-opacity="0.34"
+          stroke-width="1.6"
+          stroke-linejoin="round"
+        ></path>
+        <!-- Crisp top rim -->
+        <rect
+          x="22"
+          y="54"
+          width="176"
+          height="9"
+          rx="4.5"
+          fill="url(#dc-steel)"
+          stroke="currentColor"
+          stroke-opacity="0.38"
+          stroke-width="1.4"
+        ></rect>
+        <!-- Recessed FlowLift center valve -->
+        <path
+          d="M95 63 L125 63 L120 74 L100 74 Z"
+          fill="currentColor"
+          fill-opacity="0.14"
+          stroke="currentColor"
+          stroke-opacity="0.3"
+          stroke-width="1.2"
+          stroke-linejoin="round"
+        ></path>
+        <!-- Subtle label caption -->
+        <text
+          x="110"
+          y="86"
+          text-anchor="middle"
+          font-size="9.5"
+          font-weight="600"
+          fill="currentColor"
+          fill-opacity="0.68"
+          font-family="inherit"
+        >Metal water tray</text>
+      </svg>
+    `;
+  }
+  /** Clean vector diagram of a kettle pouring boiling water into the stainless tray up to MAX. */
+  _renderPourSvg() {
+    return w`
+      <svg class="visual-svg pour" viewBox="0 0 260 138" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="dc-hot-water" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#fb923c" stop-opacity="0.58"></stop>
+            <stop offset="100%" stop-color="#ea580c" stop-opacity="0.32"></stop>
+          </linearGradient>
+          <linearGradient id="dc-tray-rim" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#94a3b8" stop-opacity="0.45"></stop>
+            <stop offset="50%" stop-color="#e2e8f0" stop-opacity="0.85"></stop>
+            <stop offset="100%" stop-color="#94a3b8" stop-opacity="0.45"></stop>
+          </linearGradient>
+        </defs>
+
+        <!-- Tilted geometric kettle (top-left) -->
+        <g transform="translate(22 8) rotate(28 40 28)">
+          <!-- Kettle handle -->
+          <path
+            d="M16 14 C4 14, 4 40, 16 40"
+            stroke="currentColor"
+            stroke-opacity="0.58"
+            stroke-width="3.2"
+            stroke-linecap="round"
+            fill="none"
+          ></path>
+          <!-- Kettle body -->
+          <path
+            d="M20 12 L56 12 L62 46 C62 49, 59 52, 55 52 L21 52 C17 52, 14 49, 14 46 Z"
+            fill="currentColor"
+            fill-opacity="0.11"
+            stroke="currentColor"
+            stroke-opacity="0.58"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+          ></path>
+          <!-- Lid -->
+          <path
+            d="M23 12 L53 12 L48 7 L28 7 Z"
+            fill="currentColor"
+            fill-opacity="0.22"
+            stroke="currentColor"
+            stroke-opacity="0.52"
+            stroke-width="1.4"
+            stroke-linejoin="round"
+          ></path>
+          <!-- Pour spout -->
+          <path
+            d="M57 18 L72 13 L61 28"
+            fill="currentColor"
+            fill-opacity="0.12"
+            stroke="currentColor"
+            stroke-opacity="0.58"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+          ></path>
+        </g>
+
+        <!-- Pouring boiling water stream -->
+        <path
+          d="M90 36 C112 40, 122 62, 124 93"
+          stroke="#ea580c"
+          stroke-width="4"
+          stroke-linecap="round"
+          stroke-opacity="0.34"
+        ></path>
+        <path
+          class="pour-stream"
+          d="M90 36 C112 40, 122 62, 124 93"
+          stroke="#f59e0b"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-dasharray="6 6"
+        ></path>
+
+        <!-- Subtle rising heat wisps above tray -->
+        <path
+          class="steam-line s1"
+          d="M158 72 C154 64, 162 58, 158 49"
+          stroke="#f59e0b"
+          stroke-width="2"
+          stroke-linecap="round"
+        ></path>
+        <path
+          class="steam-line s2"
+          d="M180 74 C176 66, 184 60, 180 51"
+          stroke="#ea580c"
+          stroke-width="2"
+          stroke-linecap="round"
+        ></path>
+
+        <!-- Stainless-steel water tray cutaway (bottom-center/right) -->
+        <!-- Hot water fill up to MAX line -->
+        <path
+          d="M66 95 L206 95 L196 116 L76 116 Z"
+          fill="url(#dc-hot-water)"
+        ></path>
+
+        <!-- Tray walls -->
+        <path
+          d="M54 80 L218 80 L199 118 L73 118 Z"
+          fill="none"
+          stroke="currentColor"
+          stroke-opacity="0.46"
+          stroke-width="2"
+          stroke-linejoin="round"
+        ></path>
+        <!-- Stainless top rim -->
+        <rect
+          x="48"
+          y="75"
+          width="176"
+          height="7"
+          rx="3.5"
+          fill="url(#dc-tray-rim)"
+          stroke="currentColor"
+          stroke-opacity="0.44"
+          stroke-width="1.3"
+        ></rect>
+
+        <!-- Lowered FlowLift valve resting low inside tray -->
+        <rect
+          x="119"
+          y="108"
+          width="34"
+          height="8"
+          rx="3"
+          fill="currentColor"
+          fill-opacity="0.22"
+          stroke="currentColor"
+          stroke-opacity="0.4"
+          stroke-width="1.2"
+        ></rect>
+
+        <!-- Highlighted dashed MAX line -->
+        <line
+          x1="67"
+          y1="95"
+          x2="205"
+          y2="95"
+          stroke="#ea580c"
+          stroke-width="2"
+          stroke-dasharray="5 3"
+        ></line>
+
+        <!-- Highlighted MAX badge pill on right -->
+        <rect x="210" y="86" width="40" height="18" rx="9" fill="#ea580c"></rect>
+        <text
+          x="230"
+          y="98.5"
+          text-anchor="middle"
+          font-size="10"
+          font-weight="700"
+          fill="#ffffff"
+          font-family="inherit"
+        >MAX</text>
+
+        <!-- Caption beneath tray -->
+        <text
+          x="136"
+          y="133"
+          text-anchor="middle"
+          font-size="10.5"
+          font-weight="600"
+          fill="currentColor"
+          fill-opacity="0.72"
+          font-family="inherit"
+        >Stainless-steel water tray</text>
+      </svg>
+    `;
+  }
+};
+if (!customElements.get("kibble-deep-clean-card")) {
+  customElements.define("kibble-deep-clean-card", KibbleDeepCleanCard);
+}
+var customCards = window.customCards ??= [];
+if (!customCards.some((c6) => c6.type === "kibble-deep-clean-card")) {
+  customCards.push({
+    type: "kibble-deep-clean-card",
+    name: "Kibble Boiling Water Deep Clean",
+    description: "Guided 5-step boiling water deep clean wizard with live temperature, drain safety lock, and countdown dial for Founty.",
+    preview: true
+  });
+}
+var FLOW_MODES = [
+  {
+    value: "continuous",
+    label: "Flow",
+    hint: FLOW_MODE_HINTS.continuous,
+    icon: b2`<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,2.69L17.66,8.35C20.78,11.47 20.78,16.53 17.66,19.65C14.53,22.78 9.47,22.78 6.34,19.65C3.22,16.53 3.22,11.47 6.34,8.35L12,2.69Z"/></svg>`
+  },
+  {
+    value: "smart",
+    label: "Smart",
+    hint: FLOW_MODE_HINTS.smart,
+    icon: b2`<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,9L20.25,6.25L23,5L20.25,3.75L19,1L17.75,3.75L15,5L17.75,6.25L19,9M11.5,9.5L9,4L6.5,9.5L1,12L6.5,14.5L9,20L11.5,14.5L17,12L11.5,9.5M19,15L17.75,17.75L15,19L17.75,20.25L19,23L20.25,20.25L23,19L20.25,17.75L19,15Z"/></svg>`
+  },
+  {
+    value: "intermittent",
+    label: "Intermittent",
+    hint: FLOW_MODE_HINTS.intermittent,
+    icon: b2`<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22C6.47,22 2,17.5 2,12A10,10 0 0,1 12,2M12.5,7V12.25L17,14.92L16.25,16.15L11,13V7H12.5Z"/></svg>`
+  },
+  {
+    value: "off",
+    label: "Off",
+    hint: FLOW_MODE_HINTS.off,
+    icon: b2`<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14,19H18V5H14M6,19H10V5H6V19Z"/></svg>`
+  }
+];
+var KibbleFountainCard = class extends i4 {
+  constructor() {
+    super();
+    this._imageCache = new ImageUrlCache();
+    this._onHeroOverlayIdleChanged = (ev) => {
+      this._heroControlsVisible = ev.detail.visible;
+    };
+    this._onMediaAspectChanged = (ev) => {
+      const { width, height } = ev.detail;
+      if (width > 0 && height > 0) {
+        this.style.setProperty("--kibble-hero-aspect", String(width / height));
+      }
+    };
+    this._onDrawerKeydown = (ev) => {
+      if (ev.key === "Escape") {
+        ev.stopPropagation();
+        this._closeSettings();
+        return;
+      }
+      if (ev.key !== "Tab") return;
+      const drawer = this.renderRoot.querySelector(".drawer");
+      if (!drawer) return;
+      const focusables = Array.from(
+        drawer.querySelectorAll(
+          'button:not([disabled]), summary, input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((el) => el.offsetParent !== null);
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = this.renderRoot.activeElement;
+      if (ev.shiftKey && active === first) {
+        ev.preventDefault();
+        last.focus();
+      } else if (!ev.shiftKey && active === last) {
+        ev.preventDefault();
+        first.focus();
+      }
+    };
+    this._settingsOpen = false;
+    this._settingsFocus = "general";
+    this._deepCleanOpen = false;
+    this._detectionAreasOpen = false;
+    this._heaterModuleOverride = null;
+    this._busyLabel = null;
+    this._heroControlsVisible = true;
+    this._resetCalibrationArmed = false;
+  }
+  static {
+    this.properties = {
+      hass: { attribute: false },
+      _config: { state: true },
+      previewSnapshot: { attribute: false },
+      previewMeta: { attribute: false },
+      _settingsOpen: { state: true },
+      _settingsFocus: { state: true },
+      _deepCleanOpen: { state: true },
+      _detectionAreasOpen: { state: true },
+      _heaterModuleOverride: { state: true },
+      _busyLabel: { state: true },
+      _heroControlsVisible: { state: true },
+      _resetCalibrationArmed: { state: true }
+    };
+  }
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this._imageCache.dispose();
+    window.clearTimeout(this._resetCalibrationTimer);
+  }
+  static {
+    this.styles = i`
+    :host {
+      display: block;
+      min-width: 0;
+      max-width: 100%;
+      --kibble-live: ${r(KIBBLE_LIVE)};
+      --kibble-amber: ${r(KIBBLE_AMBER)};
+      --kibble-amber-dark: ${r(KIBBLE_AMBER_DARK)};
+      --kibble-hydro: #0284c7;
+      --kibble-hydro-bright: #38bdf8;
+      --kibble-hydro-ink: #ffffff;
+      --kibble-rhythm: 14px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    ha-card {
+      overflow: hidden;
+      height: 100%;
+      display: block;
+      background: var(--ha-card-background, var(--card-background-color, #fff));
+      border-radius: var(--ha-card-border-radius, 12px);
+      box-shadow: var(--ha-card-box-shadow, none);
+      color: var(--primary-text-color);
+      font-family: var(--ha-font-family-body, var(--paper-font-body1_-_font-family, Roboto, system-ui, sans-serif));
+    }
+
+    .container {
+      container-type: inline-size;
+      height: 100%;
+    }
+
+    /* Matches kibble-card.ts: one continuous card surface (zero seam between video & panel) */
+    .root {
+      display: grid;
+      gap: 0;
+      grid-template-columns: 1fr;
+      grid-template-areas: "hero" "panel";
+    }
+
+    .side {
+      display: contents;
+    }
+
+    .hero {
+      grid-area: hero;
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: var(--kibble-hero-aspect, 16 / 9);
+      background: #141923;
+      border-radius: var(--ha-card-border-radius, 12px) var(--ha-card-border-radius, 12px) 0 0;
+    }
+
+    .hero-media {
+      position: absolute;
+      inset: 0;
+    }
+
+    .hero-media > * {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .hero-placeholder {
+      width: 100%;
+      height: 100%;
+      background:
+        radial-gradient(circle at 72% 28%, rgba(56, 189, 248, 0.16), transparent 54%),
+        linear-gradient(150deg, #101722 0%, #172334 100%);
+    }
+
+    /* Exact kibble-card.ts hero overlays */
+    .hero-status {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      max-width: calc(100% - 64px);
+      width: fit-content;
+      padding: 5px 10px 5px 8px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.48);
+      color: #fff;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--kibble-live);
+      flex: 0 0 auto;
+    }
+
+    .live-dot[hidden] {
+      display: none;
+    }
+
+    .hero-status-text {
+      font-size: 13px;
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .hero-review {
+      position: absolute;
+      top: 44px;
+      left: 8px;
+      font-size: 13px;
+    }
+
+    .gear-button {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(0, 0, 0, 0.42);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      cursor: pointer;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .gear-button {
+        transition: opacity 200ms ease, background 150ms ease;
+      }
+    }
+
+    .gear-button:hover {
+      background: rgba(0, 0, 0, 0.62);
+    }
+
+    .gear-button:focus-visible {
+      outline: 2px solid var(--kibble-hydro-bright);
+      outline-offset: 2px;
+    }
+
+    .gear-button.idle-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .name-chip {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.48);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .lock-dot {
+      color: var(--kibble-amber);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Matches kibble-card.ts .panel: calm content column sitting directly on card surface */
+    .panel {
+      grid-area: panel;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      gap: var(--kibble-rhythm);
+      width: 100%;
+      max-width: 360px;
+      margin: 0 auto;
+      padding: var(--kibble-rhythm) 16px calc(var(--kibble-rhythm) + 2px);
+    }
+
+    .fountain-art {
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+
+    .attention {
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.35;
+      font-weight: 500;
+    }
+
+    .attention[data-tone="warn"] {
+      background: color-mix(in srgb, var(--kibble-amber-dark) 14%, transparent);
+      color: var(--primary-text-color);
+      border: 1px solid color-mix(in srgb, var(--kibble-amber-dark) 36%, transparent);
+    }
+
+    .attention[data-tone="alert"] {
+      background: color-mix(in srgb, var(--error-color, #db4437) 14%, transparent);
+      color: var(--primary-text-color);
+      border: 1px solid color-mix(in srgb, var(--error-color, #db4437) 36%, transparent);
+    }
+
+    /* Twin-height controls deck: vertical Water flow selector + portrait Flush tray button */
+    .controls {
+      flex: none;
+      display: flex;
+      flex-direction: column;
+      gap: var(--kibble-rhythm);
+      width: 100%;
+      min-width: 0;
+    }
+
+    .controls-deck {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 10px;
+      min-width: 0;
+      align-items: stretch;
+    }
+
+    .flow-vertical {
+      display: grid;
+      grid-template-rows: repeat(4, minmax(46px, 1fr));
+      gap: 3px;
+      padding: 5px;
+      border-radius: 14px;
+      min-width: 0;
+      background: color-mix(in srgb, var(--primary-text-color) 4.5%, transparent);
+      border: 1px solid color-mix(in srgb, var(--primary-text-color) 10%, transparent);
+    }
+
+    .flow-opt {
+      appearance: none;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 46px;
+      min-width: 0;
+      padding: 0 10px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--secondary-text-color);
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: background 150ms ease, color 150ms ease;
+    }
+
+    .flow-opt > svg {
+      opacity: 0.72;
+      flex: 0 0 auto;
+    }
+
+    .flow-opt-text {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    @media (max-width: 380px) {
+      .flow-opt {
+        padding: 0 8px;
+        gap: 0;
+      }
+
+      .flow-opt > svg {
+        display: none;
+      }
+    }
+
+    .flow-opt-label {
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+
+    .flow-opt-hint {
+      font-size: 11.5px;
+      font-weight: 500;
+      line-height: 1.2;
+      opacity: 0.72;
+      overflow-wrap: anywhere;
+    }
+
+    .flow-opt[aria-pressed="true"] {
+      background: var(--kibble-hydro);
+      color: var(--kibble-hydro-ink);
+      box-shadow: 0 1px 4px rgba(2, 132, 199, 0.28);
+    }
+
+    .flow-opt[aria-pressed="true"] > svg,
+    .flow-opt[aria-pressed="true"] .flow-opt-hint {
+      opacity: 0.94;
+    }
+
+    .flow-opt:hover:not([aria-pressed="true"]):not(:disabled) {
+      color: var(--primary-text-color);
+      background: color-mix(in srgb, var(--primary-text-color) 6.5%, transparent);
+    }
+
+    .flow-opt:focus-visible {
+      outline: 2px solid var(--kibble-hydro);
+      outline-offset: -2px;
+    }
+
+    .flow-opt:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* 560–1099px tablet tier (matches kibble-card.ts): video full width above side-by-side art + controls */
+    @container (min-width: 560px) {
+      .panel {
+        flex-direction: row;
+        align-items: center;
+        max-width: 680px;
+        gap: 18px;
+      }
+      .fountain-art {
+        flex: 0 1 250px;
+        max-width: 250px;
+      }
+      .controls {
+        flex: 1 1 0%;
+        width: auto;
+        min-width: 0;
+      }
+    }
+
+    /* >= 1100px wide desktop tier (matches kibble-card.ts): 63% video left, 37% panel right */
+    @container (min-width: 1100px) {
+      .root {
+        grid-template-columns: 63% 1fr;
+        grid-template-areas: "hero side";
+        align-items: stretch;
+      }
+      .hero {
+        grid-area: hero;
+        border-radius: var(--ha-card-border-radius, 12px) 0 0 var(--ha-card-border-radius, 12px);
+      }
+      .side {
+        grid-area: side;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-width: 0;
+      }
+      .panel {
+        flex-direction: column;
+        align-items: stretch;
+        max-width: none;
+        gap: var(--kibble-rhythm);
+      }
+      .fountain-art {
+        flex: 1 1 auto;
+        max-width: none;
+      }
+      .controls {
+        flex: none;
+        width: 100%;
+      }
+    }
+
+    /* Kibble right-side settings drawer — exact visual match with kibble-settings-dialog.ts */
+    .drawer-host {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+    }
+
+    .backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+    }
+
+    .drawer {
+      --_safe-top: max(env(safe-area-inset-top, 0px), var(--kibble-sim-safe-top, 0px));
+      --_safe-right: max(env(safe-area-inset-right, 0px), var(--kibble-sim-safe-right, 0px));
+      --_safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--kibble-sim-safe-bottom, 0px));
+      --_safe-left: max(env(safe-area-inset-left, 0px), var(--kibble-sim-safe-left, 0px));
+      position: absolute;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: min(420px, 100%);
+      max-height: 100dvh;
+      background: var(--ha-card-background, var(--card-background-color, #171e29));
+      color: var(--primary-text-color);
+      box-shadow: var(--ha-card-box-shadow, 0 2px 12px rgba(0, 0, 0, 0.35));
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    /* Phones: a true full-width sheet, no sliver of the dashboard behind it. */
+    @media (max-width: 600px) {
+      .drawer {
+        left: 0;
+        width: 100%;
+      }
+    }
+
+    .drawer header {
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 56px;
+      padding: calc(var(--_safe-top) + 4px) max(8px, var(--_safe-right)) 4px max(16px, var(--_safe-left));
+      border-bottom: 1px solid var(--divider-color);
+      background: inherit;
+      z-index: 2;
+    }
+
+    .drawer h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .drawer-close {
+      background: none;
+      border: none;
+      color: var(--primary-text-color);
+      cursor: pointer;
+      min-width: 48px;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      border-radius: 50%;
+    }
+
+    .drawer-close:focus-visible,
+    .drawer summary:focus-visible,
+    .drawer .toggle-row:focus-visible,
+    .drawer .outline-btn:focus-visible,
+    .drawer .step-btn:focus-visible,
+    .drawer .mini-seg-btn:focus-visible {
+      outline: 2px solid var(--kibble-hydro);
+      outline-offset: 2px;
+    }
+
+    .drawer-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      min-width: 0;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      padding: 4px max(16px, var(--_safe-right)) calc(24px + var(--_safe-bottom)) max(16px, var(--_safe-left));
+      display: flex;
+      flex-direction: column;
+    }
+
+    .drawer-body > .attention {
+      margin: 12px 0 4px;
+    }
+
+    .drawer .sec {
+      border-bottom: 1px solid var(--divider-color);
+      min-width: 0;
+    }
+
+    .drawer .sec > summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 52px;
+      cursor: pointer;
+    }
+
+    .drawer .sec > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .drawer .sec > summary::after {
+      content: "";
+      flex: 0 0 auto;
+      width: 8px;
+      height: 8px;
+      margin-right: 6px;
+      border-right: 2px solid var(--secondary-text-color);
+      border-bottom: 2px solid var(--secondary-text-color);
+      transform: rotate(45deg);
+      transition: transform 150ms ease;
+    }
+
+    .drawer .sec[open] > summary::after {
+      transform: rotate(-135deg);
+    }
+
+    .sec-body {
+      padding: 0 0 16px;
+      min-width: 0;
+    }
+
+    .care-group {
+      padding: 6px 0;
+      min-width: 0;
+    }
+
+    .care-group + .care-group {
+      border-top: 1px solid color-mix(in srgb, var(--divider-color) 70%, transparent);
+    }
+
+    .drawer h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--primary-text-color);
+    }
+
+    .drawer .hint {
+      margin: 0 0 10px;
+      font-size: 13px;
+      color: var(--secondary-text-color);
+      line-height: 1.4;
+    }
+
+    .field-label {
+      margin: 8px 0 0;
+      font-size: 13px;
+      color: var(--secondary-text-color);
+    }
+
+    .toggle-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: none;
+      border: none;
+      color: var(--primary-text-color);
+      font: inherit;
+      padding: 10px 0;
+      min-height: 48px;
+      cursor: pointer;
+    }
+
+    .toggle-row:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .toggle-copy {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      text-align: left;
+    }
+
+    .toggle-label {
+      font-size: 14.5px;
+    }
+
+    .toggle-sub {
+      font-size: 12.5px;
+      line-height: 1.3;
+      color: var(--secondary-text-color);
+    }
+
+    .toggle-pill {
+      width: 42px;
+      height: 24px;
+      border-radius: 12px;
+      background: var(--divider-color);
+      position: relative;
+      transition: background-color 0.15s ease;
+      flex: 0 0 auto;
+    }
+
+    .toggle-pill.on {
+      background: var(--kibble-hydro);
+    }
+
+    .toggle-knob {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--ha-card-background, white);
+      transition: transform 0.15s ease;
+    }
+
+    .toggle-pill.on .toggle-knob {
+      transform: translateX(18px);
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(104px, 100%), 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .action-grid:empty {
+      display: none;
+    }
+
+    .outline-btn {
+      width: 100%;
+      min-height: 48px;
+      padding: 6px 8px;
+      line-height: 1.2;
+      border-radius: 8px;
+      border: 2px solid var(--divider-color);
+      background: none;
+      color: var(--primary-text-color);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 150ms ease, border-color 150ms ease;
+    }
+
+    .outline-btn:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+    }
+
+    .outline-btn.quiet {
+      border-width: 1px;
+      color: var(--secondary-text-color);
+      font-weight: 500;
+    }
+
+    .outline-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .primary-btn {
+      width: 100%;
+      min-height: 46px;
+      border-radius: 8px;
+      border: none;
+      background: var(--kibble-hydro);
+      color: var(--kibble-hydro-ink);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 150ms ease;
+    }
+
+    .primary-btn:hover:not(:disabled) {
+      opacity: 0.92;
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .deep-clean-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      min-height: 54px;
+      border-radius: 10px;
+      border: 1.5px solid var(--divider-color);
+      background: color-mix(in srgb, var(--primary-text-color) 3.5%, transparent);
+      color: var(--primary-text-color);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: background 150ms ease, border-color 150ms ease;
+    }
+
+    .deep-clean-row[data-active="true"] {
+      background: color-mix(in srgb, var(--kibble-amber-dark) 13%, transparent);
+      border-color: color-mix(in srgb, var(--kibble-amber-dark) 38%, transparent);
+    }
+
+    .deep-clean-row:hover {
+      background: color-mix(in srgb, var(--primary-text-color) 7%, transparent);
+    }
+
+    .deep-clean-row[data-active="true"]:hover {
+      background: color-mix(in srgb, var(--kibble-amber-dark) 18%, transparent);
+    }
+
+    .deep-clean-row:focus-visible {
+      outline: 2px solid var(--kibble-hydro);
+      outline-offset: 2px;
+    }
+
+    .deep-clean-row-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .deep-clean-row-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--primary-text-color);
+    }
+
+    .deep-clean-row-sub {
+      font-size: 12.5px;
+      color: var(--secondary-text-color);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .deep-clean-row-chevron {
+      flex: 0 0 auto;
+      font-size: 20px;
+      color: var(--secondary-text-color);
+      display: flex;
+      align-items: center;
+    }
+
+    .wizard-host {
+      position: fixed;
+      inset: 0;
+      z-index: 110;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .wizard-sheet {
+      position: relative;
+      z-index: 1;
+      width: min(460px, 100%);
+      max-width: 100%;
+      max-height: calc(100dvh - 32px);
+      background: var(--ha-card-background, var(--card-background-color, #171e29));
+      color: var(--primary-text-color);
+      border-radius: var(--ha-card-border-radius, 16px);
+      box-shadow: var(--ha-card-box-shadow, 0 8px 32px rgba(0, 0, 0, 0.38));
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .wizard-sheet header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--divider-color);
+      position: sticky;
+      top: 0;
+      background: inherit;
+      z-index: 2;
+    }
+
+    .wizard-sheet h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 600;
+    }
+
+    .wizard-body {
+      padding: 12px 16px 20px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    @media (max-width: 680px) {
+      .wizard-host {
+        padding: 0;
+      }
+      .wizard-sheet {
+        width: 100%;
+        max-width: 100%;
+        height: 100dvh;
+        max-height: 100dvh;
+        border-radius: 0;
+      }
+      .wizard-sheet header {
+        padding-top: calc(12px + env(safe-area-inset-top, 0px));
+      }
+      .wizard-body {
+        padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      }
+    }
+
+    .mini-seg {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+      padding: 4px;
+      margin: 6px 0 10px;
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
+      border: 1px solid color-mix(in srgb, var(--primary-text-color) 9%, transparent);
+    }
+
+    .mini-seg-btn {
+      appearance: none;
+      min-height: 44px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--secondary-text-color);
+      font: 600 13px/1 inherit;
+      cursor: pointer;
+    }
+
+    .mini-seg-btn[aria-pressed="true"] {
+      background: var(--kibble-hydro);
+      color: #fff;
+    }
+
+    .mini-seg-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .stepper-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 12px;
+      min-height: 52px;
+      padding: 4px 0;
+    }
+
+    .effect-select {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--primary-text-color);
+      background: color-mix(in srgb, var(--primary-text-color) 7%, var(--card-background-color, transparent));
+      border: 1px solid color-mix(in srgb, var(--primary-text-color) 16%, transparent);
+      border-radius: 10px;
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+
+    .stepper-label {
+      flex: 1 1 130px;
+      min-width: 0;
+      font-size: 14.5px;
+      color: var(--primary-text-color);
+    }
+
+    .stepper-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .step-btn {
+      appearance: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      border: 1px solid var(--divider-color);
+      background: color-mix(in srgb, var(--primary-text-color) 4%, transparent);
+      color: var(--primary-text-color);
+      font: 600 16px/1 inherit;
+      cursor: pointer;
+    }
+
+    .step-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .step-val {
+      min-width: 64px;
+      max-width: 96px;
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary-text-color);
+    }
+
+    .stat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stat-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 2px 12px;
+      font-size: 14px;
+      min-width: 0;
+    }
+
+    .stat-v {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      min-width: 0;
+      margin-left: auto;
+      text-align: right;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+
+    .stat-sub {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--secondary-text-color);
+    }
+
+    .outline-btn[data-armed="true"] {
+      border-color: var(--error-color, #db4437);
+      color: var(--error-color, #db4437);
+    }
+
+    .stat-k {
+      flex: 0 0 auto;
+      color: var(--secondary-text-color);
+    }
+
+    .time-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+      gap: 8px;
+      padding: 2px 0 8px;
+    }
+
+    .time-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12.5px;
+      color: var(--secondary-text-color);
+      min-width: 0;
+    }
+
+    .time-field input {
+      font: inherit;
+      font-size: 15px;
+      min-height: 44px;
+      min-width: 0;
+      width: 100%;
+      color: var(--primary-text-color);
+      color-scheme: inherit;
+      background: color-mix(in srgb, var(--primary-text-color) 7%, var(--card-background-color, transparent));
+      border: 1px solid color-mix(in srgb, var(--primary-text-color) 16%, transparent);
+      border-radius: 10px;
+      padding: 6px 10px;
+    }
+
+    .time-field input:disabled {
+      opacity: 0.45;
+    }
+
+    .effect-select {
+      min-height: 44px;
+      max-width: 100%;
+    }
+
+    .step-val[data-empty="true"] {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--secondary-text-color);
+    }
+
+    .alert-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .alert-lines {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .alert-lines p {
+      margin: 0;
+    }
+
+    .alert-lines p + p {
+      margin-top: 4px;
+    }
+
+    .alert-clear {
+      flex: 0 0 auto;
+      min-width: 64px;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1.5px solid color-mix(in srgb, var(--error-color, #db4437) 60%, transparent);
+      background: none;
+      color: var(--primary-text-color);
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .alert-clear:focus-visible {
+      outline: 2px solid var(--kibble-hydro);
+      outline-offset: 2px;
+    }
+
+    .device-link {
+      margin-top: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      border: none;
+      color: var(--secondary-text-color);
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      padding: 8px 0;
+      min-height: 44px;
+      align-self: flex-start;
+    }
+  `;
+  }
+  setConfig(config) {
+    this._config = { ...config };
+  }
+  getCardSize() {
+    return 6;
+  }
+  _resolved() {
+    const deviceId = this._config?.device_id;
+    if (!deviceId || !this.hass?.entities) return null;
+    return resolveFountainEntities(this.hass.entities, deviceId);
+  }
+  _entryId() {
+    const deviceId = this._config?.device_id;
+    if (!deviceId || !this.hass?.devices) return void 0;
+    return resolveEntryId(this.hass.devices, deviceId);
+  }
+  _entities() {
+    const auto = this._resolved();
+    const cfg = this._config?.entities;
+    return {
+      camera: this._config?.camera_entity ?? auto?.camera,
+      clean_level: cfg?.clean_level ?? auto?.cleanLevel,
+      clean_percent: cfg?.clean_percent,
+      waste_level: cfg?.waste_level ?? auto?.wasteLevel,
+      waste_percent: cfg?.waste_percent,
+      flow_mode: cfg?.flow_mode ?? auto?.flowMode,
+      activity: cfg?.activity ?? auto?.activity,
+      drinking: auto?.drinking,
+      water_temp: cfg?.water_temp ?? auto?.waterTemp,
+      heater_switch: cfg?.heater_switch ?? auto?.heaterSwitch,
+      heating_binary: cfg?.heating_binary ?? auto?.heatingBinary,
+      child_lock: cfg?.child_lock ?? auto?.childLock,
+      tray_installed: cfg?.tray_installed ?? auto?.trayInstalled,
+      clean_installed: cfg?.clean_installed ?? auto?.cleanInstalled,
+      waste_installed: cfg?.waste_installed ?? auto?.wasteInstalled,
+      cube_days: cfg?.cube_days ?? auto?.cubeDays,
+      flush_button: cfg?.flush_button ?? auto?.flushButton,
+      turbo_flush_button: auto?.turboFlushButton,
+      drain_button: cfg?.drain_button ?? auto?.drainButton,
+      refill_button: cfg?.refill_button ?? auto?.refillButton,
+      reset_cube_button: cfg?.reset_cube_button ?? auto?.resetCubeButton,
+      reset_lift_button: auto?.resetLiftButton,
+      reset_pump_button: auto?.resetPumpButton,
+      reset_water_calibration_button: auto?.resetWaterCalibrationButton,
+      clean_tank_refilled_button: auto?.cleanTankRefilledButton,
+      auto_flush: auto?.autoFlush,
+      auto_refill: auto?.autoRefill,
+      flush_intensity: auto?.flushIntensity,
+      flush_interval: auto?.flushInterval,
+      water_change_cycle: auto?.waterChangeCycle,
+      clean_tank_light: auto?.cleanTankLight,
+      waste_tank_light: auto?.wasteTankLight,
+      deep_clean_start: auto?.deepCleanStart,
+      deep_clean_confirm: auto?.deepCleanConfirm,
+      deep_clean_stop: auto?.deepCleanStop,
+      do_not_disturb: auto?.doNotDisturb,
+      drink_detection: auto?.drinkDetection,
+      status_leds: auto?.statusLeds,
+      beeps: auto?.beeps,
+      auto_water_change: auto?.autoWaterChange,
+      quiet_hours: auto?.quietHours,
+      flow_on: auto?.flowOnMinutes,
+      flow_off: auto?.flowOffMinutes,
+      next_flush: auto?.nextFlush,
+      last_refill: auto?.lastRefill,
+      problem: auto?.problem,
+      clear_alerts_button: auto?.clearAlertsButton,
+      firmware: auto?.firmware,
+      microphone: auto?.microphone,
+      cloud_switch: auto?.cloudSwitch,
+      target_temp: auto?.targetTemp,
+      night_vision: cfg?.night_vision ?? auto?.nightVision,
+      time_display: auto?.timeDisplay,
+      soc_temp: cfg?.soc_temp ?? auto?.socTemp,
+      dc_voltage: auto?.dcVoltage,
+      last_seen_pet: auto?.lastSeenPet
+    };
+  }
+  _stateOf(entityId) {
+    if (!entityId || !this.hass) return void 0;
+    const raw = this.hass.states[entityId]?.state;
+    if (raw === "unavailable" || raw === "unknown") return void 0;
+    return raw;
+  }
+  _numOf(entityId) {
+    const raw = this._stateOf(entityId);
+    if (raw === void 0) return null;
+    const n6 = Number(raw);
+    return Number.isFinite(n6) ? n6 : null;
+  }
+  /** Reads a temperature entity normalized to °C, respecting HA's unit_of_measurement (°F vs °C). */
+  _tempCOf(entityId) {
+    const n6 = this._numOf(entityId);
+    if (n6 === null || !entityId || !this.hass) return n6;
+    const unit = String(this.hass.states[entityId]?.attributes?.unit_of_measurement ?? "");
+    if (unit.includes("F")) return (n6 - 32) * 5 / 9;
+    return n6;
+  }
+  _boolOf(entityId) {
+    const raw = this._stateOf(entityId);
+    if (raw === void 0) return null;
+    return raw === "on" || raw === "true";
+  }
+  _attrNumOf(entityId, attr) {
+    if (!entityId || !this.hass) return null;
+    const raw = this.hass.states[entityId]?.attributes?.[attr];
+    if (typeof raw === "number" && Number.isFinite(raw)) return raw;
+    if (typeof raw === "string") {
+      const n6 = Number(raw);
+      return Number.isFinite(n6) ? n6 : null;
+    }
+    return null;
+  }
+  _snapshot() {
+    if (this.previewSnapshot) return this.previewSnapshot;
+    const e6 = this._entities();
+    const rawAct = (this._stateOf(e6.activity) ?? "idle").toLowerCase();
+    const validActs = [
+      "idle",
+      "circulating",
+      "refilling",
+      "draining",
+      "flushing",
+      "drinking",
+      "offline"
+    ];
+    let activity = validActs.includes(rawAct) ? rawAct : "idle";
+    if (e6.activity && this.hass?.states[e6.activity]?.state === "unavailable") activity = "offline";
+    if (activity === "idle" && this._boolOf(e6.drinking) === true) {
+      activity = "drinking";
+    }
+    const flowMode = parseFlowMode(this._stateOf(e6.flow_mode));
+    const heaterEnabled = this._boolOf(e6.heater_switch) === true;
+    const cleanPercent = this._numOf(e6.clean_percent) ?? this._attrNumOf(e6.clean_level, "percent");
+    const wastePercent = this._numOf(e6.waste_percent) ?? this._attrNumOf(e6.waste_level, "percent");
+    const drinkingCat = activity === "drinking" ? this._stateOf(e6.last_seen_pet) ?? null : null;
+    const activityAttrs = e6.activity && this.hass ? this.hass.states[e6.activity]?.attributes : void 0;
+    const deepCleanStage = parseDeepCleanStage(activityAttrs?.deep_clean_stage);
+    const deepCleanRemainingS = this._attrNumOf(e6.activity, "deep_clean_remaining_s");
+    const cleanAttrs = e6.clean_level && this.hass ? this.hass.states[e6.clean_level]?.attributes : void 0;
+    const wasteAttrs = e6.waste_level && this.hass ? this.hass.states[e6.waste_level]?.attributes : void 0;
+    const trackingOf = (attrs) => typeof attrs?.tracking === "boolean" ? attrs.tracking : null;
+    return {
+      online: activity !== "offline",
+      cleanLevel: parseCleanLevel(this._stateOf(e6.clean_level)),
+      cleanPercent,
+      wasteLevel: parseWasteLevel(this._stateOf(e6.waste_level)),
+      wastePercent,
+      trayInstalled: this._boolOf(e6.tray_installed),
+      cleanTankInstalled: this._boolOf(e6.clean_installed),
+      wasteTankInstalled: this._boolOf(e6.waste_installed),
+      flowMode,
+      activity,
+      waterTempC: this._tempCOf(e6.water_temp),
+      heaterInstalled: Boolean(e6.heater_switch),
+      heaterEnabled,
+      heatingNow: this._boolOf(e6.heating_binary) === true || heaterEnabled,
+      childLock: this._boolOf(e6.child_lock) === true,
+      cubeDaysLeft: this._numOf(e6.cube_days),
+      drinkingNowCat: drinkingCat,
+      lastDrinkSummary: null,
+      deepCleanStage,
+      deepCleanRemainingS,
+      cleanLiters: this._attrNumOf(e6.clean_level, "estimated_liters"),
+      wasteLiters: this._attrNumOf(e6.waste_level, "estimated_liters"),
+      wasteCapacityLiters: this._attrNumOf(e6.waste_level, "capacity_liters"),
+      cleanTracking: trackingOf(cleanAttrs),
+      wasteTracking: trackingOf(wasteAttrs),
+      waterCalibration: parseWaterCalibration(cleanAttrs)
+    };
+  }
+  _callService(domain, service, data) {
+    this.dispatchEvent(
+      new CustomEvent("fountain-action", {
+        detail: { domain, service, data },
+        bubbles: true,
+        composed: true
+      })
+    );
+    if (this.hass) {
+      void this.hass.callService(domain, service, data);
+    }
+  }
+  _setFlowMode(mode) {
+    const entityId = this._entities().flow_mode;
+    this._callService("select", "select_option", { entity_id: entityId ?? "select.founty_water_flow", option: mode });
+  }
+  _toggleHeater(snap) {
+    const entityId = this._entities().heater_switch;
+    this._callService("switch", snap.heaterEnabled ? "turn_off" : "turn_on", {
+      entity_id: entityId ?? "switch.founty_water_heater"
+    });
+  }
+  _toggleChildLock(snap) {
+    const entityId = this._entities().child_lock;
+    this._callService("switch", snap.childLock ? "turn_off" : "turn_on", {
+      entity_id: entityId ?? "switch.founty_child_lock"
+    });
+  }
+  _setTankLightMode(entityId, fallback, mode) {
+    const target = entityId ?? fallback;
+    if (mode === "Off") {
+      void this.hass?.callService("light", "turn_off", { entity_id: target });
+    } else {
+      void this.hass?.callService("light", "turn_on", { entity_id: target, effect: mode });
+    }
+  }
+  _tankLightMode(entityId) {
+    if (!entityId || !this.hass) return "Auto";
+    const st = this.hass.states[entityId];
+    if (!st || st.state === "off") return "Off";
+    const eff = st.attributes?.effect;
+    return typeof eff === "string" && eff.trim() ? eff : "Solid";
+  }
+  _tankLightEffects(entityId) {
+    const raw = entityId ? this.hass?.states[entityId]?.attributes?.effect_list : void 0;
+    const list = Array.isArray(raw) && raw.length > 0 ? raw.map(String) : ["Auto", "Solid", "Breathe", "Slow breathe", "Slow blink", "Blink", "Fast blink", "Flash"];
+    return ["Off", ...list];
+  }
+  _toggleSwitch(entityId, fallback, current) {
+    this._callService("switch", current ? "turn_off" : "turn_on", {
+      entity_id: entityId ?? fallback
+    });
+  }
+  _selectOption(entityId, fallback, option) {
+    this._callService("select", "select_option", {
+      entity_id: entityId ?? fallback,
+      option
+    });
+  }
+  _pressButton(entityId, fallback) {
+    this._callService("button", "press", { entity_id: entityId ?? fallback });
+  }
+  _setNumber(entityId, fallback, value) {
+    this._callService("number", "set_value", { entity_id: entityId ?? fallback, value });
+  }
+  _heaterModuleActive(snap) {
+    if (this._heaterModuleOverride !== null) return this._heaterModuleOverride;
+    if (this._config?.heater_module !== void 0) return Boolean(this._config.heater_module);
+    return snap.heaterInstalled;
+  }
+  _toggleHeaterModule(current) {
+    this._heaterModuleOverride = !current;
+    this.dispatchEvent(
+      new CustomEvent("fountain-heater-module-changed", {
+        detail: { enabled: this._heaterModuleOverride },
+        bubbles: true,
+        composed: true
+      })
+    );
+  }
+  /** Two-tap confirm: the first tap arms the button for 4 s, the second one forgets what was learned. */
+  _resetWaterCalibration() {
+    if (!this._resetCalibrationArmed) {
+      this._resetCalibrationArmed = true;
+      window.clearTimeout(this._resetCalibrationTimer);
+      this._resetCalibrationTimer = window.setTimeout(() => {
+        this._resetCalibrationArmed = false;
+      }, 4e3);
+      return;
+    }
+    window.clearTimeout(this._resetCalibrationTimer);
+    this._resetCalibrationArmed = false;
+    this._pressButton(
+      this._entities().reset_water_calibration_button,
+      "button.founty_reset_water_level_calibration"
+    );
+  }
+  _onFlushConfirmed() {
+    this._busyLabel = "Flushing\u2026";
+    this._pressButton(this._entities().flush_button, "button.founty_flush_tray");
+    window.setTimeout(() => {
+      this._busyLabel = null;
+    }, 1800);
+  }
+  _openSettings(focus = "general") {
+    if (focus === "general" && this._config?.settings_hash) {
+      const hash = this._config.settings_hash.startsWith("#") ? this._config.settings_hash : `#${this._config.settings_hash}`;
+      window.history.pushState(null, "", hash);
+      window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
+      return;
+    }
+    this._settingsFocus = focus;
+    this._settingsOpen = true;
+  }
+  _closeSettings() {
+    this._settingsOpen = false;
+  }
+  _openDeepCleanWizard() {
+    this._settingsOpen = false;
+    if (this._config?.deep_clean_hash) {
+      const hash = this._config.deep_clean_hash.startsWith("#") ? this._config.deep_clean_hash : `#${this._config.deep_clean_hash}`;
+      window.history.pushState(null, "", hash);
+      window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
+      return;
+    }
+    this._deepCleanOpen = true;
+  }
+  _closeDeepCleanWizard() {
+    this._deepCleanOpen = false;
+  }
+  _openDevicePage() {
+    const deviceId = this._config?.device_id;
+    if (!deviceId) return;
+    window.history.pushState(null, "", `/config/devices/device/${deviceId}`);
+    window.dispatchEvent(new CustomEvent("location-changed"));
+    this._settingsOpen = false;
+  }
+  _resolveTitle() {
+    if (this._config?.name?.trim()) return this._config.name.trim();
+    const deviceId = this._config?.device_id;
+    const devices = this.hass?.devices;
+    if (deviceId && devices?.[deviceId]) {
+      const devName = devices[deviceId].name_by_user || devices[deviceId].name;
+      if (devName?.trim()) return devName.trim();
+    }
+    return "Founty";
+  }
+  render() {
+    const ents = this._entities();
+    const snap = this._snapshot();
+    const darkMode = Boolean(this.hass?.themes?.darkMode);
+    const title = this._resolveTitle();
+    const headline = fountainHeadline(snap);
+    const attention = fountainAttention(snap);
+    const flushGate = canTriggerFlush(snap);
+    const tempUnit = this._config?.temp_unit ?? "F";
+    const tempText = formatWaterTemp(snap.waterTempC, tempUnit);
+    const hasHeater = this._heaterModuleActive(snap);
+    const clean = presentCleanTank(snap.cleanLevel, snap.cleanPercent, snap.cleanTankInstalled);
+    const waste = presentWasteTank(snap.wasteLevel, snap.wastePercent, snap.wasteTankInstalled);
+    const entryId = this._entryId();
+    const scryptedId = this._config?.scrypted_id ?? this._config?.scrypted_device_id;
+    const flushPending = Boolean(this._busyLabel) || snap.activity === "flushing" || snap.activity === "draining" || snap.activity === "refilling";
+    const flushLabel = snap.activity === "flushing" ? "Flushing" : snap.activity === "draining" ? "Draining" : snap.activity === "refilling" ? "Refilling" : "Flush tray";
+    const flushSublabel = !flushGate.allowed && !flushPending ? flushGate.reason ?? "Unavailable" : "Hold to flush";
+    return b2`
+      <ha-card>
+        <div class="container">
+          <div class="root">
+            <!-- Flush 16:9 Live Camera Hero (matches kibble-card.ts) -->
+            <div class="hero">
+              <div class="hero-media">
+                ${this.hass && (ents.camera || scryptedId) ? b2`
+                      <kibble-live-hero
+                        .hass=${this.hass}
+                        .cache=${this._imageCache}
+                        .cameraEntity=${ents.camera}
+                        .scryptedId=${scryptedId}
+                        .entryId=${entryId}
+                        .externalPin=${this._settingsOpen || this._deepCleanOpen}
+                        @overlay-idle-changed=${this._onHeroOverlayIdleChanged}
+                        @media-aspect-changed=${this._onMediaAspectChanged}
+                      ></kibble-live-hero>
+                    ` : b2`<div class="hero-placeholder"></div>`}
+              </div>
+
+              <div class="hero-status">
+                <span class="live-dot" ?hidden=${!snap.online}></span>
+                <span class="hero-status-text">${headline}</span>
+              </div>
+
+              ${this.hass && entryId ? b2`
+                    <div class="hero-review">
+                      <kibble-review-entry
+                        variant="chip"
+                        deviceMode="fountain"
+                        .hass=${this.hass}
+                        .entryId=${entryId}
+                        .cache=${this._imageCache}
+                      ></kibble-review-entry>
+                    </div>
+                  ` : A}
+
+              <button
+                type="button"
+                class="gear-button ${this._heroControlsVisible ? "" : "idle-hidden"}"
+                aria-label="Settings"
+                @click=${() => this._openSettings("general")}
+              >
+                ${mdiIcon("cog")}
+              </button>
+
+              <div class="name-chip">
+                <span>${title}</span>
+                ${snap.childLock ? b2`<span class="lock-dot">· Locked</span>` : A}
+              </div>
+            </div>
+
+            <!-- Calm Side/Bottom Hardware & Controls Panel (matches kibble-card.ts) -->
+            <div class="side">
+              <div class="panel">
+                <kibble-fountain-art
+                  class="fountain-art"
+                  .darkMode=${darkMode}
+                  .online=${snap.online}
+                  .cleanLevel=${snap.cleanLevel}
+                  .cleanPercent=${snap.cleanPercent}
+                  .cleanInstalled=${snap.cleanTankInstalled}
+                  .wasteLevel=${snap.wasteLevel}
+                  .wastePercent=${snap.wastePercent}
+                  .wasteInstalled=${snap.wasteTankInstalled}
+                  .trayInstalled=${snap.trayInstalled}
+                  .activity=${snap.activity}
+                  .heatingNow=${hasHeater && snap.heatingNow}
+                  .childLock=${snap.childLock}
+                  .nightVision=${this.previewMeta?.nightVision === "night"}
+                  .waterTempText=${tempText}
+                  .hasHeater=${hasHeater}
+                  .heaterEnabled=${snap.heaterEnabled}
+                  @tank-detail-requested=${(ev) => this._openSettings(ev.detail.tank)}
+                  @heater-toggle-requested=${() => this._toggleHeater(snap)}
+                ></kibble-fountain-art>
+
+                <div class="controls">
+                  ${this._renderAlertBanner(ents)}
+                  ${attention ? b2`<div class="attention" data-tone=${attention.tone} role="status">${attention.message}</div>` : A}
+
+                  <div class="controls-deck">
+                    <div class="flow-vertical" role="group" aria-label="Water flow mode">
+                      ${FLOW_MODES.map(
+      (m3) => b2`
+                          <button
+                            type="button"
+                            class="flow-opt"
+                            aria-pressed=${String(snap.flowMode === m3.value)}
+                            ?disabled=${!snap.online}
+                            @click=${() => this._setFlowMode(m3.value)}
+                          >
+                            ${m3.icon}
+                            <span class="flow-opt-text">
+                              <span class="flow-opt-label">${m3.label}</span>
+                              <span class="flow-opt-hint">${m3.hint}</span>
+                            </span>
+                          </button>
+                        `
+    )}
+                    </div>
+
+                    <kibble-flush-button
+                      .label=${flushLabel}
+                      .sublabel=${flushSublabel}
+                      .disabled=${!flushGate.allowed}
+                      .pending=${flushPending}
+                      @flush-confirmed=${this._onFlushConfirmed}
+                    ></kibble-flush-button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ha-card>
+
+      ${this._settingsOpen ? this._renderSettingsDrawer(snap, clean, waste, tempText, hasHeater, ents.camera, entryId) : A}
+
+      ${this._deepCleanOpen ? this._renderDeepCleanModal() : A}
+
+      ${this.hass && ents.camera && entryId ? b2`
+            <kibble-detection-areas-dialog
+              .hass=${this.hass}
+              .cameraEntity=${ents.camera}
+              .entryId=${entryId}
+              ?open=${this._detectionAreasOpen}
+              @close-requested=${() => {
+      this._detectionAreasOpen = false;
+    }}
+            ></kibble-detection-areas-dialog>
+          ` : A}
+    `;
+  }
+  /** Preview harness without a real device: every row shows, with sensible defaults. */
+  _previewMode() {
+    return Boolean(this.previewSnapshot) && !this._config?.device_id;
+  }
+  /** A row is shown only when its entity exists (or in the device-less preview). */
+  _has(entityId) {
+    return this._previewMode() || Boolean(entityId);
+  }
+  _timeFormat() {
+    const h6 = this.hass;
+    return timeFormatFromHass(h6?.locale, h6?.config?.time_zone);
+  }
+  _attrOf(entityId, attr) {
+    if (!entityId || !this.hass) return void 0;
+    return this.hass.states[entityId]?.attributes?.[attr];
+  }
+  _timeOf(entityId) {
+    return parseTimestamp(this._stateOf(entityId));
+  }
+  /** Plain sentences for the fountain's active alerts (empty when all is well). */
+  _alerts(ents) {
+    if (this._boolOf(ents.problem) !== true) return [];
+    const codes = parseAlertCodes(this._attrOf(ents.problem, "alerts"));
+    return alertMessages(codes.length ? codes : ["unknown"]);
+  }
+  _renderAlertBanner(ents) {
+    const lines = this._alerts(ents);
+    if (!lines.length) return A;
+    return b2`
+      <div class="attention alert-banner" data-tone="alert" role="alert">
+        <div class="alert-lines">${lines.map((l3) => b2`<p>${l3}</p>`)}</div>
+        ${ents.clear_alerts_button ? b2`<button
+              type="button"
+              class="alert-clear"
+              @click=${() => this._pressButton(ents.clear_alerts_button, "button.founty_clear_alerts")}
+            >
+              Clear
+            </button>` : A}
+      </div>
+    `;
+  }
+  /** One switch row: label, optional one-line status, and the pill. Hidden without an entity. */
+  _toggleRow(snap, label, entityId, fallback, opts = {}) {
+    if (!this._has(entityId)) return A;
+    const value = this._boolOf(entityId);
+    const broken = Boolean(entityId) && value === null;
+    const on = value ?? opts.defaultOn ?? false;
+    const sub = broken ? "Not available right now" : opts.sub;
+    return b2`
+      <button
+        type="button"
+        class="toggle-row"
+        role="switch"
+        aria-checked=${String(on)}
+        ?disabled=${!snap.online || broken}
+        @click=${() => this._toggleSwitch(entityId, fallback, on)}
+      >
+        <span class="toggle-copy">
+          <span class="toggle-label">${label}</span>
+          ${sub ? b2`<span class="toggle-sub">${sub}</span>` : A}
+        </span>
+        <span class="toggle-pill ${on ? "on" : ""}"><span class="toggle-knob"></span></span>
+      </button>
+    `;
+  }
+  /** A − value + row. Hidden without an entity; reads "Unavailable" (controls off) when the state is unusable. */
+  _stepperRow(snap, label, entityId, fallback, range) {
+    if (!this._has(entityId)) return A;
+    const raw = this._numOf(entityId);
+    const broken = Boolean(entityId) && raw === null;
+    const value = raw ?? (broken ? null : range.defaultValue);
+    const dis = !snap.online || value === null;
+    return b2`
+      <div class="stepper-row">
+        <span class="stepper-label">${label}</span>
+        <div class="stepper-ctrl">
+          <button
+            type="button"
+            class="step-btn"
+            aria-label=${`Decrease ${label.toLowerCase()}`}
+            ?disabled=${dis || (value ?? 0) <= range.min}
+            @click=${() => this._setNumber(entityId, fallback, Math.max(range.min, (value ?? range.min) - 1))}
+          >
+            −
+          </button>
+          <span class="step-val" data-empty=${String(value === null)}>
+            ${value === null ? "Unavailable" : `${Math.round(value)} ${range.unit}`}
+          </span>
+          <button
+            type="button"
+            class="step-btn"
+            aria-label=${`Increase ${label.toLowerCase()}`}
+            ?disabled=${dis || (value ?? 0) >= range.max}
+            @click=${() => this._setNumber(entityId, fallback, Math.min(range.max, (value ?? range.max) + 1))}
+          >
+            +
+          </button>
+        </div>
+      </div>
+    `;
+  }
+  _onQuietTime(which, current, ents, ev) {
+    const minutes = timeValueToMinutes(ev.target.value);
+    if (minutes === null) return;
+    const next = which === "from" ? { from: minutes, till: current.till } : { from: current.from, till: minutes };
+    const value = quietHoursValue(next.from, next.till);
+    if (!value) return;
+    this._callService("text", "set_value", { entity_id: ents.quiet_hours ?? "text.founty_quiet_hours_times", value });
+  }
+  _renderQuietHours(snap, ents, fmt) {
+    if (!this._has(ents.do_not_disturb) && !this._has(ents.quiet_hours)) return A;
+    const parsed = ents.quiet_hours ? parseQuietHours(this._stateOf(ents.quiet_hours), this.hass?.states[ents.quiet_hours]?.attributes) : this._previewMode() ? { from: 1320, till: 420 } : null;
+    const summary = parsed ? quietHoursSummary(parsed.from, parsed.till, fmt) : null;
+    const textBroken = Boolean(ents.quiet_hours) && parsed === null;
+    return b2`
+      <div class="care-group">
+        ${this._toggleRow(snap, "Quiet hours", ents.do_not_disturb, "switch.founty_quiet_hours", {
+      sub: summary ? `No beeps, flushes or water changes \xB7 ${summary}` : "No beeps, flushes or water changes"
+    })}
+        ${this._has(ents.quiet_hours) ? b2`
+              <div class="time-row">
+                <label class="time-field">
+                  <span>From</span>
+                  <input
+                    type="time"
+                    .value=${minutesToTimeValue(parsed?.from) ?? ""}
+                    ?disabled=${!snap.online || parsed === null}
+                    @change=${(ev) => parsed && this._onQuietTime("from", parsed, ents, ev)}
+                  />
+                </label>
+                <label class="time-field">
+                  <span>Until</span>
+                  <input
+                    type="time"
+                    .value=${minutesToTimeValue(parsed?.till) ?? ""}
+                    ?disabled=${!snap.online || parsed === null}
+                    @change=${(ev) => parsed && this._onQuietTime("till", parsed, ents, ev)}
+                  />
+                </label>
+              </div>
+              ${textBroken ? b2`<p class="hint">Quiet hours times are not available right now.</p>` : A}
+            ` : A}
+      </div>
+    `;
+  }
+  _renderAutomaticCare(snap, ents) {
+    const now = /* @__PURE__ */ new Date();
+    const fmt = this._timeFormat();
+    const preview = this._previewMode();
+    const autoRefill = this._boolOf(ents.auto_refill) ?? preview;
+    const autoFlush = this._boolOf(ents.auto_flush) ?? preview;
+    const refillSub = refillStatusLine({
+      enabled: autoRefill,
+      lastRefill: this._timeOf(ents.last_refill),
+      waiting: this._stringAttr(ents.last_refill, "waiting_for"),
+      pausedUntil: parseTimestamp(this._attrOf(ents.last_refill, "paused_until")),
+      now,
+      fmt
+    });
+    const flushSub = flushStatusLine({
+      enabled: autoFlush,
+      nextFlush: this._timeOf(ents.next_flush),
+      waiting: this._stringAttr(ents.next_flush, "waiting_for"),
+      now,
+      fmt
+    });
+    const flushIntensity = (this._stateOf(ents.flush_intensity) ?? (preview ? "standard" : "")).toLowerCase();
+    const waterChangeDays = this._numOf(ents.water_change_cycle);
+    return b2`
+      <div class="care-group">
+        ${this._toggleRow(snap, "Auto refill", ents.auto_refill, "switch.founty_auto_refill", { sub: refillSub })}
+      </div>
+      <div class="care-group">
+        ${this._toggleRow(snap, "Auto flush", ents.auto_flush, "switch.founty_auto_flush", { sub: flushSub })}
+        ${this._stepperRow(snap, "Flush every", ents.flush_interval, "number.founty_flush_interval", {
+      min: 1,
+      max: 72,
+      unit: "h",
+      defaultValue: 24
+    })}
+        ${this._has(ents.flush_intensity) ? b2`
+              <p class="field-label">Flush strength</p>
+              <div class="mini-seg" role="group" aria-label="Flush strength">
+                ${["gentle", "standard", "turbo"].map(
+      (lvl) => b2`
+                    <button
+                      type="button"
+                      class="mini-seg-btn"
+                      aria-pressed=${String(flushIntensity === lvl)}
+                      ?disabled=${!snap.online || Boolean(ents.flush_intensity) && !this._stateOf(ents.flush_intensity)}
+                      @click=${() => this._selectOption(ents.flush_intensity, "select.founty_flush_intensity", lvl)}
+                    >
+                      ${lvl === "gentle" ? "Gentle" : lvl === "standard" ? "Standard" : "Turbo"}
+                    </button>
+                  `
+    )}
+              </div>
+            ` : A}
+      </div>
+      <div class="care-group">
+        ${this._toggleRow(snap, "Auto water change", ents.auto_water_change, "switch.founty_auto_water_change", {
+      sub: waterChangeDays !== null ? `Replaces the tray water at least every ${Math.round(waterChangeDays)} days` : "Replaces the tray water on a schedule"
+    })}
+        ${this._stepperRow(snap, "Change every", ents.water_change_cycle, "number.founty_water_change_cycle", {
+      min: 1,
+      max: 14,
+      unit: "d",
+      defaultValue: 3
+    })}
+      </div>
+      ${this._renderQuietHours(snap, ents, fmt)}
+      ${snap.flowMode === "intermittent" ? b2`
+            <div class="care-group">
+              <p class="field-label">Intermittent flow rhythm</p>
+              ${this._stepperRow(snap, "Water flows for", ents.flow_on, "number.founty_flow_on_time", {
+      min: 1,
+      max: 60,
+      unit: "min",
+      defaultValue: 5
+    })}
+              ${this._stepperRow(snap, "Then rests for", ents.flow_off, "number.founty_flow_pause_time", {
+      min: 1,
+      max: 60,
+      unit: "min",
+      defaultValue: 20
+    })}
+            </div>
+          ` : A}
+      <div class="care-group">
+        ${this._toggleRow(snap, "Beeps", ents.beeps, "switch.founty_beeps", { defaultOn: true })}
+      </div>
+    `;
+  }
+  _stringAttr(entityId, attr) {
+    const v3 = this._attrOf(entityId, attr);
+    return typeof v3 === "string" && v3.trim() ? v3.trim().toLowerCase() : null;
+  }
+  updated(changed) {
+    if (changed.has("_settingsOpen")) {
+      if (this._settingsOpen) {
+        this.renderRoot.querySelector(".drawer .drawer-close")?.focus();
+      } else if (changed.get("_settingsOpen") === true) {
+        this.renderRoot.querySelector(".gear-button")?.focus();
+      }
+    }
+  }
+  _renderSettingsDrawer(snap, clean, waste, tempText, hasHeater, cameraEntity, entryId) {
+    const cubeText = snap.cubeDaysLeft !== null ? `${Math.max(0, Math.round(snap.cubeDaysLeft))} days remaining` : "Not tracked";
+    const focusNote = this._settingsFocus === "clean" ? clean.detail : this._settingsFocus === "waste" ? waste.detail : null;
+    const ents = this._entities();
+    const unit = this._config?.temp_unit ?? "F";
+    const soc = pickNumber(
+      this.previewMeta?.socTempC,
+      this._tempCOf(ents.soc_temp),
+      this._attrNumOf(ents.activity, "processor_temperature_c")
+    );
+    const socText = formatOptionalTemp(soc, unit);
+    const dcV = pickNumber(this._numOf(ents.dc_voltage), this._attrNumOf(ents.activity, "supply_voltage_v"));
+    const firmwareRaw = this._stateOf(ents.firmware) ?? this._stringAttrRaw(ents.activity, "firmware");
+    const firmwareText = firmwareRaw ? `${this.previewMeta?.stack ?? "KibbleOS"} ${firmwareRaw}` : this.previewMeta?.firmware ? `${this.previewMeta?.stack ?? "KibbleOS"} ${this.previewMeta.firmware}` : null;
+    const preview = this._previewMode();
+    const targetTempC = this._tempCOf(ents.target_temp) ?? 26;
+    const deepCleanStage = snap.deepCleanStage ?? "idle";
+    const deepCleanActive = deepCleanStage !== "idle";
+    const deepCleanHot = isDeepCleanHot(deepCleanStage);
+    const deepCleanCountdown = formatDeepCleanRemaining(snap.deepCleanRemainingS);
+    const wasteCapacity = snap.wasteCapacityLiters ?? WASTE_TANK_LITERS;
+    const cleanEstimate = clean.installed === false ? null : formatTankEstimate("clean", snap.cleanLiters, CLEAN_TANK_LITERS, snap.cleanTracking);
+    const wasteEstimate = waste.installed === false ? null : formatTankEstimate("waste", snap.wasteLiters, wasteCapacity, snap.wasteTracking);
+    const waterCal = snap.waterCalibration ?? null;
+    const waterCalDetails = waterCal ? waterCalibrationDetails(waterCal, snap.wasteCapacityLiters) : [];
+    const noReading = "Not available";
+    const actionBtn = (label, entityId, fallback, disabled, quiet = false) => this._has(entityId) ? b2`<button
+            type="button"
+            class="outline-btn ${quiet ? "quiet" : ""}"
+            ?disabled=${disabled}
+            @click=${() => this._pressButton(entityId, fallback)}
+          >
+            ${label}
+          </button>` : A;
+    const tankText = (t5, est, cap) => `${t5.stateWord} \xB7 ${est?.text ?? formatTankVolume(t5.fillFraction, cap, t5.installed, t5.tone)}`;
+    return b2`
+      <div class="drawer-host" @keydown=${this._onDrawerKeydown}>
+        <div class="backdrop" @click=${this._closeSettings}></div>
+        <div class="drawer" role="dialog" aria-modal="true" aria-label="Fountain settings">
+          <header>
+            <h2>Settings</h2>
+            <button type="button" class="drawer-close" aria-label="Close" @click=${this._closeSettings}>
+              ${mdiIcon("close")}
+            </button>
+          </header>
+
+          <div class="drawer-body">
+            ${focusNote ? b2`<div class="attention" data-tone="warn">${focusNote}</div>` : A}
+
+            <details class="sec" open>
+              <summary><h3>Water and tanks</h3></summary>
+              <div class="sec-body">
+                <div class="stat-list">
+                  <div class="stat-row">
+                    <span class="stat-k">Clean tank</span>
+                    <span class="stat-v">
+                      <span>${tankText(clean, cleanEstimate, CLEAN_TANK_LITERS)}</span>
+                      ${cleanEstimate?.hint ? b2`<span class="stat-sub">${cleanEstimate.hint}</span>` : A}
+                    </span>
+                  </div>
+                  <div class="stat-row">
+                    <span class="stat-k">Waste tank</span>
+                    <span class="stat-v">
+                      <span>${tankText(waste, wasteEstimate, wasteCapacity)}</span>
+                      ${wasteEstimate?.hint ? b2`<span class="stat-sub">${wasteEstimate.hint}</span>` : A}
+                    </span>
+                  </div>
+                  <div class="stat-row">
+                    <span class="stat-k">Water temperature</span>
+                    <span class="stat-v"><span>${tempText === "\u2014" ? noReading : tempText}</span></span>
+                  </div>
+                  <div class="stat-row">
+                    <span class="stat-k">Stainless tray</span>
+                    <span class="stat-v"><span>${snap.trayInstalled === null ? noReading : snap.trayInstalled ? "Seated" : "Lifted"}</span></span>
+                  </div>
+                </div>
+                <div class="action-grid">
+                  ${actionBtn("Turbo flush", ents.turbo_flush_button, "button.founty_turbo_flush", !snap.online || snap.cleanLevel === "empty" || snap.wasteLevel === "full" || deepCleanActive)}
+                  ${actionBtn("Manual tray drain", ents.drain_button, "button.founty_manual_tray_drain", !snap.online || snap.wasteLevel === "full" || deepCleanHot)}
+                  ${actionBtn("Refill tray", ents.refill_button, "button.founty_refill_tray", !snap.online || snap.cleanLevel === "empty" || deepCleanActive)}
+                </div>
+              </div>
+            </details>
+
+            <details class="sec" open>
+              <summary><h3>Automatic care</h3></summary>
+              <div class="sec-body">${this._renderAutomaticCare(snap, ents)}</div>
+            </details>
+
+            ${waterCal ? b2`
+                  <details class="sec">
+                    <summary><h3>Water level calibration</h3></summary>
+                    <div class="sec-body">
+                      <p class="hint">
+                        ${describeWaterCalibration(waterCal)}.${waterCalDetails.length ? b2`<br />${waterCalDetails.join(". ")}.` : A}
+                      </p>
+                      <div class="action-grid">
+                        ${actionBtn("Clean tank refilled", ents.clean_tank_refilled_button, "button.founty_clean_tank_refilled", !snap.online)}
+                        ${this._has(ents.reset_water_calibration_button) ? b2`<button
+                              type="button"
+                              class="outline-btn quiet"
+                              data-armed=${String(this._resetCalibrationArmed)}
+                              ?disabled=${!snap.online}
+                              @click=${this._resetWaterCalibration}
+                            >
+                              ${this._resetCalibrationArmed ? "Tap again to forget what it learned" : "Reset calibration"}
+                            </button>` : A}
+                      </div>
+                      <p class="hint">Tap "Clean tank refilled" after topping the tank up to the MAX line through the lid.</p>
+                    </div>
+                  </details>
+                ` : A}
+
+            <details class="sec" open>
+              <summary><h3>Deep clean</h3></summary>
+              <div class="sec-body">
+                <button
+                  type="button"
+                  class="deep-clean-row"
+                  data-active=${String(deepCleanActive)}
+                  @click=${this._openDeepCleanWizard}
+                >
+                  <span class="deep-clean-row-copy">
+                    <span class="deep-clean-row-title">Boiling water deep clean</span>
+                    <span class="deep-clean-row-sub">
+                      ${deepCleanActive ? deepCleanCountdown ? `${deepCleanStageLabel(deepCleanStage)} \u2014 ${deepCleanCountdown}` : deepCleanStageLabel(deepCleanStage) : "Guided 5-min sanitize with automatic cool-down"}
+                    </span>
+                  </span>
+                  <span class="deep-clean-row-chevron" aria-hidden="true">${mdiIcon("chevronRight")}</span>
+                </button>
+              </div>
+            </details>
+
+            <details class="sec">
+              <summary><h3>Maintenance and safety</h3></summary>
+              <div class="sec-body">
+                <button
+                  type="button"
+                  class="toggle-row"
+                  role="switch"
+                  aria-checked=${String(hasHeater)}
+                  @click=${() => this._toggleHeaterModule(hasHeater)}
+                >
+                  <span class="toggle-copy"><span class="toggle-label">Heater module installed</span></span>
+                  <span class="toggle-pill ${hasHeater ? "on" : ""}"><span class="toggle-knob"></span></span>
+                </button>
+                ${hasHeater && this._has(ents.target_temp) ? b2`
+                      <div class="stepper-row">
+                        <span class="stepper-label">Target water temp</span>
+                        <div class="stepper-ctrl">
+                          <button type="button" class="step-btn" aria-label="Decrease target temperature"
+                            ?disabled=${!snap.online || targetTempC <= 18}
+                            @click=${() => this._setNumber(ents.target_temp, "number.founty_target_temperature", Math.max(18, targetTempC - 1))}>−</button>
+                          <span class="step-val">${formatWaterTemp(targetTempC, unit)}</span>
+                          <button type="button" class="step-btn" aria-label="Increase target temperature"
+                            ?disabled=${!snap.online || targetTempC >= 34}
+                            @click=${() => this._setNumber(ents.target_temp, "number.founty_target_temperature", Math.min(34, targetTempC + 1))}>+</button>
+                        </div>
+                      </div>
+                    ` : A}
+                ${this._toggleRow(snap, "Child lock", ents.child_lock, "switch.founty_child_lock", { defaultOn: snap.childLock })}
+                <p class="hint">Fountain Cube C: ${cubeText}</p>
+                <div class="action-grid">
+                  ${actionBtn("Reset Fountain Cube C", ents.reset_cube_button, "button.founty_reset_fountain_cube_c", !snap.online, true)}
+                  ${actionBtn("Reset FlowLift valve", ents.reset_lift_button, "button.founty_reset_flowlift_valve", !snap.online, true)}
+                  ${actionBtn("Reset circulation pump", ents.reset_pump_button, "button.founty_reset_circulation_pump", !snap.online, true)}
+                </div>
+              </div>
+            </details>
+
+            <details class="sec">
+              <summary><h3>Camera and lights</h3></summary>
+              <div class="sec-body">
+                ${cameraEntity && entryId ? b2`<button type="button" class="outline-btn" @click=${() => {
+      this._detectionAreasOpen = true;
+    }}>Detection areas</button>` : A}
+                ${this._toggleRow(snap, "Night vision", ents.night_vision, "switch.founty_night_vision", { defaultOn: this.previewMeta?.nightVision === "night" })}
+                ${this._toggleRow(snap, "Video timestamp", ents.time_display, "switch.founty_video_timestamp_overlay")}
+                ${this._renderTankLightRow(snap, "Clean tank red light", ents.clean_tank_light, "light.founty_clean_tank_red_light")}
+                ${this._renderTankLightRow(snap, "Waste tank red light", ents.waste_tank_light, "light.founty_waste_tank_red_light")}
+                ${this._toggleRow(snap, "Status lights", ents.status_leds, "switch.founty_status_led_schedule", { defaultOn: true })}
+                ${this._toggleRow(snap, "Drinking detection", ents.drink_detection, "switch.founty_drinking_detection", { defaultOn: true })}
+                ${this._toggleRow(snap, "Microphone", ents.microphone, "switch.founty_microphone", { defaultOn: true })}
+              </div>
+            </details>
+
+            <details class="sec">
+              <summary><h3>Device</h3></summary>
+              <div class="sec-body">
+                ${this._toggleRow(snap, "Petkit cloud", ents.cloud_switch, "switch.founty_petkit_cloud")}
+                <div class="stat-list">
+                  ${firmwareText || preview ? b2`<div class="stat-row"><span class="stat-k">Firmware</span><span class="stat-v"><span>${firmwareText ?? noReading}</span></span></div>` : A}
+                  ${socText ? b2`<div class="stat-row"><span class="stat-k">Processor temperature</span><span class="stat-v"><span>${socText}</span></span></div>` : A}
+                  ${dcV !== null ? b2`<div class="stat-row"><span class="stat-k">Supply voltage</span><span class="stat-v"><span>${dcV.toFixed(2)} V</span></span></div>` : A}
+                </div>
+                ${this._config?.device_id ? b2`<button type="button" class="device-link" @click=${this._openDevicePage}>
+                      Open device page ${mdiIcon("openInNew")}
+                    </button>` : A}
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+  _stringAttrRaw(entityId, attr) {
+    const v3 = this._attrOf(entityId, attr);
+    return typeof v3 === "string" && v3.trim() ? v3.trim() : null;
+  }
+  _renderTankLightRow(snap, label, entityId, fallback) {
+    if (!this._has(entityId)) return A;
+    const mode = this._tankLightMode(entityId);
+    return b2`
+      <div class="stepper-row">
+        <span class="stepper-label">${label}</span>
+        <select
+          class="effect-select"
+          aria-label=${`${label} effect`}
+          ?disabled=${!snap.online}
+          .value=${mode}
+          @change=${(e6) => this._setTankLightMode(entityId, fallback, e6.target.value)}
+        >
+          ${this._tankLightEffects(entityId).map((opt) => b2`<option value=${opt} ?selected=${opt === mode}>${opt}</option>`)}
+        </select>
+      </div>
+    `;
+  }
+  _renderDeepCleanModal() {
+    return b2`
+      <div class="wizard-host">
+        <div class="backdrop" @click=${this._closeDeepCleanWizard}></div>
+        <div class="wizard-sheet" role="dialog" aria-modal="true" aria-label="Boiling water deep clean">
+          <header>
+            <h2>Boiling water deep clean</h2>
+            <button
+              type="button"
+              class="drawer-close"
+              aria-label="Close"
+              @click=${this._closeDeepCleanWizard}
+            >
+              ${mdiIcon("close")}
+            </button>
+          </header>
+          <div class="wizard-body">
+            <kibble-deep-clean-card
+              .hass=${this.hass}
+              .deviceId=${this._config?.device_id}
+              .tempUnit=${this._config?.temp_unit ?? "F"}
+              .embedded=${true}
+              .previewSnapshot=${this.previewSnapshot}
+            ></kibble-deep-clean-card>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+};
+if (!customElements.get("kibble-fountain-card")) {
+  customElements.define("kibble-fountain-card", KibbleFountainCard);
+}
+var customCards2 = window.customCards ??= [];
+if (!customCards2.some((c6) => c6.type === "kibble-fountain-card")) {
+  customCards2.push({
+    type: "kibble-fountain-card",
+    name: "Kibble Fountain",
+    description: "Live camera, Eversweet Ultra dual tanks, flow selector, and hold-to-flush control matching Kibble Feeder",
+    preview: true
+  });
+}
+var KibbleFountainTimelineCard = class extends KibbleTimelineCard {
+  setConfig(config) {
+    super.setConfig({
+      ...config,
+      mode: config.mode ?? "fountain",
+      name: config.name ?? "Founty activity"
+    });
+  }
+};
+if (!customElements.get("kibble-fountain-timeline-card")) {
+  customElements.define("kibble-fountain-timeline-card", KibbleFountainTimelineCard);
+}
+var customCards3 = window.customCards ??= [];
+if (!customCards3.some((c6) => c6.type === "kibble-fountain-timeline-card")) {
+  customCards3.push({
+    type: "kibble-fountain-timeline-card",
+    name: "Kibble Fountain Activity",
+    description: "Drinking log, per-cat hydration summary, cat tagging for model training, and tray cycles for Founty",
+    preview: true
+  });
+}
+var DEFAULT_DAILY_WATER_GOAL_ML = 200;
+function catPortraitKind(name) {
+  const normalized = name.trim().toLowerCase();
+  if (normalized === "kitty") return "kitty";
+  if (normalized === "pancake") return "pancake";
+  return "generic";
+}
+var SAFE_COLOR_RE = /^(#[0-9a-f]{3,8}|rgb\([^)]+\)|rgba\([^)]+\)|hsl\([^)]+\)|hsla\([^)]+\)|var\(--[a-z0-9_-]+(?:,\s*[^)]+)?\))$/i;
+function safeCatColor(color, index) {
+  if (typeof color === "number" && Number.isFinite(color)) {
+    return catColorAt(color);
+  }
+  if (typeof color === "string") {
+    const trimmed = color.trim();
+    if (trimmed && SAFE_COLOR_RE.test(trimmed)) return trimmed;
+  }
+  return catColorAt(index);
+}
+function catStatusBadge(cat, now) {
+  if (cat.drinking_now) {
+    return { label: "Drinking now", tone: "drinking", live: true };
+  }
+  if (cat.eating_now) {
+    return { label: "Eating now", tone: "eating", live: true };
+  }
+  if (cat.present) {
+    return { label: "Here now", tone: "present", live: true };
+  }
+  if (typeof cat.last_seen === "number" && Number.isFinite(cat.last_seen) && cat.last_seen > 0) {
+    return {
+      label: `Seen ${relativeTimeCompact(new Date(cat.last_seen * 1e3), now)}`,
+      tone: "idle",
+      live: false
+    };
+  }
+  return { label: "Not seen yet", tone: "idle", live: false };
+}
+function hydrationRingMetrics(pct, radius = 25) {
+  const safePct = Number.isFinite(pct) && pct > 0 ? pct : 0;
+  const fillPct = Math.min(100, safePct);
+  const displayPct = Math.round(safePct);
+  const circumference = 2 * Math.PI * radius;
+  const dashOffset = circumference * (1 - fillPct / 100);
+  return { circumference, dashOffset, fillPct, displayPct };
+}
+function formatHydrationGoal(waterMl, goalMl) {
+  const safeMl = Number.isFinite(waterMl) && waterMl > 0 ? Math.round(waterMl) : 0;
+  const safeGoal = Number.isFinite(goalMl) && goalMl > 0 ? Math.round(goalMl) : DEFAULT_DAILY_WATER_GOAL_ML;
+  return {
+    amountText: safeMl > 0 ? `~${safeMl} mL` : "0 mL",
+    goalText: `/ ${safeGoal} mL`
+  };
+}
+function formatHydrationSubtitle(cat, locale) {
+  const drinks = Number.isFinite(cat.drinks_today) && cat.drinks_today > 0 ? Math.round(cat.drinks_today) : 0;
+  if (drinks === 0) return "No drinks yet today";
+  const countWord = `${drinks} drink${drinks === 1 ? "" : "s"}`;
+  if (typeof cat.last_drink === "number" && Number.isFinite(cat.last_drink) && cat.last_drink > 0) {
+    return `${countWord} \xB7 last at ${timeLabel(cat.last_drink, locale)}`;
+  }
+  return `${countWord} today`;
+}
+function formatEatingDuration(seconds) {
+  if (!Number.isFinite(seconds) || seconds <= 0) return null;
+  const rounded = Math.round(seconds);
+  if (rounded < 60) return `${rounded} sec eating`;
+  const mins = Math.round(rounded / 60);
+  return `${mins} min eating`;
+}
+function formatNutritionSummary(cat, now) {
+  const meals = Number.isFinite(cat.meals_today) && cat.meals_today > 0 ? Math.round(cat.meals_today) : 0;
+  const detail = typeof cat.last_meal === "number" && Number.isFinite(cat.last_meal) && cat.last_meal > 0 ? `Last meal ${relativeTimeCompact(new Date(cat.last_meal * 1e3), now)}` : null;
+  if (meals === 0) {
+    return { headline: "No meals yet today", detail };
+  }
+  const mealWord = `${meals} meal${meals === 1 ? "" : "s"} today`;
+  const eatDur = formatEatingDuration(cat.eat_s_today);
+  return {
+    headline: eatDur ? `${mealWord} \xB7 ${eatDur}` : mealWord,
+    detail
+  };
+}
+function buildHouseholdStatsMessage(config) {
+  const msg = { type: "kibble/household/stats" };
+  const goal = config?.daily_water_goal_ml;
+  if (typeof goal === "number" && Number.isFinite(goal) && goal > 0) {
+    msg.daily_water_goal_ml = Math.round(goal);
+  }
+  return msg;
+}
+var WATCH_TRANSLATION_KEYS = /* @__PURE__ */ new Set([
+  "present",
+  "eating",
+  "drinking",
+  "fountain_drinking",
+  "meals_today",
+  "last_seen_pet",
+  "last_detection"
+]);
+var WATCH_SUFFIXES = [
+  "_present",
+  "_eating",
+  "_drinking",
+  "_meals_today",
+  "_last_seen_pet",
+  "_last_detection"
+];
+function isWatchedHealthEntity(entityId, translationKey) {
+  if (translationKey) {
+    if (WATCH_TRANSLATION_KEYS.has(translationKey) || translationKey.endsWith("_present")) {
+      return true;
+    }
+  }
+  const dot = entityId.indexOf(".");
+  const obj = dot >= 0 ? entityId.slice(dot + 1) : entityId;
+  return WATCH_SUFFIXES.some((suffix) => obj.endsWith(suffix));
+}
+function kibbleHealthWatchKey(hass) {
+  if (!hass?.states) return "";
+  const watchedIds = [];
+  const entries = hass.entities ? Object.values(hass.entities) : [];
+  if (entries.length > 0) {
+    for (const entry2 of entries) {
+      if (entry2.platform !== "kibble" || entry2.disabled_by) continue;
+      if (isWatchedHealthEntity(entry2.entity_id, entry2.translation_key)) {
+        watchedIds.push(entry2.entity_id);
+      }
+    }
+  } else {
+    for (const entityId of Object.keys(hass.states)) {
+      if (isWatchedHealthEntity(entityId, null)) {
+        watchedIds.push(entityId);
+      }
+    }
+  }
+  watchedIds.sort();
+  return watchedIds.map((id) => {
+    const st = hass.states[id];
+    return `${id}=${st?.state ?? ""}@${st?.last_updated ?? ""}`;
+  }).join("|");
+}
+var POLL_INTERVAL_MS = 3e4;
+var WATCH_DEBOUNCE_MS = 400;
+var RING_RADIUS = 25;
+var KibbleCatHealthCard = class extends i4 {
+  constructor() {
+    super();
+    this._pollTimer = null;
+    this._debounceTimer = null;
+    this._lastWatchKey = null;
+    this._lastGoalKey = void 0;
+    this._requestGen = 0;
+    this._hasInitialFetch = false;
+    this._data = null;
+    this._loading = false;
+    this._error = null;
+  }
+  static {
+    this.properties = {
+      hass: { attribute: false },
+      _config: { state: true },
+      previewData: { attribute: false },
+      _data: { state: true },
+      _loading: { state: true },
+      _error: { state: true }
+    };
+  }
+  setConfig(config) {
+    this._config = { ...config };
+  }
+  getCardSize() {
+    const count2 = (this.previewData ?? this._data)?.cats.length ?? 2;
+    return Math.max(3, Math.ceil(count2 / 2) * 3);
+  }
+  static getStubConfig() {
+    return {
+      type: "custom:kibble-cat-health-card",
+      daily_water_goal_ml: 200
+    };
+  }
+  connectedCallback() {
+    super.connectedCallback();
+    this._startPolling();
+    if (this.hass && !this.previewData) {
+      this._hasInitialFetch = true;
+      this._lastGoalKey = this._config?.daily_water_goal_ml;
+      this._lastWatchKey = kibbleHealthWatchKey(this.hass);
+      void this._fetchStats();
+    }
+  }
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this._stopPolling();
+    this._clearDebounce();
+    this._requestGen += 1;
+    this._loading = false;
+  }
+  willUpdate() {
+    if (this.previewData) return;
+    if (!this.hass) return;
+    const goal = this._config?.daily_water_goal_ml;
+    if (!this._hasInitialFetch) {
+      this._hasInitialFetch = true;
+      this._lastGoalKey = goal;
+      this._lastWatchKey = kibbleHealthWatchKey(this.hass);
+      void this._fetchStats();
+      return;
+    }
+    if (goal !== this._lastGoalKey) {
+      this._lastGoalKey = goal;
+      void this._fetchStats();
+      return;
+    }
+    const nextWatchKey = kibbleHealthWatchKey(this.hass);
+    if (nextWatchKey !== this._lastWatchKey) {
+      this._lastWatchKey = nextWatchKey;
+      this._scheduleDebouncedFetch();
+    }
+  }
+  _startPolling() {
+    this._stopPolling();
+    this._pollTimer = setInterval(() => {
+      if (!this.previewData && this.hass) {
+        void this._fetchStats();
+      }
+    }, POLL_INTERVAL_MS);
+  }
+  _stopPolling() {
+    if (this._pollTimer !== null) {
+      clearInterval(this._pollTimer);
+      this._pollTimer = null;
+    }
+  }
+  _scheduleDebouncedFetch() {
+    this._clearDebounce();
+    this._debounceTimer = setTimeout(() => {
+      this._debounceTimer = null;
+      if (!this.previewData && this.hass) {
+        void this._fetchStats();
+      }
+    }, WATCH_DEBOUNCE_MS);
+  }
+  _clearDebounce() {
+    if (this._debounceTimer !== null) {
+      clearTimeout(this._debounceTimer);
+      this._debounceTimer = null;
+    }
+  }
+  async _fetchStats() {
+    const hass = this.hass;
+    if (!hass?.callWS) return;
+    const gen = ++this._requestGen;
+    if (!this._data) this._loading = true;
+    try {
+      const result = await hass.callWS(buildHouseholdStatsMessage(this._config));
+      if (gen !== this._requestGen) return;
+      this._data = {
+        cats: Array.isArray(result?.cats) ? result.cats : [],
+        devices: result?.devices ?? { feeders: 0, fountains: 0 }
+      };
+      this._error = null;
+    } catch (err) {
+      if (gen !== this._requestGen) return;
+      const msg = err instanceof Error ? err.message : "Could not reach Kibble";
+      this._error = msg;
+    } finally {
+      if (gen === this._requestGen) {
+        this._loading = false;
+      }
+    }
+  }
+  _locale() {
+    return this.hass?.locale?.language ?? this.hass?.language;
+  }
+  static {
+    this.styles = i`
+    :host {
+      display: block;
+      min-width: 0;
+      max-width: 100%;
+      --kibble-hydro: var(--info-color, #38bdf8);
+      --kibble-hydro-strong: #0284c7;
+      --kibble-nutrition: #f59e0b;
+      --kibble-nutrition-ink: #b45309;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    ha-card {
+      overflow: hidden;
+      display: block;
+      padding: 14px;
+      background: var(--ha-card-background, var(--card-background-color, #fff));
+      border-radius: var(--ha-card-border-radius, 12px);
+      box-shadow: var(--ha-card-box-shadow, none);
+      color: var(--primary-text-color);
+      font-family: var(--ha-font-family-body, var(--paper-font-body1_-_font-family, Roboto, system-ui, sans-serif));
+    }
+
+    .card-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 0 0 12px;
+      min-width: 0;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--primary-text-color);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sync-note {
+      font-size: 12px;
+      color: var(--secondary-text-color);
+      white-space: nowrap;
+      flex: 0 0 auto;
+    }
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: 12px;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .cat-tile {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 14px;
+      min-width: 0;
+      max-width: 100%;
+      border-radius: calc(var(--ha-card-border-radius, 12px) - 2px);
+      background: color-mix(in srgb, var(--primary-text-color) 3.2%, transparent);
+      border: 1px solid color-mix(in srgb, var(--primary-text-color) 10%, transparent);
+    }
+
+    .cat-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .portrait-wrap {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      flex: 0 0 68px;
+      border-radius: 50%;
+    }
+
+    .portrait-wrap svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .portrait-wrap[data-live="drinking"] {
+      box-shadow: 0 0 0 2.5px var(--kibble-hydro);
+    }
+
+    .portrait-wrap[data-live="eating"] {
+      box-shadow: 0 0 0 2.5px var(--kibble-nutrition);
+    }
+
+    .portrait-wrap[data-live="present"] {
+      box-shadow: 0 0 0 2.5px var(--cat-accent, var(--kibble-hydro));
+    }
+
+    .cat-ident {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 5px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .cat-name {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--primary-text-color);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 100%;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.3;
+      color: var(--secondary-text-color);
+      background: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+    }
+
+    .status-pill[data-tone="drinking"] {
+      color: var(--primary-text-color);
+      background: color-mix(in srgb, var(--kibble-hydro) 18%, transparent);
+    }
+
+    .status-pill[data-tone="eating"] {
+      color: var(--primary-text-color);
+      background: color-mix(in srgb, var(--kibble-nutrition) 18%, transparent);
+    }
+
+    .status-pill[data-tone="present"] {
+      color: var(--primary-text-color);
+      background: color-mix(in srgb, var(--cat-accent, #3fa7a0) 18%, transparent);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex: 0 0 auto;
+      background: currentColor;
+    }
+
+    .status-pill[data-tone="drinking"] .status-dot {
+      background: var(--kibble-hydro);
+    }
+
+    .status-pill[data-tone="eating"] .status-dot {
+      background: var(--kibble-nutrition);
+    }
+
+    .status-pill[data-tone="present"] .status-dot {
+      background: var(--cat-accent, #3fa7a0);
+    }
+
+    .status-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Hydration block: crisp circular SVG ring + plain-language metrics */
+    .hydration-block {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      min-width: 0;
+      background: color-mix(in srgb, var(--kibble-hydro) 8%, transparent);
+      border: 1px solid color-mix(in srgb, var(--kibble-hydro) 20%, transparent);
+    }
+
+    .ring-box {
+      position: relative;
+      width: 60px;
+      height: 60px;
+      flex: 0 0 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ring-svg {
+      width: 60px;
+      height: 60px;
+      transform: rotate(-90deg);
+    }
+
+    .ring-track {
+      fill: none;
+      stroke: color-mix(in srgb, var(--primary-text-color) 12%, transparent);
+      stroke-width: 5.5;
+    }
+
+    .ring-progress {
+      fill: none;
+      stroke: var(--kibble-hydro);
+      stroke-width: 5.5;
+      stroke-linecap: round;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .ring-progress {
+        transition: stroke-dashoffset 260ms ease;
+      }
+    }
+
+    .ring-pct {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary-text-color);
+    }
+
+    .hydration-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .block-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--secondary-text-color);
+    }
+
+    .hydration-numbers {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 5px;
+      line-height: 1.25;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hydration-amount {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--primary-text-color);
+    }
+
+    .hydration-goal {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--secondary-text-color);
+    }
+
+    .hydration-sub {
+      font-size: 12.5px;
+      color: var(--secondary-text-color);
+      line-height: 1.3;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Nutrition block: warm amber pill row */
+    .nutrition-block {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      min-width: 0;
+      background: color-mix(in srgb, var(--kibble-nutrition) 10%, transparent);
+      border: 1px solid color-mix(in srgb, var(--kibble-nutrition) 24%, transparent);
+    }
+
+    .nutrition-icon {
+      width: 34px;
+      height: 34px;
+      flex: 0 0 34px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: color-mix(in srgb, var(--kibble-nutrition) 18%, transparent);
+      color: var(--kibble-nutrition);
+    }
+
+    .nutrition-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .nutrition-headline {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--primary-text-color);
+      line-height: 1.3;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .nutrition-detail {
+      font-size: 12.5px;
+      color: var(--secondary-text-color);
+      line-height: 1.3;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .state-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 4px;
+      font-size: 14px;
+      color: var(--secondary-text-color);
+    }
+
+    .retry-btn {
+      appearance: none;
+      padding: 8px 14px;
+      min-height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--divider-color);
+      background: transparent;
+      color: var(--primary-text-color);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+
+    .retry-btn:hover {
+      background: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+    }
+  `;
+  }
+  _renderPortrait(name, color, index) {
+    const kind = catPortraitKind(name);
+    const uid = `kh-${index}-${kind}`;
+    if (kind === "kitty") {
+      return w`
+        <svg viewBox="0 0 88 88" role="img" aria-label="${name} portrait">
+          <defs>
+            <clipPath id="${uid}-clip">
+              <circle cx="44" cy="44" r="41" />
+            </clipPath>
+            <linearGradient id="${uid}-bg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#c9b498" stop-opacity="0.24" />
+              <stop offset="100%" stop-color="#8b735b" stop-opacity="0.16" />
+            </linearGradient>
+            <linearGradient id="${uid}-coat" x1="0.2" y1="0" x2="0.8" y2="1">
+              <stop offset="0%" stop-color="#c4ae92" />
+              <stop offset="58%" stop-color="#9e876e" />
+              <stop offset="100%" stop-color="#7c6650" />
+            </linearGradient>
+            <linearGradient id="${uid}-eye" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#d2be56" />
+              <stop offset="55%" stop-color="#94b358" />
+              <stop offset="100%" stop-color="#648341" />
+            </linearGradient>
+          </defs>
+          <circle cx="44" cy="44" r="41" fill="url(#${uid}-bg)" />
+          <g clip-path="url(#${uid}-clip)">
+            <!-- Neck & shoulders with mackerel stripes -->
+            <path d="M20 88 C23 73 31 66 44 66 C57 66 65 73 68 88 Z" fill="#89725a" />
+            <path d="M31 74 C36 77 52 77 57 74" fill="none" stroke="#36281f" stroke-width="2.4" stroke-linecap="round" opacity="0.72" />
+            <path d="M27 81 C35 84 53 84 61 81" fill="none" stroke="#36281f" stroke-width="2.2" stroke-linecap="round" opacity="0.6" />
+            <!-- Sculpted pointed ears with warm tan rims & dusty-pink inner ear -->
+            <path d="M23 40 L19 15 C19 13.5 20.8 12.8 22.2 13.8 L38 26 Z" fill="#8e765e" stroke="#c8b092" stroke-width="1.2" stroke-linejoin="round" />
+            <path d="M65 40 L69 15 C69 13.5 67.2 12.8 65.8 13.8 L50 26 Z" fill="#8e765e" stroke="#c8b092" stroke-width="1.2" stroke-linejoin="round" />
+            <path d="M24.5 34 L22.5 18.8 L34.2 27.6 Z" fill="#deb4a9" opacity="0.88" />
+            <path d="M63.5 34 L65.5 18.8 L53.8 27.6 Z" fill="#deb4a9" opacity="0.88" />
+            <!-- Soft cream ear tufts -->
+            <path d="M27 30 L31 28 M61 30 L57 28" stroke="#efe4d6" stroke-width="1.4" stroke-linecap="round" opacity="0.85" />
+            <!-- Head silhouette -->
+            <path d="M44 22 C58 22 68 32 68 46 C68 59 58.5 70 44 70 C29.5 70 20 59 20 46 C20 32 30 22 44 22 Z" fill="url(#${uid}-coat)" />
+            <!-- Subtle sandy crown highlight -->
+            <ellipse cx="44" cy="34" rx="14" ry="8" fill="#d3bfa5" opacity="0.38" />
+            <!-- Bold dark mackerel tabby forehead M & crown stripes (from avatar_kitty.jpg) -->
+            <path d="M44 22.5 L44 34.5" stroke="#2c2119" stroke-width="2.3" stroke-linecap="round" />
+            <path d="M38.5 23.5 C39 28 38 32 36 35.5" fill="none" stroke="#2c2119" stroke-width="2.1" stroke-linecap="round" />
+            <path d="M49.5 23.5 C49 28 50 32 52 35.5" fill="none" stroke="#2c2119" stroke-width="2.1" stroke-linecap="round" />
+            <path d="M33.5 26 C34.5 30 34 33 32 36.5" fill="none" stroke="#2c2119" stroke-width="1.7" stroke-linecap="round" opacity="0.85" />
+            <path d="M54.5 26 C53.5 30 54 33 56 36.5" fill="none" stroke="#2c2119" stroke-width="1.7" stroke-linecap="round" opacity="0.85" />
+            <!-- Classic cheek stripes sweeping from eye corners -->
+            <path d="M22.5 47.5 C26 48 29 49.2 31.5 50.5" fill="none" stroke="#2c2119" stroke-width="1.9" stroke-linecap="round" opacity="0.82" />
+            <path d="M23.5 53 C27 53.5 30 54.4 32.5 55.2" fill="none" stroke="#2c2119" stroke-width="1.7" stroke-linecap="round" opacity="0.72" />
+            <path d="M65.5 47.5 C62 48 59 49.2 56.5 50.5" fill="none" stroke="#2c2119" stroke-width="1.9" stroke-linecap="round" opacity="0.82" />
+            <path d="M64.5 53 C61 53.5 58 54.4 55.5 55.2" fill="none" stroke="#2c2119" stroke-width="1.7" stroke-linecap="round" opacity="0.72" />
+            <!-- Light cream muzzle & chin -->
+            <path d="M33 55 C33 49.5 38 47 44 47 C50 47 55 49.5 55 55 C55 62.5 50 67.5 44 67.5 C38 67.5 33 62.5 33 55 Z" fill="#efe4d6" />
+            <!-- Subtle eye-ring cream highlights -->
+            <path d="M29 41.5 C32 39 36.5 39 39.5 41.5" fill="none" stroke="#efe4d6" stroke-width="1.3" stroke-linecap="round" opacity="0.7" />
+            <path d="M48.5 41.5 C51.5 39 56 39 59 41.5" fill="none" stroke="#efe4d6" stroke-width="1.3" stroke-linecap="round" opacity="0.7" />
+            <!-- Bright green-amber almond eyes -->
+            <path d="M28.5 44.5 C30.8 40.5 37.2 40.5 39.5 44.8 C37.2 48.2 31 48.2 28.5 44.5 Z" fill="url(#${uid}-eye)" stroke="#241b15" stroke-width="1.4" stroke-linejoin="round" />
+            <path d="M48.5 44.8 C50.8 40.5 57.2 40.5 59.5 44.5 C57 48.2 50.8 48.2 48.5 44.8 Z" fill="url(#${uid}-eye)" stroke="#241b15" stroke-width="1.4" stroke-linejoin="round" />
+            <!-- Crisp dark pupils & catchlights -->
+            <ellipse cx="34.2" cy="44.5" rx="2.1" ry="3.1" fill="#171311" />
+            <ellipse cx="53.8" cy="44.5" rx="2.1" ry="3.1" fill="#171311" />
+            <circle cx="35.3" cy="43.1" r="1.15" fill="#ffffff" />
+            <circle cx="54.9" cy="43.1" r="1.15" fill="#ffffff" />
+            <circle cx="33.1" cy="45.8" r="0.55" fill="#ffffff" opacity="0.75" />
+            <circle cx="52.7" cy="45.8" r="0.55" fill="#ffffff" opacity="0.75" />
+            <!-- Terracotta-pink nose & serene calm mouth -->
+            <path d="M40.8 53.2 C42.4 52.3 45.6 52.3 47.2 53.2 L44 56.6 Z" fill="#c77a71" />
+            <path d="M44 56.6 L44 58.6 M44 58.6 C42.6 60.4 40.4 60.6 39.2 59.6 M44 58.6 C45.4 60.4 47.6 60.6 48.8 59.6" fill="none" stroke="#4c3a2d" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+            <!-- Delicate whiskers -->
+            <path d="M16 54 L31 55.5 M15 58.5 L31 58.2 M72 54 L57 55.5 M73 58.5 L57 58.2" stroke="#f5eee5" stroke-width="1" stroke-linecap="round" opacity="0.72" />
+          </g>
+          <circle cx="44" cy="44" r="41" fill="none" stroke="#b99e80" stroke-opacity="0.45" stroke-width="1.5" />
+        </svg>
+      `;
+    }
+    if (kind === "pancake") {
+      return w`
+        <svg viewBox="0 0 88 88" role="img" aria-label="${name} portrait">
+          <defs>
+            <clipPath id="${uid}-clip">
+              <circle cx="44" cy="44" r="41" />
+            </clipPath>
+            <linearGradient id="${uid}-bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#94a3b8" stop-opacity="0.22" />
+              <stop offset="100%" stop-color="#475569" stop-opacity="0.16" />
+            </linearGradient>
+            <linearGradient id="${uid}-coat" x1="0.15" y1="0" x2="0.85" y2="1">
+              <stop offset="0%" stop-color="#2c3342" />
+              <stop offset="48%" stop-color="#1b202a" />
+              <stop offset="100%" stop-color="#11141c" />
+            </linearGradient>
+            <linearGradient id="${uid}-ear" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#a69eb0" stop-opacity="0.72" />
+              <stop offset="100%" stop-color="#5d5868" stop-opacity="0.52" />
+            </linearGradient>
+            <linearGradient id="${uid}-eye" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fde047" />
+              <stop offset="52%" stop-color="#f59e0b" />
+              <stop offset="100%" stop-color="#b45309" />
+            </linearGradient>
+          </defs>
+          <circle cx="44" cy="44" r="41" fill="url(#${uid}-bg)" />
+          <g clip-path="url(#${uid}-clip)">
+            <!-- Sleek obsidian neck/shoulders with subtle cool slate rim -->
+            <path d="M21 88 C24 72 32 66 44 66 C56 66 64 72 67 88 Z" fill="#171b24" />
+            <path d="M23.5 87 C26 74.5 32.5 68.5 41 67.2" fill="none" stroke="#64748b" stroke-width="1.3" stroke-linecap="round" opacity="0.55" />
+            <!-- Tall sculpted ears with cool slate rim highlight & pale inner ear (from avatar_pancake.jpg) -->
+            <path d="M23 41 L19.5 11.5 C19.5 9.8 21.5 9.2 22.8 10.4 L38.5 26 Z" fill="#181c26" stroke="#5b6a82" stroke-width="1.25" stroke-linejoin="round" />
+            <path d="M65 41 L68.5 11.5 C68.5 9.8 66.5 9.2 65.2 10.4 L49.5 26 Z" fill="#181c26" stroke="#5b6a82" stroke-width="1.25" stroke-linejoin="round" />
+            <path d="M25 35 L22.8 15.8 L34.5 27.2 Z" fill="url(#${uid}-ear)" />
+            <path d="M63 35 L65.2 15.8 L53.5 27.2 Z" fill="url(#${uid}-ear)" />
+            <!-- Delicate inner ear tufts -->
+            <path d="M26.5 31 L30.8 29 M61.5 31 L57.2 29" stroke="#cbd5e1" stroke-width="1.1" stroke-linecap="round" opacity="0.45" />
+            <!-- Sleek shorthair head with refined cool-slate rim sheen -->
+            <path d="M44 23 C57.5 23 66.8 33 66.8 46.5 C66.8 59.5 57.5 69.8 44 69.8 C30.5 69.8 21.2 59.5 21.2 46.5 C21.2 33 30.5 23 44 23 Z" fill="url(#${uid}-coat)" stroke="#526078" stroke-width="1.15" />
+            <!-- Soft glossy fur highlight across forehead/crown -->
+            <path d="M31 30.5 C36 26.2 52 26.2 57 30.5" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" opacity="0.34" />
+            <path d="M24.8 49.5 C25.5 57 30 63.5 37 66.8" fill="none" stroke="#64748b" stroke-width="1.2" stroke-linecap="round" opacity="0.35" />
+            <!-- Subtle sculpted muzzle pad plane -->
+            <ellipse cx="44" cy="57.8" rx="10.2" ry="7.6" fill="#252c39" opacity="0.7" />
+            <!-- Luminous amber-gold almond eyes -->
+            <path d="M28.5 45 C30.8 40.6 37.3 40.6 39.6 45.2 C37.2 48.8 30.9 48.8 28.5 45 Z" fill="url(#${uid}-eye)" stroke="#090b10" stroke-width="1.35" stroke-linejoin="round" />
+            <path d="M48.4 45.2 C50.7 40.6 57.2 40.6 59.5 45 C57.1 48.8 50.8 48.8 48.4 45.2 Z" fill="url(#${uid}-eye)" stroke="#090b10" stroke-width="1.35" stroke-linejoin="round" />
+            <!-- Crisp dark vertical pupils & specular catchlights -->
+            <ellipse cx="34.2" cy="45" rx="2.0" ry="3.2" fill="#0d1016" />
+            <ellipse cx="53.8" cy="45" rx="2.0" ry="3.2" fill="#0d1016" />
+            <circle cx="35.3" cy="43.5" r="1.2" fill="#ffffff" />
+            <circle cx="54.9" cy="43.5" r="1.2" fill="#ffffff" />
+            <circle cx="33.1" cy="46.4" r="0.55" fill="#fef3c7" opacity="0.8" />
+            <circle cx="52.7" cy="46.4" r="0.55" fill="#fef3c7" opacity="0.8" />
+            <!-- Charcoal nose with slate sheen & calm mouth -->
+            <path d="M40.9 53.5 C42.5 52.6 45.5 52.6 47.1 53.5 L44 56.8 Z" fill="#323b4c" stroke="#64748b" stroke-width="0.6" />
+            <path d="M44 56.8 L44 58.7 M44 58.7 C42.6 60.4 40.6 60.6 39.4 59.6 M44 58.7 C45.4 60.4 47.4 60.6 48.6 59.6" fill="none" stroke="#64748b" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+            <!-- Fine silver-slate whiskers -->
+            <path d="M15.5 54 L31 55.6 M14.5 58.5 L31 58.4 M72.5 54 L57 55.6 M73.5 58.5 L57 58.4" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" opacity="0.52" />
+          </g>
+          <circle cx="44" cy="44" r="41" fill="none" stroke="#64748b" stroke-opacity="0.48" stroke-width="1.5" />
+        </svg>
+      `;
+    }
+    return w`
+      <svg viewBox="0 0 88 88" role="img" aria-label="${name} portrait">
+        <defs>
+          <clipPath id="${uid}-clip">
+            <circle cx="44" cy="44" r="41" />
+          </clipPath>
+        </defs>
+        <circle cx="44" cy="44" r="41" fill="${color}" fill-opacity="0.14" />
+        <g clip-path="url(#${uid}-clip)">
+          <!-- Shoulders -->
+          <path d="M21 88 C24 73 32 66 44 66 C56 66 64 73 67 88 Z" fill="${color}" fill-opacity="0.62" />
+          <!-- Pointed ears -->
+          <path d="M23 41 L19.5 14 C19.5 12.5 21.4 11.8 22.7 12.9 L38.5 26 Z" fill="${color}" fill-opacity="0.82" />
+          <path d="M65 41 L68.5 14 C68.5 12.5 66.6 11.8 65.3 12.9 L49.5 26 Z" fill="${color}" fill-opacity="0.82" />
+          <path d="M25 35 L23 18.2 L34.5 27.6 Z" fill="#f3d5ce" fill-opacity="0.72" />
+          <path d="M63 35 L65 18.2 L53.5 27.6 Z" fill="#f3d5ce" fill-opacity="0.72" />
+          <!-- Head silhouette -->
+          <path d="M44 22.5 C57.8 22.5 67.2 32.5 67.2 46.2 C67.2 59.2 57.8 69.8 44 69.8 C30.2 69.8 20.8 59.2 20.8 46.2 C20.8 32.5 30.2 22.5 44 22.5 Z" fill="${color}" fill-opacity="0.88" />
+          <!-- Soft crown sheen -->
+          <path d="M32 29.5 C37 25.8 51 25.8 56 29.5" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.28" />
+          <!-- Light cream muzzle -->
+          <path d="M33.5 55.2 C33.5 50 38.2 47.5 44 47.5 C49.8 47.5 54.5 50 54.5 55.2 C54.5 62.2 49.8 67 44 67 C38.2 67 33.5 62.2 33.5 55.2 Z" fill="#f5efe6" fill-opacity="0.92" />
+          <!-- Expressive eyes -->
+          <path d="M28.8 44.8 C31 40.8 37.2 40.8 39.4 45 C37.1 48.4 31.1 48.4 28.8 44.8 Z" fill="#fbbf24" stroke="#1f2430" stroke-width="1.35" stroke-linejoin="round" />
+          <path d="M48.6 45 C50.8 40.8 57 40.8 59.2 44.8 C56.9 48.4 50.9 48.4 48.6 45 Z" fill="#fbbf24" stroke="#1f2430" stroke-width="1.35" stroke-linejoin="round" />
+          <ellipse cx="34.2" cy="44.8" rx="2" ry="3" fill="#171923" />
+          <ellipse cx="53.8" cy="44.8" rx="2" ry="3" fill="#171923" />
+          <circle cx="35.2" cy="43.5" r="1.1" fill="#ffffff" />
+          <circle cx="54.8" cy="43.5" r="1.1" fill="#ffffff" />
+          <!-- Nose & calm smile -->
+          <path d="M41 53.4 C42.5 52.5 45.5 52.5 47 53.4 L44 56.6 Z" fill="#d1847b" />
+          <path d="M44 56.6 L44 58.6 M44 58.6 C42.6 60.2 40.6 60.4 39.4 59.5 M44 58.6 C45.4 60.2 47.4 60.4 48.6 59.5" fill="none" stroke="#475569" stroke-width="1.3" stroke-linecap="round" />
+          <!-- Whiskers -->
+          <path d="M16 54 L31.2 55.6 M15 58.4 L31.2 58.2 M72 54 L56.8 55.6 M73 58.4 L56.8 58.2" stroke="#ffffff" stroke-width="1" stroke-linecap="round" opacity="0.62" />
+        </g>
+        <circle cx="44" cy="44" r="41" fill="none" stroke="${color}" stroke-opacity="0.45" stroke-width="1.5" />
+      </svg>
+    `;
+  }
+  _renderCatTile(cat, index, now) {
+    const accent = safeCatColor(cat.color, index);
+    const badge = catStatusBadge(cat, now);
+    const goalMl = typeof this._config?.daily_water_goal_ml === "number" && this._config.daily_water_goal_ml > 0 ? this._config.daily_water_goal_ml : typeof cat.daily_water_goal_ml === "number" && cat.daily_water_goal_ml > 0 ? cat.daily_water_goal_ml : DEFAULT_DAILY_WATER_GOAL_ML;
+    const pct = typeof cat.hydration_pct === "number" && Number.isFinite(cat.hydration_pct) ? cat.hydration_pct : goalMl > 0 ? cat.water_ml_today / goalMl * 100 : 0;
+    const ring = hydrationRingMetrics(pct, RING_RADIUS);
+    const hydrationGoal = formatHydrationGoal(cat.water_ml_today, goalMl);
+    const hydrationSub = formatHydrationSubtitle(cat, this._locale());
+    const nutrition = formatNutritionSummary(cat, now);
+    return b2`
+      <article class="cat-tile" style=${`--cat-accent:${accent}`}>
+        <div class="cat-top">
+          <div class="portrait-wrap" data-live=${badge.live ? badge.tone : "none"}>
+            ${this._renderPortrait(cat.name, accent, index)}
+          </div>
+          <div class="cat-ident">
+            <h3 class="cat-name">${cat.name}</h3>
+            <span class="status-pill" data-tone=${badge.tone}>
+              ${badge.live ? b2`<span class="status-dot" aria-hidden="true"></span>` : A}
+              <span class="status-text">${badge.label}</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="hydration-block" aria-label="${cat.name} hydration">
+          <div class="ring-box">
+            <svg class="ring-svg" viewBox="0 0 60 60" aria-hidden="true">
+              <circle class="ring-track" cx="30" cy="30" r=${RING_RADIUS} />
+              <circle
+                class="ring-progress"
+                cx="30"
+                cy="30"
+                r=${RING_RADIUS}
+                stroke-dasharray=${ring.circumference.toFixed(2)}
+                stroke-dashoffset=${ring.dashOffset.toFixed(2)}
+              />
+            </svg>
+            <span class="ring-pct">${ring.displayPct}%</span>
+          </div>
+          <div class="hydration-info">
+            <span class="block-label">Hydration today</span>
+            <div class="hydration-numbers">
+              <span class="hydration-amount">${hydrationGoal.amountText}</span>
+              <span class="hydration-goal">${hydrationGoal.goalText}</span>
+            </div>
+            <span class="hydration-sub">${hydrationSub}</span>
+          </div>
+        </div>
+
+        <div class="nutrition-block" aria-label="${cat.name} nutrition">
+          <div class="nutrition-icon" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M5,14C5,11.8 6.8,10 9,10H15C17.2,10 19,11.8 19,14L20.5,18.5C20.8,19.4 20.1,20.5 19.1,20.5H4.9C3.9,20.5 3.2,19.4 3.5,18.5L5,14M8.5,8.5A1.5,1.5 0 0,0 10,7A1.5,1.5 0 0,0 8.5,5.5A1.5,1.5 0 0,0 7,7A1.5,1.5 0 0,0 8.5,8.5M12,7.5A1.5,1.5 0 0,0 13.5,6A1.5,1.5 0 0,0 12,4.5A1.5,1.5 0 0,0 10.5,6A1.5,1.5 0 0,0 12,7.5M15.5,8.5A1.5,1.5 0 0,0 17,7A1.5,1.5 0 0,0 15.5,5.5A1.5,1.5 0 0,0 14,7A1.5,1.5 0 0,0 15.5,8.5Z" />
+            </svg>
+          </div>
+          <div class="nutrition-info">
+            <span class="nutrition-headline">${nutrition.headline}</span>
+            ${nutrition.detail ? b2`<span class="nutrition-detail">${nutrition.detail}</span>` : A}
+          </div>
+        </div>
+      </article>
+    `;
+  }
+  render() {
+    const data = this.previewData ?? this._data;
+    const title = this._config?.title?.trim() ?? "";
+    const now = /* @__PURE__ */ new Date();
+    const showReconnecting = Boolean(this._error && data);
+    return b2`
+      <ha-card>
+        ${title || showReconnecting ? b2`
+              <div class="card-header">
+                ${title ? b2`<h2 class="card-title">${title}</h2>` : b2`<span></span>`}
+                ${showReconnecting ? b2`<span class="sync-note">Reconnecting…</span>` : A}
+              </div>
+            ` : A}
+
+        ${!data && this._error ? b2`
+              <div class="state-box" role="alert">
+                <span>Couldn't load cat stats.</span>
+                <button type="button" class="retry-btn" @click=${() => void this._fetchStats()}>Try again</button>
+              </div>
+            ` : !data && this._loading ? b2`<div class="state-box">Loading cat health stats…</div>` : data && data.cats.length === 0 ? b2`<div class="state-box">No cats enrolled yet. Add a cat in Kibble to track hydration and meals.</div>` : data ? b2`
+                    <div class="cat-grid">
+                      ${data.cats.map((cat, idx) => this._renderCatTile(cat, idx, now))}
+                    </div>
+                  ` : b2`<div class="state-box">Waiting for Home Assistant…</div>`}
+      </ha-card>
+    `;
+  }
+};
+if (!customElements.get("kibble-cat-health-card")) {
+  customElements.define("kibble-cat-health-card", KibbleCatHealthCard);
+}
+var customCards4 = window.customCards ??= [];
+if (!customCards4.some((c6) => c6.type === "kibble-cat-health-card")) {
+  customCards4.push({
+    type: "kibble-cat-health-card",
+    name: "Kibble Cat Health & Hydration",
+    description: "Household cat portraits with live hydration progress rings and daily meal activity across Kibble devices.",
+    preview: true
+  });
+}
 var EMPTY_ENTITIES4 = { deviceId: "", catPresence: [] };
 var PORTION_OPTIONS = [1, 2, 3, 4, 5];
 var PORTION_SEGMENT_OPTIONS = PORTION_OPTIONS.map((n6) => ({ value: String(n6), label: String(n6) }));
@@ -25213,6 +32727,7 @@ var RULES2 = {
   stackSelect: { domain: "select", translationKeys: ["stack"], idSuffixes: ["_stack"] },
   cloudConnection: { domain: "sensor", translationKeys: ["cloud_connection"], idSuffixes: ["_cloud_connection"] },
   nightVisionSwitch: { domain: "switch", translationKeys: ["night", "night_vision"], idSuffixes: ["_night", "_night_vision"] },
+  timeDisplaySwitch: { domain: "switch", translationKeys: ["time_display"], idSuffixes: ["_video_timestamp_overlay", "_time_display"] },
   statusLedSwitch: { domain: "switch", translationKeys: ["light", "status_led"], idSuffixes: ["_light", "_status_led"] },
   microphoneSwitch: { domain: "switch", translationKeys: ["microphone"], idSuffixes: ["_microphone"] },
   lastSeenPet: { domain: "sensor", translationKeys: ["last_seen_pet"], idSuffixes: ["_last_seen_pet"] },

@@ -26,6 +26,8 @@ import {
   canTriggerFlush,
   deepCleanStageLabel,
   formatDeepCleanRemaining,
+  describeWaterCalibration,
+  formatTankEstimate,
   formatTankVolume,
   formatWaterTemp,
   fountainAttention,
@@ -35,11 +37,13 @@ import {
   parseDeepCleanStage,
   parseFlowMode,
   parseWasteLevel,
+  parseWaterCalibration,
   presentCleanTank,
   presentWasteTank,
   type FountainActivity,
   type FountainFlowMode,
   type FountainSnapshot,
+  waterCalibrationDetails,
 } from "./lib/fountain-status";
 import { resolveFountainEntities, type FountainEntities } from "./lib/resolve-entities";
 import "./components/kibble-fountain-art";
@@ -127,6 +131,7 @@ export class KibbleFountainCard extends LitElement {
     _heaterModuleOverride: { state: true },
     _busyLabel: { state: true },
     _heroControlsVisible: { state: true },
+    _resetCalibrationArmed: { state: true },
   };
 
   declare hass: HomeAssistant | undefined;
@@ -147,6 +152,8 @@ export class KibbleFountainCard extends LitElement {
   declare private _heaterModuleOverride: boolean | null;
   declare private _busyLabel: string | null;
   declare private _heroControlsVisible: boolean;
+  declare private _resetCalibrationArmed: boolean;
+  private _resetCalibrationTimer: number | undefined;
 
   private _imageCache = new ImageUrlCache();
 
@@ -159,11 +166,13 @@ export class KibbleFountainCard extends LitElement {
     this._heaterModuleOverride = null;
     this._busyLabel = null;
     this._heroControlsVisible = true;
+    this._resetCalibrationArmed = false;
   }
 
   disconnectedCallback(): void {
     super.disconnectedCallback();
     this._imageCache.dispose();
+    window.clearTimeout(this._resetCalibrationTimer);
   }
 
   static styles = css`
@@ -955,6 +964,18 @@ export class KibbleFountainCard extends LitElement {
       font-size: 14px;
     }
 
+    .stat-note {
+      margin: -4px 0 0;
+      font-size: 12px;
+      text-align: right;
+      color: var(--secondary-text-color);
+    }
+
+    .outline-btn[data-armed="true"] {
+      border-color: var(--error-color, #db4437);
+      color: var(--error-color, #db4437);
+    }
+
     .stat-k {
       color: var(--secondary-text-color);
     }
@@ -1028,6 +1049,8 @@ export class KibbleFountainCard extends LitElement {
       reset_cube_button: cfg?.reset_cube_button ?? auto?.resetCubeButton,
       reset_lift_button: auto?.resetLiftButton,
       reset_pump_button: auto?.resetPumpButton,
+      reset_water_calibration_button: auto?.resetWaterCalibrationButton,
+      clean_tank_refilled_button: auto?.cleanTankRefilledButton,
       auto_flush: auto?.autoFlush,
       auto_refill: auto?.autoRefill,
       flush_intensity: auto?.flushIntensity,
@@ -1120,6 +1143,10 @@ export class KibbleFountainCard extends LitElement {
     const activityAttrs = e.activity && this.hass ? this.hass.states[e.activity]?.attributes : undefined;
     const deepCleanStage = parseDeepCleanStage(activityAttrs?.deep_clean_stage);
     const deepCleanRemainingS = this._attrNumOf(e.activity, "deep_clean_remaining_s");
+    const cleanAttrs = e.clean_level && this.hass ? this.hass.states[e.clean_level]?.attributes : undefined;
+    const wasteAttrs = e.waste_level && this.hass ? this.hass.states[e.waste_level]?.attributes : undefined;
+    const trackingOf = (attrs: Record<string, unknown> | undefined): boolean | null =>
+      typeof attrs?.tracking === "boolean" ? attrs.tracking : null;
     return {
       online: activity !== "offline",
       cleanLevel: parseCleanLevel(this._stateOf(e.clean_level)),
@@ -1141,6 +1168,12 @@ export class KibbleFountainCard extends LitElement {
       lastDrinkSummary: null,
       deepCleanStage,
       deepCleanRemainingS,
+      cleanLiters: this._attrNumOf(e.clean_level, "estimated_liters"),
+      wasteLiters: this._attrNumOf(e.waste_level, "estimated_liters"),
+      wasteCapacityLiters: this._attrNumOf(e.waste_level, "capacity_liters"),
+      cleanTracking: trackingOf(cleanAttrs),
+      wasteTracking: trackingOf(wasteAttrs),
+      waterCalibration: parseWaterCalibration(cleanAttrs),
     };
   }
 
@@ -1236,6 +1269,24 @@ export class KibbleFountainCard extends LitElement {
         bubbles: true,
         composed: true,
       }),
+    );
+  }
+
+  /** Two-tap confirm: the first tap arms the button for 4 s, the second one forgets what was learned. */
+  private _resetWaterCalibration() {
+    if (!this._resetCalibrationArmed) {
+      this._resetCalibrationArmed = true;
+      window.clearTimeout(this._resetCalibrationTimer);
+      this._resetCalibrationTimer = window.setTimeout(() => {
+        this._resetCalibrationArmed = false;
+      }, 4000);
+      return;
+    }
+    window.clearTimeout(this._resetCalibrationTimer);
+    this._resetCalibrationArmed = false;
+    this._pressButton(
+      this._entities().reset_water_calibration_button,
+      "button.founty_reset_water_level_calibration",
     );
   }
 
@@ -1521,6 +1572,17 @@ export class KibbleFountainCard extends LitElement {
     const deepCleanActive = deepCleanStage !== "idle";
     const deepCleanHot = isDeepCleanHot(deepCleanStage);
     const deepCleanCountdown = formatDeepCleanRemaining(snap.deepCleanRemainingS);
+    const wasteCapacity = snap.wasteCapacityLiters ?? WASTE_TANK_LITERS;
+    const cleanEstimate =
+      clean.installed === false
+        ? null
+        : formatTankEstimate("clean", snap.cleanLiters, CLEAN_TANK_LITERS, snap.cleanTracking);
+    const wasteEstimate =
+      waste.installed === false
+        ? null
+        : formatTankEstimate("waste", snap.wasteLiters, wasteCapacity, snap.wasteTracking);
+    const waterCal = snap.waterCalibration ?? null;
+    const waterCalDetails = waterCal ? waterCalibrationDetails(waterCal, snap.wasteCapacityLiters) : [];
 
     return html`
       <div class="drawer-host">
@@ -1543,12 +1605,14 @@ export class KibbleFountainCard extends LitElement {
               <div class="stat-list">
                 <div class="stat-row">
                   <span class="stat-k">Clean tank</span>
-                  <span class="stat-v">${clean.stateWord} · ${formatTankVolume(clean.fillFraction, CLEAN_TANK_LITERS, clean.installed, clean.tone)}</span>
+                  <span class="stat-v">${clean.stateWord} · ${cleanEstimate?.text ?? formatTankVolume(clean.fillFraction, CLEAN_TANK_LITERS, clean.installed, clean.tone)}</span>
                 </div>
+                ${cleanEstimate?.hint ? html`<p class="stat-note">${cleanEstimate.hint}</p>` : nothing}
                 <div class="stat-row">
                   <span class="stat-k">Waste tank</span>
-                  <span class="stat-v">${waste.stateWord} · ${formatTankVolume(waste.fillFraction, WASTE_TANK_LITERS, waste.installed, waste.tone)}</span>
+                  <span class="stat-v">${waste.stateWord} · ${wasteEstimate?.text ?? formatTankVolume(waste.fillFraction, wasteCapacity, waste.installed, waste.tone)}</span>
                 </div>
+                ${wasteEstimate?.hint ? html`<p class="stat-note">${wasteEstimate.hint}</p>` : nothing}
                 <div class="stat-row">
                   <span class="stat-k">Water temperature</span>
                   <span class="stat-v">${tempText}</span>
@@ -1585,6 +1649,42 @@ export class KibbleFountainCard extends LitElement {
                 </button>
               </div>
             </section>
+
+            ${waterCal
+              ? html`
+                  <section>
+                    <h3>Water level calibration</h3>
+                    <p class="hint">
+                      ${describeWaterCalibration(waterCal)}.${waterCalDetails.length
+                        ? html`<br />${waterCalDetails.join(". ")}.`
+                        : nothing}
+                    </p>
+                    <div class="action-stack">
+                      <button
+                        type="button"
+                        class="outline-btn"
+                        ?disabled=${!snap.online}
+                        @click=${() =>
+                          this._pressButton(ents.clean_tank_refilled_button, "button.founty_clean_tank_refilled")}
+                      >
+                        Clean tank refilled
+                      </button>
+                      <button
+                        type="button"
+                        class="outline-btn"
+                        data-armed=${String(this._resetCalibrationArmed)}
+                        ?disabled=${!snap.online}
+                        @click=${this._resetWaterCalibration}
+                      >
+                        ${this._resetCalibrationArmed ? "Tap again to forget what it learned" : "Reset calibration"}
+                      </button>
+                    </div>
+                    <p class="hint">
+                      Tap "Clean tank refilled" after topping the tank up to the MAX line through the lid.
+                    </p>
+                  </section>
+                `
+              : nothing}
 
             <section>
               <h3>Boiling water deep clean</h3>

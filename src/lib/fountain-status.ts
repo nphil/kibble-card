@@ -36,6 +36,24 @@ export interface FountainSnapshot {
   lastDrinkSummary: string | null;
   deepCleanStage?: DeepCleanStage;
   deepCleanRemainingS?: number | null;
+  /** Learned water ledger (integration sensor attributes); absent on older firmware. */
+  cleanLiters?: number | null;
+  wasteLiters?: number | null;
+  wasteCapacityLiters?: number | null;
+  /** True when the estimate started from a detected refill/emptying; null = not reported. */
+  cleanTracking?: boolean | null;
+  wasteTracking?: boolean | null;
+  waterCalibration?: WaterCalibration | null;
+}
+
+export type WaterCalibrationStatus = "default" | "learning" | "calibrated";
+
+export interface WaterCalibration {
+  status: WaterCalibrationStatus;
+  cleanCycles: number | null;
+  wasteCycles: number | null;
+  trayRefills: number | null;
+  flowMlPerS: number | null;
 }
 
 export interface TankPresentation {
@@ -303,6 +321,85 @@ export function formatTankVolume(fillFraction: number, capacityLiters: number, i
   if (installed === false || tone === "unknown") return `— / ${capacityLiters.toFixed(1)} L`;
   const est = Math.max(0, Math.min(capacityLiters, fillFraction * capacityLiters));
   return `~${est.toFixed(1)} / ${capacityLiters.toFixed(1)} L`;
+}
+
+export interface TankEstimate {
+  /** e.g. "~3.2 L left" (clean) or "~1.1 of 1.8 L" (waste). */
+  text: string;
+  /** Plain-language caveat, only when the fountain says it lost track of the level. */
+  hint: string | null;
+}
+
+/**
+ * Learned tank estimate for the settings list. Falls back to the level-bucket volume when the
+ * fountain reports no millilitre estimate (older firmware). `tracking === false` means the
+ * estimate did not start from a detected refill/emptying, so it gets an "estimate" hint.
+ */
+export function formatTankEstimate(
+  tank: "clean" | "waste",
+  liters: number | null | undefined,
+  capacityLiters: number,
+  tracking: boolean | null | undefined,
+): TankEstimate | null {
+  if (typeof liters !== "number" || !Number.isFinite(liters)) return null;
+  const est = Math.max(0, Math.min(capacityLiters, liters));
+  const text =
+    tank === "clean" ? `~${est.toFixed(1)} L left` : `~${est.toFixed(1)} of ${capacityLiters.toFixed(1)} L`;
+  const hint =
+    tracking === false
+      ? tank === "clean"
+        ? "Rough estimate until the next refill"
+        : "Rough estimate until the waste tank is next emptied"
+      : null;
+  return { text, hint };
+}
+
+/** Refills/cycles the fountain wants to see before it calls its water readings calibrated. */
+export const CALIBRATION_REFILLS_TARGET = 3;
+
+export function parseWaterCalibration(attrs: Record<string, unknown> | undefined): WaterCalibration | null {
+  if (!attrs) return null;
+  const raw = typeof attrs.calibration_status === "string" ? attrs.calibration_status.trim().toLowerCase() : "";
+  if (raw !== "default" && raw !== "learning" && raw !== "calibrated") return null;
+  const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
+  return {
+    status: raw,
+    cleanCycles: num(attrs.clean_cycles),
+    wasteCycles: num(attrs.waste_cycles),
+    trayRefills: num(attrs.tray_refills),
+    flowMlPerS: num(attrs.flow_ml_per_s),
+  };
+}
+
+/** One plain sentence about how well the fountain knows its own water levels. */
+export function describeWaterCalibration(cal: WaterCalibration): string {
+  switch (cal.status) {
+    case "calibrated":
+      return "Calibrated";
+    case "learning": {
+      const done = cal.cleanCycles ?? 0;
+      return done >= CALIBRATION_REFILLS_TARGET
+        ? `Learning, ${done} refills measured`
+        : `Learning, ${done} of ${CALIBRATION_REFILLS_TARGET} refills measured`;
+    }
+    default:
+      return "Using defaults until it has measured a few refills";
+  }
+}
+
+/** Small detail lines under the calibration status (learned waste size and pump speed). */
+export function waterCalibrationDetails(
+  cal: WaterCalibration,
+  wasteCapacityLiters: number | null | undefined,
+): string[] {
+  const lines: string[] = [];
+  if (typeof wasteCapacityLiters === "number" && Number.isFinite(wasteCapacityLiters)) {
+    lines.push(`Waste tank holds about ${wasteCapacityLiters.toFixed(1)} L`);
+  }
+  if (cal.flowMlPerS !== null && cal.flowMlPerS > 0) {
+    lines.push(`Refill pump moves about ${Math.round(cal.flowMlPerS)} mL a second`);
+  }
+  return lines;
 }
 
 export function formatWaterTemp(tempC: number | null, unit: "F" | "C" = "F"): string {

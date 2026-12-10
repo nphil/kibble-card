@@ -2,7 +2,12 @@ import { describe, expect, test } from "bun:test";
 import {
   CLEAN_TANK_LITERS,
   WASTE_TANK_LITERS,
+  CALIBRATION_REFILLS_TARGET,
   canTriggerFlush,
+  describeWaterCalibration,
+  formatTankEstimate,
+  parseWaterCalibration,
+  waterCalibrationDetails,
   deepCleanStageLabel,
   formatDeepCleanRemaining,
   formatTankVolume,
@@ -142,5 +147,67 @@ describe("attention and flush safety interlocks", () => {
       reason: "Deep clean in progress",
     });
     expect(fountainHeadline(baseSnapshot({ deepCleanStage: "cooling" }))).toBe("Deep clean: cooling down");
+  });
+});
+
+describe("learned water ledger", () => {
+  test("clean estimate reads as litres left, waste as litres of capacity", () => {
+    expect(formatTankEstimate("clean", 3.24, 5, true)).toEqual({ text: "~3.2 L left", hint: null });
+    expect(formatTankEstimate("waste", 1.1, 1.8, true)).toEqual({ text: "~1.1 of 1.8 L", hint: null });
+  });
+
+  test("an untracked estimate gets a plain-words hint; unknown tracking does not", () => {
+    expect(formatTankEstimate("clean", 2, 5, false)?.hint).toBe("Rough estimate until the next refill");
+    expect(formatTankEstimate("waste", 0.5, 1.8, false)?.hint).toContain("emptied");
+    expect(formatTankEstimate("clean", 2, 5, null)?.hint).toBeNull();
+    expect(formatTankEstimate("clean", 2, 5, undefined)?.hint).toBeNull();
+  });
+
+  test("estimate is clamped to the tank and missing values give null (caller falls back)", () => {
+    expect(formatTankEstimate("clean", 7, 5, true)?.text).toBe("~5.0 L left");
+    expect(formatTankEstimate("clean", -1, 5, true)?.text).toBe("~0.0 L left");
+    expect(formatTankEstimate("clean", null, 5, true)).toBeNull();
+    expect(formatTankEstimate("waste", undefined, 1.8, true)).toBeNull();
+    expect(formatTankEstimate("waste", Number.NaN, 1.8, true)).toBeNull();
+  });
+
+  test("calibration attributes parse, and are absent on older firmware", () => {
+    expect(parseWaterCalibration(undefined)).toBeNull();
+    expect(parseWaterCalibration({ percent: 50 })).toBeNull();
+    expect(parseWaterCalibration({ calibration_status: "bogus" })).toBeNull();
+    expect(
+      parseWaterCalibration({
+        calibration_status: "Learning",
+        clean_cycles: 2,
+        waste_cycles: 1,
+        tray_refills: 4,
+        flow_ml_per_s: 32.5,
+      }),
+    ).toEqual({ status: "learning", cleanCycles: 2, wasteCycles: 1, trayRefills: 4, flowMlPerS: 32.5 });
+    expect(parseWaterCalibration({ calibration_status: "default", clean_cycles: null })?.cleanCycles).toBeNull();
+  });
+
+  test("status sentence is plain language for each stage", () => {
+    const cal = { cleanCycles: 0, wasteCycles: 0, trayRefills: 0, flowMlPerS: null };
+    expect(describeWaterCalibration({ ...cal, status: "default" })).toBe(
+      "Using defaults until it has measured a few refills",
+    );
+    expect(describeWaterCalibration({ ...cal, status: "learning", cleanCycles: 2 })).toBe(
+      `Learning, 2 of ${CALIBRATION_REFILLS_TARGET} refills measured`,
+    );
+    expect(describeWaterCalibration({ ...cal, status: "learning", cleanCycles: 5 })).toBe(
+      "Learning, 5 refills measured",
+    );
+    expect(describeWaterCalibration({ ...cal, status: "calibrated" })).toBe("Calibrated");
+  });
+
+  test("detail lines show learned waste size and pump speed only when known", () => {
+    const cal = { status: "calibrated" as const, cleanCycles: 3, wasteCycles: 2, trayRefills: 3, flowMlPerS: 32.6 };
+    expect(waterCalibrationDetails(cal, 1.72)).toEqual([
+      "Waste tank holds about 1.7 L",
+      "Refill pump moves about 33 mL a second",
+    ]);
+    expect(waterCalibrationDetails({ ...cal, flowMlPerS: null }, null)).toEqual([]);
+    expect(waterCalibrationDetails({ ...cal, flowMlPerS: 0 }, undefined)).toEqual([]);
   });
 });

@@ -237,6 +237,24 @@
       draining: { label: "Draining", patch: { activity: "draining", wasteLevel: "ok", wastePercent: 48 } },
       flushing: { label: "Flushing", patch: { activity: "flushing", cleanPercent: 72, wastePercent: 42 } },
       heating: { label: "Warming", patch: { activity: "circulating", heaterInstalled: true, heaterEnabled: true, heatingNow: true, waterTempC: 25.4 } },
+      learning: {
+        label: "Learning",
+        patch: {
+          activity: "idle",
+          cleanLevel: "ok", cleanPercent: 64, cleanLiters: 3.2, cleanTracking: false,
+          wasteLevel: "ok", wastePercent: 61, wasteLiters: 1.1, wasteCapacityLiters: 1.8, wasteTracking: true,
+          waterCalibration: { status: "learning", cleanCycles: 2, wasteCycles: 1, trayRefills: 3, flowMlPerS: 32.5 },
+        },
+      },
+      calibrated: {
+        label: "Calibrated",
+        patch: {
+          activity: "idle",
+          cleanLevel: "ok", cleanPercent: 82, cleanLiters: 4.1, cleanTracking: true,
+          wasteLevel: "empty", wastePercent: 14, wasteLiters: 0.2, wasteCapacityLiters: 1.7, wasteTracking: true,
+          waterCalibration: { status: "calibrated", cleanCycles: 4, wasteCycles: 3, trayRefills: 5, flowMlPerS: 31.8 },
+        },
+      },
       idle: { label: "Idle", patch: { activity: "idle", flowMode: "smart" } },
       attention: { label: "Waste full", patch: { activity: "idle", cleanLevel: "low", cleanPercent: 18, wasteLevel: "full", wastePercent: 97 } },
       tray_lifted: { label: "Tray lifted", patch: { activity: "idle", trayInstalled: false } },

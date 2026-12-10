@@ -214,6 +214,8 @@ export interface FountainEntities {
   resetCubeButton?: string;
   resetLiftButton?: string;
   resetPumpButton?: string;
+  resetWaterCalibrationButton?: string;
+  cleanTankRefilledButton?: string;
   autoFlush?: string;
   autoRefill?: string;
   flushIntensity?: string;
@@ -344,6 +346,16 @@ const FOUNTAIN_RULES: Record<FountainRuleRole, RoleRule> = {
     domain: "button",
     translationKeys: ["fountain_reset_pump"],
     idSuffixes: ["_reset_circulation_pump", "_fountain_reset_pump"],
+  },
+  resetWaterCalibrationButton: {
+    domain: "button",
+    translationKeys: ["fountain_reset_water_calibration"],
+    idSuffixes: ["_reset_water_level_calibration", "_fountain_reset_water_calibration"],
+  },
+  cleanTankRefilledButton: {
+    domain: "button",
+    translationKeys: ["fountain_clean_tank_refilled"],
+    idSuffixes: ["_clean_tank_refilled", "_fountain_clean_tank_refilled"],
   },
   autoFlush: {
     domain: "switch",

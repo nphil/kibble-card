@@ -105,4 +105,14 @@ describe("resolveFountainEntities", () => {
     expect(resBySuffix.deepCleanConfirm).toBe("button.founty_confirm_boiling_water_added");
     expect(resBySuffix.deepCleanStop).toBe("button.founty_stop_deep_clean");
   });
+
+  it("finds the water-level calibration buttons by translation key, even when renamed", () => {
+    const registry: Record<string, EntityRegistryEntry> = Object.fromEntries([
+      entry("button.renamed_a", "fountain_reset_water_calibration"),
+      entry("button.renamed_b", "fountain_clean_tank_refilled"),
+    ]);
+    const res = resolveFountainEntities(registry, "dev_founty");
+    expect(res.resetWaterCalibrationButton).toBe("button.renamed_a");
+    expect(res.cleanTankRefilledButton).toBe("button.renamed_b");
+  });
 });

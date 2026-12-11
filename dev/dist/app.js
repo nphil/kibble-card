@@ -7886,10 +7886,15 @@ var FOUNTAIN_RULES = {
     translationKeys: ["fountain_auto_water_change"],
     idSuffixes: ["_auto_water_change", "_fountain_auto_water_change"]
   },
-  quietHours: {
-    domain: "text",
-    translationKeys: ["fountain_quiet_hours"],
-    idSuffixes: ["_quiet_hours_times", "_fountain_quiet_hours"]
+  quietFrom: {
+    domain: "time",
+    translationKeys: ["fountain_quiet_from"],
+    idSuffixes: ["_quiet_hours_from", "_fountain_quiet_from"]
+  },
+  quietUntil: {
+    domain: "time",
+    translationKeys: ["fountain_quiet_until"],
+    idSuffixes: ["_quiet_hours_until", "_fountain_quiet_until"]
   },
   flowOnMinutes: {
     domain: "number",
@@ -8587,7 +8592,7 @@ var MDI = {
 function mdiIcon(name) {
   return w`<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d=${MDI[name]}></path></svg>`;
 }
-var version = "0.30.7";
+var version = "0.30.9";
 var KIOSK_MIN_HEIGHT_PX = 440;
 var HOLD_TO_FEED_MS = 1500;
 var KIBBLE_FALL_DURATION_MS = 900;
@@ -9318,6 +9323,11 @@ function dualFeedPlan(amount1, amount2) {
   if (amount1 > 0) return { hopper: "1", amount: amount1 };
   if (amount2 > 0) return { hopper: "2", amount: amount2 };
   return null;
+}
+function settingsPopupHash(config) {
+  const hash = config?.settings_hash;
+  if (!hash) return null;
+  return hash.startsWith("#") ? hash : `#${hash}`;
 }
 function popupForHash(hash, config) {
   if (!config) return null;
@@ -25238,18 +25248,6 @@ function timeFormatFromHass(locale, serverTimeZone) {
     hour12: tf === "12" ? true : tf === "24" ? false : void 0
   };
 }
-function parseQuietHours(state2, attrs) {
-  const a3 = attrs?.start_minute;
-  const b3 = attrs?.end_minute;
-  if (typeof a3 === "number" && typeof b3 === "number" && minutesToTimeValue(a3) && minutesToTimeValue(b3)) {
-    return { from: a3, till: b3 };
-  }
-  const m3 = state2 ? /^(\d{2}:\d{2})-(\d{2}:\d{2})$/.exec(state2.trim()) : null;
-  if (!m3) return null;
-  const from = timeValueToMinutes(m3[1]);
-  const till = timeValueToMinutes(m3[2]);
-  return from === null || till === null ? null : { from, till };
-}
 function parseTimestamp(raw) {
   if (raw === null || raw === void 0) return null;
   if (typeof raw === "number") return Number.isFinite(raw) && raw > 0 ? new Date(raw * 1e3) : null;
@@ -25343,10 +25341,9 @@ function timeValueToMinutes(value) {
   const m3 = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(value.trim());
   return m3 ? Number(m3[1]) * 60 + Number(m3[2]) : null;
 }
-function quietHoursValue(fromMin, tillMin) {
-  const a3 = minutesToTimeValue(fromMin);
-  const b3 = minutesToTimeValue(tillMin);
-  return a3 && b3 ? `${a3}-${b3}` : null;
+function timeStateToMinutes(state2) {
+  const m3 = state2 ? /^([01]\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?$/.exec(state2.trim()) : null;
+  return m3 ? Number(m3[1]) * 60 + Number(m3[2]) : null;
 }
 function quietHoursSummary(fromMin, tillMin, fmt = {}) {
   if (fromMin === null || tillMin === null) return null;
@@ -28600,6 +28597,11 @@ var KibbleFountainCard = class extends i4 {
   constructor() {
     super();
     this._imageCache = new ImageUrlCache();
+    this._onHashChange = () => {
+      if (popupForHash(window.location.hash, this._config) === "detection-areas") {
+        this._detectionAreasOpen = true;
+      }
+    };
     this._onHeroOverlayIdleChanged = (ev) => {
       this._heroControlsVisible = ev.detail.visible;
     };
@@ -28660,8 +28662,22 @@ var KibbleFountainCard = class extends i4 {
       _resetCalibrationArmed: { state: true }
     };
   }
+  connectedCallback() {
+    super.connectedCallback();
+    window.addEventListener("hashchange", this._onHashChange);
+    window.addEventListener("location-changed", this._onHashChange);
+    this._onHashChange();
+  }
+  /** Closes the dialog and clears its hash so a later `location-changed` cannot reopen it. */
+  _closeDetectionAreas() {
+    this._detectionAreasOpen = false;
+    if (popupForHash(window.location.hash, this._config) !== "detection-areas") return;
+    history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+  }
   disconnectedCallback() {
     super.disconnectedCallback();
+    window.removeEventListener("hashchange", this._onHashChange);
+    window.removeEventListener("location-changed", this._onHashChange);
     this._imageCache.dispose();
     window.clearTimeout(this._resetCalibrationTimer);
   }
@@ -29780,7 +29796,8 @@ var KibbleFountainCard = class extends i4 {
       status_leds: auto?.statusLeds,
       beeps: auto?.beeps,
       auto_water_change: auto?.autoWaterChange,
-      quiet_hours: auto?.quietHours,
+      quiet_from: auto?.quietFrom,
+      quiet_until: auto?.quietUntil,
       flow_on: auto?.flowOnMinutes,
       flow_off: auto?.flowOffMinutes,
       next_flush: auto?.nextFlush,
@@ -29996,8 +30013,8 @@ var KibbleFountainCard = class extends i4 {
     }, 1800);
   }
   _openSettings(focus = "general") {
-    if (focus === "general" && this._config?.settings_hash) {
-      const hash = this._config.settings_hash.startsWith("#") ? this._config.settings_hash : `#${this._config.settings_hash}`;
+    const hash = settingsPopupHash(this._config);
+    if (hash) {
       window.history.pushState(null, "", hash);
       window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
       return;
@@ -30184,9 +30201,7 @@ var KibbleFountainCard = class extends i4 {
               .cameraEntity=${ents.camera}
               .entryId=${entryId}
               ?open=${this._detectionAreasOpen}
-              @close-requested=${() => {
-      this._detectionAreasOpen = false;
-    }}
+              @close-requested=${() => this._closeDetectionAreas()}
             ></kibble-detection-areas-dialog>
           ` : A}
     `;
@@ -30292,46 +30307,48 @@ var KibbleFountainCard = class extends i4 {
       </div>
     `;
   }
-  _onQuietTime(which, current, ents, ev) {
-    const minutes = timeValueToMinutes(ev.target.value);
-    if (minutes === null) return;
-    const next = which === "from" ? { from: minutes, till: current.till } : { from: current.from, till: minutes };
-    const value = quietHoursValue(next.from, next.till);
-    if (!value) return;
-    this._callService("text", "set_value", { entity_id: ents.quiet_hours ?? "text.founty_quiet_hours_times", value });
+  _onQuietTime(which, ents, ev) {
+    const value = ev.target.value;
+    if (timeValueToMinutes(value) === null) return;
+    const entityId = which === "from" ? ents.quiet_from : ents.quiet_until;
+    if (!entityId) return;
+    this._callService("time", "set_value", { entity_id: entityId, time: `${value}:00` });
   }
   _renderQuietHours(snap, ents, fmt) {
-    if (!this._has(ents.do_not_disturb) && !this._has(ents.quiet_hours)) return A;
-    const parsed = ents.quiet_hours ? parseQuietHours(this._stateOf(ents.quiet_hours), this.hass?.states[ents.quiet_hours]?.attributes) : this._previewMode() ? { from: 1320, till: 420 } : null;
-    const summary = parsed ? quietHoursSummary(parsed.from, parsed.till, fmt) : null;
-    const textBroken = Boolean(ents.quiet_hours) && parsed === null;
+    const hasTimes = this._has(ents.quiet_from) && this._has(ents.quiet_until);
+    if (!this._has(ents.do_not_disturb) && !hasTimes) return A;
+    const from = timeStateToMinutes(this._stateOf(ents.quiet_from));
+    const till = timeStateToMinutes(this._stateOf(ents.quiet_until));
+    const known = from !== null && till !== null;
+    const shown = known ? { from, till } : this._previewMode() && !hasTimes ? { from: 1320, till: 420 } : null;
+    const summary = shown ? quietHoursSummary(shown.from, shown.till, fmt) : null;
     return b2`
       <div class="care-group">
         ${this._toggleRow(snap, "Quiet hours", ents.do_not_disturb, "switch.founty_quiet_hours", {
       sub: summary ? `No beeps, flushes or water changes \xB7 ${summary}` : "No beeps, flushes or water changes"
     })}
-        ${this._has(ents.quiet_hours) ? b2`
+        ${hasTimes ? b2`
               <div class="time-row">
                 <label class="time-field">
                   <span>From</span>
                   <input
                     type="time"
-                    .value=${minutesToTimeValue(parsed?.from) ?? ""}
-                    ?disabled=${!snap.online || parsed === null}
-                    @change=${(ev) => parsed && this._onQuietTime("from", parsed, ents, ev)}
+                    .value=${minutesToTimeValue(from) ?? ""}
+                    ?disabled=${!snap.online || from === null}
+                    @change=${(ev) => this._onQuietTime("from", ents, ev)}
                   />
                 </label>
                 <label class="time-field">
                   <span>Until</span>
                   <input
                     type="time"
-                    .value=${minutesToTimeValue(parsed?.till) ?? ""}
-                    ?disabled=${!snap.online || parsed === null}
-                    @change=${(ev) => parsed && this._onQuietTime("till", parsed, ents, ev)}
+                    .value=${minutesToTimeValue(till) ?? ""}
+                    ?disabled=${!snap.online || till === null}
+                    @change=${(ev) => this._onQuietTime("till", ents, ev)}
                   />
                 </label>
               </div>
-              ${textBroken ? b2`<p class="hint">Quiet hours times are not available right now.</p>` : A}
+              ${known ? A : b2`<p class="hint">Quiet hours times are not available right now.</p>`}
             ` : A}
       </div>
     `;

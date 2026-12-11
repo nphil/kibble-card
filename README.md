@@ -190,6 +190,13 @@ card with a **Clear** button. Rows resolve by `translation_key` (the dedicated s
 the `fountain_activity` attributes `processor_temperature_c`, `supply_voltage_v`, `firmware`), so
 renaming an entity in HA changes nothing.
 
+One settings screen: set `settings_hash` (e.g. `#fountain-settings`) and the gear **and every tank
+tap** open that Bubble Card pop-up; the built-in drawer below only opens when `settings_hash` is
+not set. The pop-up's "Detection areas" row can navigate to `detection_areas_hash` (default
+`#detection-areas`), which opens the camera detection-areas dialog on the fountain card. Quiet
+hours From/Until are the integration's two `time` entities (`fountain_quiet_from` /
+`fountain_quiet_until`), written with `time.set_value`.
+
 The drawer is a bottom/side sheet that goes full width at 600px and below, respects the device's
 safe areas (notch, home bar), scrolls inside itself, and keeps every tap target at 44px or more.
 Sections collapse; focus is trapped while it is open and Escape closes it.

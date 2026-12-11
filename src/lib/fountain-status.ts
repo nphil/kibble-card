@@ -481,23 +481,6 @@ export function timeFormatFromHass(
   };
 }
 
-/** Quiet hours as minutes of day, from the text entity's attributes or its "HH:MM-HH:MM" state. */
-export function parseQuietHours(
-  state: string | undefined,
-  attrs: Record<string, unknown> | undefined,
-): { from: number; till: number } | null {
-  const a = attrs?.start_minute;
-  const b = attrs?.end_minute;
-  if (typeof a === "number" && typeof b === "number" && minutesToTimeValue(a) && minutesToTimeValue(b)) {
-    return { from: a, till: b };
-  }
-  const m = state ? /^(\d{2}:\d{2})-(\d{2}:\d{2})$/.exec(state.trim()) : null;
-  if (!m) return null;
-  const from = timeValueToMinutes(m[1]);
-  const till = timeValueToMinutes(m[2]);
-  return from === null || till === null ? null : { from, till };
-}
-
 /** A sensor state (ISO text) or unix seconds as a Date; unknown/unavailable/garbage -> null. */
 export function parseTimestamp(raw: unknown): Date | null {
   if (raw === null || raw === undefined) return null;
@@ -628,11 +611,10 @@ export function timeValueToMinutes(value: string): number | null {
   return m ? Number(m[1]) * 60 + Number(m[2]) : null;
 }
 
-/** The `HH:MM-HH:MM` text the quiet-hours text entity accepts. */
-export function quietHoursValue(fromMin: number, tillMin: number): string | null {
-  const a = minutesToTimeValue(fromMin);
-  const b = minutesToTimeValue(tillMin);
-  return a && b ? `${a}-${b}` : null;
+/** A `time` entity state ("HH:MM:SS") as minutes of day; unknown/unavailable/garbage -> null. */
+export function timeStateToMinutes(state: string | undefined): number | null {
+  const m = state ? /^([01]\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?$/.exec(state.trim()) : null;
+  return m ? Number(m[1]) * 60 + Number(m[2]) : null;
 }
 
 /** "10:00 PM to 7:00 AM", or "All day" when start == end (the fountain's own convention). */

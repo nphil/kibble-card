@@ -253,7 +253,8 @@
       ["autoFlush", "switch", "fountain_auto_flush"],
       ["autoWater", "switch", "fountain_auto_water_change"],
       ["dnd", "switch", "fountain_do_not_disturb"],
-      ["quiet", "text", "fountain_quiet_hours"],
+      ["quietFrom", "time", "fountain_quiet_from"],
+      ["quietUntil", "time", "fountain_quiet_until"],
       ["beeps", "switch", "fountain_beeps"],
       ["interval", "number", "fountain_flush_interval"],
       ["cycle", "number", "fountain_water_change_cycle"],
@@ -292,7 +293,7 @@
       return {
         flow: "smart",
         autoRefill: true, autoFlush: true, autoWater: true, dnd: true, beeps: true,
-        quiet: "22:00-07:00", interval: 24, cycle: 3, intensity: "standard", flowOn: 5, flowOff: 20,
+        quietFrom: "22:00:00", quietUntil: "07:00:00", interval: 24, cycle: 3, intensity: "standard", flowOn: 5, flowOff: 20,
         nextFlush: iso(11 * HOUR), lastRefill: iso(-2 * HOUR),
         flushWaiting: null, refillWaiting: null, refillPaused: null, alerts: [],
         soc: 45.4, dcv: 12.35, firmware: "456",
@@ -317,7 +318,8 @@
         autoFlush: c.autoFlush ? "on" : "off",
         autoWater: c.autoWater ? "on" : "off",
         dnd: c.dnd ? "on" : "off",
-        quiet: c.quiet,
+        quietFrom: c.quietFrom,
+        quietUntil: c.quietUntil,
         beeps: c.beeps ? "on" : "off",
         interval: c.interval, cycle: c.cycle, intensity: c.intensity, flowOn: c.flowOn, flowOff: c.flowOff,
         nextFlush: c.nextFlush ?? "unknown",
@@ -343,7 +345,6 @@
         lastRefill: { waiting_for: c.refillWaiting, paused_until: c.refillPaused, refills_24h: 3 },
         nextFlush: { waiting_for: c.flushWaiting },
         problem: { alerts: c.alerts, message: c.alerts.join(", ") },
-        quiet: { start_minute: 1320, end_minute: 420, quiet_now: false },
         tank1: { effect_list: ["Auto", "Solid", "Breathe"], effect: "Solid" },
         tank2: { effect_list: ["Auto", "Solid", "Breathe"] },
         intensity: { options: ["gentle", "standard", "turbo"] },
@@ -427,7 +428,7 @@
         care: {
           soc: null, dcv: null, firmware: null,
           absent: ["autoWater", "beeps", "tank2", "resetPump", "mic"],
-          unavailable: ["interval", "quiet", "autoFlush", "nextFlush"],
+          unavailable: ["interval", "quietFrom", "quietUntil", "autoFlush", "nextFlush"],
         },
       },
     };
@@ -548,8 +549,8 @@
       } else if (currentCare && domain === "button" && String(data.entity_id).includes("clear_alerts")) {
         currentCare.alerts = [];
         sync();
-      } else if (currentCare && domain === "text") {
-        currentCare.quiet = data.value;
+      } else if (currentCare && domain === "time" && service === "set_value") {
+        currentCare[String(data.entity_id).includes("quietFrom") ? "quietFrom" : "quietUntil"] = data.time;
         sync();
       } else if (domain === "select" && service === "select_option" && !String(data.entity_id).includes("flush_intensity")) {
         current.flowMode = data.option;

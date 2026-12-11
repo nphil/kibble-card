@@ -231,7 +231,8 @@ export interface FountainEntities {
   statusLeds?: string;
   beeps?: string;
   autoWaterChange?: string;
-  quietHours?: string;
+  quietFrom?: string;
+  quietUntil?: string;
   flowOnMinutes?: string;
   flowOffMinutes?: string;
   nextFlush?: string;
@@ -441,10 +442,15 @@ const FOUNTAIN_RULES: Record<FountainRuleRole, RoleRule> = {
     translationKeys: ["fountain_auto_water_change"],
     idSuffixes: ["_auto_water_change", "_fountain_auto_water_change"],
   },
-  quietHours: {
-    domain: "text",
-    translationKeys: ["fountain_quiet_hours"],
-    idSuffixes: ["_quiet_hours_times", "_fountain_quiet_hours"],
+  quietFrom: {
+    domain: "time",
+    translationKeys: ["fountain_quiet_from"],
+    idSuffixes: ["_quiet_hours_from", "_fountain_quiet_from"],
+  },
+  quietUntil: {
+    domain: "time",
+    translationKeys: ["fountain_quiet_until"],
+    idSuffixes: ["_quiet_hours_until", "_fountain_quiet_until"],
   },
   flowOnMinutes: {
     domain: "number",

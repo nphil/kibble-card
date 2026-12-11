@@ -121,7 +121,8 @@ describe("resolveFountainEntities", () => {
       entry("switch.a", "fountain_auto_water_change"),
       entry("switch.b", "fountain_beeps"),
       entry("switch.c", "fountain_do_not_disturb"),
-      entry("text.d", "fountain_quiet_hours"),
+      entry("time.d", "fountain_quiet_from"),
+      entry("time.d2", "fountain_quiet_until"),
       entry("number.e", "fountain_flow_on_minutes"),
       entry("number.f", "fountain_flow_off_minutes"),
       entry("sensor.g", "fountain_next_flush"),
@@ -133,7 +134,8 @@ describe("resolveFountainEntities", () => {
     expect(res.autoWaterChange).toBe("switch.a");
     expect(res.beeps).toBe("switch.b");
     expect(res.doNotDisturb).toBe("switch.c");
-    expect(res.quietHours).toBe("text.d");
+    expect(res.quietFrom).toBe("time.d");
+    expect(res.quietUntil).toBe("time.d2");
     expect(res.flowOnMinutes).toBe("number.e");
     expect(res.flowOffMinutes).toBe("number.f");
     expect(res.nextFlush).toBe("sensor.g");
@@ -144,13 +146,15 @@ describe("resolveFountainEntities", () => {
     const bySuffix: Record<string, EntityRegistryEntry> = Object.fromEntries([
       entry("switch.plant_room_founty_quiet_hours", ""),
       entry("switch.plant_room_founty_beeps", ""),
-      entry("text.plant_room_founty_quiet_hours_times", ""),
+      entry("time.plant_room_founty_quiet_hours_from", ""),
+      entry("time.plant_room_founty_quiet_hours_until", ""),
       entry("sensor.plant_room_founty_last_tray_refill", ""),
     ]);
     const res2 = resolveFountainEntities(bySuffix, "dev_founty");
     expect(res2.doNotDisturb).toBe("switch.plant_room_founty_quiet_hours");
     expect(res2.beeps).toBe("switch.plant_room_founty_beeps");
-    expect(res2.quietHours).toBe("text.plant_room_founty_quiet_hours_times");
+    expect(res2.quietFrom).toBe("time.plant_room_founty_quiet_hours_from");
+    expect(res2.quietUntil).toBe("time.plant_room_founty_quiet_hours_until");
     expect(res2.lastRefill).toBe("sensor.plant_room_founty_last_tray_refill");
   });
 });

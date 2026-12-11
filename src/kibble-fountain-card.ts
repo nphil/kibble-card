@@ -4,7 +4,8 @@
  * Designed to live as a first-class tab inside the Kibble dashboard alongside the Feeder card:
  *  - Identical card shell, flush 16:9 live video hero, top-left status pill (`--kibble-live` dot),
  *    `<kibble-review-entry variant="chip">` review chip, top-right circular settings gear
- *    (supporting `settings_hash` Bubble Card pop-ups OR Kibble's right-side settings drawer),
+ *    (with `settings_hash` set, the gear AND every tank tap open that Bubble Card pop-up and nothing
+ *    else; Kibble's right-side settings drawer is only the fallback when `settings_hash` is unset),
  *    bottom-left `.name-chip`, and responsive container-query breakpoints (`<560px`, `560–1099px`,
  *    `>=1100px` 63%/37% split).
  *  - Sculptural Eversweet Ultra 2D illustration sitting cleanly on `--ha-card-background` (zero
@@ -42,11 +43,10 @@ import {
   parseCleanLevel,
   parseDeepCleanStage,
   parseFlowMode,
-  parseQuietHours,
+  timeStateToMinutes,
   parseTimestamp,
   pickNumber,
   quietHoursSummary,
-  quietHoursValue,
   refillStatusLine,
   timeFormatFromHass,
   timeValueToMinutes,
@@ -59,6 +59,7 @@ import {
   type FountainSnapshot,
   waterCalibrationDetails,
 } from "./lib/fountain-status";
+import { popupForHash, settingsPopupHash } from "./lib/popup-hash";
 import { resolveFountainEntities, type FountainEntities } from "./lib/resolve-entities";
 import "./components/kibble-fountain-art";
 import "./components/kibble-flush-button";
@@ -74,7 +75,10 @@ export interface KibbleFountainCardConfig {
   camera_entity?: string;
   scrypted_id?: string;
   scrypted_device_id?: string;
+  /** Bubble Card pop-up the gear and every tank tap open; unset falls back to the built-in drawer. */
   settings_hash?: string;
+  /** Hash that opens the camera detection-areas dialog (the pop-up's "Detection areas" row); default `#detection-areas`. */
+  detection_areas_hash?: string;
   /** Optional Bubble Card pop-up hash for the Boiling Water Deep Clean wizard; unset opens the built-in modal. */
   deep_clean_hash?: string;
   temp_unit?: "F" | "C";
@@ -189,8 +193,32 @@ export class KibbleFountainCard extends LitElement {
     this._resetCalibrationArmed = false;
   }
 
+  connectedCallback(): void {
+    super.connectedCallback();
+    window.addEventListener("hashchange", this._onHashChange);
+    window.addEventListener("location-changed", this._onHashChange);
+    this._onHashChange();
+  }
+
+  /** The settings pop-up lives outside this card, so its "Detection areas" row navigates to
+   * `detection_areas_hash`; opening the dialog here is how that row reaches it. */
+  private _onHashChange = (): void => {
+    if (popupForHash(window.location.hash, this._config) === "detection-areas") {
+      this._detectionAreasOpen = true;
+    }
+  };
+
+  /** Closes the dialog and clears its hash so a later `location-changed` cannot reopen it. */
+  private _closeDetectionAreas(): void {
+    this._detectionAreasOpen = false;
+    if (popupForHash(window.location.hash, this._config) !== "detection-areas") return;
+    history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+  }
+
   disconnectedCallback(): void {
     super.disconnectedCallback();
+    window.removeEventListener("hashchange", this._onHashChange);
+    window.removeEventListener("location-changed", this._onHashChange);
     this._imageCache.dispose();
     window.clearTimeout(this._resetCalibrationTimer);
   }
@@ -1313,7 +1341,8 @@ export class KibbleFountainCard extends LitElement {
       status_leds: auto?.statusLeds,
       beeps: auto?.beeps,
       auto_water_change: auto?.autoWaterChange,
-      quiet_hours: auto?.quietHours,
+      quiet_from: auto?.quietFrom,
+      quiet_until: auto?.quietUntil,
       flow_on: auto?.flowOnMinutes,
       flow_off: auto?.flowOffMinutes,
       next_flush: auto?.nextFlush,
@@ -1558,10 +1587,8 @@ export class KibbleFountainCard extends LitElement {
   }
 
   private _openSettings(focus: "general" | "clean" | "waste" = "general") {
-    if (focus === "general" && this._config?.settings_hash) {
-      const hash = this._config.settings_hash.startsWith("#")
-        ? this._config.settings_hash
-        : `#${this._config.settings_hash}`;
+    const hash = settingsPopupHash(this._config);
+    if (hash) {
       window.history.pushState(null, "", hash);
       window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
       return;
@@ -1788,9 +1815,7 @@ export class KibbleFountainCard extends LitElement {
               .cameraEntity=${ents.camera}
               .entryId=${entryId}
               ?open=${this._detectionAreasOpen}
-              @close-requested=${() => {
-                this._detectionAreasOpen = false;
-              }}
+              @close-requested=${() => this._closeDetectionAreas()}
             ></kibble-detection-areas-dialog>
           `
         : nothing}
@@ -1923,52 +1948,50 @@ export class KibbleFountainCard extends LitElement {
     `;
   }
 
-  private _onQuietTime(which: "from" | "till", current: { from: number; till: number }, ents: ReturnType<KibbleFountainCard["_entities"]>, ev: Event) {
-    const minutes = timeValueToMinutes((ev.target as HTMLInputElement).value);
-    if (minutes === null) return;
-    const next = which === "from" ? { from: minutes, till: current.till } : { from: current.from, till: minutes };
-    const value = quietHoursValue(next.from, next.till);
-    if (!value) return;
-    this._callService("text", "set_value", { entity_id: ents.quiet_hours ?? "text.founty_quiet_hours_times", value });
+  private _onQuietTime(which: "from" | "till", ents: ReturnType<KibbleFountainCard["_entities"]>, ev: Event) {
+    const value = (ev.target as HTMLInputElement).value;
+    if (timeValueToMinutes(value) === null) return;
+    const entityId = which === "from" ? ents.quiet_from : ents.quiet_until;
+    if (!entityId) return;
+    this._callService("time", "set_value", { entity_id: entityId, time: `${value}:00` });
   }
 
   private _renderQuietHours(snap: FountainSnapshot, ents: ReturnType<KibbleFountainCard["_entities"]>, fmt: ReturnType<KibbleFountainCard["_timeFormat"]>) {
-    if (!this._has(ents.do_not_disturb) && !this._has(ents.quiet_hours)) return nothing;
-    const parsed = ents.quiet_hours
-      ? parseQuietHours(this._stateOf(ents.quiet_hours), this.hass?.states[ents.quiet_hours]?.attributes)
-      : this._previewMode()
-        ? { from: 1320, till: 420 }
-        : null;
-    const summary = parsed ? quietHoursSummary(parsed.from, parsed.till, fmt) : null;
-    const textBroken = Boolean(ents.quiet_hours) && parsed === null;
+    const hasTimes = this._has(ents.quiet_from) && this._has(ents.quiet_until);
+    if (!this._has(ents.do_not_disturb) && !hasTimes) return nothing;
+    const from = timeStateToMinutes(this._stateOf(ents.quiet_from));
+    const till = timeStateToMinutes(this._stateOf(ents.quiet_until));
+    const known = from !== null && till !== null;
+    const shown = known ? { from, till } : this._previewMode() && !hasTimes ? { from: 1320, till: 420 } : null;
+    const summary = shown ? quietHoursSummary(shown.from, shown.till, fmt) : null;
     return html`
       <div class="care-group">
         ${this._toggleRow(snap, "Quiet hours", ents.do_not_disturb, "switch.founty_quiet_hours", {
           sub: summary ? `No beeps, flushes or water changes · ${summary}` : "No beeps, flushes or water changes",
         })}
-        ${this._has(ents.quiet_hours)
+        ${hasTimes
           ? html`
               <div class="time-row">
                 <label class="time-field">
                   <span>From</span>
                   <input
                     type="time"
-                    .value=${minutesToTimeValue(parsed?.from) ?? ""}
-                    ?disabled=${!snap.online || parsed === null}
-                    @change=${(ev: Event) => parsed && this._onQuietTime("from", parsed, ents, ev)}
+                    .value=${minutesToTimeValue(from) ?? ""}
+                    ?disabled=${!snap.online || from === null}
+                    @change=${(ev: Event) => this._onQuietTime("from", ents, ev)}
                   />
                 </label>
                 <label class="time-field">
                   <span>Until</span>
                   <input
                     type="time"
-                    .value=${minutesToTimeValue(parsed?.till) ?? ""}
-                    ?disabled=${!snap.online || parsed === null}
-                    @change=${(ev: Event) => parsed && this._onQuietTime("till", parsed, ents, ev)}
+                    .value=${minutesToTimeValue(till) ?? ""}
+                    ?disabled=${!snap.online || till === null}
+                    @change=${(ev: Event) => this._onQuietTime("till", ents, ev)}
                   />
                 </label>
               </div>
-              ${textBroken ? html`<p class="hint">Quiet hours times are not available right now.</p>` : nothing}
+              ${known ? nothing : html`<p class="hint">Quiet hours times are not available right now.</p>`}
             `
           : nothing}
       </div>

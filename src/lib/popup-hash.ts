@@ -5,7 +5,20 @@
  * and navigate via hash (since they cannot reach the card's own hass-action listeners).
  */
 
-import type { KibbleCardConfig } from "../types";
+/** The slice of a card config the hash routing reads (feeder and fountain cards both fit). */
+export interface PopupHashConfig {
+  settings_hash?: string;
+  detection_areas_hash?: string;
+  calibrate_hash?: string;
+}
+
+/** The pop-up hash the gear and tank taps navigate to, `#`-prefixed, or null when no
+ * `settings_hash` is configured (the card then opens its own built-in settings instead). */
+export function settingsPopupHash(config: PopupHashConfig | undefined): string | null {
+  const hash = config?.settings_hash;
+  if (!hash) return null;
+  return hash.startsWith("#") ? hash : `#${hash}`;
+}
 
 /** Which popup dialog the current hash requests, or null if none.
  *
@@ -17,7 +30,7 @@ import type { KibbleCardConfig } from "../types";
  * it never opens an in-card panel. */
 export function popupForHash(
   hash: string,
-  config: KibbleCardConfig | undefined,
+  config: PopupHashConfig | undefined,
 ): "calibrate" | "detection-areas" | null {
   if (!config) return null;
 

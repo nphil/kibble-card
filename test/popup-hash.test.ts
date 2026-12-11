@@ -1,5 +1,5 @@
 import { describe, it, expect } from "bun:test";
-import { popupForHash } from "../src/lib/popup-hash";
+import { popupForHash, settingsPopupHash } from "../src/lib/popup-hash";
 import type { KibbleCardConfig } from "../src/types";
 
 describe("popupForHash", () => {
@@ -133,5 +133,25 @@ describe("popupForHash", () => {
       expect(popupForHash("#bowl", config)).toBe("calibrate");
       expect(popupForHash("#detection-areas", config)).toBe("detection-areas");
     });
+  });
+});
+
+describe("fountain card hash routing", () => {
+  it("settings_hash set: every tap target navigates to it, #-prefixed", () => {
+    expect(settingsPopupHash({ settings_hash: "#fountain-settings" })).toBe("#fountain-settings");
+    expect(settingsPopupHash({ settings_hash: "fountain-settings" })).toBe("#fountain-settings");
+  });
+
+  it("settings_hash unset or empty: null, so the built-in drawer opens", () => {
+    expect(settingsPopupHash({})).toBeNull();
+    expect(settingsPopupHash({ settings_hash: "" })).toBeNull();
+    expect(settingsPopupHash(undefined)).toBeNull();
+  });
+
+  it("detection areas open on the default and on a custom hash", () => {
+    expect(popupForHash("#detection-areas", {})).toBe("detection-areas");
+    expect(popupForHash("#fountain-settings", { settings_hash: "#fountain-settings" })).toBeNull();
+    expect(popupForHash("#areas", { detection_areas_hash: "#areas" })).toBe("detection-areas");
+    expect(popupForHash("#detection-areas", { detection_areas_hash: "#areas" })).toBeNull();
   });
 });

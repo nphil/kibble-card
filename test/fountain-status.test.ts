@@ -24,11 +24,10 @@ import {
   minutesToTimeValue,
   parseAlertCodes,
   parseCleanLevel,
-  parseQuietHours,
+  timeStateToMinutes,
   parseTimestamp,
   pickNumber,
   quietHoursSummary,
-  quietHoursValue,
   refillStatusLine,
   timeFormatFromHass,
   timeValueToMinutes,
@@ -326,15 +325,17 @@ describe("automatic care helpers", () => {
     expect(timeValueToMinutes("07:05")).toBe(425);
     expect(timeValueToMinutes("24:00")).toBeNull();
     expect(timeValueToMinutes("")).toBeNull();
-    expect(quietHoursValue(1320, 420)).toBe("22:00-07:00");
-    expect(quietHoursValue(1320, 9999)).toBeNull();
     expect(quietHoursSummary(1320, 420, fmt)).toBe("10:00 PM to 7:00 AM");
     expect(quietHoursSummary(60, 60, fmt)).toBe("All day");
     expect(quietHoursSummary(null, 60, fmt)).toBeNull();
-    expect(parseQuietHours("22:00-07:00", undefined)).toEqual({ from: 1320, till: 420 });
-    expect(parseQuietHours("unknown", { start_minute: 60, end_minute: 120 })).toEqual({ from: 60, till: 120 });
-    expect(parseQuietHours("unknown", undefined)).toBeNull();
-    expect(parseQuietHours("25:00-07:00", undefined)).toBeNull();
+    expect(timeStateToMinutes("22:00:00")).toBe(1320);
+    expect(timeStateToMinutes("00:00:00")).toBe(0);
+    expect(timeStateToMinutes("23:59:00")).toBe(1439);
+    expect(timeStateToMinutes("07:05")).toBe(425);
+    expect(timeStateToMinutes("unavailable")).toBeNull();
+    expect(timeStateToMinutes("unknown")).toBeNull();
+    expect(timeStateToMinutes("25:00:00")).toBeNull();
+    expect(timeStateToMinutes(undefined)).toBeNull();
   });
 
   test("pickNumber falls through missing, null and NaN, but keeps zero", () => {

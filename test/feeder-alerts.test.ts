@@ -16,7 +16,7 @@ describe("feederAlertLines", () => {
 
   test("names the missed meal and its portions", () => {
     expect(feederAlertLines({ alerts: ["meal_missed"], meals: [missed] })).toEqual([
-      "The 12:00 AM meal (2 + 4 portions) was not dispensed.",
+      "No record that the 12:00 AM meal (2 + 4 portions) was dispensed.",
     ]);
   });
 
@@ -30,17 +30,17 @@ describe("feederAlertLines", () => {
     const lines = feederAlertLines({ alerts: ["fallback_mode", "meal_short", "meal_missed"], meals: [missed, short] });
     expect(lines).toHaveLength(3);
     expect(lines[1]).toBe("The 6:00 PM meal came out short: 3 of 6 portions.");
-    expect(lines[2]).toBe("The 12:00 AM meal (2 + 4 portions) was not dispensed.");
+    expect(lines[2]).toBe("No record that the 12:00 AM meal (2 + 4 portions) was dispensed.");
   });
 
   test("an older sensor with a single `meal` still names it for the first meal alert", () => {
     expect(feederAlertLines({ alerts: ["meal_missed"], meal: { label: "7:00 AM", portions: 1 } })).toEqual([
-      "The 7:00 AM meal (1 portion) was not dispensed.",
+      "No record that the 7:00 AM meal (1 portion) was dispensed.",
     ]);
   });
 
   test("a meal alert with no readable meal falls back to a generic sentence, never undefined", () => {
-    expect(feederAlertLines({ alerts: ["meal_missed"] })).toEqual(["A scheduled meal was not dispensed."]);
+    expect(feederAlertLines({ alerts: ["meal_missed"] })).toEqual(["No record that a scheduled meal was dispensed."]);
     expect(feederAlertLines({ alerts: ["meal_short"], meals: [{ code: "meal_short" }] })).toEqual(["A scheduled meal came out short."]);
   });
 

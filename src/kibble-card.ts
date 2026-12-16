@@ -9,6 +9,8 @@ import type { CalibrationState, CatSummary, HomeAssistant, KibbleCardConfig, Tim
 import { resolveKibbleEntities, type KibbleEntities } from "./lib/resolve-entities";
 import { resolveEntryId } from "./lib/entry-id";
 import { deriveFeederStatus, statusText, type FeederStatus } from "./lib/feeding";
+import { feederAlertLines } from "./lib/feeder-alerts";
+import { parseAlertCodes } from "./lib/fountain-status";
 import { relativeTimeSentence } from "./lib/relative-time";
 import { WsQuery, watchKey } from "./lib/ws-query";
 import { scheduleEntriesFrom, type ScheduleEntry } from "./lib/schedule";
@@ -231,6 +233,8 @@ export class KibbleCard extends LitElement {
     // the same way `_singleHopper()` reads it, so it never drifts from what the row currently
     // renders, and never needs its own ResizeObserver.
     this.classList.toggle("dual-hopper", this.hass ? !this._singleHopper() : false);
+    // The alert strip sits above the video, so the video's own top corners go square (CSS below).
+    this.classList.toggle("has-alert", this._alertLines().length > 0);
     if (
       this.hass &&
       deviceId &&
@@ -286,6 +290,36 @@ export class KibbleCard extends LitElement {
     }
   }
 
+  /** Plain sentences for the feeder's open alerts; empty while the Problem sensor is off or missing. */
+  private _alertLines(): string[] {
+    const id = this._entities.problem;
+    const state = id ? this.hass?.states[id] : undefined;
+    if (!state || state.state !== "on") return [];
+    return feederAlertLines(state.attributes);
+  }
+
+  /** The strip above the video: what is wrong, in sentences. "Clear" only appears when there is a
+   * missed or short meal to dismiss (the backup-software alert clears itself). It is never a
+   * feed action: feeding stays on the hold button below. */
+  private _renderAlertBanner() {
+    const lines = this._alertLines();
+    if (!lines.length) return nothing;
+    const id = this._entities.problem;
+    const codes = parseAlertCodes(id ? this.hass.states[id]?.attributes?.alerts : undefined);
+    const clearable = codes.some((c) => c === "meal_missed" || c === "meal_short");
+    const clear = this._entities.clearAlertsButton;
+    return html`
+      <div class="alert-banner" role="alert">
+        <div class="alert-lines">${lines.map((l) => html`<p>${l}</p>`)}</div>
+        ${clearable && clear
+          ? html`<button type="button" class="alert-clear" @click=${() => this.hass.callService("button", "press", {}, { entity_id: clear })}>
+              Clear
+            </button>`
+          : nothing}
+      </div>
+    `;
+  }
+
   render() {
     if (!this._config || !this.hass) return nothing;
     const e = this._entities;
@@ -331,6 +365,7 @@ export class KibbleCard extends LitElement {
     return html`
       <ha-card>
         <div class="container">
+          ${this._renderAlertBanner()}
           <div class="root">
             <div class="hero">
               <div class="hero-media">
@@ -912,6 +947,52 @@ export class KibbleCard extends LitElement {
     .container {
       container-type: inline-size;
       height: 100%;
+    }
+    /* The alert strip: the card's own top edge, error-tinted, above the video. */
+    .alert-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--ha-card-border-radius, 12px) var(--ha-card-border-radius, 12px) 0 0;
+      background: color-mix(in srgb, var(--error-color, #db4437) 14%, var(--card-background-color, #fff));
+      border-bottom: 1px solid color-mix(in srgb, var(--error-color, #db4437) 36%, transparent);
+      color: var(--primary-text-color);
+      font-size: 13px;
+      line-height: 1.35;
+      font-weight: 500;
+    }
+    .alert-lines {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .alert-lines p {
+      margin: 0;
+    }
+    .alert-lines p + p {
+      margin-top: 4px;
+    }
+    .alert-clear {
+      flex: 0 0 auto;
+      min-width: 64px;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1.5px solid color-mix(in srgb, var(--error-color, #db4437) 60%, transparent);
+      background: none;
+      color: var(--primary-text-color);
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .alert-clear:focus-visible {
+      outline: 2px solid var(--kibble-amber-dark, #de8a3a);
+      outline-offset: 2px;
+    }
+    :host(.has-alert) .hero {
+      border-top-left-radius: 0 !important;
+      border-top-right-radius: 0 !important;
     }
     /* One column: the card is exactly as tall as its content, never a scroll box inside the
      * dashboard's own scroll. The two-column layout below boxes itself to the video instead.

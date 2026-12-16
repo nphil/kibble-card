@@ -103,6 +103,36 @@ function applyHopperOverrides(hass: HomeAssistant, params: URLSearchParams): voi
   }
 }
 
+/** `alert=fallback|missed|short|all` turns on the feeder's Problem sensor (and its Clear alerts
+ * button) with the matching alerts, so the hero's alert strip can be seen without a real fault.
+ * The meal sentences use the same attribute shape the integration sends. */
+function applyFeederAlerts(hass: HomeAssistant, params: URLSearchParams): void {
+  const which = params.get("alert");
+  if (!which) return;
+  const base = "plant_room_cat_feeder";
+  const problem = `binary_sensor.${base}_problem`;
+  const clear = `button.${base}_clear_alerts`;
+  const missed = { code: "meal_missed", time: "00:00", label: "12:00 AM", amount_l: 2, amount_r: 4, portions: 6, dispensed: null };
+  const short = { code: "meal_short", time: "18:00", label: "6:00 PM", amount_l: 3, amount_r: 3, portions: 6, dispensed: 3 };
+  const alerts: string[] = [];
+  const meals: unknown[] = [];
+  if (which === "fallback" || which === "all") alerts.push("fallback_mode");
+  if (which === "missed" || which === "all") { alerts.push("meal_missed"); meals.push(missed); }
+  if (which === "short" || which === "all") { alerts.push("meal_short"); meals.push(short); }
+  const device_id = DEVICE_ID;
+  hass.entities[problem] = { entity_id: problem, device_id, disabled_by: null, translation_key: "feeder_problem" };
+  hass.entities[clear] = { entity_id: clear, device_id, disabled_by: null, translation_key: "feeder_clear_alerts" };
+  const now = new Date().toISOString();
+  hass.states[problem] = {
+    entity_id: problem,
+    state: "on",
+    attributes: { device_class: "problem", alerts, meals, ...(meals[0] ? { meal: meals[0] } : {}) },
+    last_changed: now,
+    last_updated: now,
+  };
+  hass.states[clear] = { entity_id: clear, state: "unknown", attributes: {}, last_changed: now, last_updated: now };
+}
+
 /** Renders `hass-notification` (the labelling sheet's one closing toast, ux-spec.md section
  * A.8) as a fixed bottom banner so a screenshot session can capture it -- real Home Assistant
  * owns this UI itself; the harness has no chrome of its own to show it, so this stands in.
@@ -202,6 +232,7 @@ async function main(): Promise<void> {
     element.hass = { ...hass };
   }, harnessFixture);
   applyHopperOverrides(hass, params);
+  applyFeederAlerts(hass, params);
   // Switches for the review screens, to see each state without a real fault: `slow=<ms>` holds
   // back every page of photos, `page_fail=<n>` refuses the first n pages, `save_fail=<n>` refuses
   // the first n answers (they wait and retry on their own), `drop=1` refuses the next answer for

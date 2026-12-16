@@ -67,6 +67,11 @@ export interface KibbleEntities {
    * hero's video, gating both the overlay itself and `kibble-live-hero`'s poll of
    * `kibble/vision/last` -- off (or missing, e.g. the vendor stack) means neither happens. */
   detectionOverlaySwitch?: string;
+  /** `binary_sensor.<feeder>_problem`: on while the feeder runs its backup software, or a
+   * scheduled meal was missed or came out short; attribute `alerts` lists which. */
+  problem?: string;
+  /** `button.<feeder>_clear_alerts`: acknowledges missed/short meal alerts. */
+  clearAlertsButton?: string;
 }
 
 interface RoleRule {
@@ -115,6 +120,8 @@ const RULES: Record<RuleRole, RoleRule> = {
   lastDetection: { domain: "sensor", translationKeys: ["last_detection"], idSuffixes: ["_last_detection"] },
   detectionsToday: { domain: "sensor", translationKeys: ["detections_today"], idSuffixes: ["_detections_today"] },
   lastDetectionImage: { domain: "image", translationKeys: ["last_detection"], idSuffixes: ["_last_detection"] },
+  problem: { domain: "binary_sensor", translationKeys: ["feeder_problem"], idSuffixes: ["_problem"] },
+  clearAlertsButton: { domain: "button", translationKeys: ["feeder_clear_alerts"], idSuffixes: ["_clear_alerts"] },
   detectionOverlaySwitch: { domain: "switch", translationKeys: ["detection_overlay"], idSuffixes: ["_detection_overlay"] },
 };
 

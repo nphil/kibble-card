@@ -7635,6 +7635,8 @@ var RULES = {
   lastDetection: { domain: "sensor", translationKeys: ["last_detection"], idSuffixes: ["_last_detection"] },
   detectionsToday: { domain: "sensor", translationKeys: ["detections_today"], idSuffixes: ["_detections_today"] },
   lastDetectionImage: { domain: "image", translationKeys: ["last_detection"], idSuffixes: ["_last_detection"] },
+  problem: { domain: "binary_sensor", translationKeys: ["feeder_problem"], idSuffixes: ["_problem"] },
+  clearAlertsButton: { domain: "button", translationKeys: ["feeder_clear_alerts"], idSuffixes: ["_clear_alerts"] },
   detectionOverlaySwitch: { domain: "switch", translationKeys: ["detection_overlay"], idSuffixes: ["_detection_overlay"] }
 };
 function domainOf(entityId) {
@@ -8003,6 +8005,527 @@ function statusText(status, lastFedRelative) {
   if (status === "unreachable") return "Feeder unreachable. Check that kibbled is running";
   if (status === "dispensing") return "Dispensing\u2026";
   return lastFedRelative ? `Fed ${lastFedRelative}` : "Ready to feed";
+}
+function parseCleanLevel(raw) {
+  const s6 = (raw ?? "").trim().toLowerCase();
+  if (s6 === "full") return "full";
+  if (s6 === "ok" || s6 === "normal" || s6 === "good" || s6 === "high") return "ok";
+  if (s6 === "low") return "low";
+  if (s6 === "empty" || s6 === "out") return "empty";
+  return "unknown";
+}
+function parseWasteLevel(raw) {
+  const s6 = (raw ?? "").trim().toLowerCase();
+  if (s6 === "empty" || s6 === "clear") return "empty";
+  if (s6 === "ok" || s6 === "normal" || s6 === "low") return "ok";
+  if (s6 === "high" || s6 === "almost_full") return "high";
+  if (s6 === "full") return "full";
+  return "unknown";
+}
+function parseFlowMode(raw) {
+  const s6 = (raw ?? "").trim().toLowerCase();
+  if (s6 === "off" || s6 === "paused") return "off";
+  if (s6 === "intermittent") return "intermittent";
+  if (s6 === "smart" || s6 === "auto" || s6 === "motion") return "smart";
+  if (s6 === "continuous" || s6 === "normal" || s6 === "on") return "continuous";
+  return "unknown";
+}
+function parseDeepCleanStage(raw) {
+  const s6 = typeof raw === "string" ? raw.trim().toLowerCase() : "";
+  if (s6 === "draining" || s6 === "add_water" || s6 === "circulating" || s6 === "cooling") return s6;
+  return "idle";
+}
+function isDeepCleanHot(stage) {
+  return stage === "circulating" || stage === "cooling";
+}
+function deepCleanStageLabel(stage) {
+  switch (stage) {
+    case "draining":
+      return "Draining tray";
+    case "add_water":
+      return "Ready for boiling water";
+    case "circulating":
+      return "Circulating hot water";
+    case "cooling":
+      return "Cooling down";
+    default:
+      return "Idle";
+  }
+}
+function formatDeepCleanRemaining(seconds) {
+  if (typeof seconds !== "number" || !Number.isFinite(seconds) || seconds <= 0) return null;
+  const total = Math.ceil(seconds);
+  const mins = Math.floor(total / 60);
+  const rem = total % 60;
+  if (mins === 0) return `${rem} sec left`;
+  return rem === 0 ? `${mins} min left` : `${mins} min ${rem} sec left`;
+}
+function clamp01(n6) {
+  if (!Number.isFinite(n6)) return 0;
+  return Math.max(0, Math.min(1, n6));
+}
+function presentCleanTank(level, percent2, installed) {
+  if (installed === false) {
+    return {
+      label: "Clean tank",
+      stateWord: "Removed",
+      detail: "Seat the 5 L fresh-water tank back onto the base.",
+      tone: "alert",
+      fillFraction: 0,
+      installed: false
+    };
+  }
+  const pct = percent2 !== null && Number.isFinite(percent2) ? Math.round(clamp01(percent2 / 100) * 100) : null;
+  switch (level) {
+    case "full":
+      return {
+        label: "Clean tank",
+        stateWord: pct !== null ? `${pct}%` : "Full",
+        detail: "5 L fresh-water reservoir is topped up.",
+        tone: "ok",
+        fillFraction: pct !== null ? clamp01(pct / 100) : 0.92,
+        installed
+      };
+    case "ok":
+      return {
+        label: "Clean tank",
+        stateWord: pct !== null ? `${pct}%` : "Good",
+        detail: "Fresh water ready for OneWay refills.",
+        tone: "ok",
+        fillFraction: pct !== null ? clamp01(pct / 100) : 0.68,
+        installed
+      };
+    case "low":
+      return {
+        label: "Clean tank",
+        stateWord: pct !== null ? `${pct}%` : "Low",
+        detail: "Top up the 5 L clean tank soon.",
+        tone: "warn",
+        fillFraction: pct !== null ? Math.max(0.14, clamp01(pct / 100)) : 0.22,
+        installed
+      };
+    case "empty":
+      return {
+        label: "Clean tank",
+        stateWord: "Empty",
+        detail: "Refill the clean tank so the fountain can refresh the tray.",
+        tone: "alert",
+        fillFraction: 0.04,
+        installed
+      };
+    default:
+      return {
+        label: "Clean tank",
+        stateWord: pct !== null ? `${pct}%` : "\u2014",
+        detail: "Waiting for clean-tank sensor reading.",
+        tone: pct !== null ? pct <= 15 ? "warn" : "ok" : "unknown",
+        fillFraction: pct !== null ? clamp01(pct / 100) : 0,
+        installed
+      };
+  }
+}
+function presentWasteTank(level, percent2, installed) {
+  if (installed === false) {
+    return {
+      label: "Waste tank",
+      stateWord: "Removed",
+      detail: "Slide the 1.8 L waste tank back in before flushing.",
+      tone: "alert",
+      fillFraction: 0,
+      installed: false
+    };
+  }
+  const pct = percent2 !== null && Number.isFinite(percent2) ? Math.round(clamp01(percent2 / 100) * 100) : null;
+  switch (level) {
+    case "empty":
+      return {
+        label: "Waste tank",
+        stateWord: pct !== null ? `${pct}%` : "Empty",
+        detail: "1.8 L waste tank has full room for upcoming flushes.",
+        tone: "ok",
+        fillFraction: pct !== null ? clamp01(pct / 100) : 0.06,
+        installed
+      };
+    case "ok":
+      return {
+        label: "Waste tank",
+        stateWord: pct !== null ? `${pct}%` : "Room left",
+        detail: "Used tray water is isolated from fresh water.",
+        tone: "ok",
+        fillFraction: pct !== null ? clamp01(pct / 100) : 0.34,
+        installed
+      };
+    case "high":
+      return {
+        label: "Waste tank",
+        stateWord: pct !== null ? `${pct}%` : "Nearly full",
+        detail: "Empty the 1.8 L waste tank soon to keep auto-flush active.",
+        tone: "warn",
+        fillFraction: pct !== null ? Math.max(0.72, clamp01(pct / 100)) : 0.78,
+        installed
+      };
+    case "full":
+      return {
+        label: "Waste tank",
+        stateWord: "Full",
+        detail: "Empty the waste tank to resume tray flushes.",
+        tone: "alert",
+        fillFraction: 0.96,
+        installed
+      };
+    default:
+      return {
+        label: "Waste tank",
+        stateWord: pct !== null ? `${pct}%` : "\u2014",
+        detail: "Waiting for waste-tank sensor reading.",
+        tone: pct !== null ? pct >= 80 ? "warn" : "ok" : "unknown",
+        fillFraction: pct !== null ? clamp01(pct / 100) : 0,
+        installed
+      };
+  }
+}
+function fountainAttention(snap) {
+  if (!snap.online) {
+    return { tone: "alert", message: "Fountain is offline. Check power or Wi-Fi." };
+  }
+  if (snap.trayInstalled === false) {
+    return { tone: "alert", message: "Stainless drinking tray is lifted. Seat it to resume water flow." };
+  }
+  if (snap.cleanTankInstalled === false) {
+    return { tone: "alert", message: "Clean water tank is removed. Place it back on the base." };
+  }
+  if (snap.wasteTankInstalled === false) {
+    return { tone: "alert", message: "Waste tank is removed. Reinsert it before flushing." };
+  }
+  if (snap.cleanLevel === "empty") {
+    return { tone: "alert", message: "Clean tank is empty. Refill the 5 L tank with fresh water." };
+  }
+  if (snap.wasteLevel === "full") {
+    return { tone: "alert", message: "Waste tank is full. Empty it to resume automatic flushes." };
+  }
+  if (snap.cleanLevel === "low" && snap.wasteLevel === "high") {
+    return { tone: "warn", message: "Clean tank is low and waste tank is nearly full." };
+  }
+  if (snap.cleanLevel === "low") {
+    return { tone: "warn", message: "Clean tank is getting low. Top up soon." };
+  }
+  if (snap.wasteLevel === "high") {
+    return { tone: "warn", message: "Waste tank is nearly full. Empty soon." };
+  }
+  return null;
+}
+function canTriggerFlush(snap) {
+  if (!snap.online) return { allowed: false, reason: "Fountain is offline" };
+  if (isDeepCleanHot(snap.deepCleanStage)) return { allowed: false, reason: "Locked while water is hot" };
+  if (snap.deepCleanStage && snap.deepCleanStage !== "idle") {
+    return { allowed: false, reason: "Deep clean in progress" };
+  }
+  if (snap.trayInstalled === false) return { allowed: false, reason: "Seat the tray first" };
+  if (snap.cleanTankInstalled === false) return { allowed: false, reason: "Seat the clean tank first" };
+  if (snap.wasteTankInstalled === false) return { allowed: false, reason: "Seat the waste tank first" };
+  if (snap.cleanLevel === "empty") return { allowed: false, reason: "Refill clean tank first" };
+  if (snap.wasteLevel === "full") return { allowed: false, reason: "Empty waste tank first" };
+  if (snap.activity === "flushing" || snap.activity === "draining" || snap.activity === "refilling") {
+    return { allowed: false, reason: "Cycle already running" };
+  }
+  return { allowed: true };
+}
+var CLEAN_TANK_LITERS = 5;
+var WASTE_TANK_LITERS = 1.8;
+function formatTankVolume(fillFraction, capacityLiters, installed, tone) {
+  if (installed === false || tone === "unknown") return `\u2014 / ${capacityLiters.toFixed(1)} L`;
+  const est = Math.max(0, Math.min(capacityLiters, fillFraction * capacityLiters));
+  return `~${est.toFixed(1)} / ${capacityLiters.toFixed(1)} L`;
+}
+function formatTankEstimate(tank, liters, capacityLiters, tracking) {
+  if (typeof liters !== "number" || !Number.isFinite(liters)) return null;
+  const est = Math.max(0, Math.min(capacityLiters, liters));
+  const text = tank === "clean" ? `~${est.toFixed(1)} L left` : `~${est.toFixed(1)} of ${capacityLiters.toFixed(1)} L`;
+  const hint = tracking === false ? "Rough estimate" : null;
+  return { text, hint };
+}
+var CALIBRATION_REFILLS_TARGET = 3;
+function parseWaterCalibration(attrs) {
+  if (!attrs) return null;
+  const raw = typeof attrs.calibration_status === "string" ? attrs.calibration_status.trim().toLowerCase() : "";
+  if (raw !== "default" && raw !== "learning" && raw !== "calibrated") return null;
+  const num2 = (v3) => typeof v3 === "number" && Number.isFinite(v3) ? v3 : null;
+  return {
+    status: raw,
+    cleanCycles: num2(attrs.clean_cycles),
+    wasteCycles: num2(attrs.waste_cycles),
+    trayRefills: num2(attrs.tray_refills),
+    flowMlPerS: num2(attrs.flow_ml_per_s)
+  };
+}
+function describeWaterCalibration(cal) {
+  switch (cal.status) {
+    case "calibrated":
+      return "Calibrated";
+    case "learning": {
+      const done = cal.cleanCycles ?? 0;
+      return done >= CALIBRATION_REFILLS_TARGET ? `Learning, ${done} refills measured` : `Learning, ${done} of ${CALIBRATION_REFILLS_TARGET} refills measured`;
+    }
+    default:
+      return "Using defaults until it has measured a few refills";
+  }
+}
+function waterCalibrationDetails(cal, wasteCapacityLiters) {
+  const lines = [];
+  if (typeof wasteCapacityLiters === "number" && Number.isFinite(wasteCapacityLiters)) {
+    lines.push(`Waste tank holds about ${wasteCapacityLiters.toFixed(1)} L`);
+  }
+  if (cal.flowMlPerS !== null && cal.flowMlPerS > 0) {
+    lines.push(`Refill pump moves about ${Math.round(cal.flowMlPerS)} mL a second`);
+  }
+  return lines;
+}
+function formatWaterTemp(tempC, unit = "F") {
+  if (tempC === null || !Number.isFinite(tempC)) return "\u2014";
+  if (unit === "C") return `${tempC.toFixed(1)} \xB0C`;
+  const f4 = tempC * 9 / 5 + 32;
+  return `${Math.round(f4)} \xB0F`;
+}
+function fountainHeadline(snap) {
+  if (!snap.online) return "Fountain offline";
+  if (snap.deepCleanStage && snap.deepCleanStage !== "idle") {
+    return `Deep clean: ${deepCleanStageLabel(snap.deepCleanStage).toLowerCase()}`;
+  }
+  if (snap.drinkingNowCat) return `${snap.drinkingNowCat} is drinking now`;
+  switch (snap.activity) {
+    case "flushing":
+      return "Flushing tray and refilling fresh water";
+    case "draining":
+      return "Draining used water to waste tank";
+    case "refilling":
+      return "Refilling tray from clean tank";
+    case "circulating":
+      return "SpringFlow circulating fresh water";
+    default:
+      break;
+  }
+  if (snap.lastDrinkSummary) return snap.lastDrinkSummary;
+  if (snap.flowMode === "continuous") return "Continuous flow active";
+  if (snap.flowMode === "smart") return "Smart flow ready";
+  if (snap.flowMode === "intermittent") return "Intermittent flow on";
+  if (snap.flowMode === "off") return "Water flow paused";
+  return "Fresh water ready";
+}
+var ALERT_MESSAGES = {
+  refill_timeout: "The tray did not fill. Check the clean tank and its hose.",
+  refill_frequent: "The tray keeps needing water. Check for a leak.",
+  lift_fault: "The drain valve did not move.",
+  pump_fault: "The fountain pump is not running. It may be blocked.",
+  fallback_mode: "The fountain is running its backup software. Its automatic care may not follow your settings."
+};
+function parseAlertCodes(raw) {
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  for (const item of raw) {
+    if (typeof item !== "string") continue;
+    const code = item.trim().toLowerCase();
+    if (code && !out.includes(code)) out.push(code);
+  }
+  return out;
+}
+function alertMessages(codes) {
+  return codes.map((c6) => ALERT_MESSAGES[c6] ?? "The fountain reported a problem.");
+}
+function timeFormatFromHass(locale, serverTimeZone) {
+  const tf = locale?.time_format;
+  return {
+    locale: locale?.language,
+    timeZone: locale?.time_zone === "server" ? serverTimeZone : void 0,
+    hour12: tf === "12" ? true : tf === "24" ? false : void 0
+  };
+}
+function parseTimestamp(raw) {
+  if (raw === null || raw === void 0) return null;
+  if (typeof raw === "number") return Number.isFinite(raw) && raw > 0 ? new Date(raw * 1e3) : null;
+  if (typeof raw !== "string") return null;
+  const t5 = raw.trim();
+  if (!t5 || t5 === "unknown" || t5 === "unavailable" || t5 === "none") return null;
+  const ms = Date.parse(t5);
+  return Number.isFinite(ms) ? new Date(ms) : null;
+}
+function dayKey(date, timeZone) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).format(date);
+  const [y3, m3, d3] = parts.split("-").map(Number);
+  return Date.UTC(y3, m3 - 1, d3) / 864e5;
+}
+function clock(date, fmt) {
+  return new Intl.DateTimeFormat(fmt.locale, {
+    timeZone: fmt.timeZone,
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: fmt.hour12
+  }).format(date);
+}
+function formatClockTime(date, now, fmt = {}) {
+  const diff = dayKey(date, fmt.timeZone) - dayKey(now, fmt.timeZone);
+  const time = clock(date, fmt);
+  if (diff === 0) return time;
+  if (diff === 1) return `tomorrow ${time}`;
+  if (diff === -1) return `yesterday ${time}`;
+  if (diff > 1 && diff < 7) {
+    const wd = new Intl.DateTimeFormat(fmt.locale, { timeZone: fmt.timeZone, weekday: "short" }).format(date);
+    return `${wd} ${time}`;
+  }
+  const md = new Intl.DateTimeFormat(fmt.locale, { timeZone: fmt.timeZone, month: "short", day: "numeric" }).format(date);
+  return `${md}, ${time}`;
+}
+function formatAgo(date, now) {
+  const sec = Math.max(0, Math.round((now.getTime() - date.getTime()) / 1e3));
+  if (sec < 90) return "just now";
+  const min = Math.round(sec / 60);
+  if (min < 60) return `${min} min ago`;
+  const h6 = Math.round(min / 60);
+  if (h6 < 48) return `${h6} h ago`;
+  return `${Math.round(h6 / 24)} days ago`;
+}
+var REFILL_WAITING = {
+  pet_present: "Waiting: cat is drinking",
+  clean_empty: "Waiting: clean tank is empty",
+  clean_missing: "Waiting: clean tank is missing",
+  waste_missing: "Waiting: waste tank is missing",
+  tray_missing: "Waiting: tray is lifted",
+  busy: "Waiting: fountain is busy"
+};
+function refillStatusLine(i7) {
+  if (!i7.enabled) return null;
+  const paused = i7.pausedUntil !== null && i7.pausedUntil.getTime() > i7.now.getTime();
+  if (paused || i7.waiting === "paused") {
+    return i7.pausedUntil && paused ? `Paused until ${formatClockTime(i7.pausedUntil, i7.now, i7.fmt)} after a problem` : "Paused after a problem";
+  }
+  if (i7.waiting) return REFILL_WAITING[i7.waiting] ?? "Waiting";
+  if (i7.lastRefill) return `Topped up ${formatAgo(i7.lastRefill, i7.now)}`;
+  return "Tops up when the tray runs low";
+}
+var FLUSH_WAITING = {
+  quiet_hours: "Waiting: quiet hours",
+  pet_present: "Waiting: cat is drinking",
+  clean_low: "Skipped: clean tank is low",
+  clean_empty: "Skipped: clean tank is empty",
+  waste_full: "Skipped: waste tank is full",
+  waste_missing: "Skipped: waste tank is missing",
+  tray_missing: "Waiting: tray is lifted",
+  hot_water: "Waiting: water is hot",
+  busy: "Waiting: fountain is busy"
+};
+function flushStatusLine(i7) {
+  if (!i7.enabled) return null;
+  if (i7.waiting) return FLUSH_WAITING[i7.waiting] ?? "Waiting";
+  if (i7.nextFlush) return `Next flush around ${formatClockTime(i7.nextFlush, i7.now, i7.fmt)}`;
+  return "Next flush time not known yet";
+}
+function minutesToTimeValue(min) {
+  if (typeof min !== "number" || !Number.isFinite(min) || min < 0 || min > 1439) return null;
+  const m3 = Math.round(min);
+  return `${String(Math.floor(m3 / 60)).padStart(2, "0")}:${String(m3 % 60).padStart(2, "0")}`;
+}
+function timeValueToMinutes(value) {
+  const m3 = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(value.trim());
+  return m3 ? Number(m3[1]) * 60 + Number(m3[2]) : null;
+}
+function timeStateToMinutes(state2) {
+  const m3 = state2 ? /^([01]\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?$/.exec(state2.trim()) : null;
+  return m3 ? Number(m3[1]) * 60 + Number(m3[2]) : null;
+}
+function quietHoursSummary(fromMin, tillMin, fmt = {}) {
+  if (fromMin === null || tillMin === null) return null;
+  if (fromMin === tillMin) return "All day";
+  const at = (m3) => {
+    const d3 = new Date(Date.UTC(2e3, 0, 1, Math.floor(m3 / 60), m3 % 60));
+    return clock(d3, { ...fmt, timeZone: "UTC" });
+  };
+  return `${at(fromMin)} to ${at(tillMin)}`;
+}
+function pickNumber(...values) {
+  for (const v3 of values) {
+    if (typeof v3 === "number" && Number.isFinite(v3)) return v3;
+  }
+  return null;
+}
+function formatOptionalTemp(tempC, unit = "F") {
+  return tempC === null || !Number.isFinite(tempC) ? null : formatWaterTemp(tempC, unit);
+}
+var FLOW_MODE_HINTS = {
+  continuous: "Always running",
+  smart: "When a cat is here",
+  intermittent: "On and off in turns",
+  off: "Water stopped"
+};
+var num = (v3) => typeof v3 === "number" && Number.isFinite(v3) ? v3 : null;
+function mealFrom(raw, code) {
+  if (!raw || typeof raw !== "object") return null;
+  const m3 = raw;
+  const label = typeof m3.label === "string" && m3.label.trim() ? m3.label.trim() : null;
+  if (!label) return null;
+  return {
+    code: typeof m3.code === "string" ? m3.code : code,
+    label,
+    portions: num(m3.portions),
+    dispensed: num(m3.dispensed),
+    amountL: num(m3.amount_l),
+    amountR: num(m3.amount_r)
+  };
+}
+function parseMealAlerts(attributes, codes) {
+  const out = [];
+  const list = attributes?.meals;
+  if (Array.isArray(list)) {
+    for (const item of list) {
+      const meal = mealFrom(item, "");
+      if (meal && meal.code) out.push(meal);
+    }
+    return out;
+  }
+  const firstMealCode = codes.find((c6) => c6 === "meal_missed" || c6 === "meal_short");
+  const single = firstMealCode ? mealFrom(attributes?.meal, firstMealCode) : null;
+  return single ? [single] : out;
+}
+function portionsText(meal) {
+  if (meal.amountL !== null && meal.amountR !== null && meal.amountL > 0 && meal.amountR > 0) {
+    return `${meal.amountL} + ${meal.amountR} portions`;
+  }
+  const total = meal.portions ?? (meal.amountL ?? 0) + (meal.amountR ?? 0);
+  return total > 0 ? `${total} portion${total === 1 ? "" : "s"}` : null;
+}
+function mealAlertSentence(meal) {
+  if (meal.code === "meal_short") {
+    const total = meal.portions;
+    if (total !== null && meal.dispensed !== null) {
+      return `The ${meal.label} meal came out short: ${meal.dispensed} of ${total} portions.`;
+    }
+    return `The ${meal.label} meal came out short.`;
+  }
+  const portions = portionsText(meal);
+  return portions ? `The ${meal.label} meal (${portions}) was not dispensed.` : `The ${meal.label} meal was not dispensed.`;
+}
+function feederAlertLines(attributes) {
+  const codes = parseAlertCodes(attributes?.alerts);
+  const meals = parseMealAlerts(attributes, codes);
+  const lines = [];
+  const usedMeals = /* @__PURE__ */ new Set();
+  for (const code of codes.length ? codes : ["unknown"]) {
+    if (code === "fallback_mode") {
+      lines.push("The feeder is running its backup software. Scheduled meals may not match your schedule.");
+    } else if (code === "meal_missed" || code === "meal_short") {
+      const meal = meals.find((m3) => m3.code === code && !usedMeals.has(m3));
+      if (meal) usedMeals.add(meal);
+      lines.push(
+        meal ? mealAlertSentence(meal) : code === "meal_short" ? "A scheduled meal came out short." : "A scheduled meal was not dispensed."
+      );
+    } else {
+      lines.push("The feeder reported a problem.");
+    }
+  }
+  return lines;
 }
 function relativeElapsed(from, now) {
   const diffMinutes = Math.floor(Math.max(0, now.getTime() - from.getTime()) / 6e4);
@@ -8592,7 +9115,7 @@ var MDI = {
 function mdiIcon(name) {
   return w`<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d=${MDI[name]}></path></svg>`;
 }
-var version = "0.30.9";
+var version = "0.30.10";
 var KIOSK_MIN_HEIGHT_PX = 440;
 var HOLD_TO_FEED_MS = 1500;
 var KIBBLE_FALL_DURATION_MS = 900;
@@ -15151,8 +15674,11 @@ function rowThumbAsset(event) {
   if (event.kind === "feed") return null;
   return event.thumb ?? event.scene ?? null;
 }
+function hasIdentifyingEvidence(event) {
+  return Boolean(event.thumb || event.scene || event.before || event.after || event.sample_count > 0);
+}
 function needsIdentification(event) {
-  return event.kind !== "feed" && !event.open && event.cat === null;
+  return event.kind !== "feed" && !event.open && event.cat === null && hasIdentifyingEvidence(event);
 }
 function formatDuration(seconds) {
   const minutes = Math.floor(seconds / 60);
@@ -15172,9 +15698,18 @@ function catVerb(event) {
   if (event.open) return event.kind === "eat" ? "is eating" : "is here";
   return event.kind === "eat" ? "ate" : "came by";
 }
+function unnamedTitle(event, mode) {
+  const drinking = mode === "fountain";
+  if (event.open) {
+    if (event.kind === "eat") return drinking ? "Someone is drinking" : "Someone is eating";
+    return "Someone is here";
+  }
+  if (event.kind === "eat") return drinking ? "A drink" : "A meal";
+  return "A visit";
+}
 function eventTitle(event) {
   if (event.kind === "feed") return feedTitle(event);
-  if (!event.cat) return event.kind === "eat" ? "Someone is eating" : "Someone is here";
+  if (!event.cat) return unnamedTitle(event, "feeder");
   return `${event.cat} ${catVerb(event)}`;
 }
 function portionWord2(n6) {
@@ -15317,13 +15852,13 @@ function groupCountLabel(kind, count2) {
   const noun = kind === "eat" ? "meal" : kind === "feed" ? "feed" : "visit";
   return `${count2} ${noun}${count2 === 1 ? "" : "s"}`;
 }
-function dayKey(date) {
+function dayKey2(date) {
   return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
 }
 function dayLabel(date, now) {
-  if (dayKey(date) === dayKey(now)) return "Today";
+  if (dayKey2(date) === dayKey2(now)) return "Today";
   const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
-  if (dayKey(date) === dayKey(yesterday)) return "Yesterday";
+  if (dayKey2(date) === dayKey2(yesterday)) return "Yesterday";
   return date.toLocaleDateString(void 0, { weekday: "long", month: "short", day: "numeric" });
 }
 function groupByDay(groups, now) {
@@ -15331,7 +15866,7 @@ function groupByDay(groups, now) {
   let currentKey = null;
   for (const group of groups) {
     const date = new Date((group.start ?? group.event.start) * 1e3);
-    const key = dayKey(date);
+    const key = dayKey2(date);
     if (key !== currentKey) {
       currentKey = key;
       days.push({ label: dayLabel(date, now), groups: [] });
@@ -15377,7 +15912,7 @@ function modeCatVerb(event, mode) {
 function modeEventTitle(event, mode) {
   if (mode !== "fountain") return eventTitle(event);
   if (event.kind === "feed") return "Flushed the tray";
-  if (!event.cat) return event.kind === "eat" ? "Someone is drinking" : "Someone is here";
+  if (!event.cat) return unnamedTitle(event, "fountain");
   return `${event.cat} ${modeCatVerb(event, "fountain")}`;
 }
 function modeGroupCountLabel(kind, count2, mode) {
@@ -15396,11 +15931,11 @@ function filterTimelineItems(events, filter, catFilter = null) {
   });
 }
 function summarizeTodayByCat(events, now) {
-  const today = dayKey(now);
+  const today = dayKey2(now);
   const byCat = /* @__PURE__ */ new Map();
   for (const ev of events) {
     if (ev.kind === "feed" || !ev.cat || ev.open) continue;
-    if (dayKey(new Date(ev.start * 1e3)) !== today) continue;
+    if (dayKey2(new Date(ev.start * 1e3)) !== today) continue;
     const prev = byCat.get(ev.cat) ?? {
       cat: ev.cat,
       sessions: 0,
@@ -21680,7 +22215,7 @@ var KibbleTimelineCard = class extends i4 {
   _renderTitle(group, color) {
     const event = group.event;
     const mode = this._mode();
-    const titleBody = event.kind === "feed" ? b2`${mode === "fountain" ? "Flushed the tray" : feedTitle(event)}` : event.cat ? b2`<span class="cat-name" style="color:${color}">${event.cat}</span> ${modeCatVerb(event, mode)}` : b2`${event.open ? event.kind === "eat" ? mode === "fountain" ? "Someone is drinking" : "Someone is eating" : "Someone is here" : "Who was here?"}`;
+    const titleBody = event.kind === "feed" ? b2`${mode === "fountain" ? "Flushed the tray" : feedTitle(event)}` : event.cat ? b2`<span class="cat-name" style="color:${color}">${event.cat}</span> ${modeCatVerb(event, mode)}` : b2`${needsIdentification(event) ? "Who was here?" : unnamedTitle(event, mode)}`;
     const asks = needsIdentification(event);
     const spokenTitle = modeEventTitle(event, mode);
     const label = asks ? `Who was here? ${timeLabel(event.start, this._locale())}` : `Review ${spokenTitle}, ${timeLabel(event.start, this._locale())}`;
@@ -24916,459 +25451,6 @@ window.customCards.push({
   description: "The feeding schedule, already open: add, edit, pause and skip feeds, with or without the hopper divider. For a dashboard pop-up.",
   preview: true
 });
-function parseCleanLevel(raw) {
-  const s6 = (raw ?? "").trim().toLowerCase();
-  if (s6 === "full") return "full";
-  if (s6 === "ok" || s6 === "normal" || s6 === "good" || s6 === "high") return "ok";
-  if (s6 === "low") return "low";
-  if (s6 === "empty" || s6 === "out") return "empty";
-  return "unknown";
-}
-function parseWasteLevel(raw) {
-  const s6 = (raw ?? "").trim().toLowerCase();
-  if (s6 === "empty" || s6 === "clear") return "empty";
-  if (s6 === "ok" || s6 === "normal" || s6 === "low") return "ok";
-  if (s6 === "high" || s6 === "almost_full") return "high";
-  if (s6 === "full") return "full";
-  return "unknown";
-}
-function parseFlowMode(raw) {
-  const s6 = (raw ?? "").trim().toLowerCase();
-  if (s6 === "off" || s6 === "paused") return "off";
-  if (s6 === "intermittent") return "intermittent";
-  if (s6 === "smart" || s6 === "auto" || s6 === "motion") return "smart";
-  if (s6 === "continuous" || s6 === "normal" || s6 === "on") return "continuous";
-  return "unknown";
-}
-function parseDeepCleanStage(raw) {
-  const s6 = typeof raw === "string" ? raw.trim().toLowerCase() : "";
-  if (s6 === "draining" || s6 === "add_water" || s6 === "circulating" || s6 === "cooling") return s6;
-  return "idle";
-}
-function isDeepCleanHot(stage) {
-  return stage === "circulating" || stage === "cooling";
-}
-function deepCleanStageLabel(stage) {
-  switch (stage) {
-    case "draining":
-      return "Draining tray";
-    case "add_water":
-      return "Ready for boiling water";
-    case "circulating":
-      return "Circulating hot water";
-    case "cooling":
-      return "Cooling down";
-    default:
-      return "Idle";
-  }
-}
-function formatDeepCleanRemaining(seconds) {
-  if (typeof seconds !== "number" || !Number.isFinite(seconds) || seconds <= 0) return null;
-  const total = Math.ceil(seconds);
-  const mins = Math.floor(total / 60);
-  const rem = total % 60;
-  if (mins === 0) return `${rem} sec left`;
-  return rem === 0 ? `${mins} min left` : `${mins} min ${rem} sec left`;
-}
-function clamp01(n6) {
-  if (!Number.isFinite(n6)) return 0;
-  return Math.max(0, Math.min(1, n6));
-}
-function presentCleanTank(level, percent2, installed) {
-  if (installed === false) {
-    return {
-      label: "Clean tank",
-      stateWord: "Removed",
-      detail: "Seat the 5 L fresh-water tank back onto the base.",
-      tone: "alert",
-      fillFraction: 0,
-      installed: false
-    };
-  }
-  const pct = percent2 !== null && Number.isFinite(percent2) ? Math.round(clamp01(percent2 / 100) * 100) : null;
-  switch (level) {
-    case "full":
-      return {
-        label: "Clean tank",
-        stateWord: pct !== null ? `${pct}%` : "Full",
-        detail: "5 L fresh-water reservoir is topped up.",
-        tone: "ok",
-        fillFraction: pct !== null ? clamp01(pct / 100) : 0.92,
-        installed
-      };
-    case "ok":
-      return {
-        label: "Clean tank",
-        stateWord: pct !== null ? `${pct}%` : "Good",
-        detail: "Fresh water ready for OneWay refills.",
-        tone: "ok",
-        fillFraction: pct !== null ? clamp01(pct / 100) : 0.68,
-        installed
-      };
-    case "low":
-      return {
-        label: "Clean tank",
-        stateWord: pct !== null ? `${pct}%` : "Low",
-        detail: "Top up the 5 L clean tank soon.",
-        tone: "warn",
-        fillFraction: pct !== null ? Math.max(0.14, clamp01(pct / 100)) : 0.22,
-        installed
-      };
-    case "empty":
-      return {
-        label: "Clean tank",
-        stateWord: "Empty",
-        detail: "Refill the clean tank so the fountain can refresh the tray.",
-        tone: "alert",
-        fillFraction: 0.04,
-        installed
-      };
-    default:
-      return {
-        label: "Clean tank",
-        stateWord: pct !== null ? `${pct}%` : "\u2014",
-        detail: "Waiting for clean-tank sensor reading.",
-        tone: pct !== null ? pct <= 15 ? "warn" : "ok" : "unknown",
-        fillFraction: pct !== null ? clamp01(pct / 100) : 0,
-        installed
-      };
-  }
-}
-function presentWasteTank(level, percent2, installed) {
-  if (installed === false) {
-    return {
-      label: "Waste tank",
-      stateWord: "Removed",
-      detail: "Slide the 1.8 L waste tank back in before flushing.",
-      tone: "alert",
-      fillFraction: 0,
-      installed: false
-    };
-  }
-  const pct = percent2 !== null && Number.isFinite(percent2) ? Math.round(clamp01(percent2 / 100) * 100) : null;
-  switch (level) {
-    case "empty":
-      return {
-        label: "Waste tank",
-        stateWord: pct !== null ? `${pct}%` : "Empty",
-        detail: "1.8 L waste tank has full room for upcoming flushes.",
-        tone: "ok",
-        fillFraction: pct !== null ? clamp01(pct / 100) : 0.06,
-        installed
-      };
-    case "ok":
-      return {
-        label: "Waste tank",
-        stateWord: pct !== null ? `${pct}%` : "Room left",
-        detail: "Used tray water is isolated from fresh water.",
-        tone: "ok",
-        fillFraction: pct !== null ? clamp01(pct / 100) : 0.34,
-        installed
-      };
-    case "high":
-      return {
-        label: "Waste tank",
-        stateWord: pct !== null ? `${pct}%` : "Nearly full",
-        detail: "Empty the 1.8 L waste tank soon to keep auto-flush active.",
-        tone: "warn",
-        fillFraction: pct !== null ? Math.max(0.72, clamp01(pct / 100)) : 0.78,
-        installed
-      };
-    case "full":
-      return {
-        label: "Waste tank",
-        stateWord: "Full",
-        detail: "Empty the waste tank to resume tray flushes.",
-        tone: "alert",
-        fillFraction: 0.96,
-        installed
-      };
-    default:
-      return {
-        label: "Waste tank",
-        stateWord: pct !== null ? `${pct}%` : "\u2014",
-        detail: "Waiting for waste-tank sensor reading.",
-        tone: pct !== null ? pct >= 80 ? "warn" : "ok" : "unknown",
-        fillFraction: pct !== null ? clamp01(pct / 100) : 0,
-        installed
-      };
-  }
-}
-function fountainAttention(snap) {
-  if (!snap.online) {
-    return { tone: "alert", message: "Fountain is offline. Check power or Wi-Fi." };
-  }
-  if (snap.trayInstalled === false) {
-    return { tone: "alert", message: "Stainless drinking tray is lifted. Seat it to resume water flow." };
-  }
-  if (snap.cleanTankInstalled === false) {
-    return { tone: "alert", message: "Clean water tank is removed. Place it back on the base." };
-  }
-  if (snap.wasteTankInstalled === false) {
-    return { tone: "alert", message: "Waste tank is removed. Reinsert it before flushing." };
-  }
-  if (snap.cleanLevel === "empty") {
-    return { tone: "alert", message: "Clean tank is empty. Refill the 5 L tank with fresh water." };
-  }
-  if (snap.wasteLevel === "full") {
-    return { tone: "alert", message: "Waste tank is full. Empty it to resume automatic flushes." };
-  }
-  if (snap.cleanLevel === "low" && snap.wasteLevel === "high") {
-    return { tone: "warn", message: "Clean tank is low and waste tank is nearly full." };
-  }
-  if (snap.cleanLevel === "low") {
-    return { tone: "warn", message: "Clean tank is getting low. Top up soon." };
-  }
-  if (snap.wasteLevel === "high") {
-    return { tone: "warn", message: "Waste tank is nearly full. Empty soon." };
-  }
-  return null;
-}
-function canTriggerFlush(snap) {
-  if (!snap.online) return { allowed: false, reason: "Fountain is offline" };
-  if (isDeepCleanHot(snap.deepCleanStage)) return { allowed: false, reason: "Locked while water is hot" };
-  if (snap.deepCleanStage && snap.deepCleanStage !== "idle") {
-    return { allowed: false, reason: "Deep clean in progress" };
-  }
-  if (snap.trayInstalled === false) return { allowed: false, reason: "Seat the tray first" };
-  if (snap.cleanTankInstalled === false) return { allowed: false, reason: "Seat the clean tank first" };
-  if (snap.wasteTankInstalled === false) return { allowed: false, reason: "Seat the waste tank first" };
-  if (snap.cleanLevel === "empty") return { allowed: false, reason: "Refill clean tank first" };
-  if (snap.wasteLevel === "full") return { allowed: false, reason: "Empty waste tank first" };
-  if (snap.activity === "flushing" || snap.activity === "draining" || snap.activity === "refilling") {
-    return { allowed: false, reason: "Cycle already running" };
-  }
-  return { allowed: true };
-}
-var CLEAN_TANK_LITERS = 5;
-var WASTE_TANK_LITERS = 1.8;
-function formatTankVolume(fillFraction, capacityLiters, installed, tone) {
-  if (installed === false || tone === "unknown") return `\u2014 / ${capacityLiters.toFixed(1)} L`;
-  const est = Math.max(0, Math.min(capacityLiters, fillFraction * capacityLiters));
-  return `~${est.toFixed(1)} / ${capacityLiters.toFixed(1)} L`;
-}
-function formatTankEstimate(tank, liters, capacityLiters, tracking) {
-  if (typeof liters !== "number" || !Number.isFinite(liters)) return null;
-  const est = Math.max(0, Math.min(capacityLiters, liters));
-  const text = tank === "clean" ? `~${est.toFixed(1)} L left` : `~${est.toFixed(1)} of ${capacityLiters.toFixed(1)} L`;
-  const hint = tracking === false ? "Rough estimate" : null;
-  return { text, hint };
-}
-var CALIBRATION_REFILLS_TARGET = 3;
-function parseWaterCalibration(attrs) {
-  if (!attrs) return null;
-  const raw = typeof attrs.calibration_status === "string" ? attrs.calibration_status.trim().toLowerCase() : "";
-  if (raw !== "default" && raw !== "learning" && raw !== "calibrated") return null;
-  const num = (v3) => typeof v3 === "number" && Number.isFinite(v3) ? v3 : null;
-  return {
-    status: raw,
-    cleanCycles: num(attrs.clean_cycles),
-    wasteCycles: num(attrs.waste_cycles),
-    trayRefills: num(attrs.tray_refills),
-    flowMlPerS: num(attrs.flow_ml_per_s)
-  };
-}
-function describeWaterCalibration(cal) {
-  switch (cal.status) {
-    case "calibrated":
-      return "Calibrated";
-    case "learning": {
-      const done = cal.cleanCycles ?? 0;
-      return done >= CALIBRATION_REFILLS_TARGET ? `Learning, ${done} refills measured` : `Learning, ${done} of ${CALIBRATION_REFILLS_TARGET} refills measured`;
-    }
-    default:
-      return "Using defaults until it has measured a few refills";
-  }
-}
-function waterCalibrationDetails(cal, wasteCapacityLiters) {
-  const lines = [];
-  if (typeof wasteCapacityLiters === "number" && Number.isFinite(wasteCapacityLiters)) {
-    lines.push(`Waste tank holds about ${wasteCapacityLiters.toFixed(1)} L`);
-  }
-  if (cal.flowMlPerS !== null && cal.flowMlPerS > 0) {
-    lines.push(`Refill pump moves about ${Math.round(cal.flowMlPerS)} mL a second`);
-  }
-  return lines;
-}
-function formatWaterTemp(tempC, unit = "F") {
-  if (tempC === null || !Number.isFinite(tempC)) return "\u2014";
-  if (unit === "C") return `${tempC.toFixed(1)} \xB0C`;
-  const f4 = tempC * 9 / 5 + 32;
-  return `${Math.round(f4)} \xB0F`;
-}
-function fountainHeadline(snap) {
-  if (!snap.online) return "Fountain offline";
-  if (snap.deepCleanStage && snap.deepCleanStage !== "idle") {
-    return `Deep clean: ${deepCleanStageLabel(snap.deepCleanStage).toLowerCase()}`;
-  }
-  if (snap.drinkingNowCat) return `${snap.drinkingNowCat} is drinking now`;
-  switch (snap.activity) {
-    case "flushing":
-      return "Flushing tray and refilling fresh water";
-    case "draining":
-      return "Draining used water to waste tank";
-    case "refilling":
-      return "Refilling tray from clean tank";
-    case "circulating":
-      return "SpringFlow circulating fresh water";
-    default:
-      break;
-  }
-  if (snap.lastDrinkSummary) return snap.lastDrinkSummary;
-  if (snap.flowMode === "continuous") return "Continuous flow active";
-  if (snap.flowMode === "smart") return "Smart flow ready";
-  if (snap.flowMode === "intermittent") return "Intermittent flow on";
-  if (snap.flowMode === "off") return "Water flow paused";
-  return "Fresh water ready";
-}
-var ALERT_MESSAGES = {
-  refill_timeout: "The tray did not fill. Check the clean tank and its hose.",
-  refill_frequent: "The tray keeps needing water. Check for a leak.",
-  lift_fault: "The drain valve did not move.",
-  pump_fault: "The fountain pump is not running. It may be blocked."
-};
-function parseAlertCodes(raw) {
-  if (!Array.isArray(raw)) return [];
-  const out = [];
-  for (const item of raw) {
-    if (typeof item !== "string") continue;
-    const code = item.trim().toLowerCase();
-    if (code && !out.includes(code)) out.push(code);
-  }
-  return out;
-}
-function alertMessages(codes) {
-  return codes.map((c6) => ALERT_MESSAGES[c6] ?? "The fountain reported a problem.");
-}
-function timeFormatFromHass(locale, serverTimeZone) {
-  const tf = locale?.time_format;
-  return {
-    locale: locale?.language,
-    timeZone: locale?.time_zone === "server" ? serverTimeZone : void 0,
-    hour12: tf === "12" ? true : tf === "24" ? false : void 0
-  };
-}
-function parseTimestamp(raw) {
-  if (raw === null || raw === void 0) return null;
-  if (typeof raw === "number") return Number.isFinite(raw) && raw > 0 ? new Date(raw * 1e3) : null;
-  if (typeof raw !== "string") return null;
-  const t5 = raw.trim();
-  if (!t5 || t5 === "unknown" || t5 === "unavailable" || t5 === "none") return null;
-  const ms = Date.parse(t5);
-  return Number.isFinite(ms) ? new Date(ms) : null;
-}
-function dayKey2(date, timeZone) {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit"
-  }).format(date);
-  const [y3, m3, d3] = parts.split("-").map(Number);
-  return Date.UTC(y3, m3 - 1, d3) / 864e5;
-}
-function clock(date, fmt) {
-  return new Intl.DateTimeFormat(fmt.locale, {
-    timeZone: fmt.timeZone,
-    hour: "numeric",
-    minute: "2-digit",
-    hour12: fmt.hour12
-  }).format(date);
-}
-function formatClockTime(date, now, fmt = {}) {
-  const diff = dayKey2(date, fmt.timeZone) - dayKey2(now, fmt.timeZone);
-  const time = clock(date, fmt);
-  if (diff === 0) return time;
-  if (diff === 1) return `tomorrow ${time}`;
-  if (diff === -1) return `yesterday ${time}`;
-  if (diff > 1 && diff < 7) {
-    const wd = new Intl.DateTimeFormat(fmt.locale, { timeZone: fmt.timeZone, weekday: "short" }).format(date);
-    return `${wd} ${time}`;
-  }
-  const md = new Intl.DateTimeFormat(fmt.locale, { timeZone: fmt.timeZone, month: "short", day: "numeric" }).format(date);
-  return `${md}, ${time}`;
-}
-function formatAgo(date, now) {
-  const sec = Math.max(0, Math.round((now.getTime() - date.getTime()) / 1e3));
-  if (sec < 90) return "just now";
-  const min = Math.round(sec / 60);
-  if (min < 60) return `${min} min ago`;
-  const h6 = Math.round(min / 60);
-  if (h6 < 48) return `${h6} h ago`;
-  return `${Math.round(h6 / 24)} days ago`;
-}
-var REFILL_WAITING = {
-  pet_present: "Waiting: cat is drinking",
-  clean_empty: "Waiting: clean tank is empty",
-  clean_missing: "Waiting: clean tank is missing",
-  waste_missing: "Waiting: waste tank is missing",
-  tray_missing: "Waiting: tray is lifted",
-  busy: "Waiting: fountain is busy"
-};
-function refillStatusLine(i7) {
-  if (!i7.enabled) return null;
-  const paused = i7.pausedUntil !== null && i7.pausedUntil.getTime() > i7.now.getTime();
-  if (paused || i7.waiting === "paused") {
-    return i7.pausedUntil && paused ? `Paused until ${formatClockTime(i7.pausedUntil, i7.now, i7.fmt)} after a problem` : "Paused after a problem";
-  }
-  if (i7.waiting) return REFILL_WAITING[i7.waiting] ?? "Waiting";
-  if (i7.lastRefill) return `Topped up ${formatAgo(i7.lastRefill, i7.now)}`;
-  return "Tops up when the tray runs low";
-}
-var FLUSH_WAITING = {
-  quiet_hours: "Waiting: quiet hours",
-  pet_present: "Waiting: cat is drinking",
-  clean_low: "Skipped: clean tank is low",
-  clean_empty: "Skipped: clean tank is empty",
-  waste_full: "Skipped: waste tank is full",
-  waste_missing: "Skipped: waste tank is missing",
-  tray_missing: "Waiting: tray is lifted",
-  hot_water: "Waiting: water is hot",
-  busy: "Waiting: fountain is busy"
-};
-function flushStatusLine(i7) {
-  if (!i7.enabled) return null;
-  if (i7.waiting) return FLUSH_WAITING[i7.waiting] ?? "Waiting";
-  if (i7.nextFlush) return `Next flush around ${formatClockTime(i7.nextFlush, i7.now, i7.fmt)}`;
-  return "Next flush time not known yet";
-}
-function minutesToTimeValue(min) {
-  if (typeof min !== "number" || !Number.isFinite(min) || min < 0 || min > 1439) return null;
-  const m3 = Math.round(min);
-  return `${String(Math.floor(m3 / 60)).padStart(2, "0")}:${String(m3 % 60).padStart(2, "0")}`;
-}
-function timeValueToMinutes(value) {
-  const m3 = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(value.trim());
-  return m3 ? Number(m3[1]) * 60 + Number(m3[2]) : null;
-}
-function timeStateToMinutes(state2) {
-  const m3 = state2 ? /^([01]\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?$/.exec(state2.trim()) : null;
-  return m3 ? Number(m3[1]) * 60 + Number(m3[2]) : null;
-}
-function quietHoursSummary(fromMin, tillMin, fmt = {}) {
-  if (fromMin === null || tillMin === null) return null;
-  if (fromMin === tillMin) return "All day";
-  const at = (m3) => {
-    const d3 = new Date(Date.UTC(2e3, 0, 1, Math.floor(m3 / 60), m3 % 60));
-    return clock(d3, { ...fmt, timeZone: "UTC" });
-  };
-  return `${at(fromMin)} to ${at(tillMin)}`;
-}
-function pickNumber(...values) {
-  for (const v3 of values) {
-    if (typeof v3 === "number" && Number.isFinite(v3)) return v3;
-  }
-  return null;
-}
-function formatOptionalTemp(tempC, unit = "F") {
-  return tempC === null || !Number.isFinite(tempC) ? null : formatWaterTemp(tempC, unit);
-}
-var FLOW_MODE_HINTS = {
-  continuous: "Always running",
-  smart: "When a cat is here",
-  intermittent: "On and off in turns",
-  off: "Water stopped"
-};
 var CLEAN_TOP = 34;
 var CLEAN_BOTTOM = 176;
 var CLEAN_SPAN = CLEAN_BOTTOM - CLEAN_TOP;
@@ -31877,6 +31959,7 @@ var KibbleCard = class extends i4 {
   willUpdate() {
     const deviceId = this._config?.device_id;
     this.classList.toggle("dual-hopper", this.hass ? !this._singleHopper() : false);
+    this.classList.toggle("has-alert", this._alertLines().length > 0);
     if (this.hass && deviceId && (this.hass.entities !== this._resolvedEntities || this.hass.devices !== this._resolvedDevices || deviceId !== this._resolvedDeviceId)) {
       this._resolvedEntities = this.hass.entities;
       this._resolvedDevices = this.hass.devices;
@@ -31921,6 +32004,32 @@ var KibbleCard = class extends i4 {
       );
     }
   }
+  /** Plain sentences for the feeder's open alerts; empty while the Problem sensor is off or missing. */
+  _alertLines() {
+    const id = this._entities.problem;
+    const state2 = id ? this.hass?.states[id] : void 0;
+    if (!state2 || state2.state !== "on") return [];
+    return feederAlertLines(state2.attributes);
+  }
+  /** The strip above the video: what is wrong, in sentences. "Clear" only appears when there is a
+   * missed or short meal to dismiss (the backup-software alert clears itself). It is never a
+   * feed action: feeding stays on the hold button below. */
+  _renderAlertBanner() {
+    const lines = this._alertLines();
+    if (!lines.length) return A;
+    const id = this._entities.problem;
+    const codes = parseAlertCodes(id ? this.hass.states[id]?.attributes?.alerts : void 0);
+    const clearable = codes.some((c6) => c6 === "meal_missed" || c6 === "meal_short");
+    const clear = this._entities.clearAlertsButton;
+    return b2`
+      <div class="alert-banner" role="alert">
+        <div class="alert-lines">${lines.map((l3) => b2`<p>${l3}</p>`)}</div>
+        ${clearable && clear ? b2`<button type="button" class="alert-clear" @click=${() => this.hass.callService("button", "press", {}, { entity_id: clear })}>
+              Clear
+            </button>` : A}
+      </div>
+    `;
+  }
   render() {
     if (!this._config || !this.hass) return A;
     const e6 = this._entities;
@@ -31955,6 +32064,7 @@ var KibbleCard = class extends i4 {
     return b2`
       <ha-card>
         <div class="container">
+          ${this._renderAlertBanner()}
           <div class="root">
             <div class="hero">
               <div class="hero-media">
@@ -32340,6 +32450,52 @@ var KibbleCard = class extends i4 {
     .container {
       container-type: inline-size;
       height: 100%;
+    }
+    /* The alert strip: the card's own top edge, error-tinted, above the video. */
+    .alert-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--ha-card-border-radius, 12px) var(--ha-card-border-radius, 12px) 0 0;
+      background: color-mix(in srgb, var(--error-color, #db4437) 14%, var(--card-background-color, #fff));
+      border-bottom: 1px solid color-mix(in srgb, var(--error-color, #db4437) 36%, transparent);
+      color: var(--primary-text-color);
+      font-size: 13px;
+      line-height: 1.35;
+      font-weight: 500;
+    }
+    .alert-lines {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .alert-lines p {
+      margin: 0;
+    }
+    .alert-lines p + p {
+      margin-top: 4px;
+    }
+    .alert-clear {
+      flex: 0 0 auto;
+      min-width: 64px;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1.5px solid color-mix(in srgb, var(--error-color, #db4437) 60%, transparent);
+      background: none;
+      color: var(--primary-text-color);
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .alert-clear:focus-visible {
+      outline: 2px solid var(--kibble-amber-dark, #de8a3a);
+      outline-offset: 2px;
+    }
+    :host(.has-alert) .hero {
+      border-top-left-radius: 0 !important;
+      border-top-right-radius: 0 !important;
     }
     /* One column: the card is exactly as tall as its content, never a scroll box inside the
      * dashboard's own scroll. The two-column layout below boxes itself to the video instead.
@@ -32754,6 +32910,8 @@ var RULES2 = {
   lastDetection: { domain: "sensor", translationKeys: ["last_detection"], idSuffixes: ["_last_detection"] },
   detectionsToday: { domain: "sensor", translationKeys: ["detections_today"], idSuffixes: ["_detections_today"] },
   lastDetectionImage: { domain: "image", translationKeys: ["last_detection"], idSuffixes: ["_last_detection"] },
+  problem: { domain: "binary_sensor", translationKeys: ["feeder_problem"], idSuffixes: ["_problem"] },
+  clearAlertsButton: { domain: "button", translationKeys: ["feeder_clear_alerts"], idSuffixes: ["_clear_alerts"] },
   detectionOverlaySwitch: { domain: "switch", translationKeys: ["detection_overlay"], idSuffixes: ["_detection_overlay"] }
 };
 function domainOf2(entityId) {
@@ -34128,6 +34286,38 @@ function applyHopperOverrides(hass, params) {
     hass.states[resolved.schedule] = { ...scheduleState(SCHEDULE_FIXTURES[name]), entity_id: resolved.schedule };
   }
 }
+function applyFeederAlerts(hass, params) {
+  const which = params.get("alert");
+  if (!which) return;
+  const base = "plant_room_cat_feeder";
+  const problem = `binary_sensor.${base}_problem`;
+  const clear = `button.${base}_clear_alerts`;
+  const missed = { code: "meal_missed", time: "00:00", label: "12:00 AM", amount_l: 2, amount_r: 4, portions: 6, dispensed: null };
+  const short = { code: "meal_short", time: "18:00", label: "6:00 PM", amount_l: 3, amount_r: 3, portions: 6, dispensed: 3 };
+  const alerts = [];
+  const meals = [];
+  if (which === "fallback" || which === "all") alerts.push("fallback_mode");
+  if (which === "missed" || which === "all") {
+    alerts.push("meal_missed");
+    meals.push(missed);
+  }
+  if (which === "short" || which === "all") {
+    alerts.push("meal_short");
+    meals.push(short);
+  }
+  const device_id = DEVICE_ID;
+  hass.entities[problem] = { entity_id: problem, device_id, disabled_by: null, translation_key: "feeder_problem" };
+  hass.entities[clear] = { entity_id: clear, device_id, disabled_by: null, translation_key: "feeder_clear_alerts" };
+  const now = (/* @__PURE__ */ new Date()).toISOString();
+  hass.states[problem] = {
+    entity_id: problem,
+    state: "on",
+    attributes: { device_class: "problem", alerts, meals, ...meals[0] ? { meal: meals[0] } : {} },
+    last_changed: now,
+    last_updated: now
+  };
+  hass.states[clear] = { entity_id: clear, state: "unknown", attributes: {}, last_changed: now, last_updated: now };
+}
 function setupToastListener() {
   let toastEl = null;
   window.addEventListener("hass-notification", (event) => {
@@ -34213,6 +34403,7 @@ async function main() {
     element.hass = { ...hass };
   }, harnessFixture);
   applyHopperOverrides(hass, params);
+  applyFeederAlerts(hass, params);
   const slowMs = Number(params.get("slow") ?? "0");
   let pageFailuresLeft = Number(params.get("page_fail") ?? "0");
   let saveFailuresLeft = Number(params.get("save_fail") ?? "0");

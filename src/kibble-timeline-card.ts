@@ -43,6 +43,7 @@ import {
   modeEventTitle,
   modeGroupCountLabel,
   needsIdentification,
+  unnamedTitle,
   orderTogetherEvents,
   railStyle,
   rowThumbAsset,
@@ -618,7 +619,7 @@ export class KibbleTimelineCard extends LitElement {
       ? html`${mode === "fountain" ? "Flushed the tray" : feedTitle(event)}`
       : event.cat
         ? html`<span class="cat-name" style="color:${color}">${event.cat}</span> ${modeCatVerb(event, mode)}`
-        : html`${event.open ? (event.kind === "eat" ? (mode === "fountain" ? "Someone is drinking" : "Someone is eating") : "Someone is here") : "Who was here?"}`;
+        : html`${needsIdentification(event) ? "Who was here?" : unnamedTitle(event, mode)}`;
     const asks = needsIdentification(event);
     const spokenTitle = modeEventTitle(event, mode);
     const label = asks ? `Who was here? ${timeLabel(event.start, this._locale())}` : `Review ${spokenTitle}, ${timeLabel(event.start, this._locale())}`;

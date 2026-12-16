@@ -192,21 +192,45 @@ describe("spanDuration", () => {
 });
 
 describe("needsIdentification", () => {
-  test("true for a closed, unnamed visit or eat", () => {
-    expect(needsIdentification({ kind: "visit", cat: null, open: false })).toBe(true);
-    expect(needsIdentification({ kind: "eat", cat: null, open: false })).toBe(true);
+  const seen = { thumb: BODY, scene: null, before: null, after: null, sample_count: 1 };
+  const blank = { thumb: null, scene: null, before: null, after: null, sample_count: 0 };
+
+  test("true for a closed, unnamed visit or eat that has a picture", () => {
+    expect(needsIdentification({ kind: "visit", cat: null, open: false, ...seen })).toBe(true);
+    expect(needsIdentification({ kind: "eat", cat: null, open: false, ...seen })).toBe(true);
+    expect(needsIdentification({ kind: "visit", cat: null, open: false, ...blank, scene: SCENE })).toBe(true);
+    expect(needsIdentification({ kind: "eat", cat: null, open: false, ...blank, before: BEFORE, after: AFTER })).toBe(true);
+    expect(needsIdentification({ kind: "visit", cat: null, open: false, ...blank, sample_count: 2 })).toBe(true);
+  });
+
+  test("false for an unnamed row with no picture at all -- there is nothing to answer from", () => {
+    expect(needsIdentification({ kind: "visit", cat: null, open: false, ...blank })).toBe(false);
+    expect(needsIdentification({ kind: "eat", cat: null, open: false, ...blank })).toBe(false);
   });
 
   test("false once a cat is named", () => {
-    expect(needsIdentification({ kind: "visit", cat: "Kitty", open: false })).toBe(false);
+    expect(needsIdentification({ kind: "visit", cat: "Kitty", open: false, ...seen })).toBe(false);
   });
 
   test("false while still open -- premature to ask who it is", () => {
-    expect(needsIdentification({ kind: "eat", cat: null, open: true })).toBe(false);
+    expect(needsIdentification({ kind: "eat", cat: null, open: true, ...seen })).toBe(false);
   });
 
   test("false for a feed -- nothing to identify", () => {
-    expect(needsIdentification({ kind: "feed", cat: null, open: false })).toBe(false);
+    expect(needsIdentification({ kind: "feed", cat: null, open: false, ...seen })).toBe(false);
+  });
+});
+
+describe("a closed row with no cat and no picture", () => {
+  test("reads as a plain visit, meal or drink, never as a question or a person", () => {
+    expect(eventTitle(makeEvent({ uid: "1", kind: "visit", start: 0 }))).toBe("A visit");
+    expect(eventTitle(makeEvent({ uid: "1", kind: "eat", start: 0 }))).toBe("A meal");
+    expect(modeEventTitle(makeEvent({ uid: "1", kind: "eat", start: 0 }), "fountain")).toBe("A drink");
+  });
+
+  test("an open one is still the live 'Someone' state", () => {
+    expect(eventTitle(makeEvent({ uid: "1", kind: "eat", start: 0, open: true }))).toBe("Someone is eating");
+    expect(modeEventTitle(makeEvent({ uid: "1", kind: "eat", start: 0, open: true }), "fountain")).toBe("Someone is drinking");
   });
 });
 

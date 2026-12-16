@@ -178,6 +178,28 @@ tiles at once. A storage line at the bottom reads the actual usage and retention
 184 MB, keeping 14 days"), plus the feeder's own transient buffer when the daemon reports it. Add
 or delete a cat from the header; deleting is a tap-twice confirm — it drops every labelled sample.
 
+### Feeder card: alert strip
+
+When the integration's Problem sensor (`binary_sensor.<feeder>_problem`, resolved by its
+`feeder_problem` translation key) is on, the feeder card shows a strip above the video with one
+plain sentence per alert in its `alerts` attribute: the feeder is running its backup software
+(`fallback_mode`), a scheduled meal was not dispensed (`meal_missed`) or came out short
+(`meal_short`). The meal sentences name the meal and its portions from the sensor's `meals`
+attribute. A **Clear** button (the `feeder_clear_alerts` button entity) appears only while a missed
+or short meal is showing; the backup-software alert clears itself when the feeder is back. The strip
+is text only: feeding stays on the **Hold to feed** control, which keeps its hold as the
+confirmation. The fountain card's own banner also knows `fallback_mode`. Both are hidden while the
+sensor is off or does not exist.
+
+Harness: `?card=hero&alert=fallback|missed|short|all` turns the strip on with the same attribute
+shape the integration sends.
+
+### Timeline: rows with no picture
+
+A closed visit or meal with no cat **and** no picture at all (no crop, scene, before/after or
+stored sample) cannot be answered, so the timeline shows it as a plain "A visit" / "A meal" /
+"A drink" with no "Who was here?" prompt. A row that has a picture still asks.
+
 ### Fountain card: automatic care
 
 `kibble-fountain-card` shows Founty's automatic care in its settings drawer (the gear): an

@@ -441,6 +441,7 @@ export const ALERT_MESSAGES: Record<string, string> = {
   refill_frequent: "The tray keeps needing water. Check for a leak.",
   lift_fault: "The drain valve did not move.",
   pump_fault: "The fountain pump is not running. It may be blocked.",
+  fallback_mode: "The fountain is running its backup software. Its automatic care may not follow your settings.",
 };
 
 /** Alert codes out of the problem sensor's `alerts` attribute (anything else is ignored). */

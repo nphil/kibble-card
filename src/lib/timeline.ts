@@ -16,11 +16,23 @@ export function rowThumbAsset(event: Pick<TimelineEvent, "kind" | "thumb" | "sce
   return event.thumb ?? event.scene ?? null;
 }
 
+/** Whether a row has anything a person could look at to tell which cat it was: a crop, a scene
+ * frame, a before/after photo or a stored sample. A row with none (an old placeholder, or one
+ * the spool dropped every picture for) cannot be answered, so it is never asked about. */
+export function hasIdentifyingEvidence(
+  event: Pick<TimelineEvent, "thumb" | "scene" | "before" | "after" | "sample_count">,
+): boolean {
+  return Boolean(event.thumb || event.scene || event.before || event.after || event.sample_count > 0);
+}
+
 /** Whether a row needs the small "Identify" affordance on its thumbnail: a completed (not open)
- * visit or meal nobody -- engine or person -- has named. Feeds have no identity to assign; an
- * open event is still gathering evidence, so identification waits for it to close. */
-export function needsIdentification(event: Pick<TimelineEvent, "kind" | "cat" | "open">): boolean {
-  return event.kind !== "feed" && !event.open && event.cat === null;
+ * visit or meal nobody -- engine or person -- has named, that has a picture to name it from.
+ * Feeds have no identity to assign; an open event is still gathering evidence, so identification
+ * waits for it to close; a row with no picture and no cat is shown as a plain visit instead. */
+export function needsIdentification(
+  event: Pick<TimelineEvent, "kind" | "cat" | "open" | "thumb" | "scene" | "before" | "after" | "sample_count">,
+): boolean {
+  return event.kind !== "feed" && !event.open && event.cat === null && hasIdentifyingEvidence(event);
 }
 
 function formatDuration(seconds: number): string {
@@ -51,15 +63,26 @@ export function catVerb(event: Pick<TimelineEvent, "kind" | "open">): string {
   return event.kind === "eat" ? "ate" : "came by";
 }
 
-/** The short row title: names the cat once one is known -- "Pancake ate", "Kitty came by". A row
- * with no cat yet never reaches this function while closed: the card renders a "Who was here?"
- * row that opens the review queue instead (see `needsIdentification`), so "Unknown cat"/"A cat
- * ate"/"A cat came by" are never rendered anywhere. An *open* unidentified event is still gathering
- * evidence -- premature to ask who it is -- so it reads as a live, honest "Someone ..." state
- * instead; this is the only case where `eventTitle` is called with `cat === null`. */
+/** The title of a row with no cat: live while open, plain "A visit" / "A meal" / "A drink" once closed. */
+export function unnamedTitle(event: Pick<TimelineEvent, "kind" | "open">, mode: TimelineDeviceMode): string {
+  const drinking = mode === "fountain";
+  if (event.open) {
+    if (event.kind === "eat") return drinking ? "Someone is drinking" : "Someone is eating";
+    return "Someone is here";
+  }
+  if (event.kind === "eat") return drinking ? "A drink" : "A meal";
+  return "A visit";
+}
+
+/** The short row title: names the cat once one is known -- "Pancake ate", "Kitty came by". A closed
+ * row with no cat and a picture is rendered by the card as a "Who was here?" row that opens the
+ * review queue (see `needsIdentification`); one with no picture at all is just "A visit" / "A meal",
+ * so "Unknown cat"/"A cat ate"/"A cat came by" are never rendered anywhere. An *open* unidentified
+ * event is still gathering evidence -- premature to ask who it is -- so it reads as a live, honest
+ * "Someone ..." state instead. */
 export function eventTitle(event: Pick<TimelineEvent, "kind" | "cat" | "open" | "feed">): string {
   if (event.kind === "feed") return feedTitle(event);
-  if (!event.cat) return event.kind === "eat" ? "Someone is eating" : "Someone is here";
+  if (!event.cat) return unnamedTitle(event, "feeder");
   return `${event.cat} ${catVerb(event)}`;
 }
 
@@ -391,7 +414,7 @@ export function modeEventTitle(
 ): string {
   if (mode !== "fountain") return eventTitle(event);
   if (event.kind === "feed") return "Flushed the tray";
-  if (!event.cat) return event.kind === "eat" ? "Someone is drinking" : "Someone is here";
+  if (!event.cat) return unnamedTitle(event, "fountain");
   return `${event.cat} ${modeCatVerb(event, "fountain")}`;
 }
 

@@ -68,7 +68,7 @@ export function mealAlertSentence(meal: FeederMealAlert): string {
     return `The ${meal.label} meal came out short.`;
   }
   const portions = portionsText(meal);
-  return portions ? `The ${meal.label} meal (${portions}) was not dispensed.` : `The ${meal.label} meal was not dispensed.`;
+  return portions ? `No record that the ${meal.label} meal (${portions}) was dispensed.` : `No record that the ${meal.label} meal was dispensed.`;
 }
 
 /** Plain sentences for the feeder's open alerts, in the order the sensor lists them. */
@@ -88,7 +88,7 @@ export function feederAlertLines(attributes: Record<string, unknown> | undefined
           ? mealAlertSentence(meal)
           : code === "meal_short"
             ? "A scheduled meal came out short."
-            : "A scheduled meal was not dispensed.",
+            : "No record that a scheduled meal was dispensed.",
       );
     } else {
       lines.push("The feeder reported a problem.");

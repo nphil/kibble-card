@@ -8610,7 +8610,7 @@ function mealAlertSentence(meal) {
     return `The ${meal.label} meal came out short.`;
   }
   const portions = portionsText(meal);
-  return portions ? `The ${meal.label} meal (${portions}) was not dispensed.` : `The ${meal.label} meal was not dispensed.`;
+  return portions ? `No record that the ${meal.label} meal (${portions}) was dispensed.` : `No record that the ${meal.label} meal was dispensed.`;
 }
 function feederAlertLines(attributes) {
   const codes = parseAlertCodes(attributes?.alerts);
@@ -8624,7 +8624,7 @@ function feederAlertLines(attributes) {
       const meal = meals.find((m3) => m3.code === code && !usedMeals.has(m3));
       if (meal) usedMeals.add(meal);
       lines.push(
-        meal ? mealAlertSentence(meal) : code === "meal_short" ? "A scheduled meal came out short." : "A scheduled meal was not dispensed."
+        meal ? mealAlertSentence(meal) : code === "meal_short" ? "A scheduled meal came out short." : "No record that a scheduled meal was dispensed."
       );
     } else {
       lines.push("The feeder reported a problem.");

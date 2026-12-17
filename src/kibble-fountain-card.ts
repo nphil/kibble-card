@@ -1518,7 +1518,7 @@ export class KibbleFountainCard extends LitElement {
     const raw = entityId ? this.hass?.states[entityId]?.attributes?.effect_list : undefined;
     const list = Array.isArray(raw) && raw.length > 0
       ? raw.map(String)
-      : ["Auto", "Solid", "Breathe", "Slow breathe", "Slow blink", "Blink", "Fast blink", "Flash"];
+      : ["Auto", "Solid", "Slow blink", "Blink", "Fast blink", "Flash"];
     return ["Off", ...list];
   }
 

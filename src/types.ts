@@ -212,6 +212,9 @@ export interface TimelineEvent {
   /** True while the feeder still has this track open (no close observed yet); `end` is `null`
    * exactly when this is true. */
   open: boolean;
+  /** Fountain only: the cat splashed or pawed the tray water during this visit (tray-level
+   * splash detection); never counted as a drink. Absent on older rows. */
+  played?: boolean;
   /** `null` = unknown or not applicable (a `feed` row). */
   cat: string | null;
   identity: TimelineIdentity | null;

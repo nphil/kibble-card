@@ -64,8 +64,9 @@ export function catVerb(event: Pick<TimelineEvent, "kind" | "open">): string {
 }
 
 /** The title of a row with no cat: live while open, plain "A visit" / "A meal" / "A drink" once closed. */
-export function unnamedTitle(event: Pick<TimelineEvent, "kind" | "open">, mode: TimelineDeviceMode): string {
+export function unnamedTitle(event: Pick<TimelineEvent, "kind" | "open" | "played">, mode: TimelineDeviceMode): string {
   const drinking = mode === "fountain";
+  if (drinking && event.played) return event.open ? "Someone is playing in the water" : "A cat played in the water";
   if (event.open) {
     if (event.kind === "eat") return drinking ? "Someone is drinking" : "Someone is eating";
     return "Someone is here";
@@ -400,8 +401,10 @@ export function activeBowlSeconds(
   return eventDurationSeconds(event);
 }
 
-export function modeCatVerb(event: Pick<TimelineEvent, "kind" | "open">, mode: TimelineDeviceMode): string {
+export function modeCatVerb(event: Pick<TimelineEvent, "kind" | "open" | "played">, mode: TimelineDeviceMode): string {
   if (mode === "fountain") {
+    // A splash visit (fountain firmware's tray-level splash detection, Kibble 0.30.16+).
+    if (event.played) return event.open ? "is playing in the water" : "played in the water";
     if (event.open) return event.kind === "eat" ? "is drinking" : "is here";
     return event.kind === "eat" ? "drank" : "came by";
   }
@@ -409,7 +412,7 @@ export function modeCatVerb(event: Pick<TimelineEvent, "kind" | "open">, mode: T
 }
 
 export function modeEventTitle(
-  event: Pick<TimelineEvent, "kind" | "cat" | "open" | "feed">,
+  event: Pick<TimelineEvent, "kind" | "cat" | "open" | "feed" | "played">,
   mode: TimelineDeviceMode,
 ): string {
   if (mode !== "fountain") return eventTitle(event);

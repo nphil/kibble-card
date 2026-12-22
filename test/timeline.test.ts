@@ -234,6 +234,14 @@ describe("a closed row with no cat and no picture", () => {
   });
 });
 
+describe("a fountain visit the firmware flagged as play", () => {
+  test("reads as playing in the water, never as a drink", () => {
+    expect(modeEventTitle(makeEvent({ uid: "1", kind: "visit", start: 0, cat: "Pancake", played: true }), "fountain")).toBe("Pancake played in the water");
+    expect(modeEventTitle(makeEvent({ uid: "1", kind: "visit", start: 0, played: true }), "fountain")).toBe("A cat played in the water");
+    expect(modeEventTitle(makeEvent({ uid: "1", kind: "visit", start: 0, cat: "Kitty" }), "fountain")).toBe("Kitty came by");
+  });
+});
+
 describe("rowThumbAsset", () => {
   test("prefers the body crop over the scene", () => {
     expect(rowThumbAsset({ kind: "visit", thumb: BODY, scene: SCENE })).toBe(BODY);

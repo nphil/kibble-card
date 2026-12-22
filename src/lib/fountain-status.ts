@@ -541,6 +541,7 @@ export function formatAgo(date: Date, now: Date): string {
 
 const REFILL_WAITING: Record<string, string> = {
   pet_present: "Waiting: cat is drinking",
+  splash_guard: "Waiting: cat is playing in the water",
   clean_empty: "Waiting: clean tank is empty",
   clean_missing: "Waiting: clean tank is missing",
   waste_missing: "Waiting: waste tank is missing",

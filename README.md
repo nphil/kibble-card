@@ -66,9 +66,11 @@ never a requirement for live video itself. Requirements for the upgrade:
   it (it provides the `Intercom` interface the return audio rides), and that mixin ordered
   **before** the WebRTC and HomeKit mixins — otherwise those plugins can't see `Intercom` and
   negotiate audio as rejected.
-- The [Scrypted HA integration](https://github.com/koush/ha_scrypted) (HACS). The card reads its
-  `sensor.scrypted_token_*` entity and talks to Scrypted through HA's own authenticated proxy, so
-  no extra host, port or credential is configured here and nothing is exposed.
+- The [Scrypted HA integration](https://github.com/koush/ha_scrypted) (HACS, a build from
+  2026-12-13 or later). The card finds its config entry, asks HA for the integration's short-lived
+  session cookie (`POST /api/scrypted_session`) and talks to Scrypted through HA's own
+  authenticated proxy (`/api/scrypted/<entry id>/`), so no extra host, port or credential is
+  configured here, the Scrypted token never reaches the browser, and nothing is exposed.
 - `scrypted_id` is the camera's Scrypted device id (the number in its Scrypted URL, also shown as
   the "Scrypted NVR Card id").
 

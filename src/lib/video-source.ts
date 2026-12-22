@@ -17,17 +17,17 @@ import type { LiveTarget } from "./scrypted-live";
 
 export type VideoSource = ({ kind: "scrypted" } & LiveTarget) | { kind: "ha-camera"; entityId: string } | { kind: "none" };
 
-/** Scrypted needs BOTH halves to be usable: a device id from the card config and a live token
- * from the HA Scrypted integration's own sensor (`findScryptedToken`) -- either one missing (no
- * `scrypted_id` configured, or the integration not installed/not yet reporting a token) falls
+/** Scrypted needs BOTH halves to be usable: a device id from the card config and the HA Scrypted
+ * integration's config entry id (`findScryptedEntry`) -- either one missing (no `scrypted_id`
+ * configured, or the integration not installed/not yet looked up) falls
  * through to the feeder's own camera entity; no camera entity at all falls through to
  * `kibble-live-hero`'s "no camera on this device" placeholder. */
 export function pickVideoSource(
   scryptedId: string | undefined,
-  scryptedToken: string | undefined,
+  scryptedEntry: string | undefined,
   cameraEntity: string | undefined,
 ): VideoSource {
-  if (scryptedId && scryptedToken) return { kind: "scrypted", deviceId: scryptedId, token: scryptedToken };
+  if (scryptedId && scryptedEntry) return { kind: "scrypted", deviceId: scryptedId, entryId: scryptedEntry };
   if (cameraEntity) return { kind: "ha-camera", entityId: cameraEntity };
   return { kind: "none" };
 }

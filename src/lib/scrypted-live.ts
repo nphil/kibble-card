@@ -1,5 +1,5 @@
 /** Live video + two-way audio straight from Scrypted, through the HA Scrypted integration's
- * authenticated proxy (`/api/scrypted/<token>/...`). One WebRTC peer connection per open card:
+ * authenticated proxy (`/api/scrypted/<entry id>/...`). One WebRTC peer connection per open card:
  * Scrypted's WebRTC plugin sends the feeder's H.264 + AAC mic stream and receives the browser's
  * microphone on a `sendrecv` audio transceiver, which it hands to the feeder camera's `Intercom`
  * (the Kibble Scrypted mixin → the feeder's RTSP backchannel). The mic track is attached lazily
@@ -13,16 +13,62 @@
 import { connectScryptedClient, type ScryptedClientStatic } from "@scrypted/client";
 import type { HomeAssistant } from "../types";
 
-/** The token sensor the HA Scrypted integration creates (`sensor.scrypted_token_<host>`): its
- * state is the proxy path secret. First one wins if there are several Scrypted servers. */
-export function findScryptedToken(hass: HomeAssistant): string | undefined {
-  for (const entry of Object.values(hass.entities ?? {})) {
-    if (entry.platform === "scrypted" && entry.entity_id.startsWith("sensor.scrypted_token")) {
-      const state = hass.states[entry.entity_id]?.state;
-      if (state && state !== "unavailable" && state !== "unknown") return state;
-    }
-  }
+/** The HA Scrypted integration (koush/ha_scrypted, since its 2026-12-13 #94) serves its proxy at
+ * `/api/scrypted/<config entry id, lowercased>/` and accepts a browser only with an HttpOnly
+ * session cookie from an authenticated `POST /api/scrypted_session`; the token never reaches the
+ * browser. The entry id is looked up once per page (first loaded entry wins if there are
+ * several Scrypted servers); `undefined` until known, `null` cached when there is none. */
+let scryptedEntry: string | null | undefined;
+let entryLookup: Promise<void> | undefined;
+
+export function findScryptedEntry(hass: HomeAssistant, onResolved?: () => void): string | undefined {
+  if (scryptedEntry !== undefined) return scryptedEntry ?? undefined;
+  if (!hass.callWS) return undefined;
+  entryLookup ??= (hass.callWS({ type: "config_entries/get", domain: "scrypted" }) as Promise<{ entry_id: string; state: string }[]>)
+    .then((entries) => {
+      const entry = entries.find((e) => e.state === "loaded") ?? entries[0];
+      scryptedEntry = entry ? entry.entry_id.toLowerCase() : null;
+    })
+    .catch(() => {
+      entryLookup = undefined; // try again on the next render
+    });
+  void entryLookup.then(() => onResolved?.());
   return undefined;
+}
+
+/** Same refresh cadence and the same window-level state as the integration's own `session.js`
+ * (cookie lives 15 min), so this card and the integration's NVR cards share one session. */
+const SESSION_REFRESH_MS = 5 * 60 * 1000;
+interface ProxySessionState {
+  ready?: Promise<unknown>;
+  timer?: number;
+}
+
+export function ensureScryptedSession(hass: HomeAssistant): Promise<unknown> {
+  const w = window as unknown as { __scryptedProxySession?: ProxySessionState };
+  const state = (w.__scryptedProxySession ??= {});
+  const refresh = (): Promise<unknown> => {
+    const post = hass.fetchWithAuth
+      ? hass.fetchWithAuth("/api/scrypted_session", { method: "POST" })
+      : fetch("/api/scrypted_session", { method: "POST", headers: { Authorization: `Bearer ${hass.auth?.data.access_token ?? ""}` } });
+    state.ready = post
+      .then((r) => {
+        if (!r.ok) throw new Error(`Scrypted session refused (${r.status})`);
+      })
+      .catch((err) => {
+        state.ready = undefined;
+        throw err;
+      });
+    return state.ready;
+  };
+  if (!state.timer) {
+    state.timer = window.setInterval(() => void refresh().catch(() => undefined), SESSION_REFRESH_MS);
+    // Timers stall while a phone sleeps; the cookie may have lapsed.
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") void refresh().catch(() => undefined);
+    });
+  }
+  return state.ready ?? refresh();
 }
 
 /** Voice-capture constraints tuned for the feeder/fountain 48 kHz L16 backchannel: browser AEC
@@ -202,7 +248,8 @@ interface RTCSignalingChannelDevice {
 export interface LiveTarget {
   /** Scrypted device id of the feeder camera (the number in the NVR "card id"). */
   deviceId: string;
-  token: string;
+  /** HA Scrypted config entry id, lowercased (`findScryptedEntry`). */
+  entryId: string;
 }
 
 /** One card's live connection: `open()` negotiates and plays into `video`; `talk(true|false)`
@@ -220,13 +267,14 @@ export class ScryptedLive {
     this.onChange = onChange;
   }
 
-  async open(target: LiveTarget, video: HTMLVideoElement): Promise<void> {
+  async open(target: LiveTarget, video: HTMLVideoElement, hass: HomeAssistant): Promise<void> {
     this.close();
     this.setState("connecting");
     try {
+      await ensureScryptedSession(hass);
       // Trailing slash is load-bearing: the client resolves its paths with `new URL(path,
-      // baseUrl)`, which would otherwise drop the token segment (`/api/scrypted/login`, 404).
-      const baseUrl = `${location.origin}/api/scrypted/${target.token}/`;
+      // baseUrl)`, which would otherwise drop the entry segment (`/api/scrypted/login`, 404).
+      const baseUrl = `${location.origin}/api/scrypted/${target.entryId}/`;
       const client = await connectScryptedClient({ baseUrl, pluginId: "@scrypted/core", clientName: "kibble-card" });
       this.client = client;
       const device = client.systemManager.getDeviceById<RTCSignalingChannelDevice>(target.deviceId);

@@ -3,8 +3,8 @@
  * when it isn't.
  *
  * Two video transports, one UI, one decision (`lib/video-source.ts`'s `pickVideoSource`). When
- * the card's `scrypted_id` is configured AND the HA Scrypted integration is actually reporting a
- * live proxy token (`findScryptedToken`), video comes through Scrypted's own WebRTC negotiation
+ * the card's `scrypted_id` is configured AND the HA Scrypted integration has a config entry
+ * (`findScryptedEntry`), video comes through Scrypted's own WebRTC negotiation
  * (`lib/scrypted-live.ts`) -- one source of truth for the feeder's streams, the same intercom
  * HomeKit uses, the feeder never opened a second time. Otherwise, as long as the integration
  * exposes a camera entity, video comes from HA's own `<ha-camera-stream>` (the element the stock
@@ -48,7 +48,7 @@
 
 import { LitElement, css, html, nothing, type PropertyValues } from "lit";
 import type { CatSummary, HomeAssistant, VisionDetection, VisionFrame } from "../types";
-import { ScryptedLive, findScryptedToken } from "../lib/scrypted-live";
+import { ScryptedLive, findScryptedEntry } from "../lib/scrypted-live";
 import { pickVideoSource, type VideoSource } from "../lib/video-source";
 import { mdiIcon } from "../lib/mdi-icons";
 import { RECONNECT_BASE_MS, nextReconnectDelay } from "../lib/reconnect";
@@ -250,7 +250,7 @@ export class KibbleLiveHero extends LitElement {
    * `hass`/`scryptedId`/`cameraEntity` for even one render or one reconnect-timer tick. */
   private _videoSource(): VideoSource {
     if (!this.hass) return { kind: "none" };
-    return pickVideoSource(this.scryptedId, findScryptedToken(this.hass), this.cameraEntity);
+    return pickVideoSource(this.scryptedId, findScryptedEntry(this.hass, () => this.requestUpdate()), this.cameraEntity);
   }
 
   /** The stream starts on its own as soon as the card knows where to get it, whichever transport
@@ -483,8 +483,9 @@ export class KibbleLiveHero extends LitElement {
   }
 
   private _start = async (): Promise<void> => {
-    const token = findScryptedToken(this.hass);
-    if (!token || !this.scryptedId) return;
+    const entryId = this.hass ? findScryptedEntry(this.hass) : undefined;
+    if (!entryId || !this.scryptedId || !this.hass) return;
+    const hass = this.hass;
     this._starting = true;
     this._playing = true;
     this._lastProgress = performance.now();
@@ -495,7 +496,7 @@ export class KibbleLiveHero extends LitElement {
       return;
     }
     try {
-      await this._live.open({ deviceId: this.scryptedId, token }, video);
+      await this._live.open({ deviceId: this.scryptedId, entryId }, video, hass);
       this._reconnecting = false;
       this._backoffMs = RECONNECT_BASE_MS;
     } catch {

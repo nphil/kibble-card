@@ -1,5 +1,5 @@
 /** A big +/- stepper: the compact alternative to the segmented picker, used wherever a full
- * six-segment row (1-5 + more) genuinely does not fit — nphil's brief allows either "big +/- or
+ * six-segment row (1-5 + more) genuinely does not fit — Nphil's brief allows either "big +/- or
  * a horizontal segmented picker," not one exclusively, so this is a legitimate second face of
  * the same amount control, not a smaller/lesser one. Every target stays >=48px.
  */

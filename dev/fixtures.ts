@@ -818,7 +818,7 @@ export const CATS: CatSummary[] = [
 // scheme so `findCatRecognitionEntityId` resolves these exactly like a live registry. Percent
 // and learning state are this mock's own scripted values (the real backend derives them from
 // review history the harness doesn't simulate) -- picked to exercise all three learning states
-// across the three fixture cats: Kitty is done training, Pancake is the one nphil is actively
+// across the three fixture cats: Kitty is done training, Pancake is the one Nphil is actively
 // uploading more photos of, Whiskers is paused.
 const CAT_RECOGNITION: Record<string, { percent: number; learningState: "learning" | "paused" | "learned"; uploads: number }> = {
   Kitty: { percent: 94, learningState: "learned", uploads: 3 },

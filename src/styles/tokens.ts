@@ -1,6 +1,6 @@
 /** Shared numeric/JS-side tokens. CSS-side type-scale/spacing tokens live as custom properties
  * on the card host (`kibble-card.ts`); these are the values JS logic itself needs to branch on
- * (the ResizeObserver threshold, animation timings that must stay under nphil's caps).
+ * (the ResizeObserver threshold, animation timings that must stay under Nphil's caps).
  */
 
 export const KIOSK_MIN_HEIGHT_PX = 440;

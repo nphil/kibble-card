@@ -7702,9 +7702,6 @@ var RULES = {
   hopperLevel2: { domain: "sensor", translationKeys: ["hopper_2_level"], idSuffixes: ["_hopper_2_level"] },
   hopperRemaining1: { domain: "sensor", translationKeys: ["hopper_1_remaining"], idSuffixes: ["_hopper_1_remaining"] },
   hopperRemaining2: { domain: "sensor", translationKeys: ["hopper_2_remaining"], idSuffixes: ["_hopper_2_remaining"] },
-  markFullHopper1: { domain: "button", translationKeys: ["hopper_1_full"], idSuffixes: ["_hopper_1_full"] },
-  markFullHopper2: { domain: "button", translationKeys: ["hopper_2_full"], idSuffixes: ["_hopper_2_full"] },
-  markFullBoth: { domain: "button", translationKeys: ["hopper_full"], idSuffixes: ["_hopper_full"] },
   hopperDivider: { domain: "switch", translationKeys: ["hopper_divider"], idSuffixes: ["_hopper_divider"] },
   hopperFood1: { domain: "text", translationKeys: ["hopper_1_food"], idSuffixes: ["_hopper_1_food"] },
   hopperFood2: { domain: "text", translationKeys: ["hopper_2_food"], idSuffixes: ["_hopper_2_food"] },
@@ -8493,6 +8490,7 @@ function formatAgo(date, now) {
 }
 var REFILL_WAITING = {
   pet_present: "Waiting: cat is drinking",
+  splash_guard: "Waiting: cat is playing in the water",
   clean_empty: "Waiting: clean tank is empty",
   clean_missing: "Waiting: clean tank is missing",
   waste_missing: "Waiting: waste tank is missing",
@@ -9234,7 +9232,7 @@ function mdiIcon(name) {
 }
 
 // package.json
-var version = "0.30.10";
+var version = "0.30.14";
 
 // src/styles/tokens.ts
 var KIOSK_MIN_HEIGHT_PX = 440;
@@ -9265,76 +9263,58 @@ function parseHopperRemaining(state) {
   const raw = state.state;
   const portions = raw === "unknown" || raw === "unavailable" || raw === "" ? null : Number(raw);
   const attrs = state.attributes ?? {};
+  const num2 = (value) => typeof value === "number" ? value : null;
   return {
     portions: portions != null && Number.isFinite(portions) ? portions : null,
-    fullAt: typeof attrs.full_at === "string" ? attrs.full_at : null,
-    portionsSinceFull: typeof attrs.portions_since_full === "number" ? attrs.portions_since_full : null,
-    fullToLow: typeof attrs.full_to_low === "number" ? attrs.full_to_low : null
+    filledAt: typeof attrs.filled_at === "string" ? attrs.filled_at : null,
+    filledPercent: num2(attrs.filled_percent),
+    portionsSince: num2(attrs.portions_since),
+    capacity: num2(attrs.capacity),
+    capacityLearned: attrs.capacity_learned === true
   };
 }
-var HOPPER_LOW_LINE = 0.34;
+var HOPPER_LOW_LINE = 0.1;
 var STEP_FILL = {
   empty: 0,
-  low: 0.2,
+  low: 0.07,
   ok: 0.64
 };
+var MIN_FILL = 0.03;
 function agoSentence(from, now) {
   const elapsed = relativeElapsed(from, now);
   if (elapsed.unit === "now") return "just now";
   const word = elapsed.unit === "minutes" ? "minute" : elapsed.unit === "hours" ? "hour" : "day";
   return `${elapsed.value} ${word}${elapsed.value === 1 ? "" : "s"} ago`;
 }
-function parseFullAt(iso) {
-  if (!iso) return null;
-  const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? null : date;
-}
-var ASSUMED_FULL_TO_LOW = 30;
-function unlearnedFullFraction(portionsSinceFull, compartments) {
-  const since = portionsSinceFull ?? 0;
-  const drained = 1 - since / (ASSUMED_FULL_TO_LOW * compartments);
-  return Math.max(STEP_FILL.ok, Math.min(1, drained));
-}
-function estimateFraction(portions, fullToLow) {
-  const ratio = fullToLow > 0 ? Math.max(0, Math.min(1, portions / fullToLow)) : 0;
-  return HOPPER_LOW_LINE + (1 - HOPPER_LOW_LINE) * ratio;
+var portionCount = (n6) => `${n6} portion${n6 === 1 ? "" : "s"}`;
+function filledSentence(remaining, now) {
+  const { filledAt, filledPercent, portionsSince } = remaining;
+  const at = filledAt ? new Date(filledAt) : null;
+  if (!at || Number.isNaN(at.getTime()) || filledPercent == null) return null;
+  if (filledPercent === 0) return `Marked empty ${agoSentence(at, now)}`;
+  const filled = `Filled ${filledPercent === 100 ? "" : `to ${filledPercent}% `}${agoSentence(at, now)}`;
+  return portionsSince ? `${filled}, ${portionCount(portionsSince)} since` : filled;
 }
 function hopperView(index, level, remaining, now = /* @__PURE__ */ new Date()) {
-  const compartments = index === null ? 2 : 1;
-  const fullAt = parseFullAt(remaining?.fullAt ?? null);
-  const portionsSinceFull = remaining?.portionsSinceFull ?? null;
-  const sinceClause = portionsSinceFull != null && portionsSinceFull > 0 ? `, ${portionsSinceFull} portion${portionsSinceFull === 1 ? "" : "s"} since` : "";
-  const filledSentence = fullAt ? `Filled ${agoSentence(fullAt, now)}${sinceClause}` : null;
   if (level === null) {
     return { index, level: null, tone: "unknown", headline: "Unknown", fillFraction: null, detail: null };
   }
-  if (level === "low" || level === "empty") {
-    return { index, level, tone: level, headline: level === "low" ? "Low" : "Empty", fillFraction: STEP_FILL[level], detail: filledSentence };
+  const filled = remaining && filledSentence(remaining, now);
+  const { portions = null, capacity = null } = remaining ?? {};
+  if (level === "empty" || portions === null || !capacity) {
+    const headline = { empty: "Empty", low: "Low", ok: "Stocked" }[level];
+    return { index, level, tone: level, headline, fillFraction: STEP_FILL[level], detail: filled };
   }
-  if (remaining?.portions != null && remaining.fullToLow != null && remaining.fullToLow > 0) {
-    const { portions, fullToLow } = remaining;
-    const rounded = Math.round(portions);
-    const estimateSentence = `About ${rounded} portion${rounded === 1 ? "" : "s"} left`;
-    return {
-      index,
-      level,
-      tone: "ok",
-      headline: `About ${rounded} left`,
-      fillFraction: estimateFraction(portions, fullToLow),
-      detail: fullAt ? `${estimateSentence} \xB7 filled ${agoSentence(fullAt, now)}` : estimateSentence
-    };
-  }
-  if (fullAt) {
-    return {
-      index,
-      level,
-      tone: "ok",
-      headline: `Filled ${relativeTimeCompact(fullAt, now)}`,
-      fillFraction: unlearnedFullFraction(portionsSinceFull, compartments),
-      detail: filledSentence
-    };
-  }
-  return { index, level, tone: "ok", headline: "Stocked", fillFraction: STEP_FILL.ok, detail: null };
+  const share = Math.min(1, portions / capacity);
+  const left = `About ${portionCount(portions)} left`;
+  return {
+    index,
+    level,
+    tone: level,
+    headline: level === "low" ? "Low" : `${Math.round(share * 100)}%`,
+    fillFraction: Math.max(MIN_FILL, share),
+    detail: filled ? `${left}. ${filled}` : left
+  };
 }
 function hopperName(view) {
   return view.index === null ? "Hopper" : `Hopper ${view.index}`;
@@ -9360,30 +9340,9 @@ function hopperAriaLabel(view, food = null) {
   const base = `${name}: ${view.headline}`;
   return view.detail ? `${base}. ${view.detail}` : base;
 }
-var SEVERITY = { empty: 0, low: 1, ok: 2 };
-function sumKnown(a3, b3) {
-  return a3 == null || b3 == null ? null : a3 + b3;
-}
-function combinedHopper(level1, level2, remaining1, remaining2) {
-  const levels = [level1, level2].filter((l3) => l3 !== null);
-  const level = levels.length === 0 ? null : levels.reduce((a3, b3) => SEVERITY[a3] <= SEVERITY[b3] ? a3 : b3);
-  if (!remaining1 && !remaining2) return { level, remaining: null };
-  const fullAts = [remaining1?.fullAt, remaining2?.fullAt].filter((v3) => typeof v3 === "string");
-  const since = [remaining1?.portionsSinceFull, remaining2?.portionsSinceFull].filter((v3) => typeof v3 === "number");
-  return {
-    level,
-    remaining: {
-      portions: sumKnown(remaining1?.portions ?? null, remaining2?.portions ?? null),
-      fullAt: fullAts.length ? fullAts.reduce((a3, b3) => Date.parse(a3) >= Date.parse(b3) ? a3 : b3) : null,
-      portionsSinceFull: since.length ? since.reduce((a3, b3) => a3 + b3, 0) : null,
-      fullToLow: sumKnown(remaining1?.fullToLow ?? null, remaining2?.fullToLow ?? null)
-    }
-  };
-}
 function hopperViews(single, level1, level2, remaining1, remaining2, now = /* @__PURE__ */ new Date()) {
-  if (!single) return [hopperView(1, level1, remaining1, now), hopperView(2, level2, remaining2, now)];
-  const { level, remaining } = combinedHopper(level1, level2, remaining1, remaining2);
-  return [hopperView(null, level, remaining, now)];
+  if (single) return [hopperView(null, level1, remaining1, now)];
+  return [hopperView(1, level1, remaining1, now), hopperView(2, level2, remaining2, now)];
 }
 
 // src/lib/calibration.ts
@@ -14739,7 +14698,7 @@ var TANK_STYLES = `
   }
   .tank-cap,
   .tank-body {
-    fill: var(--silo-mid);
+    fill: var(--ha-card-background, var(--card-background-color, #fff));
     stroke: var(--primary-text-color);
     stroke-opacity: 0.16;
     stroke-width: 1;
@@ -14785,6 +14744,13 @@ var TANK_STYLES = `
 
 // src/components/kibble-hopper-sheet.ts
 var CONFIRM_MS = 1100;
+var LEVELS = [
+  { percent: 0, label: "Empty", name: "empty" },
+  { percent: 25, label: "\xBC", name: "a quarter full" },
+  { percent: 50, label: "\xBD", name: "half full" },
+  { percent: 75, label: "\xBE", name: "three quarters full" },
+  { percent: 100, label: "Full", name: "full" }
+];
 var KibbleHopperSheet = class extends i4 {
   constructor() {
     super();
@@ -14804,6 +14770,7 @@ var KibbleHopperSheet = class extends i4 {
     this.food1 = null;
     this.food2 = null;
     this._confirmed = null;
+    this._failed = false;
   }
   static {
     this.properties = {
@@ -14817,7 +14784,8 @@ var KibbleHopperSheet = class extends i4 {
       singleHopper: { type: Boolean },
       food1: { type: String },
       food2: { type: String },
-      _confirmed: { state: true }
+      _confirmed: { state: true },
+      _failed: { state: true }
     };
   }
   connectedCallback() {
@@ -14833,30 +14801,32 @@ var KibbleHopperSheet = class extends i4 {
     if (changed.has("open") && this.open) {
       clearTimeout(this._confirmTimer);
       this._confirmed = null;
+      this._failed = false;
       this._closeButtonRef.value?.focus();
     }
   }
-  _entityFor(target) {
-    if (target === "1") return this.entities?.markFullHopper1;
-    if (target === "2") return this.entities?.markFullHopper2;
-    return this.entities?.markFullBoth;
-  }
-  _markFull(target) {
-    const entityId = this._entityFor(target);
-    if (!entityId) return;
-    this.hass.callService("button", "press", {}, { entity_id: entityId });
+  async _setLevel(tap) {
     clearTimeout(this._confirmTimer);
-    this._confirmed = target;
+    this._confirmed = null;
+    this._failed = false;
+    try {
+      await this.hass.callService("kibble", "set_hopper_level", {
+        device_id: this.entities.deviceId,
+        hopper: tap.index === null ? "both" : String(tap.index),
+        percent: tap.percent
+      });
+    } catch {
+      this._failed = true;
+      return;
+    }
+    this._confirmed = tap;
     fireHaptic("success");
-    this._confirmTimer = window.setTimeout(() => {
-      this._confirmed = null;
-      this.requestUpdate();
-    }, CONFIRM_MS);
+    this._confirmTimer = window.setTimeout(() => this._confirmed = null, CONFIRM_MS);
   }
   render() {
     if (!this.open) return A;
     const hoppers = hopperViews(this.singleHopper, this.hopperLevel1, this.hopperLevel2, this.hopperRemaining1, this.hopperRemaining2);
-    const canMarkAny = Boolean(this.entities?.markFullHopper1 || this.entities?.markFullHopper2 || this.entities?.markFullBoth);
+    const counts = Boolean(this.entities?.hopperRemaining1 || this.entities?.hopperRemaining2);
     return b2`
       <div class="backdrop" @click=${this._close} role="dialog" aria-modal="true" aria-label=${this.singleHopper ? "Hopper" : "Hoppers"}>
         <div class="sheet" @click=${(event) => event.stopPropagation()}>
@@ -14865,49 +14835,42 @@ var KibbleHopperSheet = class extends i4 {
             <button type="button" class="icon-button" ${n5(this._closeButtonRef)} @click=${this._close} aria-label="Close">${mdiIcon("close")}</button>
           </header>
           <div class="body">
-            ${hoppers.map((view) => this._renderRow(view, foodForHopper(view.index, this.food1, this.food2)))}
-            ${canMarkAny ? b2`
-                  <div class="actions">
-                    ${this.singleHopper ? this._renderMarkButton("both", "Mark hopper full", this.entities?.markFullBoth, "primary") : b2`
-                          ${this._renderMarkButton("1", "Mark hopper 1 full", this.entities?.markFullHopper1)}
-                          ${this._renderMarkButton("2", "Mark hopper 2 full", this.entities?.markFullHopper2)}
-                          ${this._renderMarkButton("both", "Mark both full", this.entities?.markFullBoth, "primary")}
-                        `}
-                  </div>
-                  <p class="hint">
-                    Tip: press the small button on the side of the feeder twice to mark
-                    ${this.singleHopper ? "the hopper" : "both hoppers"} full.
-                  </p>
-                ` : A}
+            ${counts ? b2`<p class="hint">After a refill, tap how full it is now. The feeder counts portions from there.</p>` : A}
+            ${hoppers.map((view) => this._renderRow(view, foodForHopper(view.index, this.food1, this.food2), counts))}
+            ${this._failed ? b2`<p class="error" role="alert">That was not saved. The feeder did not answer.</p>` : A}
+            ${counts ? b2`<p class="hint">
+                  Tap Empty when ${this.singleHopper ? "it" : "a side"} runs out: that teaches the feeder how much
+                  ${this.singleHopper ? "it" : "that side"} really holds.
+                </p>` : A}
           </div>
         </div>
       </div>
     `;
   }
-  _renderRow(view, food) {
+  _renderRow(view, food, counts) {
     const name = hopperDisplayName(view, food);
-    const label = hopperAriaLabel(view, food);
     return b2`
-      <div class="hopper-row" data-tone=${view.tone} aria-label=${label}>
+      <div class="hopper-row" data-tone=${view.tone} aria-label=${hopperAriaLabel(view, food)}>
         <span class="hopper-row-glyph">${hopperTank(view)}</span>
         <div class="hopper-row-text">
           <span class="hopper-row-name">${name}</span>
           <span class="hopper-row-word">${view.tone === "unknown" ? "Level unknown" : view.headline}</span>
           ${view.detail ? b2`<span class="hopper-row-detail">${view.detail}</span>` : A}
         </div>
+        ${counts ? b2`<div class="levels" role="group" aria-label="How full is ${name} now?">${LEVELS.map((level) => this._renderLevel(view.index, name, level))}</div>` : A}
       </div>
     `;
   }
-  _renderMarkButton(target, label, entityId, variant) {
-    const confirmed = this._confirmed === target;
+  _renderLevel(index, hopper, level) {
+    const confirmed = this._confirmed?.index === index && this._confirmed.percent === level.percent;
     return b2`
       <button
         type="button"
-        class="mark-button ${variant ?? ""} ${confirmed ? "confirmed" : ""}"
-        ?disabled=${!entityId || confirmed}
-        @click=${() => this._markFull(target)}
+        class="level ${confirmed ? "confirmed" : ""}"
+        aria-label=${confirmed ? "Saved" : `${hopper} is ${level.name}`}
+        @click=${() => this._setLevel({ index, percent: level.percent })}
       >
-        ${confirmed ? b2`<span class="mark-check">${mdiIcon("check")}</span><span>Marked full</span>` : label}
+        ${confirmed ? b2`<span class="level-check">${mdiIcon("check")}</span>` : level.label}
       </button>
     `;
   }
@@ -14980,16 +14943,14 @@ var KibbleHopperSheet = class extends i4 {
       gap: 10px;
     }
     .hopper-row {
-      display: flex;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
       align-items: center;
-      gap: 14px;
-      padding: 10px 12px;
+      gap: 12px 14px;
+      padding: 12px;
       border-radius: 10px;
       background: color-mix(in srgb, var(--primary-text-color) 4%, transparent);
     }
-    /* Reuses the hero tile's own material tokens -- the sheet has no bowl of its own to compute
-       them from, so it borrows the same theme-derived plastic look via inherited custom
-       properties set on :host below. */
     .tank {
       display: block;
       width: 30px;
@@ -15029,68 +14990,60 @@ var KibbleHopperSheet = class extends i4 {
       font-size: 12px;
       color: var(--secondary-text-color);
     }
-    .actions {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 4px;
+    /* One tap says how full this hopper is; the whole row is the target, so five levels stay
+       comfortable on a narrow phone. */
+    .levels {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
     }
-    .mark-button {
-      position: relative;
-      min-height: 46px;
-      border-radius: 10px;
-      border: 2px solid var(--divider-color);
+    .level {
+      min-height: 44px;
+      padding: 0;
+      border: 1px solid var(--divider-color);
+      border-radius: 8px;
       background: none;
       color: var(--primary-text-color);
       font: inherit;
+      font-size: 14px;
       font-weight: 600;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
       transition: transform 0.12s ease;
     }
-    .mark-button:active:not(:disabled) {
-      transform: scale(0.98);
+    .level:active {
+      transform: scale(0.96);
     }
-    .mark-button.primary {
+    .level.confirmed {
       border-color: transparent;
       background: var(--kibble-feed, #43a96a);
       color: var(--kibble-ink-on-feed, #10301d);
+      animation: hopper-level-pulse 700ms ease-out;
     }
-    .mark-button:disabled {
-      cursor: default;
-    }
-    .mark-button:disabled:not(.confirmed) {
-      opacity: 0.45;
-    }
-    .mark-button.confirmed {
-      border-color: transparent;
-      background: var(--kibble-feed, #43a96a);
-      color: var(--kibble-ink-on-feed, #10301d);
-      opacity: 1;
-      animation: hopper-mark-pulse 700ms ease-out;
-    }
-    .mark-check {
+    .level-check {
       display: inline-flex;
-      font-size: 16px;
+      font-size: 18px;
       animation: hopper-check-in 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
     }
-    .hint {
+    .hint,
+    .error {
       margin: 2px 0 0;
       font-size: 12px;
       color: var(--secondary-text-color);
     }
+    .error {
+      color: var(--error-color, #db4437);
+    }
     @media (prefers-reduced-motion: reduce) {
-      .mark-button.confirmed {
-        animation: none;
-      }
-      .mark-check {
+      .level.confirmed,
+      .level-check {
         animation: none;
       }
     }
-    @keyframes hopper-mark-pulse {
+    @keyframes hopper-level-pulse {
       from {
         box-shadow: 0 0 0 0 color-mix(in srgb, var(--kibble-feed, #43a96a) 55%, transparent);
       }
@@ -15920,6 +15873,7 @@ function catVerb(event) {
 }
 function unnamedTitle(event, mode) {
   const drinking = mode === "fountain";
+  if (drinking && event.played) return event.open ? "Someone is playing in the water" : "A cat played in the water";
   if (event.open) {
     if (event.kind === "eat") return drinking ? "Someone is drinking" : "Someone is eating";
     return "Someone is here";
@@ -16124,6 +16078,7 @@ function activeBowlSeconds(event) {
 }
 function modeCatVerb(event, mode) {
   if (mode === "fountain") {
+    if (event.played) return event.open ? "is playing in the water" : "played in the water";
     if (event.open) return event.kind === "eat" ? "is drinking" : "is here";
     return event.kind === "eat" ? "drank" : "came by";
   }
@@ -18965,14 +18920,43 @@ customElements.define("kibble-review-entry", KibbleReviewEntry);
 
 // src/lib/scrypted-live.ts
 var import_client = __toESM(require_src(), 1);
-function findScryptedToken(hass) {
-  for (const entry of Object.values(hass.entities ?? {})) {
-    if (entry.platform === "scrypted" && entry.entity_id.startsWith("sensor.scrypted_token")) {
-      const state = hass.states[entry.entity_id]?.state;
-      if (state && state !== "unavailable" && state !== "unknown") return state;
-    }
-  }
+var scryptedEntry;
+var entryLookup;
+var ENTRY_RETRY_MS = 15e3;
+function findScryptedEntry(hass, onResolved) {
+  if (scryptedEntry !== void 0) return scryptedEntry ?? void 0;
+  if (!hass.callWS) return void 0;
+  entryLookup ??= hass.callWS({ type: "config_entries/get", domain: "scrypted" }).then((entries) => {
+    const entry = entries.find((e6) => e6.state === "loaded") ?? entries[0];
+    scryptedEntry = entry ? entry.entry_id.toLowerCase() : null;
+  }).catch(async () => {
+    await new Promise((resolve) => setTimeout(resolve, ENTRY_RETRY_MS));
+    entryLookup = void 0;
+  });
+  void entryLookup.then(() => onResolved?.());
   return void 0;
+}
+var SESSION_REFRESH_MS = 5 * 60 * 1e3;
+function ensureScryptedSession(hass) {
+  const w2 = window;
+  const state = w2.__scryptedProxySession ??= {};
+  const refresh = () => {
+    const post = hass.fetchWithAuth ? hass.fetchWithAuth("/api/scrypted_session", { method: "POST" }) : fetch("/api/scrypted_session", { method: "POST", headers: { Authorization: `Bearer ${hass.auth?.data.access_token ?? ""}` } });
+    state.ready = post.then((r6) => {
+      if (!r6.ok) throw new Error(`Scrypted session refused (${r6.status})`);
+    }).catch((err) => {
+      state.ready = void 0;
+      throw err;
+    });
+    return state.ready;
+  };
+  if (!state.timer) {
+    state.timer = window.setInterval(() => void refresh().catch(() => void 0), SESSION_REFRESH_MS);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") void refresh().catch(() => void 0);
+    });
+  }
+  return state.ready ?? refresh();
 }
 var TALKBACK_AUDIO_CONSTRAINTS = {
   echoCancellation: true,
@@ -19097,11 +19081,12 @@ var ScryptedLive = class {
     this.hasIntercom = false;
     this.onChange = onChange;
   }
-  async open(target, video) {
+  async open(target, video, hass) {
     this.close();
     this.setState("connecting");
     try {
-      const baseUrl = `${location.origin}/api/scrypted/${target.token}/`;
+      await ensureScryptedSession(hass);
+      const baseUrl = `${location.origin}/api/scrypted/${target.entryId}/`;
       const client = await (0, import_client.connectScryptedClient)({ baseUrl, pluginId: "@scrypted/core", clientName: "kibble-card" });
       this.client = client;
       const device = client.systemManager.getDeviceById(target.deviceId);
@@ -19159,8 +19144,8 @@ var ScryptedLive = class {
 };
 
 // src/lib/video-source.ts
-function pickVideoSource(scryptedId, scryptedToken, cameraEntity) {
-  if (scryptedId && scryptedToken) return { kind: "scrypted", deviceId: scryptedId, token: scryptedToken };
+function pickVideoSource(scryptedId, scryptedEntry2, cameraEntity) {
+  if (scryptedId && scryptedEntry2) return { kind: "scrypted", deviceId: scryptedId, entryId: scryptedEntry2 };
   if (cameraEntity) return { kind: "ha-camera", entityId: cameraEntity };
   return { kind: "none" };
 }
@@ -19232,8 +19217,9 @@ var KibbleLiveHero = class extends i4 {
       this._reportMediaAspect(img.naturalWidth, img.naturalHeight);
     };
     this._start = async () => {
-      const token = findScryptedToken(this.hass);
-      if (!token || !this.scryptedId) return;
+      const entryId = this.hass ? findScryptedEntry(this.hass) : void 0;
+      if (!entryId || !this.scryptedId || !this.hass) return;
+      const hass = this.hass;
       this._starting = true;
       this._playing = true;
       this._lastProgress = performance.now();
@@ -19244,7 +19230,7 @@ var KibbleLiveHero = class extends i4 {
         return;
       }
       try {
-        await this._live.open({ deviceId: this.scryptedId, token }, video);
+        await this._live.open({ deviceId: this.scryptedId, entryId }, video, hass);
         this._reconnecting = false;
         this._backoffMs = RECONNECT_BASE_MS;
       } catch {
@@ -19535,7 +19521,7 @@ var KibbleLiveHero = class extends i4 {
    * `hass`/`scryptedId`/`cameraEntity` for even one render or one reconnect-timer tick. */
   _videoSource() {
     if (!this.hass) return { kind: "none" };
-    return pickVideoSource(this.scryptedId, findScryptedToken(this.hass), this.cameraEntity);
+    return pickVideoSource(this.scryptedId, findScryptedEntry(this.hass, () => this.requestUpdate()), this.cameraEntity);
   }
   /** The stream starts on its own as soon as the card knows where to get it, whichever transport
    * that is; the still stays underneath until the first frame paints, so the hand-over is
@@ -30445,7 +30431,7 @@ var KibbleFountainCard = class extends i4 {
   }
   _tankLightEffects(entityId) {
     const raw = entityId ? this.hass?.states[entityId]?.attributes?.effect_list : void 0;
-    const list = Array.isArray(raw) && raw.length > 0 ? raw.map(String) : ["Auto", "Solid", "Breathe", "Slow breathe", "Slow blink", "Blink", "Fast blink", "Flash"];
+    const list = Array.isArray(raw) && raw.length > 0 ? raw.map(String) : ["Auto", "Solid", "Slow blink", "Blink", "Fast blink", "Flash"];
     return ["Off", ...list];
   }
   _toggleSwitch(entityId, fallback, current) {

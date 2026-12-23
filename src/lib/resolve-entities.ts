@@ -21,13 +21,9 @@ export interface KibbleEntities {
   bowlFill?: string;
   hopperLevel1?: string;
   hopperLevel2?: string;
-  /** `hopper_N_remaining`: the "mark hopper full" feature's derived portions-left sensor, only
-   * present once that feature and its learned capacity exist. */
+  /** `hopper_N_remaining`: portions left, present only on a feeder that counts them (KibbleOS). */
   hopperRemaining1?: string;
   hopperRemaining2?: string;
-  markFullHopper1?: string;
-  markFullHopper2?: string;
-  markFullBoth?: string;
   /** `switch.*_hopper_divider`: off means the divider is out and the feeder has one hopper. */
   hopperDivider?: string;
   /** `text.*_hopper_1_food` / `_hopper_2_food`: the operator's own name for what's in each
@@ -90,9 +86,6 @@ const RULES: Record<RuleRole, RoleRule> = {
   hopperLevel2: { domain: "sensor", translationKeys: ["hopper_2_level"], idSuffixes: ["_hopper_2_level"] },
   hopperRemaining1: { domain: "sensor", translationKeys: ["hopper_1_remaining"], idSuffixes: ["_hopper_1_remaining"] },
   hopperRemaining2: { domain: "sensor", translationKeys: ["hopper_2_remaining"], idSuffixes: ["_hopper_2_remaining"] },
-  markFullHopper1: { domain: "button", translationKeys: ["hopper_1_full"], idSuffixes: ["_hopper_1_full"] },
-  markFullHopper2: { domain: "button", translationKeys: ["hopper_2_full"], idSuffixes: ["_hopper_2_full"] },
-  markFullBoth: { domain: "button", translationKeys: ["hopper_full"], idSuffixes: ["_hopper_full"] },
   hopperDivider: { domain: "switch", translationKeys: ["hopper_divider"], idSuffixes: ["_hopper_divider"] },
   hopperFood1: { domain: "text", translationKeys: ["hopper_1_food"], idSuffixes: ["_hopper_1_food"] },
   hopperFood2: { domain: "text", translationKeys: ["hopper_2_food"], idSuffixes: ["_hopper_2_food"] },

@@ -230,25 +230,20 @@ export function createMockHass(scenario: ScenarioName, onChange?: () => void, ha
     onChange?.();
   }
 
-  /** Mirrors what a real "mark hopper full" press does to the daemon's own state: the point
-   * sensor reads "ok" again immediately, and the `remaining` sensor resets its fill clock --
-   * `portions_since_full` back to zero, `full_at` to now. `full_to_low` is untouched: capacity
-   * is only ever learned by later draining down to the low sensor, never by a full mark itself,
-   * so a hopper that has never been through that cycle stays "unknown" even right after being
-   * topped off. */
-  function markHopperFull(index: 0 | 1): void {
+  /** Mirrors `kibble.set_hopper_level`: the count restarts at the level given, and the level and
+   * portions left follow from it. */
+  function setHopperLevel(index: 0 | 1, percent: number): void {
     const levelId = index === 0 ? resolved.hopperLevel1 : resolved.hopperLevel2;
     const remainingId = index === 0 ? resolved.hopperRemaining1 : resolved.hopperRemaining2;
     if (levelId && states[levelId]) {
-      states[levelId] = { ...states[levelId]!, state: "ok" };
+      states[levelId] = { ...states[levelId]!, state: percent === 0 ? "empty" : percent <= 10 ? "low" : "ok" };
     }
     if (remainingId && states[remainingId]) {
-      const fullToLow = states[remainingId]!.attributes.full_to_low;
-      const learned = typeof fullToLow === "number" ? fullToLow : null;
+      const capacity = Number(states[remainingId]!.attributes.capacity ?? (index === 0 ? 85 : 125));
       states[remainingId] = {
         ...states[remainingId]!,
-        state: learned != null ? String(learned) : "unknown",
-        attributes: { ...states[remainingId]!.attributes, full_at: new Date().toISOString(), portions_since_full: 0 },
+        state: String(Math.round((capacity * percent) / 100)),
+        attributes: { ...states[remainingId]!.attributes, filled_at: new Date().toISOString(), filled_percent: percent, portions_since: 0, capacity },
       };
     }
   }
@@ -318,9 +313,10 @@ export function createMockHass(scenario: ScenarioName, onChange?: () => void, ha
         states[entityId] = { ...states[entityId]!, state: next };
         notify();
       }
-      if (domain === "button" && service === "press" && entityId) {
-        if (entityId === resolved.markFullHopper1 || entityId === resolved.markFullBoth) markHopperFull(0);
-        if (entityId === resolved.markFullHopper2 || entityId === resolved.markFullBoth) markHopperFull(1);
+      if (domain === "kibble" && service === "set_hopper_level") {
+        const percent = Number(data?.percent);
+        if (data?.hopper !== "2") setHopperLevel(0, percent);
+        if (data?.hopper !== "1") setHopperLevel(1, percent);
         notify();
       }
       return undefined;

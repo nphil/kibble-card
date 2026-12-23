@@ -128,9 +128,6 @@ const ENTITY_IDS = {
   hopperLevel2: "sensor.plant_room_cat_feeder_hopper_2_level",
   hopperRemaining1: "sensor.plant_room_cat_feeder_hopper_1_remaining",
   hopperRemaining2: "sensor.plant_room_cat_feeder_hopper_2_remaining",
-  markFullHopper1: "button.plant_room_cat_feeder_hopper_1_full",
-  markFullHopper2: "button.plant_room_cat_feeder_hopper_2_full",
-  markFullBoth: "button.plant_room_cat_feeder_hopper_full",
   hopperDivider: "switch.plant_room_cat_feeder_hopper_divider",
   hopperFood1: "text.plant_room_cat_feeder_hopper_1_food",
   hopperFood2: "text.plant_room_cat_feeder_hopper_2_food",
@@ -170,9 +167,6 @@ function registryFor(includeWifi: boolean): Record<string, EntityRegistryEntry> 
     [ENTITY_IDS.hopperLevel2]: entry(ENTITY_IDS.hopperLevel2, "hopper_2_level"),
     [ENTITY_IDS.hopperRemaining1]: entry(ENTITY_IDS.hopperRemaining1, "hopper_1_remaining"),
     [ENTITY_IDS.hopperRemaining2]: entry(ENTITY_IDS.hopperRemaining2, "hopper_2_remaining"),
-    [ENTITY_IDS.markFullHopper1]: entry(ENTITY_IDS.markFullHopper1, "hopper_1_full"),
-    [ENTITY_IDS.markFullHopper2]: entry(ENTITY_IDS.markFullHopper2, "hopper_2_full"),
-    [ENTITY_IDS.markFullBoth]: entry(ENTITY_IDS.markFullBoth, "hopper_full"),
     [ENTITY_IDS.hopperDivider]: entry(ENTITY_IDS.hopperDivider, "hopper_divider"),
     [ENTITY_IDS.hopperFood1]: entry(ENTITY_IDS.hopperFood1, "hopper_1_food"),
     [ENTITY_IDS.hopperFood2]: entry(ENTITY_IDS.hopperFood2, "hopper_2_food"),
@@ -226,20 +220,23 @@ function buildIdle(): Fixture {
     [ENTITY_IDS.feeding]: state(ENTITY_IDS.feeding, "off", {}, minutesAgo(126)),
     [ENTITY_IDS.bowlFill1]: state(ENTITY_IDS.bowlFill1, "62", { unit_of_measurement: "%" }),
     [ENTITY_IDS.bowlFill2]: state(ENTITY_IDS.bowlFill2, "65", { unit_of_measurement: "%" }),
-    // Hopper 1: capacity learned a while back, comfortably stocked -- exercises the richest
-    // "About N left" display. Hopper 2: marked full recently but capacity not learned yet --
-    // exercises the "Filled Nd ago" display, both alongside the plain point sensor.
+    // Hopper 1: filled to the top a while back, its capacity measured. Hopper 2: a part refill
+    // just now, still counted against PETKIT's own hopper size.
     [ENTITY_IDS.hopperLevel1]: state(ENTITY_IDS.hopperLevel1, "ok"),
     [ENTITY_IDS.hopperLevel2]: state(ENTITY_IDS.hopperLevel2, "ok"),
-    [ENTITY_IDS.hopperRemaining1]: state(ENTITY_IDS.hopperRemaining1, "14", {
-      full_at: minutesAgo(5 * 24 * 60),
-      portions_since_full: 26,
-      full_to_low: 40,
+    [ENTITY_IDS.hopperRemaining1]: state(ENTITY_IDS.hopperRemaining1, "28", {
+      filled_at: minutesAgo(30 * 24 * 60),
+      filled_percent: 100,
+      portions_since: 64,
+      capacity: 92,
+      capacity_learned: true,
     }),
-    [ENTITY_IDS.hopperRemaining2]: state(ENTITY_IDS.hopperRemaining2, "unknown", {
-      full_at: minutesAgo(2 * 24 * 60),
-      portions_since_full: 9,
-      full_to_low: null,
+    [ENTITY_IDS.hopperRemaining2]: state(ENTITY_IDS.hopperRemaining2, "66", {
+      filled_at: minutesAgo(5),
+      filled_percent: 55,
+      portions_since: 3,
+      capacity: 125,
+      capacity_learned: false,
     }),
     // Divider fitted: dual mode, each side named -- the common case a screenshot session
     // should land on by default.
@@ -285,20 +282,22 @@ function buildDispensing(): Fixture {
     [ENTITY_IDS.feeding]: state(ENTITY_IDS.feeding, "on", {}, minutesAgo(0)),
     [ENTITY_IDS.bowlFill1]: state(ENTITY_IDS.bowlFill1, "40", { unit_of_measurement: "%" }),
     [ENTITY_IDS.bowlFill2]: state(ENTITY_IDS.bowlFill2, "71", { unit_of_measurement: "%" }),
-    // Hopper 1: the point sensor has since tripped to "low", right around when capacity would
-    // have been learned -- exercises "the real sensor always wins" against a fresh estimate.
-    // Hopper 2: just topped off, almost nothing dispensed since.
+    // Hopper 1: nearly out. Hopper 2: just filled to the top.
     [ENTITY_IDS.hopperLevel1]: state(ENTITY_IDS.hopperLevel1, "low"),
     [ENTITY_IDS.hopperLevel2]: state(ENTITY_IDS.hopperLevel2, "ok"),
-    [ENTITY_IDS.hopperRemaining1]: state(ENTITY_IDS.hopperRemaining1, "unknown", {
-      full_at: minutesAgo(6 * 60),
-      portions_since_full: 22,
-      full_to_low: 24,
+    [ENTITY_IDS.hopperRemaining1]: state(ENTITY_IDS.hopperRemaining1, "6", {
+      filled_at: minutesAgo(39 * 24 * 60),
+      filled_percent: 100,
+      portions_since: 79,
+      capacity: 85,
+      capacity_learned: false,
     }),
-    [ENTITY_IDS.hopperRemaining2]: state(ENTITY_IDS.hopperRemaining2, "38", {
-      full_at: minutesAgo(60),
-      portions_since_full: 2,
-      full_to_low: 40,
+    [ENTITY_IDS.hopperRemaining2]: state(ENTITY_IDS.hopperRemaining2, "138", {
+      filled_at: minutesAgo(60),
+      filled_percent: 100,
+      portions_since: 2,
+      capacity: 140,
+      capacity_learned: true,
     }),
     // Divider fitted, but nobody has named either side yet -- exercises the "Hopper N"
     // fallback everywhere the idle scenario instead shows a food name.

@@ -117,6 +117,11 @@ bowl redesign are still under `screenshots/` (`idle-*`, `dispensing-*`, `unreach
   more — no cat name or status text on it anymore, since that moved to the video overlay above.
   A one-shot, ~900ms kibble-drop animation plays once when a feed starts, skipped entirely under
   `prefers-reduced-motion` — the only other motion on the card besides the hold-to-feed ring.
+- **Each hopper says how full it is**: a percentage, Low or Empty, with the art drawn to the same
+  level. Tap one for the portions behind it, and to tell the feeder the level after a refill (Empty,
+  ¼, ½, ¾ or Full). The feeder cannot measure it: it counts portions from the level you give, and
+  marking a hopper empty teaches it how much that hopper really holds. Needs Kibble 0.30.19 with
+  KibbleOS on the feeder; the stock Petkit stack shows Stocked, Low or Empty only.
 - **Three actions on the face:** the portion picker (a 1–5 segmented picker, or a big +/− stepper
   wherever six 48px+ segments genuinely don't fit), one shared control on `number.feed_amount`
   with the divider out (single hopper), or two independent rows with it fitted (dual hopper),

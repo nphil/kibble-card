@@ -61,7 +61,7 @@ export const TANK_STYLES = `
   }
   .tank-cap,
   .tank-body {
-    fill: var(--silo-mid);
+    fill: var(--ha-card-background, var(--card-background-color, #fff));
     stroke: var(--primary-text-color);
     stroke-opacity: 0.16;
     stroke-width: 1;

@@ -20,6 +20,9 @@ import type { HomeAssistant } from "../types";
  * several Scrypted servers); `undefined` until known, `null` cached when there is none. */
 let scryptedEntry: string | null | undefined;
 let entryLookup: Promise<void> | undefined;
+/** How long a refused lookup (Home Assistant restarting) waits before the next try. The callbacks
+ * re-render the card, which asks again, so retrying at once would never let the page breathe. */
+const ENTRY_RETRY_MS = 15_000;
 
 export function findScryptedEntry(hass: HomeAssistant, onResolved?: () => void): string | undefined {
   if (scryptedEntry !== undefined) return scryptedEntry ?? undefined;
@@ -29,8 +32,9 @@ export function findScryptedEntry(hass: HomeAssistant, onResolved?: () => void):
       const entry = entries.find((e) => e.state === "loaded") ?? entries[0];
       scryptedEntry = entry ? entry.entry_id.toLowerCase() : null;
     })
-    .catch(() => {
-      entryLookup = undefined; // try again on the next render
+    .catch(async () => {
+      await new Promise((resolve) => setTimeout(resolve, ENTRY_RETRY_MS));
+      entryLookup = undefined;
     });
   void entryLookup.then(() => onResolved?.());
   return undefined;

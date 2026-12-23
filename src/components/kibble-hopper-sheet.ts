@@ -1,12 +1,9 @@
-/** The hopper detail sheet: opened by tapping either tank tile on the bowl (`kibble-bowl.ts`'s
- * `hopper-detail-requested` event), it shows both hoppers' full state plus the "mark hopper
- * full" actions -- the hardware equivalent of double-pressing the feeder's own side button.
- * Same controlled-overlay contract as every dialog in this repo: the parent owns `open`, this
- * only ever asks to close (`close-requested`). Pressing a "mark full" button presses the
- * matching `button.*_hopper_N_full` entity directly (fire-and-forget, like every other button
- * entity this card presses) and shows a short local confirmation -- there is no daemon
- * round-trip to await, so the confirmation is the only signal the operator gets that the tap
- * landed.
+/** The hopper sheet: opened by tapping a hopper chip on the bowl (`kibble-bowl.ts`'s
+ * `hopper-detail-requested` event), it shows each hopper's state and takes the one thing only a
+ * person can tell the feeder: how full that hopper is now. The feeder counts portions from there
+ * (`kibble.set_hopper_level`, kibble docs/37-hopper-level.md). Same controlled-overlay contract
+ * as every dialog in this repo: the parent owns `open`, this only ever asks to close
+ * (`close-requested`).
  */
 
 import { LitElement, css, html, nothing, unsafeCSS, type PropertyValues } from "lit";
@@ -18,11 +15,24 @@ import { mdiIcon } from "../lib/mdi-icons";
 import type { HomeAssistant } from "../types";
 import type { KibbleEntities } from "../lib/resolve-entities";
 
-/** How long the "Marked full" confirmation stays up before a button reverts to its normal
- * label -- long enough to read, short enough that a second, deliberate mark isn't blocked. */
+/** How long a saved level keeps its check mark -- long enough to notice, short enough that a
+ * second, deliberate tap isn't blocked. */
 const CONFIRM_MS = 1100;
 
-type MarkTarget = "1" | "2" | "both";
+/** The levels a person can read off a hopper at a glance. */
+const LEVELS = [
+  { percent: 0, label: "Empty", name: "empty" },
+  { percent: 25, label: "\u00bc", name: "a quarter full" },
+  { percent: 50, label: "\u00bd", name: "half full" },
+  { percent: 75, label: "\u00be", name: "three quarters full" },
+  { percent: 100, label: "Full", name: "full" },
+] as const;
+
+/** One tap on a level: which hopper row, and which level. */
+interface LevelTap {
+  index: HopperView["index"];
+  percent: number;
+}
 
 export class KibbleHopperSheet extends LitElement {
   static properties = {
@@ -37,6 +47,7 @@ export class KibbleHopperSheet extends LitElement {
     food1: { type: String },
     food2: { type: String },
     _confirmed: { state: true },
+    _failed: { state: true },
   };
 
   declare hass: HomeAssistant;
@@ -50,7 +61,8 @@ export class KibbleHopperSheet extends LitElement {
   /** The operator's own name for each hopper's food (dual mode only) -- `null` when unnamed. */
   declare food1: string | null;
   declare food2: string | null;
-  declare _confirmed: MarkTarget | null;
+  declare _confirmed: LevelTap | null;
+  declare _failed: boolean;
 
   private _closeButtonRef = createRef<HTMLButtonElement>();
   private _confirmTimer: number | undefined;
@@ -70,6 +82,7 @@ export class KibbleHopperSheet extends LitElement {
     this.food1 = null;
     this.food2 = null;
     this._confirmed = null;
+    this._failed = false;
   }
 
   connectedCallback(): void {
@@ -87,6 +100,7 @@ export class KibbleHopperSheet extends LitElement {
     if (changed.has("open") && this.open) {
       clearTimeout(this._confirmTimer);
       this._confirmed = null;
+      this._failed = false;
       this._closeButtonRef.value?.focus();
     }
   }
@@ -95,29 +109,31 @@ export class KibbleHopperSheet extends LitElement {
     this.dispatchEvent(new CustomEvent("close-requested", { bubbles: true, composed: true }));
   };
 
-  private _entityFor(target: MarkTarget): string | undefined {
-    if (target === "1") return this.entities?.markFullHopper1;
-    if (target === "2") return this.entities?.markFullHopper2;
-    return this.entities?.markFullBoth;
-  }
-
-  private _markFull(target: MarkTarget): void {
-    const entityId = this._entityFor(target);
-    if (!entityId) return;
-    this.hass.callService("button", "press", {}, { entity_id: entityId });
+  private async _setLevel(tap: LevelTap): Promise<void> {
     clearTimeout(this._confirmTimer);
-    this._confirmed = target;
+    this._confirmed = null;
+    this._failed = false;
+    try {
+      await this.hass.callService("kibble", "set_hopper_level", {
+        device_id: this.entities!.deviceId,
+        hopper: tap.index === null ? "both" : String(tap.index),
+        percent: tap.percent,
+      });
+    } catch {
+      this._failed = true;
+      return;
+    }
+    this._confirmed = tap;
     fireHaptic("success");
-    this._confirmTimer = window.setTimeout(() => {
-      this._confirmed = null;
-      this.requestUpdate();
-    }, CONFIRM_MS);
+    this._confirmTimer = window.setTimeout(() => (this._confirmed = null), CONFIRM_MS);
   }
 
   render() {
     if (!this.open) return nothing;
     const hoppers = hopperViews(this.singleHopper, this.hopperLevel1, this.hopperLevel2, this.hopperRemaining1, this.hopperRemaining2);
-    const canMarkAny = Boolean(this.entities?.markFullHopper1 || this.entities?.markFullHopper2 || this.entities?.markFullBoth);
+    // The `remaining` sensors exist only on a feeder that counts, so they are also what says it
+    // takes a level.
+    const counts = Boolean(this.entities?.hopperRemaining1 || this.entities?.hopperRemaining2);
 
     return html`
       <div class="backdrop" @click=${this._close} role="dialog" aria-modal="true" aria-label=${this.singleHopper ? "Hopper" : "Hoppers"}>
@@ -127,23 +143,14 @@ export class KibbleHopperSheet extends LitElement {
             <button type="button" class="icon-button" ${ref(this._closeButtonRef)} @click=${this._close} aria-label="Close">${mdiIcon("close")}</button>
           </header>
           <div class="body">
-            ${hoppers.map((view) => this._renderRow(view, foodForHopper(view.index, this.food1, this.food2)))}
-            ${canMarkAny
-              ? html`
-                  <div class="actions">
-                    ${this.singleHopper
-                      ? this._renderMarkButton("both", "Mark hopper full", this.entities?.markFullBoth, "primary")
-                      : html`
-                          ${this._renderMarkButton("1", "Mark hopper 1 full", this.entities?.markFullHopper1)}
-                          ${this._renderMarkButton("2", "Mark hopper 2 full", this.entities?.markFullHopper2)}
-                          ${this._renderMarkButton("both", "Mark both full", this.entities?.markFullBoth, "primary")}
-                        `}
-                  </div>
-                  <p class="hint">
-                    Tip: press the small button on the side of the feeder twice to mark
-                    ${this.singleHopper ? "the hopper" : "both hoppers"} full.
-                  </p>
-                `
+            ${counts ? html`<p class="hint">After a refill, tap how full it is now. The feeder counts portions from there.</p>` : nothing}
+            ${hoppers.map((view) => this._renderRow(view, foodForHopper(view.index, this.food1, this.food2), counts))}
+            ${this._failed ? html`<p class="error" role="alert">That was not saved. The feeder did not answer.</p>` : nothing}
+            ${counts
+              ? html`<p class="hint">
+                  Tap Empty when ${this.singleHopper ? "it" : "a side"} runs out: that teaches the feeder how much
+                  ${this.singleHopper ? "it" : "that side"} really holds.
+                </p>`
               : nothing}
           </div>
         </div>
@@ -151,31 +158,33 @@ export class KibbleHopperSheet extends LitElement {
     `;
   }
 
-  private _renderRow(view: HopperView, food: string | null) {
+  private _renderRow(view: HopperView, food: string | null, counts: boolean) {
     const name = hopperDisplayName(view, food);
-    const label = hopperAriaLabel(view, food);
     return html`
-      <div class="hopper-row" data-tone=${view.tone} aria-label=${label}>
+      <div class="hopper-row" data-tone=${view.tone} aria-label=${hopperAriaLabel(view, food)}>
         <span class="hopper-row-glyph">${hopperTank(view)}</span>
         <div class="hopper-row-text">
           <span class="hopper-row-name">${name}</span>
           <span class="hopper-row-word">${view.tone === "unknown" ? "Level unknown" : view.headline}</span>
           ${view.detail ? html`<span class="hopper-row-detail">${view.detail}</span>` : nothing}
         </div>
+        ${counts
+          ? html`<div class="levels" role="group" aria-label="How full is ${name} now?">${LEVELS.map((level) => this._renderLevel(view.index, name, level))}</div>`
+          : nothing}
       </div>
     `;
   }
 
-  private _renderMarkButton(target: MarkTarget, label: string, entityId: string | undefined, variant?: "primary") {
-    const confirmed = this._confirmed === target;
+  private _renderLevel(index: HopperView["index"], hopper: string, level: (typeof LEVELS)[number]) {
+    const confirmed = this._confirmed?.index === index && this._confirmed.percent === level.percent;
     return html`
       <button
         type="button"
-        class="mark-button ${variant ?? ""} ${confirmed ? "confirmed" : ""}"
-        ?disabled=${!entityId || confirmed}
-        @click=${() => this._markFull(target)}
+        class="level ${confirmed ? "confirmed" : ""}"
+        aria-label=${confirmed ? "Saved" : `${hopper} is ${level.name}`}
+        @click=${() => this._setLevel({ index, percent: level.percent })}
       >
-        ${confirmed ? html`<span class="mark-check">${mdiIcon("check")}</span><span>Marked full</span>` : label}
+        ${confirmed ? html`<span class="level-check">${mdiIcon("check")}</span>` : level.label}
       </button>
     `;
   }
@@ -248,16 +257,14 @@ export class KibbleHopperSheet extends LitElement {
       gap: 10px;
     }
     .hopper-row {
-      display: flex;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
       align-items: center;
-      gap: 14px;
-      padding: 10px 12px;
+      gap: 12px 14px;
+      padding: 12px;
       border-radius: 10px;
       background: color-mix(in srgb, var(--primary-text-color) 4%, transparent);
     }
-    /* Reuses the hero tile's own material tokens -- the sheet has no bowl of its own to compute
-       them from, so it borrows the same theme-derived plastic look via inherited custom
-       properties set on :host below. */
     .tank {
       display: block;
       width: 30px;
@@ -297,68 +304,60 @@ export class KibbleHopperSheet extends LitElement {
       font-size: 12px;
       color: var(--secondary-text-color);
     }
-    .actions {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 4px;
+    /* One tap says how full this hopper is; the whole row is the target, so five levels stay
+       comfortable on a narrow phone. */
+    .levels {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
     }
-    .mark-button {
-      position: relative;
-      min-height: 46px;
-      border-radius: 10px;
-      border: 2px solid var(--divider-color);
+    .level {
+      min-height: 44px;
+      padding: 0;
+      border: 1px solid var(--divider-color);
+      border-radius: 8px;
       background: none;
       color: var(--primary-text-color);
       font: inherit;
+      font-size: 14px;
       font-weight: 600;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
       transition: transform 0.12s ease;
     }
-    .mark-button:active:not(:disabled) {
-      transform: scale(0.98);
+    .level:active {
+      transform: scale(0.96);
     }
-    .mark-button.primary {
+    .level.confirmed {
       border-color: transparent;
       background: var(--kibble-feed, #43a96a);
       color: var(--kibble-ink-on-feed, #10301d);
+      animation: hopper-level-pulse 700ms ease-out;
     }
-    .mark-button:disabled {
-      cursor: default;
-    }
-    .mark-button:disabled:not(.confirmed) {
-      opacity: 0.45;
-    }
-    .mark-button.confirmed {
-      border-color: transparent;
-      background: var(--kibble-feed, #43a96a);
-      color: var(--kibble-ink-on-feed, #10301d);
-      opacity: 1;
-      animation: hopper-mark-pulse 700ms ease-out;
-    }
-    .mark-check {
+    .level-check {
       display: inline-flex;
-      font-size: 16px;
+      font-size: 18px;
       animation: hopper-check-in 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
     }
-    .hint {
+    .hint,
+    .error {
       margin: 2px 0 0;
       font-size: 12px;
       color: var(--secondary-text-color);
     }
+    .error {
+      color: var(--error-color, #db4437);
+    }
     @media (prefers-reduced-motion: reduce) {
-      .mark-button.confirmed {
-        animation: none;
-      }
-      .mark-check {
+      .level.confirmed,
+      .level-check {
         animation: none;
       }
     }
-    @keyframes hopper-mark-pulse {
+    @keyframes hopper-level-pulse {
       from {
         box-shadow: 0 0 0 0 color-mix(in srgb, var(--kibble-feed, #43a96a) 55%, transparent);
       }

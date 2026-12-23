@@ -434,11 +434,11 @@
       set("hold-dark", {});
       set("cancel-dark", {});
       set("b1", { fill: 45, portions: 1, hopperLevel1: "ok", hopperLevel2: "low", darkMode: false,
-        hopperRemaining1: { portions: 12, fullAt: day(2), portionsSinceFull: 8, fullToLow: 20 }, hopperRemaining2: null });
+        hopperRemaining1: { portions: 51, filledAt: day(9), filledPercent: 100, portionsSince: 34, capacity: 85, capacityLearned: false }, hopperRemaining2: null });
       set("b2", { fill: 5, portions: 1, hopperLevel1: "empty", hopperLevel2: null, hopperRemaining1: null, hopperRemaining2: null, darkMode: true });
       set("b3", { fill: 80, portions: 1, hopperLevel1: "ok", hopperLevel2: "ok", darkMode: false,
-        hopperRemaining1: { portions: null, fullAt: day(2), portionsSinceFull: 9, fullToLow: null },
-        hopperRemaining2: { portions: null, fullAt: day(0.1), portionsSinceFull: 0, fullToLow: null } });
+        hopperRemaining1: { portions: 85, filledAt: day(0.1), filledPercent: 100, portionsSince: 0, capacity: 85, capacityLearned: false },
+        hopperRemaining2: { portions: 66, filledAt: day(0.1), filledPercent: 55, portionsSince: 3, capacity: 125, capacityLearned: false } });
       // Pour animation demos -- `feeding: true` so the falling stream renders continuously;
       // no timers here, `<kibble-bowl>` itself drives the pour purely off this prop.
       set("pour-demo", { fill: 35, portions: 1, singleHopper: true, hopperLevel1: "ok", hopperLevel2: "ok",
@@ -470,16 +470,16 @@
       set("hdu-portions-2", { value: 0, min: 0, max: 5, step: 1 });
       set("hdu-hold", { label: "Hold to feed" });
       // Hopper sheet -- dual mode, both hoppers named, mid-stock so the tone/word/detail
-      // stack and the mark-full actions all have something real to show.
+      // stack and the level buttons all have something real to show.
       set("sheet", {
-        hass: { states: {}, callService: () => {} },
-        entities: { markFullHopper1: "button.mock_hopper_1_full", markFullHopper2: "button.mock_hopper_2_full", markFullBoth: "button.mock_hopper_full" },
+        hass: { states: {}, callService: async () => {} },
+        entities: { deviceId: "mock", hopperRemaining1: "sensor.mock_hopper_1_remaining", hopperRemaining2: "sensor.mock_hopper_2_remaining" },
         singleHopper: false,
         food1: "Kibble",
         food2: "Freeze-dried",
         hopperLevel1: "ok",
         hopperLevel2: "low",
-        hopperRemaining1: { portions: 14, fullAt: day(3), portionsSinceFull: 11, fullToLow: 30 },
+        hopperRemaining1: { portions: 51, filledAt: day(9), filledPercent: 100, portionsSince: 34, capacity: 85, capacityLearned: false },
         hopperRemaining2: null,
       });
       document.getElementById("hold").addEventListener("activate", () => { window.__activated = (window.__activated || 0) + 1; });

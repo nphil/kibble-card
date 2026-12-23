@@ -1,16 +1,13 @@
-/** Per-hopper display logic for the hero card's two "reserve tank" glyphs, replacing the old
- * single "Hopper stocked" text line. Two data sources per hopper: the MCU's own three-way point
- * sensor (`hopper_N_level`: empty / low / ok -- kibble docs/07 §10, the only signal this device
- * has ever had) and, once the "mark hopper full" feature has learned a hopper's capacity, the
- * derived `hopper_N_remaining` sensor (portions left, computed server-side as
- * `max(0, full_to_low - portions_since_full)`). The point sensor is always the safety net: this
- * module only ever lets `remaining` add colour to an "ok" reading, never override a "low" or
- * "empty" one -- a stale or drifted portion count must never mask a hopper the MCU says is
- * actually running out.
+/** Per-hopper display logic for the hero card's hopper chips, its art and the hopper sheet. Two
+ * sources per hopper: `hopper_N_level` (empty / low / ok) decides the tone, and
+ * `hopper_N_remaining` (portions left) says how much. On KibbleOS both come from one count: a
+ * person says how full the hopper is and the feeder counts portions out of it, because its own
+ * sensor says "ok" even when a hopper is bone dry (kibble docs/37-hopper-level.md). The stock
+ * Petkit stack has the level only.
  */
 
 import type { HassEntityState } from "../types";
-import { relativeElapsed, relativeTimeCompact } from "./relative-time";
+import { relativeElapsed } from "./relative-time";
 
 export type HopperLevel = "empty" | "low" | "ok";
 export type HopperTone = "ok" | "low" | "empty" | "unknown";
@@ -19,16 +16,19 @@ export function parseHopperLevel(state: string | undefined): HopperLevel | null 
   return state === "empty" || state === "low" || state === "ok" ? state : null;
 }
 
-/** One hopper's `hopper_N_remaining` sensor, already parsed off its `HassEntityState` --
- * `portions` is `null` exactly when the sensor itself reads `unknown`/`unavailable` (capacity
- * never learned yet, or an integration version old enough not to carry this entity at all). */
+/** One hopper's `hopper_N_remaining` sensor, already parsed off its `HassEntityState`. Every
+ * field is `null` until a person has said how full that hopper is. */
 export interface HopperRemaining {
   portions: number | null;
-  /** ISO 8601 `full_at`, `null` if this hopper has never been marked full. */
-  fullAt: string | null;
-  portionsSinceFull: number | null;
-  /** Learned portions from full down to the low-sensor trip point, `null` until learned. */
-  fullToLow: number | null;
+  /** ISO 8601 time of that report. */
+  filledAt: string | null;
+  /** How full they said it was, 0-100. */
+  filledPercent: number | null;
+  portionsSince: number | null;
+  /** Portions a completely full hopper holds. */
+  capacity: number | null;
+  /** `capacity` was measured by running this hopper empty, rather than PETKIT's own figure. */
+  capacityLearned: boolean;
 }
 
 export function parseHopperRemaining(state: HassEntityState | undefined): HopperRemaining | null {
@@ -36,28 +36,31 @@ export function parseHopperRemaining(state: HassEntityState | undefined): Hopper
   const raw = state.state;
   const portions = raw === "unknown" || raw === "unavailable" || raw === "" ? null : Number(raw);
   const attrs = state.attributes ?? {};
+  const num = (value: unknown): number | null => (typeof value === "number" ? value : null);
   return {
     portions: portions != null && Number.isFinite(portions) ? portions : null,
-    fullAt: typeof attrs.full_at === "string" ? attrs.full_at : null,
-    portionsSinceFull: typeof attrs.portions_since_full === "number" ? attrs.portions_since_full : null,
-    fullToLow: typeof attrs.full_to_low === "number" ? attrs.full_to_low : null,
+    filledAt: typeof attrs.filled_at === "string" ? attrs.filled_at : null,
+    filledPercent: num(attrs.filled_percent),
+    portionsSince: num(attrs.portions_since),
+    capacity: num(attrs.capacity),
+    capacityLearned: attrs.capacity_learned === true,
   };
 }
 
-/** Where the "low" threshold sits on the tank glyph, as a fraction of the drawable interior's
- * height measured from the bottom. Shared by the fill-fraction math below and the glyph's own
- * drawing code (`kibble-bowl.ts`) so the two can never drift apart. */
-export const HOPPER_LOW_LINE = 0.34;
+/** Where a hopper starts to read "low", as a fraction of its height: the feeder's own 10 %
+ * (`librefeed/daemon/src/hopper.rs`). The glyph draws it as a tick. */
+export const HOPPER_LOW_LINE = 0.1;
 
-/** Fixed fill fractions for the two states with no quantitative estimate behind them: `empty`
- * draws nothing, `low` sits visibly under the low line, and a plain `ok` (no capacity learned
- * yet) sits clearly above it without ever touching the top -- the point sensor can only ever say
- * "above the low line", never "how far above", so the glyph must not claim more than that. */
+/** What a level with no count behind it draws (the stock Petkit stack): "ok" is clearly stocked
+ * without claiming how much. */
 const STEP_FILL: Record<HopperLevel, number> = {
   empty: 0,
-  low: 0.2,
+  low: 0.07,
   ok: 0.64,
 };
+
+/** The least a hopper that is not empty shows, so a nearly empty one never looks empty. */
+const MIN_FILL = 0.03;
 
 /** Full-word elapsed time ("just now" / "12 minutes ago" / "2 hours ago" / "2 days ago"), built
  * on the same minute/hour/day bucketing `relativeTimeCompact` uses elsewhere so the rounding
@@ -69,35 +72,6 @@ function agoSentence(from: Date, now: Date): string {
   return `${elapsed.value} ${word}${elapsed.value === 1 ? "" : "s"} ago`;
 }
 
-function parseFullAt(iso: string | null): Date | null {
-  if (!iso) return null;
-  const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? null : date;
-}
-
-/** Portions a freshly filled hopper is assumed to hold above its low sensor until the daemon has
- * learned the real figure (the first full-to-low run). Only used to let a "just filled" tank read
- * full and then drain visibly as portions go out; the fill never drops below the plain `ok` step
- * on this guess alone, and the real low sensor still takes over the moment it trips. */
-export const ASSUMED_FULL_TO_LOW = 30;
-
-/** Tank fill for a hopper marked full whose capacity is not learned yet: completely full right
- * after the mark, then draining against `ASSUMED_FULL_TO_LOW` (scaled by how many compartments
- * the view represents), floored at the plain `ok` step so a guess never implies "nearly low". */
-function unlearnedFullFraction(portionsSinceFull: number | null, compartments: number): number {
-  const since = portionsSinceFull ?? 0;
-  const drained = 1 - since / (ASSUMED_FULL_TO_LOW * compartments);
-  return Math.max(STEP_FILL.ok, Math.min(1, drained));
-}
-
-/** Maps a portions-remaining ratio onto the glyph's above-the-low-line region. Unlike the fixed
- * `ok` step, this can legitimately reach the top of the tank: it is backed by a real dispensed-
- * portion count, not a guess, so a fresh "marked full" reading is allowed to look full. */
-function estimateFraction(portions: number, fullToLow: number): number {
-  const ratio = fullToLow > 0 ? Math.max(0, Math.min(1, portions / fullToLow)) : 0;
-  return HOPPER_LOW_LINE + (1 - HOPPER_LOW_LINE) * ratio;
-}
-
 /** One hopper's fully resolved view: what the glyph draws, the short word under it, and the
  * longer sentence a tap/hover reveals. `fillFraction` is `null` only for `tone === "unknown"`,
  * where the glyph draws an empty outline and a dash instead of guessing a level. */
@@ -106,66 +80,53 @@ export interface HopperView {
   index: 1 | 2 | null;
   level: HopperLevel | null;
   tone: HopperTone;
-  /** Always short enough for the glanceable tile: "Stocked" / "Low" / "Empty" / "About 12 left"
-   * / "Filled 2d ago" / "Unknown". */
+  /** Always short enough to leave the food's name room on a phone: "53%" / "Low" / "Empty" /
+   * "Stocked" / "Unknown". */
   headline: string;
   fillFraction: number | null;
-  /** The longer sentence a tap or hover reveals, e.g. "About 12 portions left · filled 2 days
-   * ago" or "Filled 2 days ago, 9 portions since". `null` when there is nothing to add beyond
-   * the headline. */
+  /** The longer sentence a tap or hover reveals, e.g. "About 66 portions left. Filled to 55% 2
+   * days ago, 3 portions since". `null` when there is nothing to add beyond the headline. */
   detail: string | null;
 }
 
-/** Resolves one hopper's full display state. `level` (the MCU point sensor) always wins the
- * headline/tone/fill the moment it reads "low" or "empty" -- `remaining` can only ever add
- * detail on top of an "ok" reading, never contradict a sensor that says food is actually running
- * out. The "filled ago" sentence is independent of tone: it is honest, compatible context
- * ("this hopper is low; it was filled 2 days ago") whenever the daemon has ever recorded a mark,
- * shown alongside whatever the level sensor says right now. */
-export function hopperView(index: 1 | 2 | null, level: HopperLevel | null, remaining: HopperRemaining | null, now: Date = new Date()): HopperView {
-  const compartments = index === null ? 2 : 1;
-  const fullAt = parseFullAt(remaining?.fullAt ?? null);
-  const portionsSinceFull = remaining?.portionsSinceFull ?? null;
-  const sinceClause = portionsSinceFull != null && portionsSinceFull > 0 ? `, ${portionsSinceFull} portion${portionsSinceFull === 1 ? "" : "s"} since` : "";
-  const filledSentence = fullAt ? `Filled ${agoSentence(fullAt, now)}${sinceClause}` : null;
+const portionCount = (n: number): string => `${n} portion${n === 1 ? "" : "s"}`;
 
+/** "Filled to 55% 2 days ago, 3 portions since", or "Marked empty 2 days ago". */
+function filledSentence(remaining: HopperRemaining, now: Date): string | null {
+  const { filledAt, filledPercent, portionsSince } = remaining;
+  const at = filledAt ? new Date(filledAt) : null;
+  if (!at || Number.isNaN(at.getTime()) || filledPercent == null) return null;
+  if (filledPercent === 0) return `Marked empty ${agoSentence(at, now)}`;
+  const filled = `Filled ${filledPercent === 100 ? "" : `to ${filledPercent}% `}${agoSentence(at, now)}`;
+  return portionsSince ? `${filled}, ${portionCount(portionsSince)} since` : filled;
+}
+
+/** Resolves one hopper's full display state. `level` decides the tone; `remaining` says how much
+ * and since when. */
+export function hopperView(index: 1 | 2 | null, level: HopperLevel | null, remaining: HopperRemaining | null, now: Date = new Date()): HopperView {
   if (level === null) {
     return { index, level: null, tone: "unknown", headline: "Unknown", fillFraction: null, detail: null };
   }
-  if (level === "low" || level === "empty") {
-    return { index, level, tone: level, headline: level === "low" ? "Low" : "Empty", fillFraction: STEP_FILL[level], detail: filledSentence };
+  const filled = remaining && filledSentence(remaining, now);
+  const { portions = null, capacity = null } = remaining ?? {};
+  if (level === "empty" || portions === null || !capacity) {
+    const headline = { empty: "Empty", low: "Low", ok: "Stocked" }[level];
+    return { index, level, tone: level, headline, fillFraction: STEP_FILL[level], detail: filled };
   }
-
-  // level === "ok": the point sensor has nothing more to say, so show the richest honest thing
-  // layered on top of it -- a learned estimate first, then "filled ago" alone, then plain.
-  if (remaining?.portions != null && remaining.fullToLow != null && remaining.fullToLow > 0) {
-    const { portions, fullToLow } = remaining;
-    const rounded = Math.round(portions);
-    const estimateSentence = `About ${rounded} portion${rounded === 1 ? "" : "s"} left`;
-    return {
-      index,
-      level,
-      tone: "ok",
-      headline: `About ${rounded} left`,
-      fillFraction: estimateFraction(portions, fullToLow),
-      detail: fullAt ? `${estimateSentence} \u00b7 filled ${agoSentence(fullAt, now)}` : estimateSentence,
-    };
-  }
-  if (fullAt) {
-    return {
-      index,
-      level,
-      tone: "ok",
-      headline: `Filled ${relativeTimeCompact(fullAt, now)}`,
-      fillFraction: unlearnedFullFraction(portionsSinceFull, compartments),
-      detail: filledSentence,
-    };
-  }
-  return { index, level, tone: "ok", headline: "Stocked", fillFraction: STEP_FILL.ok, detail: null };
+  const share = Math.min(1, portions / capacity);
+  const left = `About ${portionCount(portions)} left`;
+  return {
+    index,
+    level,
+    tone: level,
+    headline: level === "low" ? "Low" : `${Math.round(share * 100)}%`,
+    fillFraction: Math.max(MIN_FILL, share),
+    detail: filled ? `${left}. ${filled}` : left,
+  };
 }
 
 /** The tile's accessible name -- always states the plain tone in words, so a screen reader never
- * has to parse a number like "About 12 left" to know whether that's good or bad news. */
+ * has to parse a number like "53%" to know whether that's good or bad news. */
 export function hopperName(view: HopperView): string {
   return view.index === null ? "Hopper" : `Hopper ${view.index}`;
 }
@@ -206,38 +167,8 @@ export function hopperAriaLabel(view: HopperView, food: string | null = null): s
   return view.detail ? `${base}. ${view.detail}` : base;
 }
 
-const SEVERITY: Record<HopperLevel, number> = { empty: 0, low: 1, ok: 2 };
-
-function sumKnown(a: number | null, b: number | null): number | null {
-  return a == null || b == null ? null : a + b;
-}
-
-/** With the divider removed both point sensors look into the same bin, so the pessimistic reading
- * wins; remaining/capacity only add up when both sides are known, and the fill mark is the latest
- * one either side recorded (marking "full" in single mode marks both). */
-export function combinedHopper(
-  level1: HopperLevel | null,
-  level2: HopperLevel | null,
-  remaining1: HopperRemaining | null,
-  remaining2: HopperRemaining | null,
-): { level: HopperLevel | null; remaining: HopperRemaining | null } {
-  const levels = [level1, level2].filter((l): l is HopperLevel => l !== null);
-  const level = levels.length === 0 ? null : levels.reduce((a, b) => (SEVERITY[a] <= SEVERITY[b] ? a : b));
-  if (!remaining1 && !remaining2) return { level, remaining: null };
-  const fullAts = [remaining1?.fullAt, remaining2?.fullAt].filter((v): v is string => typeof v === "string");
-  const since = [remaining1?.portionsSinceFull, remaining2?.portionsSinceFull].filter((v): v is number => typeof v === "number");
-  return {
-    level,
-    remaining: {
-      portions: sumKnown(remaining1?.portions ?? null, remaining2?.portions ?? null),
-      fullAt: fullAts.length ? fullAts.reduce((a, b) => (Date.parse(a) >= Date.parse(b) ? a : b)) : null,
-      portionsSinceFull: since.length ? since.reduce((a, b) => a + b, 0) : null,
-      fullToLow: sumKnown(remaining1?.fullToLow ?? null, remaining2?.fullToLow ?? null),
-    },
-  };
-}
-
-/** The tanks the card shows: two when the divider is in, one combined "Hopper" when it is out. */
+/** The tanks the card shows: two when the divider is in, one "Hopper" when it is out. The single
+ * bin feeds through hopper 1 alone, so hopper 1 is the side that counts it. */
 export function hopperViews(
   single: boolean,
   level1: HopperLevel | null,
@@ -246,7 +177,6 @@ export function hopperViews(
   remaining2: HopperRemaining | null,
   now: Date = new Date(),
 ): HopperView[] {
-  if (!single) return [hopperView(1, level1, remaining1, now), hopperView(2, level2, remaining2, now)];
-  const { level, remaining } = combinedHopper(level1, level2, remaining1, remaining2);
-  return [hopperView(null, level, remaining, now)];
+  if (single) return [hopperView(null, level1, remaining1, now)];
+  return [hopperView(1, level1, remaining1, now), hopperView(2, level2, remaining2, now)];
 }

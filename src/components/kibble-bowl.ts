@@ -7,10 +7,7 @@
  * dark "Frosted glass" or a bright "Soft ceramic" -- follows the Home Assistant theme via
  * `darkMode`, never a per-instance choice.
  *
- * Two data sources per hopper, same honesty rules as before: the MCU's own three-way point
- * sensor always wins the headline/tone/fill the moment it reads low or empty; the derived
- * "remaining" estimate can only ever add colour on top of an "ok" reading (`hopperView` in
- * `lib/hopper-status.ts` owns this, unchanged). Below the art, a row of compact chips (a dot,
+ * How full each hopper is comes from `hopperView` in `lib/hopper-status.ts`. Below the art, a row of compact chips (a dot,
  * the hopper's name, its state word) replaces the old tank-glyph tiles -- still tappable, still
  * opening the hopper detail sheet via `hopper-detail-requested`.
  *

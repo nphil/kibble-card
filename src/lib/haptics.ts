@@ -2,7 +2,7 @@
  * for and, running inside the Home Assistant companion app on a phone, turns into a real tactile
  * tick. Everywhere else (a browser tab, this dev harness) it is a harmless, listener-less event.
  * `light` marks a hold's stage-threshold crossings; `success` marks a completed hold or a
- * confirmed action (mark hopper full). */
+ * confirmed action (a saved hopper level). */
 
 export type HapticKind = "light" | "success";
 

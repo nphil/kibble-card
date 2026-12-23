@@ -1,9 +1,40 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, jest, test } from "bun:test";
 import {
   TALKBACK_AUDIO_CONSTRAINTS,
   applyLowLatencyReceiverHint,
+  findScryptedEntry,
   requestTalkbackMicrophone,
 } from "../src/lib/scrypted-live";
+import type { HomeAssistant } from "../src/types";
+
+describe("findScryptedEntry", () => {
+  test("a refused lookup waits before the next try, though each answer re-renders the card", async () => {
+    jest.useFakeTimers();
+    try {
+      let lookups = 0;
+      const hass = {
+        callWS: async () => {
+          lookups += 1;
+          if (lookups === 1) throw { code: "connection_lost" };
+          return [{ entry_id: "01ABC", state: "loaded" }];
+        },
+      } as unknown as HomeAssistant;
+      const render = (): void => void findScryptedEntry(hass, render);
+      const settle = async (): Promise<void> => {
+        for (let i = 0; i < 20; i += 1) await Promise.resolve();
+      };
+      render();
+      await settle();
+      expect(lookups).toBe(1);
+      jest.advanceTimersByTime(15_000);
+      await settle();
+      expect(lookups).toBe(2);
+      expect(findScryptedEntry(hass)).toBe("01abc");
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+});
 
 describe("applyLowLatencyReceiverHint", () => {
   test("sets playoutDelayHint and jitterBufferTarget to 0 when present", () => {

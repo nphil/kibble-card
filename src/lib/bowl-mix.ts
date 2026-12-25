@@ -3,8 +3,8 @@
  * rendering matches what actually landed in the bowl instead of guessing an even split.
  *
  * Only the most recent feed that both (a) happened within `BOWL_MIX_MAX_AGE_MS` and (b) recorded
- * a per-hopper split counts: an old split feed says nothing about what's in the bowl now, long
- * since eaten into or topped up by single-hopper feeds since, and a feed with no split (a legacy
+ * a per-hopper split counts: whatever is still in the bowl came from it, however long ago that
+ * was, so the cutoff only keeps the search short, and a feed with no split (a legacy
  * row, or one that predates per-side tracking) has nothing honest to report either -- rather than
  * assume 50/50 for it, this keeps looking further back, still bounded by the same age cutoff.
  * Single-hopper mode has no second food to mix in at all.
@@ -12,7 +12,7 @@
 
 import type { TimelineEvent, TimelinePage } from "../types";
 
-export const BOWL_MIX_MAX_AGE_MS = 12 * 60 * 60 * 1000;
+export const BOWL_MIX_MAX_AGE_MS = 48 * 60 * 60 * 1000;
 
 /** Reads `kibble/timeline` newest first until the rows include the feed that decides the mix, or
  * reach past the age cutoff. Visits outnumber feeds many times over, so no single page says how

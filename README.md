@@ -115,7 +115,7 @@ bowl redesign are still under `screenshots/` (`idle-*`, `dispensing-*`, `unreach
 - **The bowl shows what is left in it**, from the feeder's "Food in bowl" sensor (in portions): the
   drawing is full to the rim at 12, and one line under it says the amount in words ("About 2½
   portions in the bowl", "Bowl is empty", "Bowl not seen yet"). With the divider fitted, the food
-  is coloured in the proportion of the last meal (within 12 hours) that came from each hopper. A
+  is coloured in the proportion of the last meal (within two days) that came from each hopper. A
   stream of kibble falls for as long as the feeder is dispensing, skipped under
   `prefers-reduced-motion` — the only other motion on the card besides the hold-to-feed ring.
 - **Each hopper says how full it is**: a percentage, Low or Empty, with the art drawn to the same

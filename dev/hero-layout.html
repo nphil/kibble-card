@@ -49,7 +49,7 @@
   const ENTITY_IDS = {
     camera: CAMERA_ID,
     feeding: "binary_sensor.hero_harness_feeding",
-    bowlFill1: "sensor.hero_harness_bowl_fill_1",
+    bowlPortions: "sensor.hero_harness_food_in_bowl",
     hopperLevel1: "sensor.hero_harness_hopper_1_level",
     hopperLevel2: "sensor.hero_harness_hopper_2_level",
     hopperDivider: DIVIDER_ID,
@@ -80,7 +80,7 @@
     return {
       [ENTITY_IDS.camera]: state(ENTITY_IDS.camera, "streaming", { entity_picture: image }),
       [ENTITY_IDS.feeding]: state(ENTITY_IDS.feeding, "off"),
-      [ENTITY_IDS.bowlFill1]: state(ENTITY_IDS.bowlFill1, "62", { unit_of_measurement: "%" }),
+      [ENTITY_IDS.bowlPortions]: state(ENTITY_IDS.bowlPortions, "2.5", { unit_of_measurement: "portions" }),
       [ENTITY_IDS.hopperLevel1]: state(ENTITY_IDS.hopperLevel1, "ok"),
       [ENTITY_IDS.hopperLevel2]: state(ENTITY_IDS.hopperLevel2, "low"),
       [ENTITY_IDS.hopperDivider]: state(ENTITY_IDS.hopperDivider, single ? "off" : "on"),

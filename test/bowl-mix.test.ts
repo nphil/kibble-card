@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { BOWL_MIX_MAX_AGE_MS, deriveBowlMix } from "../src/lib/bowl-mix";
+import { BOWL_MIX_MAX_AGE_MS, deriveBowlMix, readBowlMixEvents } from "../src/lib/bowl-mix";
 import type { TimelineEvent, TimelineFeedDetail } from "../src/types";
 
 const NOW = new Date("2026-09-24T12:00:00.000Z");
@@ -23,6 +23,36 @@ function feed(startOffsetSeconds: number, detail: Partial<TimelineFeedDetail> & 
     feed: { portions: detail.sides.reduce((sum, s) => sum + s.portions, 0), scheduled: false, confirmed: true, single: false, ...detail },
   };
 }
+
+describe("readBowlMixEvents", () => {
+  const visit = (startOffsetSeconds: number): TimelineEvent => ({
+    ...feed(startOffsetSeconds, { sides: [] }),
+    uid: `visit-${startOffsetSeconds}`,
+    kind: "visit",
+    feed: undefined,
+  });
+
+  test("pages past a run of visits to the feed behind them", async () => {
+    const meal = feed(-10 * 3600, { sides: [{ hopper: 1, portions: 2, food: "Freeze-dried" }, { hopper: 2, portions: 4, food: "Kibble" }] });
+    const pages = [
+      { items: [visit(-60), visit(-120)], cursor: "a", has_more: true },
+      { items: [meal], cursor: "b", has_more: true },
+    ];
+    let reads = 0;
+    const events = await readBowlMixEvents(async () => pages[reads++]!, NOW);
+    expect(deriveBowlMix(events, false, NOW)).toBeCloseTo(0.67, 2);
+    expect(reads).toBe(2);
+  });
+
+  test("stops once the rows are older than the age cutoff", async () => {
+    let reads = 0;
+    await readBowlMixEvents(async () => {
+      reads++;
+      return { items: [visit(-BOWL_MIX_MAX_AGE_MS / 1000 - 60)], cursor: "a", has_more: true };
+    }, NOW);
+    expect(reads).toBe(1);
+  });
+});
 
 describe("deriveBowlMix", () => {
   test("is zero in single mode regardless of any split feed", () => {

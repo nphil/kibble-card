@@ -8,7 +8,6 @@
 import type {
   Asset,
   Box,
-  CalibrationState,
   CatSummary,
   DeviceRegistryEntry,
   EntityRegistryEntry,
@@ -122,8 +121,7 @@ const DEVICE: DeviceRegistryEntry = {
 const ENTITY_IDS = {
   camera: CAMERA_ENTITY_ID,
   feeding: "binary_sensor.plant_room_cat_feeder_feeding",
-  bowlFill1: "sensor.plant_room_cat_feeder_bowl_fill_1",
-  bowlFill2: "sensor.plant_room_cat_feeder_bowl_fill_2",
+  bowlPortions: "sensor.plant_room_cat_feeder_food_in_bowl",
   hopperLevel1: "sensor.plant_room_cat_feeder_hopper_1_level",
   hopperLevel2: "sensor.plant_room_cat_feeder_hopper_2_level",
   hopperRemaining1: "sensor.plant_room_cat_feeder_hopper_1_remaining",
@@ -161,8 +159,7 @@ function registryFor(includeWifi: boolean): Record<string, EntityRegistryEntry> 
   const registry: Record<string, EntityRegistryEntry> = {
     [ENTITY_IDS.camera]: entry(ENTITY_IDS.camera, ""),
     [ENTITY_IDS.feeding]: entry(ENTITY_IDS.feeding, "feeding"),
-    [ENTITY_IDS.bowlFill1]: entry(ENTITY_IDS.bowlFill1, "bowl_fill_1"),
-    [ENTITY_IDS.bowlFill2]: entry(ENTITY_IDS.bowlFill2, "bowl_fill_2"),
+    [ENTITY_IDS.bowlPortions]: entry(ENTITY_IDS.bowlPortions, "bowl_portions"),
     [ENTITY_IDS.hopperLevel1]: entry(ENTITY_IDS.hopperLevel1, "hopper_1_level"),
     [ENTITY_IDS.hopperLevel2]: entry(ENTITY_IDS.hopperLevel2, "hopper_2_level"),
     [ENTITY_IDS.hopperRemaining1]: entry(ENTITY_IDS.hopperRemaining1, "hopper_1_remaining"),
@@ -218,8 +215,7 @@ function buildIdle(): Fixture {
   const states: Record<string, HassEntityState> = {
     [ENTITY_IDS.camera]: state(ENTITY_IDS.camera, "streaming", { entity_picture: "./camera-frame.svg" }),
     [ENTITY_IDS.feeding]: state(ENTITY_IDS.feeding, "off", {}, minutesAgo(126)),
-    [ENTITY_IDS.bowlFill1]: state(ENTITY_IDS.bowlFill1, "62", { unit_of_measurement: "%" }),
-    [ENTITY_IDS.bowlFill2]: state(ENTITY_IDS.bowlFill2, "65", { unit_of_measurement: "%" }),
+    [ENTITY_IDS.bowlPortions]: state(ENTITY_IDS.bowlPortions, "2.5", { unit_of_measurement: "portions" }),
     // Hopper 1: filled to the top a while back, its capacity measured. Hopper 2: a part refill
     // just now, still counted against PETKIT's own hopper size.
     [ENTITY_IDS.hopperLevel1]: state(ENTITY_IDS.hopperLevel1, "ok"),
@@ -280,8 +276,7 @@ function buildDispensing(): Fixture {
   const states: Record<string, HassEntityState> = {
     [ENTITY_IDS.camera]: state(ENTITY_IDS.camera, "streaming", { entity_picture: "./camera-frame.svg" }),
     [ENTITY_IDS.feeding]: state(ENTITY_IDS.feeding, "on", {}, minutesAgo(0)),
-    [ENTITY_IDS.bowlFill1]: state(ENTITY_IDS.bowlFill1, "40", { unit_of_measurement: "%" }),
-    [ENTITY_IDS.bowlFill2]: state(ENTITY_IDS.bowlFill2, "71", { unit_of_measurement: "%" }),
+    [ENTITY_IDS.bowlPortions]: state(ENTITY_IDS.bowlPortions, "6", { unit_of_measurement: "portions" }),
     // Hopper 1: nearly out. Hopper 2: just filled to the top.
     [ENTITY_IDS.hopperLevel1]: state(ENTITY_IDS.hopperLevel1, "low"),
     [ENTITY_IDS.hopperLevel2]: state(ENTITY_IDS.hopperLevel2, "ok"),
@@ -341,8 +336,7 @@ function buildUnreachable(): Fixture {
   const states: Record<string, HassEntityState> = {
     [ENTITY_IDS.camera]: state(ENTITY_IDS.camera, "unavailable", {}),
     [ENTITY_IDS.feeding]: state(ENTITY_IDS.feeding, "unavailable", {}),
-    [ENTITY_IDS.bowlFill1]: state(ENTITY_IDS.bowlFill1, "unavailable", {}),
-    [ENTITY_IDS.bowlFill2]: state(ENTITY_IDS.bowlFill2, "unavailable", {}),
+    [ENTITY_IDS.bowlPortions]: state(ENTITY_IDS.bowlPortions, "unavailable", {}),
     [ENTITY_IDS.hopperLevel1]: state(ENTITY_IDS.hopperLevel1, "unavailable", {}),
     [ENTITY_IDS.hopperLevel2]: state(ENTITY_IDS.hopperLevel2, "unavailable", {}),
     [ENTITY_IDS.hopperRemaining1]: state(ENTITY_IDS.hopperRemaining1, "unavailable", {}),
@@ -879,26 +873,3 @@ export const STORAGE_FIXTURE: Storage = {
   device_spool: { used_bytes: Math.round(2.1 * 1024 * 1024), cap_bytes: 8 * 1024 * 1024 },
 };
 
-// ---- `kibble/calibration` WS fixture data -- Hopper 1 (index 0) starts never calibrated so
-// the harness can walk the whole begin/collect/mark-full/offer-inherit flow; Hopper 2 (index 1)
-// starts already measured and finished so the "choose hopper" step's other status wordings
-// (measured, with a date and a note) and the recalibrate/clear entry points have something to
-// show without any clicking first. ----
-export const INITIAL_CALIBRATION: CalibrationState = {
-  hoppers: [
-    null,
-    {
-      points: [
-        { portions: 0, score: 0.03 },
-        { portions: 1, score: 0.19 },
-        { portions: 2, score: 0.37 },
-        { portions: 3, score: 0.52 },
-      ],
-      full_portions: 3,
-      full_score: 0.52,
-      measured_at: secondsAgo(60 * 24 * 3),
-      source: "measured",
-      note: "Dry kibble, both hoppers",
-    },
-  ],
-};

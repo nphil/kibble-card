@@ -72,9 +72,9 @@ View "Feeder", `max_columns: 3`, phone stacks top to bottom:
 wide (>= 1024)                                         phone (<= 640)
 +-------------------------------------+---------------+  +----------------+
 | live video, flush                   | bowl illus.   |  | live video     |
-|  * live   Pancake seen 4 min ago    |  38%    71%   |  |  * live  chips |
+|  * live   Pancake seen 4 min ago    |  About 2½ …   |  |  * live  chips |
 |                                     | Next feed     |  +----------------+
-|                                     | 07:30, 3/day  |  | bowl  38%  71% |
+|                                     | 07:30, 3/day  |  | bowl illus.    |
 |                                     | [1][2][3][4]  |  | next 07:30     |
 |                                     | ( hold: feed )|  | [1][2][3][4]   |
 +-------------------------------------+---------------+  | ( hold: feed ) |

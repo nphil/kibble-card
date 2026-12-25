@@ -433,28 +433,28 @@
       const day = (d) => new Date(Date.now() - d * 86400000).toISOString();
       set("hold-dark", {});
       set("cancel-dark", {});
-      set("b1", { fill: 45, portions: 1, hopperLevel1: "ok", hopperLevel2: "low", darkMode: false,
+      set("b1", { portionsLeft: 2.5, portions: 1, hopperLevel1: "ok", hopperLevel2: "low", darkMode: false,
         hopperRemaining1: { portions: 51, filledAt: day(9), filledPercent: 100, portionsSince: 34, capacity: 85, capacityLearned: false }, hopperRemaining2: null });
-      set("b2", { fill: 5, portions: 1, hopperLevel1: "empty", hopperLevel2: null, hopperRemaining1: null, hopperRemaining2: null, darkMode: true });
-      set("b3", { fill: 80, portions: 1, hopperLevel1: "ok", hopperLevel2: "ok", darkMode: false,
+      set("b2", { portionsLeft: 0, portions: 1, hopperLevel1: "empty", hopperLevel2: null, hopperRemaining1: null, hopperRemaining2: null, darkMode: true });
+      set("b3", { portionsLeft: 12, portions: 1, hopperLevel1: "ok", hopperLevel2: "ok", darkMode: false,
         hopperRemaining1: { portions: 85, filledAt: day(0.1), filledPercent: 100, portionsSince: 0, capacity: 85, capacityLearned: false },
         hopperRemaining2: { portions: 66, filledAt: day(0.1), filledPercent: 55, portionsSince: 3, capacity: 125, capacityLearned: false } });
       // Pour animation demos -- `feeding: true` so the falling stream renders continuously;
       // no timers here, `<kibble-bowl>` itself drives the pour purely off this prop.
-      set("pour-demo", { fill: 35, portions: 1, singleHopper: true, hopperLevel1: "ok", hopperLevel2: "ok",
+      set("pour-demo", { portionsLeft: 0.3, portions: 1, singleHopper: true, hopperLevel1: "ok", hopperLevel2: "ok",
         hopperRemaining1: null, hopperRemaining2: null, darkMode: false, feeding: true, pourSource: "1" });
-      set("pour-demo-dual", { fill: 62, portions: 4, singleHopper: false, food1: "Kibble", food2: "Freeze-dried",
+      set("pour-demo-dual", { portionsLeft: 6, portions: 4, singleHopper: false, food1: "Kibble", food2: "Freeze-dried",
         hopperLevel1: "ok", hopperLevel2: "low", hopperRemaining1: null, hopperRemaining2: null, darkMode: true,
         bowlMix: 0.4, feeding: true, pourSource: "both" });
       const PORTION_OPTIONS = ["1", "2", "3", "4", "5"].map((v) => ({ value: v, label: v }));
       // Hero controls -- single mode: no per-hopper rows, the stepper is the whole bin's total.
-      set("hs-bowl", { fill: 55, portions: 3, singleHopper: true, hopperLevel1: "ok", hopperLevel2: "ok", hopperRemaining1: null, hopperRemaining2: null });
+      set("hs-bowl", { portionsLeft: 6, portions: 3, singleHopper: true, hopperLevel1: "ok", hopperLevel2: "ok", hopperRemaining1: null, hopperRemaining2: null });
       set("hs-stepper", { value: 3, min: 1, max: 20, step: 1 });
       set("hs-hold", { label: "Hold to feed" });
       // Hero controls -- dual mode, both hoppers named: one row per hopper, each its own food
       // name and its own 0-5 portion picker. A non-zero bowlMix shows the two-tone mixed bowl;
       // the bowl's own `portions` is both rows' sum (2 + 2), matching the real card's total.
-      set("hdn-bowl", { fill: 55, portions: 4, singleHopper: false, food1: "Kibble", food2: "Freeze-dried", hopperLevel1: "ok", hopperLevel2: "low", hopperRemaining1: null, hopperRemaining2: null, bowlMix: 0.35 });
+      set("hdn-bowl", { portionsLeft: 6, portions: 4, singleHopper: false, food1: "Kibble", food2: "Freeze-dried", hopperLevel1: "ok", hopperLevel2: "low", hopperRemaining1: null, hopperRemaining2: null, bowlMix: 0.35 });
       document.getElementById("hdn-label-1").textContent = "Kibble";
       set("hdn-portions-1", { value: 2, min: 0, max: 5, step: 1 });
       document.getElementById("hdn-label-2").textContent = "Freeze-dried";
@@ -463,7 +463,7 @@
       // Hero controls -- dual mode, neither hopper named: labels fall back to plain "Hopper 1"/
       // "Hopper 2", and hopper 2 is at 0 (nothing from that side) -- the Hold button stays
       // enabled since hopper 1 alone is still a real, nonzero feed.
-      set("hdu-bowl", { fill: 40, portions: 1, singleHopper: false, food1: null, food2: null, hopperLevel1: "ok", hopperLevel2: "ok", hopperRemaining1: null, hopperRemaining2: null });
+      set("hdu-bowl", { portionsLeft: null, portions: 1, singleHopper: false, food1: null, food2: null, hopperLevel1: "ok", hopperLevel2: "ok", hopperRemaining1: null, hopperRemaining2: null });
       document.getElementById("hdu-label-1").textContent = "Hopper 1";
       set("hdu-portions-1", { value: 1, min: 0, max: 5, step: 1 });
       document.getElementById("hdu-label-2").textContent = "Hopper 2";
@@ -491,13 +491,13 @@
       function wireComposed(prefix, opts) {
         const darkMode = opts.darkMode;
         if (opts.single) {
-          set(`${prefix}-bowl`, { fill: opts.fill, portions: opts.portions, singleHopper: true, hopperLevel1: "ok", hopperLevel2: "ok", hopperRemaining1: null, hopperRemaining2: null, darkMode });
+          set(`${prefix}-bowl`, { portionsLeft: opts.portionsLeft, portions: opts.portions, singleHopper: true, hopperLevel1: "ok", hopperLevel2: "ok", hopperRemaining1: null, hopperRemaining2: null, darkMode });
           set(`${prefix}-portions`, { value: String(opts.portions), groupLabel: "Feed amount, portions", options: PORTION_OPTIONS });
           set(`${prefix}-portions-compact`, { value: opts.portions, min: 1, max: 5, step: 1 });
           return;
         }
         set(`${prefix}-bowl`, {
-          fill: opts.fill, portions: opts.amount1 + opts.amount2, singleHopper: false, food1: "Kibble", food2: "Freeze-dried",
+          portionsLeft: opts.portionsLeft, portions: opts.amount1 + opts.amount2, singleHopper: false, food1: "Kibble", food2: "Freeze-dried",
           hopperLevel1: "ok", hopperLevel2: "low", hopperRemaining1: null, hopperRemaining2: null, darkMode, bowlMix: opts.bowlMix ?? 0,
         });
         document.getElementById(`${prefix}-label-1`).textContent = "Kibble";
@@ -505,10 +505,10 @@
         document.getElementById(`${prefix}-label-2`).textContent = "Freeze-dried";
         set(`${prefix}-portions-2-compact`, { value: opts.amount2, min: 0, max: 5, step: 1 });
       }
-      wireComposed("composed-dual-dark", { fill: 62, amount1: 2, amount2: 3, bowlMix: 0.35, darkMode: true });
-      wireComposed("composed-dual-light", { fill: 62, amount1: 2, amount2: 3, bowlMix: 0.35, darkMode: false });
-      wireComposed("composed-single-dark", { fill: 40, portions: 1, single: true, darkMode: true });
-      wireComposed("composed-single-light", { fill: 40, portions: 1, single: true, darkMode: false });
+      wireComposed("composed-dual-dark", { portionsLeft: 6, amount1: 2, amount2: 3, bowlMix: 0.35, darkMode: true });
+      wireComposed("composed-dual-light", { portionsLeft: 6, amount1: 2, amount2: 3, bowlMix: 0.35, darkMode: false });
+      wireComposed("composed-single-dark", { portionsLeft: 2.5, portions: 1, single: true, darkMode: true });
+      wireComposed("composed-single-light", { portionsLeft: 2.5, portions: 1, single: true, darkMode: false });
 
       // ---- Detection areas editor: a real downloaded camera still (camera-still.jpg, a
       // genuine snapshot pulled from the live feeder) so drawn masks and the detection

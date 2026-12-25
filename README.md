@@ -112,10 +112,11 @@ bowl redesign are still under `screenshots/` (`idle-*`, `dispensing-*`, `unreach
   The same overlay (`components/kibble-box-overlay.ts`, geometry in `lib/boxes.ts`) draws the
   detected boxes everywhere else too: the review sheet's scene photo, its photo grid and the
   full-screen photo viewer (one "show boxes" toggle, remembered, hides them all).
-- **The bowl is pure status.** The same custom SVG (traced from the integration's own brand icon)
-  shows fill level and splits into two chambers only when the augers disagree by 5 points or
-  more — no cat name or status text on it anymore, since that moved to the video overlay above.
-  A one-shot, ~900ms kibble-drop animation plays once when a feed starts, skipped entirely under
+- **The bowl shows what is left in it**, from the feeder's "Food in bowl" sensor (in portions): the
+  drawing is full to the rim at 12, and one line under it says the amount in words ("About 2½
+  portions in the bowl", "Bowl is empty", "Bowl not seen yet"). With the divider fitted, the food
+  is coloured in the proportion of the last meal (within 12 hours) that came from each hopper. A
+  stream of kibble falls for as long as the feeder is dispensing, skipped under
   `prefers-reduced-motion` — the only other motion on the card besides the hold-to-feed ring.
 - **Each hopper says how full it is**: a percentage, Low or Empty, with the art drawn to the same
   level. Tap one for the portions behind it, and to tell the feeder the level after a refill (Empty,

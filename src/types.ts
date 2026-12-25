@@ -83,11 +83,6 @@ export interface KibbleCardConfig {
   // Optional Bubble Card pop-up hash for the gear: unset (the HACS default) opens the in-card
   // settings dialog; set, the gear navigates to that dashboard pop-up instead.
   settings_hash?: string;
-  /** Hash that opens the bowl-calibration wizard, default `#calibrate`. Needed when the
-   * dashboard's settings live in an external pop-up (a Bubble Card, say) rather than in this
-   * card's own settings panel: the wizard is inside this element, and a hash is the only
-   * handle a card outside it has on it. */
-  calibrate_hash?: string;
   detection_areas_hash?: string;
   // Set when the dashboard has its own schedule surface (a `#schedule` pop-up, a schedule
   // section): the hero then omits its "Next feed" line entirely instead of duplicating it.
@@ -604,44 +599,4 @@ export interface VisionAreas {
  * bottom-centre third), editable but never added or removed. */
 export interface VisionBowl {
   bowl_roi: number[];
-}
-// ---- `kibble/calibration` WebSocket payload (forwards LibreFeed's `GET /calibration`
-// verbatim) -- one entry per hopper, at the daemon's own 0-based array position; `null` means
-// that hopper has never been calibrated. `kibble/calibration/action` (`begin`/`point`/`full`/
-// `inherit`/`clear`) returns this same shape after acting, so the wizard never needs a second
-// read just to see what it just did. See `lib/calibration.ts` for the step logic built on
-// this, and DESIGN.md's calibration section for the full wire contract. ----
-
-export interface CalibrationPoint {
-  /** Portions dispensed since the curve's `begin`, including the initial `0` (empty bowl). */
-  portions: number;
-  /** The bowl's raw vision score at that portion count -- the same unitless number `bowl_fill`
-   * reports live, not a percentage (kibble docs/34; see `lib/calibration.ts`'s header). */
-  score: number;
-}
-
-/** `"measured"` for a curve captured on this hopper directly; `{inherited_from}` (the *other*
- * hopper's 0-based index) when this curve was copied over via the wizard's "same food in both
- * hoppers" shortcut instead of measured again. */
-export type CalibrationSource = "measured" | { inherited_from: 0 | 1 };
-
-export interface CalibrationHopper {
-  points: CalibrationPoint[];
-  /** The portion count the operator confirmed as "full", or `null` until they do -- a curve
-   * with points but no `full_portions` yet is mid-calibration, not finished. */
-  full_portions: number | null;
-  /** `points.find(p => p.portions === full_portions)?.score`, kept alongside rather than
-   * re-derived so a consumer never has to search `points` to know the top of the curve. */
-  full_score: number | null;
-  /** Unix seconds. */
-  measured_at: number;
-  source: CalibrationSource;
-  note: string;
-}
-
-/** `kibble/calibration {entry_id}`'s response. Array position is the daemon's own hopper
- * index (0 = "Hopper 1", 1 = "Hopper 2" in every user-facing string -- the +1 is display-only,
- * never sent back over the wire; confirmed against the integration side of this contract). */
-export interface CalibrationState {
-  hoppers: [CalibrationHopper | null, CalibrationHopper | null];
 }

@@ -165,11 +165,11 @@ describe("formatTempFOrC", () => {
 describe("findFountainDeviceId", () => {
   test("auto-discovers the fountain device while ignoring feeder entities and disabled entries", () => {
     const entities: Record<string, EntityRegistryEntry> = {
-      "sensor.feeder_bowl_fill": {
-        entity_id: "sensor.feeder_bowl_fill",
+      "sensor.feeder_food_in_bowl": {
+        entity_id: "sensor.feeder_food_in_bowl",
         device_id: "dev_feeder",
         platform: "kibble",
-        translation_key: "bowl_fill",
+        translation_key: "bowl_portions",
       },
       "sensor.old_fountain_activity": {
         entity_id: "sensor.old_fountain_activity",
@@ -186,7 +186,7 @@ describe("findFountainDeviceId", () => {
       },
     };
     expect(findFountainDeviceId(entities)).toBe("dev_founty");
-    expect(findFountainDeviceId({ "sensor.feeder_bowl_fill": entities["sensor.feeder_bowl_fill"]! })).toBeNull();
+    expect(findFountainDeviceId({ "sensor.feeder_food_in_bowl": entities["sensor.feeder_food_in_bowl"]! })).toBeNull();
     expect(findFountainDeviceId(undefined)).toBeNull();
   });
 });

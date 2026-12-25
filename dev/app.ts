@@ -103,6 +103,14 @@ function applyHopperOverrides(hass: HomeAssistant, params: URLSearchParams): voi
   }
 }
 
+/** `bowl=<portions>|unknown` sets the food-in-bowl reading on top of the scenario's own. */
+function applyBowlOverride(hass: HomeAssistant, params: URLSearchParams): void {
+  const requested = params.get("bowl");
+  const id = resolveKibbleEntities(hass.entities, DEVICE_ID).bowlPortions;
+  if (requested === null || !id || !hass.states[id]) return;
+  hass.states[id] = { ...hass.states[id], state: requested };
+}
+
 /** `alert=fallback|missed|short|all` turns on the feeder's Problem sensor (and its Clear alerts
  * button) with the matching alerts, so the hero's alert strip can be seen without a real fault.
  * The meal sentences use the same attribute shape the integration sends. */
@@ -232,6 +240,7 @@ async function main(): Promise<void> {
     element.hass = { ...hass };
   }, harnessFixture);
   applyHopperOverrides(hass, params);
+  applyBowlOverride(hass, params);
   applyFeederAlerts(hass, params);
   // Switches for the review screens, to see each state without a real fault: `slow=<ms>` holds
   // back every page of photos, `page_fail=<n>` refuses the first n pages, `save_fail=<n>` refuses

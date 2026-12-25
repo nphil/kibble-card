@@ -5,8 +5,8 @@
 
 export type FeederStatus = "idle" | "dispensing" | "unreachable";
 
-/** `coreStates` is every essential sensor's raw HA state string (feeding, both bowl-fill
- * sensors, schedule — whatever the device actually resolved). They share one coordinator, so in
+/** `coreStates` is every essential sensor's raw HA state string (feeding, food in bowl,
+ * schedule — whatever the device actually resolved). They share one coordinator, so in
  * practice they go unavailable together; requiring *all* of them down (rather than any one) is
  * what keeps a single odd sensor from reading as a whole-feeder outage. */
 export function deriveFeederStatus(

@@ -1,10 +1,10 @@
 /** The card's primary status object: a hopper (one wide compartment, or two side by side once the
  * divider is in) feeding a chute into a see-through side-view bowl whose level rises with the
- * feeder's own bowl-fill reading. Ported from the approved interactive prototype
- * (`dev/feed-hero.html`) -- clean gradient fills with subtle tone-on-tone textures, no
- * skeuomorphic food rendering and no numbers/ticks/arrows drawn on the bowl itself (a raw score
- * means nothing without a curve to read it against; see `lib/calibration.ts`). The finish -- a
- * dark "Frosted glass" or a bright "Soft ceramic" -- follows the Home Assistant theme via
+ * portions the feeder sees lying in it (full to the rim at `BOWL_FULL_PORTIONS`). Ported from
+ * the approved interactive prototype (`dev/feed-hero.html`) -- clean gradient fills with subtle
+ * tone-on-tone textures, no skeuomorphic food rendering and no numbers/ticks/arrows drawn on
+ * the bowl itself: the line under the art (`lib/bowl-caption.ts`) says it in words. The finish
+ * -- a dark "Frosted glass" or a bright "Soft ceramic" -- follows the Home Assistant theme via
  * `darkMode`, never a per-instance choice.
  *
  * How full each hopper is comes from `hopperView` in `lib/hopper-status.ts`. Below the art, a row of compact chips (a dot,
@@ -40,8 +40,7 @@ import {
   type HopperView,
   type HopperTone,
 } from "../lib/hopper-status";
-import { calibratedPercent } from "../lib/calibration";
-import type { CalibrationHopper } from "../types";
+import { bowlCaption } from "../lib/bowl-caption";
 import { effectivePourSource, type HopperSide, type PourSource } from "../lib/pour";
 import { KIBBLE_FALL_DURATION_MS, prefersReducedMotion } from "../styles/tokens";
 
@@ -68,6 +67,8 @@ const BOWL_RX = 72;
 const BOWL_RY = 7;
 const BOWL_FOOT_Y = 238;
 const BOWL_WALL = 5;
+/** Twice the household's normal six-portion meal: the drawing is full to the rim here. */
+const BOWL_FULL_PORTIONS = 12;
 
 /** A dispense runs several seconds, but a feed whose `feeding` flag never clears must not pour
  * for the rest of the session -- the same safety floor the old bowl used. */
@@ -305,7 +306,7 @@ function bowlArt(finish: Finish, fraction: number | null, mix: number): SVGTempl
   const clampedMix = Math.max(0, Math.min(1, mix));
   const level = bowlLevelY(f);
   const w = rx * 2;
-  const showFood = f > 0.02;
+  const showFood = f > 0;
   const showMix = showFood && clampedMix > 0.01;
   const mixFrom = Math.max(0, 1 - clampedMix - 0.06).toFixed(3);
   const mixTo = Math.min(1, 1 - clampedMix + 0.06).toFixed(3);
@@ -405,12 +406,6 @@ function pourPieces(colors: readonly string[], portions: number, outletX: number
   `;
 }
 
-function bowlTitle(fraction: number | null, calibratedPercentValue: number | null, isEstimate: boolean): string {
-  if (fraction == null) return "Bowl level unknown";
-  const percent = calibratedPercentValue != null ? calibratedPercentValue : fraction * 100;
-  return isEstimate ? `Bowl about ${Math.round(percent)}% full` : `Bowl ${Math.round(percent)}% full`;
-}
-
 function hopperGroupTitle(hoppers: readonly HopperView[], food1: string | null, food2: string | null): string {
   if (hoppers.length === 1) return `${hopperDisplayName(hoppers[0]!, null)}: ${hoppers[0]!.headline}`;
   return hoppers.map((view) => `${hopperDisplayName(view, foodForHopper(view.index, food1, food2))}: ${view.headline}`).join(", ");
@@ -433,7 +428,7 @@ function renderChip(view: HopperView, food: string | null, onActivate: () => voi
 
 export class KibbleBowl extends LitElement {
   static properties = {
-    fill: { type: Number },
+    portionsLeft: { type: Number },
     hopperLevel1: { type: String },
     hopperLevel2: { type: String },
     hopperRemaining1: { attribute: false },
@@ -443,15 +438,14 @@ export class KibbleBowl extends LitElement {
     food2: { type: String },
     feeding: { type: Boolean },
     portions: { type: Number },
-    calibration: { attribute: false },
     darkMode: { type: Boolean },
     bowlMix: { type: Number },
     pourSource: { attribute: false },
-    fillSource: { type: String },
   };
 
-  /** Bowl fullness 0-100, `null` when the feeder has no reading. */
-  declare fill: number | null;
+  /** Portions of food lying in the bowl, `null` until the feeder has had a clear look. Not
+   * `portions`, which is the size of the feed being served. */
+  declare portionsLeft: number | null;
   declare hopperLevel1: HopperLevel | null;
   declare hopperLevel2: HopperLevel | null;
   declare feeding: boolean;
@@ -459,9 +453,6 @@ export class KibbleBowl extends LitElement {
    * stream regardless -- a bigger feed runs longer, not wider -- but three or more servings
    * adds one more lane so the trickle reads very slightly busier without ever becoming a spray. */
   declare portions: number;
-  /** The hopper `lib/calibration.ts:displayCalibrationHopper` picked to interpret `fill`
-   * against, or `null` when nothing usable is calibrated yet. */
-  declare calibration: CalibrationHopper | null;
   declare hopperRemaining1: HopperRemaining | null;
   declare hopperRemaining2: HopperRemaining | null;
   /** The hopper divider is out: show one combined tank instead of two compartments. */
@@ -469,10 +460,6 @@ export class KibbleBowl extends LitElement {
   /** The operator's own name for each hopper's food (dual mode only) -- `null` when unnamed. */
   declare food1: string | null;
   declare food2: string | null;
-  /** `hass.states[<bowlFill entity>].attributes.source` -- `"estimate"` while a post-feed
-   * projection is showing (a real camera reading has not confirmed it yet), `"measured"`
-   * otherwise. Only changes the bowl's hover title wording ("about N%" vs "N%"). */
-  declare fillSource: string | null;
   /** `true` when Home Assistant is in dark mode -- picks the "Frosted glass" finish; `false`
    * picks "Soft ceramic". */
   declare darkMode: boolean;
@@ -490,7 +477,7 @@ export class KibbleBowl extends LitElement {
 
   constructor() {
     super();
-    this.fill = null;
+    this.portionsLeft = null;
     this.hopperLevel1 = null;
     this.hopperLevel2 = null;
     this.hopperRemaining1 = null;
@@ -500,7 +487,6 @@ export class KibbleBowl extends LitElement {
     this.food2 = null;
     this.feeding = false;
     this.portions = 1;
-    this.calibration = null;
     this.darkMode = false;
     this.bowlMix = 0;
     this.pourSource = null;
@@ -555,16 +541,14 @@ export class KibbleBowl extends LitElement {
     const finish = this.darkMode ? FINISH.frosted : FINISH.ceramic;
     const hoppers = hopperViews(this.singleHopper, this.hopperLevel1, this.hopperLevel2, this.hopperRemaining1, this.hopperRemaining2);
     const compartments = this._compartments(hoppers);
-    // `calibratedPercent` expects the curve's own 0.0-1.0 scale, not `fill`'s live 0-100 one --
-    // see that function's doc comment for why those two units differ.
-    const calibratedFillPercent = this.fill == null ? null : calibratedPercent(this.calibration, this.fill / 100);
-    const fraction = this.fill == null ? null : this.fill / 100;
+    // Any food at all is drawn at least half a portion deep, or "a few pieces" would be invisible.
+    const fraction = this.portionsLeft ? Math.max(this.portionsLeft, 0.5) / BOWL_FULL_PORTIONS : this.portionsLeft;
+    const caption = bowlCaption(this.portionsLeft);
     const source = effectivePourSource(this.pourSource, this.singleHopper);
     const pourColors = pourColorsFor(source);
     const outletY = CHUTE_BOTTOM - 2;
     const level = bowlLevelY(fraction ?? 0);
-    const isEstimate = this.fillSource === "estimate";
-    const artLabel = `${hopperGroupTitle(hoppers, this.food1, this.food2)}. ${bowlTitle(fraction, calibratedFillPercent, isEstimate)}`;
+    const artLabel = `${hopperGroupTitle(hoppers, this.food1, this.food2)}. ${caption}`;
 
     return html`
       <svg class="art" viewBox="0 0 ${ART_VIEW_W} ${ART_VIEW_H}" role="img" aria-label=${artLabel} preserveAspectRatio="xMidYMid meet">
@@ -574,14 +558,12 @@ export class KibbleBowl extends LitElement {
         </g>
         ${chuteArt(finish, this.feeding)}
         <g class="bowl-scene">
-          <title>${bowlTitle(fraction, calibratedFillPercent, isEstimate)}</title>
+          <title>${caption}</title>
           ${bowlArt(finish, fraction, this.bowlMix)}
         </g>
         ${this._dropping && !prefersReducedMotion() ? pourPieces(pourColors, this.portions, BOWL_CX, outletY, level) : nothing}
       </svg>
-      ${calibratedFillPercent != null
-        ? html`<div class="calibrated" role="status">${Math.round(calibratedFillPercent)}% full <span class="raw">\u00b7 raw ${Math.round(this.fill!)}</span></div>`
-        : nothing}
+      <div class="caption" role="status">${caption}</div>
       <div class="chips">${hoppers.map((view) => renderChip(view, foodForHopper(view.index, this.food1, this.food2), () => this._openHopperDetail()))}</div>
     `;
   }
@@ -600,8 +582,8 @@ export class KibbleBowl extends LitElement {
      * ratio and overflow:visible). Without it, a squeezed host (kibble-card.ts's >=960px
      * side-by-side tier, where this column's own height is capped to match the video) could
      * not actually shrink .art at all -- it just kept its natural ~256px height and visually
-     * overflowed straight through .calibrated/.chips below it and into whatever sits past this
-     * component entirely. flex-shrink is 1 by default; .calibrated/.chips are flex: none
+     * overflowed straight through .caption/.chips below it and into whatever sits past this
+     * component entirely. flex-shrink is 1 by default; .caption/.chips are flex: none
      * (below) and never give up their own space, so a genuine squeeze always comes out of .art
      * first -- preserveAspectRatio="xMidYMid meet" on the svg itself (render(), above) is what
      * then scales the actual artwork down to whatever smaller box results, instead of cropping
@@ -613,18 +595,13 @@ export class KibbleBowl extends LitElement {
       min-height: 0;
       overflow: visible;
     }
-    /* The calibrated readout: a real, meaningful number now that a curve exists, so unlike the
-     * raw score it earns primary-text weight -- the raw figure stays too, just secondary, since
-     * every existing threshold elsewhere is still keyed to it, never this one. */
-    .calibrated {
+    /* Pulled up into half the rhythm gap so it reads as the drawing's own label. */
+    .caption {
       flex: none;
-      font-size: 14px;
-      font-weight: 600;
+      margin-top: calc(var(--kibble-rhythm, 10px) / -2);
+      font-size: 12px;
+      line-height: 16px;
       text-align: center;
-      color: var(--primary-text-color);
-    }
-    .calibrated .raw {
-      font-weight: 400;
       color: var(--secondary-text-color);
     }
     .chips {

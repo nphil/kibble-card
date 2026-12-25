@@ -18,7 +18,7 @@ export interface KibbleEntities {
   camera?: string;
   feeding?: string;
   eating?: string;
-  bowlFill?: string;
+  bowlPortions?: string;
   hopperLevel1?: string;
   hopperLevel2?: string;
   /** `hopper_N_remaining`: portions left, present only on a feeder that counts them (KibbleOS). */
@@ -81,7 +81,7 @@ type RuleRole = Exclude<keyof KibbleEntities, "deviceId" | "catPresence" | "came
 const RULES: Record<RuleRole, RoleRule> = {
   feeding: { domain: "binary_sensor", translationKeys: ["feeding"], idSuffixes: ["_feeding"] },
   eating: { domain: "binary_sensor", translationKeys: ["eating"], idSuffixes: ["_eating"] },
-  bowlFill: { domain: "sensor", translationKeys: ["bowl_fill", "bowl_fill_1"], idSuffixes: ["_bowl_fill", "_bowl_fill_1", "_bowl_fill_hopper_1"] },
+  bowlPortions: { domain: "sensor", translationKeys: ["bowl_portions"], idSuffixes: ["_food_in_bowl"] },
   hopperLevel1: { domain: "sensor", translationKeys: ["hopper_1_level"], idSuffixes: ["_hopper_1_level"] },
   hopperLevel2: { domain: "sensor", translationKeys: ["hopper_2_level"], idSuffixes: ["_hopper_2_level"] },
   hopperRemaining1: { domain: "sensor", translationKeys: ["hopper_1_remaining"], idSuffixes: ["_hopper_1_remaining"] },

@@ -10,9 +10,29 @@
  * Single-hopper mode has no second food to mix in at all.
  */
 
-import type { TimelineEvent } from "../types";
+import type { TimelineEvent, TimelinePage } from "../types";
 
 export const BOWL_MIX_MAX_AGE_MS = 12 * 60 * 60 * 1000;
+
+/** Reads `kibble/timeline` newest first until the rows include the feed that decides the mix, or
+ * reach past the age cutoff. Visits outnumber feeds many times over, so no single page says how
+ * far back the last feed is. */
+export async function readBowlMixEvents(
+  readPage: (cursor: string | null) => Promise<TimelinePage>,
+  now: Date = new Date(),
+): Promise<TimelineEvent[]> {
+  const cutoffSeconds = (now.getTime() - BOWL_MIX_MAX_AGE_MS) / 1000;
+  const events: TimelineEvent[] = [];
+  let cursor: string | null = null;
+  for (;;) {
+    const page: TimelinePage = await readPage(cursor);
+    events.push(...page.items);
+    const oldest = page.items[page.items.length - 1];
+    const found = page.items.some((event) => event.kind === "feed" && event.feed?.sides.some((side) => side.portions > 0));
+    if (found || !page.has_more || !oldest || oldest.start < cutoffSeconds) return events;
+    cursor = page.cursor;
+  }
+}
 
 export function deriveBowlMix(events: readonly TimelineEvent[], singleHopper: boolean, now: Date = new Date()): number {
   if (singleHopper) return 0;

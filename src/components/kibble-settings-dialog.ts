@@ -1,6 +1,5 @@
 /** Everything secondary lives here, behind the header gear: per-hopper feed (the wear-leveling /
- * jam-workaround case), bowl calibration (per hopper, since the two sides can hold different
- * food), the device toggles, cloud (with a tap-twice confirm since it opens/closes an external
+ * jam-workaround case), the device toggles, cloud (with a tap-twice confirm since it opens/closes an external
  * pathway), Wi-Fi/desiccant detail, before/after dish photos when the integration ships them,
  * the speaker, and the link out to the device page. A controlled overlay: the parent owns
  * `open`, this dialog only ever asks to close.
@@ -12,7 +11,6 @@ import { mdiIcon, type MdiIconName } from "../lib/mdi-icons";
 import type { HomeAssistant } from "../types";
 import "./kibble-hold-button";
 import "./kibble-before-after";
-import "./kibble-calibration-dialog";
 import "./kibble-detection-areas-dialog";
 const CLOUD_CONFIRM_WINDOW_MS = 3000;
 
@@ -46,19 +44,17 @@ export class KibbleSettingsDialog extends LitElement {
     singleHopper: { type: Boolean },
     food1: { type: String },
     food2: { type: String },
-    _calibrationOpen: { state: true },
     _detectionAreasOpen: { state: true },
   };
 
   declare hass: HomeAssistant;
   declare entities: KibbleEntities;
-  /** HA config-entry id, for the calibration dialog's `kibble/calibration*` WS calls. */
+  /** HA config-entry id, for the detection areas dialog's `kibble/vision/*` WS calls. */
   declare entryId: string | undefined;
   declare open: boolean;
   declare singleHopper: boolean;
   declare food1: string | null;
   declare food2: string | null;
-  declare _calibrationOpen: boolean;
   declare _detectionAreasOpen: boolean;
   private _cloudConfirmArmed = false;
   private _cloudConfirmTimer: number | undefined = undefined;
@@ -71,7 +67,6 @@ export class KibbleSettingsDialog extends LitElement {
     this.singleHopper = false;
     this.food1 = null;
     this.food2 = null;
-    this._calibrationOpen = false;
     this._detectionAreasOpen = false;
   }
 
@@ -93,7 +88,6 @@ export class KibbleSettingsDialog extends LitElement {
         </header>
         <div class="body">
           ${e.feedButtonHopper1 || e.feedButtonHopper2 ? this._renderHopperSection() : nothing}
-          ${e.bowlFill ? this._renderCalibrationSection() : nothing}
           ${e.camera ? this._renderCameraSection() : nothing}
           ${e.feedAmount ? this._renderMoreAmountSection() : nothing}
           ${this._renderToggles()}
@@ -107,15 +101,6 @@ export class KibbleSettingsDialog extends LitElement {
           </button>
         </div>
       </div>
-      <kibble-calibration-dialog
-        .hass=${this.hass}
-        .entryId=${this.entryId}
-        .singleHopper=${this.singleHopper}
-        .food1=${this.food1}
-        .food2=${this.food2}
-        ?open=${this._calibrationOpen}
-        @close-requested=${this._closeCalibration}
-      ></kibble-calibration-dialog>
       <kibble-detection-areas-dialog
         .hass=${this.hass}
         .cameraEntity=${e.camera}
@@ -192,21 +177,6 @@ export class KibbleSettingsDialog extends LitElement {
     if (this.singleHopper) return "Hopper";
     const food = index === 1 ? this.food1 : this.food2;
     return food ?? `Hopper ${index}`;
-  }
-
-  /** Just the entry point -- picking a hopper, seeing its status, and every action beyond that
-   * (begin/capture/mark full/inherit/clear) is the wizard dialog's own job, not this panel's. */
-  private _renderCalibrationSection() {
-    return html`
-      <section>
-        <h3>Bowl calibration</h3>
-        <p class="hint">
-          Turns the bowl's raw fill reading into a real percentage by dispensing known portions
-          into an empty bowl.${this.singleHopper ? nothing : " Each hopper keeps its own curve."}
-        </p>
-        <button type="button" class="cloud-toggle" @click=${this._openCalibration}>Calibrate bowl</button>
-      </section>
-    `;
   }
 
   private _renderStepper(entityId: string, attrs: NumberAttrs | null) {
@@ -397,25 +367,15 @@ export class KibbleSettingsDialog extends LitElement {
     if (event.key === "Escape") this._close();
   }
 
-  private _openCalibration(): void {
-    this._calibrationOpen = true;
-  }
-
   private _openDetectionAreas(): void {
     this._detectionAreasOpen = true;
   }
 
-  /** The editor is a nested overlay; keep its close event from closing Settings too. */
+  /** The editor is a nested overlay using the same `close-requested` name as this panel; stop
+   * it here so it does not bubble past and close Settings too. */
   private _closeDetectionAreas(event: Event): void {
     event.stopPropagation();
     this._detectionAreasOpen = false;
-  }
-  /** Stops the calibration dialog's own `close-requested` here -- both dialogs use the same
-   * event name (the one contract every controlled overlay in this repo follows), and without
-   * this it would keep bubbling past this panel and close the whole settings dialog too. */
-  private _closeCalibration(event: Event): void {
-    event.stopPropagation();
-    this._calibrationOpen = false;
   }
 
   private _close(): void {

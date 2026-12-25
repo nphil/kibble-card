@@ -5,7 +5,7 @@
  */
 
 import { LitElement, css, html, nothing, unsafeCSS } from "lit";
-import type { CalibrationState, CatSummary, HomeAssistant, KibbleCardConfig, TimelinePage } from "./types";
+import type { CatSummary, HomeAssistant, KibbleCardConfig, TimelineEvent, TimelinePage } from "./types";
 import { resolveKibbleEntities, type KibbleEntities } from "./lib/resolve-entities";
 import { resolveEntryId } from "./lib/entry-id";
 import { deriveFeederStatus, statusText, type FeederStatus } from "./lib/feeding";
@@ -20,11 +20,10 @@ import { version as KIBBLE_CARD_VERSION } from "../package.json";
 import { KIOSK_MIN_HEIGHT_PX, KIBBLE_AMBER, KIBBLE_AMBER_DARK, KIBBLE_FEED, KIBBLE_FEED_DARK, KIBBLE_INK_ON_AMBER, KIBBLE_INK_ON_FEED, KIBBLE_LIVE } from "./styles/tokens";
 import "./components/kibble-bowl";
 import { parseHopperLevel, parseHopperRemaining, hopperFoodName } from "./lib/hopper-status";
-import { displayCalibrationHopper } from "./lib/calibration";
 import { dualFeedPlan } from "./lib/dual-feed";
 import { popupForHash } from "./lib/popup-hash";
 import type { PourSource } from "./lib/pour";
-import { deriveBowlMix } from "./lib/bowl-mix";
+import { deriveBowlMix, readBowlMixEvents } from "./lib/bowl-mix";
 import {
   FEED_REQUEST_IDLE,
   DEFAULT_FEED_REQUEST_CONFIG,
@@ -38,7 +37,6 @@ import "./components/kibble-segmented-picker";
 import "./components/kibble-stepper";
 import "./components/kibble-hold-button";
 import "./components/kibble-schedule-summary";
-import "./components/kibble-calibration-dialog";
 import "./components/kibble-detection-areas-dialog";
 import "./components/kibble-settings-dialog";
 import "./components/kibble-hopper-sheet";
@@ -90,7 +88,6 @@ export class KibbleCard extends LitElement {
     hass: { attribute: false },
     _config: { state: true },
     _settingsOpen: { state: true },
-    _calibrationOpen: { state: true },
     _detectionAreasOpen: { state: true },
     _hopperSheetOpen: { state: true },
     _bubble: { state: true },
@@ -139,30 +136,17 @@ export class KibbleCard extends LitElement {
   private _wasFeedingForRequest = false;
   /** Bumped on every `feeding` transition so `kibble/timeline`'s own watch key changes even
    * when the entity cycles back to a state string it already had (off -> on -> off would
-   * otherwise look "unchanged" to `WsQuery`) -- same trick `_calibrationGeneration` uses below. */
+   * otherwise look "unchanged" to `WsQuery`). */
   private _timelineGeneration = 0;
-  // The bowl's mixed-food share reads `kibble/timeline`'s newest few rows for the most recent
-  // feed that recorded a per-hopper split (`lib/bowl-mix.ts`); refetched on every feed-state
-  // transition, never on a timer.
-  private _timelineQuery = new WsQuery<TimelinePage>(() => this.requestUpdate());
+  // The bowl's mixed-food share reads `kibble/timeline` back to the most recent feed that
+  // recorded a per-hopper split (`lib/bowl-mix.ts`); refetched on every feed-state transition,
+  // never on a timer.
+  private _timelineQuery = new WsQuery<TimelineEvent[]>(() => this.requestUpdate());
   // Shared by the hero status avatar and live detection labels for this card's lifetime.
   private _imageCache = new ImageUrlCache();
   // The status overlay's avatar needs the named cat's color/photo from the roster; a private
   // field (not a reactive property) since `WsQuery` drives its own `requestUpdate` on change.
   private _catsQuery = new WsQuery<{ cats: CatSummary[] }>(() => this.requestUpdate());
-  // No entity's state changing correlates with a calibration change the way `lastSeenPet`
-  // does for the cat roster above -- the wizard is the only thing that ever mutates this, so
-  // it bumps this generation counter itself (`_onCalibrationChanged`) instead of a watch key.
-  private _calibrationQuery = new WsQuery<CalibrationState>(() => this.requestUpdate());
-  private _calibrationGeneration = 0;
-  /** The calibration wizard, opened from the card itself rather than from the settings panel.
-   *
-   * It lives here as well as inside `kibble-settings-dialog` because a dashboard that sets
-   * `settings_hash` never opens that panel at all: the gear navigates to the operator's own
-   * Bubble Card pop-up instead, and the wizard inside the card's panel is then unreachable --
-   * which is exactly what happened on the real dashboard (2026-09-19). A pop-up row can now
-   * fire `kibble: "calibrate"` the same way its feed rows already fire `kibble: "feed"`. */
-  private _calibrationOpen = false;
   private _detectionAreasOpen = false;
   private _hopperSheetOpen = false;
 
@@ -255,14 +239,6 @@ export class KibbleCard extends LitElement {
         callWS({ type: "kibble/cats", entry_id: entryId }).then((result) => result as { cats: CatSummary[] }),
       );
     }
-    // Gated on `bowlFill` (not, say, `hopperLevel1`): calibration only means anything where
-    // there's a raw score to interpret in the first place.
-    if (this.hass && this._entryId && callWS && this._entities.bowlFill) {
-      const entryId = this._entryId;
-      this._calibrationQuery.sync(`${entryId}:${this._calibrationGeneration}`, () =>
-        callWS({ type: "kibble/calibration", entry_id: entryId }).then((result) => result as CalibrationState),
-      );
-    }
     // The feeding entity flipping is the one signal this card reacts to beyond plain rendering:
     // it drives the pill's own requesting -> feeding -> idle machine (a scheduled feed, the
     // feeder's own physical button, and another dashboard's feed all flip this same entity, so
@@ -284,8 +260,16 @@ export class KibbleCard extends LitElement {
     }
     if (this.hass && this._entryId && callWS) {
       const entryId = this._entryId;
-      this._timelineQuery.sync(`${entryId}:${this._timelineGeneration}`, () =>
-        callWS({ type: "kibble/timeline", entry_id: entryId, limit: 5 }).then((result) => result as TimelinePage),
+      // Also whenever the bowl's amount changes: the feed's own row can arrive a little after
+      // `feeding` has gone off, and the first bite then picks it up.
+      const inBowl = this._entities.bowlPortions ? this.hass.states[this._entities.bowlPortions]?.state : "";
+      this._timelineQuery.sync(`${entryId}:${this._timelineGeneration}:${inBowl}`, () =>
+        readBowlMixEvents(
+          (cursor) =>
+            callWS({ type: "kibble/timeline", entry_id: entryId, limit: 30, ...(cursor ? { cursor } : {}) }).then(
+              (result) => result as TimelinePage,
+            ),
+        ),
       );
     }
   }
@@ -325,14 +309,12 @@ export class KibbleCard extends LitElement {
     const e = this._entities;
 
     const feedingState = e.feeding ? this.hass.states[e.feeding]?.state : undefined;
-    const coreIds = [e.feeding, e.bowlFill, e.schedule].filter((id): id is string => Boolean(id));
+    const coreIds = [e.feeding, e.bowlPortions, e.schedule].filter((id): id is string => Boolean(id));
     const coreStates = coreIds.map((id) => this.hass.states[id]?.state);
     const status = deriveFeederStatus(coreStates, feedingState);
     const feeding = feedingState === "on";
 
-    const bowlFill = this._numberState(e.bowlFill);
-    const fillSource = e.bowlFill ? (this.hass.states[e.bowlFill]?.attributes?.source as string | undefined) ?? null : null;
-    const calibrationHopper = displayCalibrationHopper(this._calibrationQuery.state.data);
+    const bowlPortions = this._numberState(e.bowlPortions);
     const hopperLevel1 = parseHopperLevel(e.hopperLevel1 && this.hass.states[e.hopperLevel1]?.state);
     const hopperLevel2 = parseHopperLevel(e.hopperLevel2 && this.hass.states[e.hopperLevel2]?.state);
     const hopperRemaining1 = e.hopperRemaining1 ? parseHopperRemaining(this.hass.states[e.hopperRemaining1]) : null;
@@ -360,7 +342,7 @@ export class KibbleCard extends LitElement {
     const feedControlDisabled = status === "unreachable" || (!feeding && this._feedRequest.phase === "requesting") || dualFeedIsEmpty;
     const feedControlPending = !feeding && this._feedRequest.phase === "requesting";
     const darkMode = this.hass.themes?.darkMode === true;
-    const bowlMix = deriveBowlMix(this._timelineQuery.state.data?.items ?? [], singleHopper);
+    const bowlMix = deriveBowlMix(this._timelineQuery.state.data ?? [], singleHopper);
 
     return html`
       <ha-card>
@@ -420,9 +402,7 @@ export class KibbleCard extends LitElement {
             <div class="panel">
             <kibble-bowl
               class="bowl-art"
-              .fill=${bowlFill}
-              .fillSource=${fillSource}
-              .calibration=${calibrationHopper}
+              .portionsLeft=${bowlPortions}
               .hopperLevel1=${hopperLevel1}
               .hopperLevel2=${hopperLevel2}
               .hopperRemaining1=${hopperRemaining1}
@@ -518,7 +498,6 @@ export class KibbleCard extends LitElement {
         .food2=${food2}
         ?open=${this._settingsOpen}
         @close-requested=${this._closeSettings}
-        @calibration-changed=${this._onCalibrationChanged}
       ></kibble-settings-dialog>
       <kibble-hopper-sheet
         .hass=${this.hass}
@@ -533,16 +512,6 @@ export class KibbleCard extends LitElement {
         .food2=${food2}
         @close-requested=${this._closeHopperSheet}
       ></kibble-hopper-sheet>
-      <kibble-calibration-dialog
-        .hass=${this.hass}
-        .entryId=${this._entryId}
-        .singleHopper=${singleHopper}
-        .food1=${food1}
-        .food2=${food2}
-        ?open=${this._calibrationOpen}
-        @close-requested=${this._closeCalibration}
-        @calibration-changed=${this._onCalibrationChanged}
-      ></kibble-calibration-dialog>
       <kibble-detection-areas-dialog
         .hass=${this.hass}
         .cameraEntity=${e.camera}
@@ -680,8 +649,6 @@ export class KibbleCard extends LitElement {
       this._onFeedActivate();
     } else if (action.kibble === "cancel") {
       this._onCancelActivate();
-    } else if (action.kibble === "calibrate") {
-      this._calibrationOpen = true;
     }
   };
 
@@ -849,8 +816,8 @@ export class KibbleCard extends LitElement {
     this._settingsOpen = false;
   };
 
-  /** Opens the wizard when the dashboard navigates to `calibrate_hash` (default
-   * `#calibrate`).
+  /** Opens the detection areas editor when the dashboard navigates to `detection_areas_hash`
+   * (default `#detection-areas`).
    *
    * A hash, not a `fire-dom-event` row, because the operator's settings pop-up is a Bubble
    * Card that lives OUTSIDE this element: its rows cannot reach the `hass-action` listener on
@@ -858,9 +825,7 @@ export class KibbleCard extends LitElement {
    * them. A hash crosses that boundary, and it is the same mechanism `settings_hash` already
    * uses to send the gear the other way. */
   private _onHashChange = (): void => {
-    const popup = popupForHash(window.location.hash, this._config);
-    if (popup === "calibrate") this._calibrationOpen = true;
-    if (popup === "detection-areas") this._detectionAreasOpen = true;
+    if (popupForHash(window.location.hash, this._config) === "detection-areas") this._detectionAreasOpen = true;
   };
 
   /** Clears the popup hash the dialog was opened from, so the next `location-changed`
@@ -870,14 +835,6 @@ export class KibbleCard extends LitElement {
     if (popupForHash(window.location.hash, this._config) === null) return;
     history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
   }
-
-  private _closeCalibration = (event: Event): void => {
-    // Stopped here for the same reason the settings panel stops it: both dialogs use the
-    // `close-requested` name, and letting it bubble past would close whatever else is open.
-    event.stopPropagation();
-    this._calibrationOpen = false;
-    this._clearPopupHash();
-  };
 
   private _closeDetectionAreas = (event: Event): void => {
     event.stopPropagation();
@@ -892,14 +849,6 @@ export class KibbleCard extends LitElement {
   private _closeHopperSheet = (event: Event): void => {
     event.stopPropagation();
     this._hopperSheetOpen = false;
-  };
-
-  /** The wizard just changed a hopper's curve (or discarded/cleared one) -- bump the sync key
-   * `willUpdate` compares so the bowl's calibrated-percentage display refetches, the same way
-   * an entity's own state change would if calibration had one to watch. */
-  private _onCalibrationChanged = (): void => {
-    this._calibrationGeneration += 1;
-    this.requestUpdate();
   };
 
   static styles = css`
@@ -1257,7 +1206,7 @@ export class KibbleCard extends LitElement {
      * flex: 1 1 auto; min-height: 0 (unchanged from the base rule below) is what actually
      * absorbs the difference, since it is the one flexible child in that column -- and
      * kibble-bowl.ts's own .art{min-height:0} is what lets it genuinely shrink that far
-     * without kibble-bowl's non-shrinking .calibrated/.chips ever losing their own space.
+     * without kibble-bowl's non-shrinking .caption/.chips ever losing their own space.
      * 1100px, not 960px: below it the shrunk art drops under ~70px (measured ~22px at 960,
      * ~45px at 1024) -- legible chips are not enough on their own if the illustration above
      * them has shrunk to a speck, so single mode stays in the 560px row tier (where bowl-art
@@ -1307,9 +1256,8 @@ export class KibbleCard extends LitElement {
     /* >=1440px, dual-hopper only: identical layout to the single-hopper >=1100px tier above,
      * just a later threshold, for the same ~70px-minimum-art reason. Measured, not guessed: at
      * a true 16:9 video and 63% width, two stepper rows plus the hold button plus kibble-bowl's
-     * own non-shrinking hopper-status chips (and, once calibration exists, its
-     * calibrated-percent line) leave art around 183px at 960-1200px (comfortable) but the
-     * SAME numbers only apply while dual stays in the row tier below -- once forced into this
+     * own non-shrinking caption and hopper-status chips leave art around 183px at 960-1200px (comfortable)
+     * but the SAME numbers only apply while dual stays in the row tier below -- once forced into this
      * column tier, dual needs noticeably more width than single before art clears ~70px again
      * (measured ~78px right at 1440, well under 70 at 1280) since it is negotiating for space
      * against a taller controls block (two stepper rows, not one). Below this threshold dual

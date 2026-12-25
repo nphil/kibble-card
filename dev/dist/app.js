@@ -7600,7 +7600,7 @@ o4?.({ LitElement: i4 });
 var RULES = {
   feeding: { domain: "binary_sensor", translationKeys: ["feeding"], idSuffixes: ["_feeding"] },
   eating: { domain: "binary_sensor", translationKeys: ["eating"], idSuffixes: ["_eating"] },
-  bowlFill: { domain: "sensor", translationKeys: ["bowl_fill", "bowl_fill_1"], idSuffixes: ["_bowl_fill", "_bowl_fill_1", "_bowl_fill_hopper_1"] },
+  bowlPortions: { domain: "sensor", translationKeys: ["bowl_portions"], idSuffixes: ["_food_in_bowl"] },
   hopperLevel1: { domain: "sensor", translationKeys: ["hopper_1_level"], idSuffixes: ["_hopper_1_level"] },
   hopperLevel2: { domain: "sensor", translationKeys: ["hopper_2_level"], idSuffixes: ["_hopper_2_level"] },
   hopperRemaining1: { domain: "sensor", translationKeys: ["hopper_1_remaining"], idSuffixes: ["_hopper_1_remaining"] },
@@ -9221,58 +9221,13 @@ function hopperViews(single, level1, level2, remaining1, remaining2, now = /* @_
   if (single) return [hopperView(null, level1, remaining1, now)];
   return [hopperView(1, level1, remaining1, now), hopperView(2, level2, remaining2, now)];
 }
-var TRANSITIONS = {
-  "choose-hopper": { start: "confirm-empty" },
-  "confirm-empty": { "empty-confirmed": "collecting" },
-  collecting: { capture: "collecting", "review-full": "mark-full" },
-  "mark-full": { "full-marked": "offer-inherit" },
-  "offer-inherit": { "inherit-resolved": "done" },
-  done: { restart: "choose-hopper" }
-};
-function nextCalibrationStep(step, event) {
-  return TRANSITIONS[step][event] ?? step;
-}
-function canReviewFull(points) {
-  return points.some((point) => point.portions > 0);
-}
-function detectScoreRegression(points, newPoint) {
-  const previous = points[points.length - 1];
-  if (!previous || newPoint.score >= previous.score) return null;
-  return { previousPortions: previous.portions, previousScore: previous.score, newScore: newPoint.score };
-}
-function calibrationStatus(hopper) {
-  if (!hopper) return { kind: "never", inheritedFromDisplay: null, measuredAt: null, note: null, finished: false };
-  const inheritedFrom = typeof hopper.source === "object" ? hopper.source.inherited_from : null;
-  return {
-    kind: inheritedFrom !== null ? "inherited" : "measured",
-    inheritedFromDisplay: inheritedFrom !== null ? inheritedFrom + 1 : null,
-    measuredAt: hopper.measured_at,
-    note: hopper.note || null,
-    finished: hopper.full_portions != null
-  };
-}
-function calibratedPercent(hopper, rawScore) {
-  if (!hopper || hopper.full_portions == null || hopper.full_score == null) return null;
-  const points = [...hopper.points].sort((a3, b3) => a3.portions - b3.portions);
-  const first = points[0];
-  if (!first) return null;
-  if (rawScore <= first.score) return 0;
-  if (rawScore >= hopper.full_score) return 100;
-  for (let i7 = 1; i7 < points.length; i7 += 1) {
-    const prev = points[i7 - 1];
-    const curr = points[i7];
-    if (rawScore > curr.score) continue;
-    const span = curr.score - prev.score;
-    const fraction = span <= 0 ? 0 : (rawScore - prev.score) / span;
-    const portionAtScore = prev.portions + fraction * (curr.portions - prev.portions);
-    const percent2 = portionAtScore / hopper.full_portions * 100;
-    return Math.max(0, Math.min(100, percent2));
-  }
-  return 100;
-}
-function displayCalibrationHopper(state2) {
-  if (!state2) return null;
-  return state2.hoppers[0] ?? state2.hoppers[1] ?? null;
+function bowlCaption(portions) {
+  if (portions == null) return "Bowl not seen yet";
+  if (portions <= 0) return "Bowl is empty";
+  if (portions < 0.4) return "A few pieces left in the bowl";
+  const halves = Math.round(portions * 2);
+  const amount = `${Math.floor(halves / 2) || ""}${halves % 2 ? "\xBD" : ""}`;
+  return `About ${amount} ${halves <= 2 ? "portion" : "portions"} in the bowl`;
 }
 function effectivePourSource(pourSource, singleHopper) {
   return pourSource ?? (singleHopper ? "1" : "both");
@@ -9292,6 +9247,7 @@ var BOWL_RX = 72;
 var BOWL_RY = 7;
 var BOWL_FOOT_Y = 238;
 var BOWL_WALL = 5;
+var BOWL_FULL_PORTIONS = 12;
 var MAX_DROP_MS = 6e4;
 var FOOD_1 = { top: "#f0b774", mid: "#c9853f", deep: "#8e5424", hi: "#ffe1b8" };
 var FOOD_2 = { top: "#f6e7cc", mid: "#dcc19a", deep: "#b3916a", hi: "#fffaf0" };
@@ -9459,7 +9415,7 @@ function bowlArt(finish, fraction, mix) {
   const clampedMix = Math.max(0, Math.min(1, mix));
   const level = bowlLevelY(f4);
   const w2 = rx * 2;
-  const showFood = f4 > 0.02;
+  const showFood = f4 > 0;
   const showMix = showFood && clampedMix > 0.01;
   const mixFrom = Math.max(0, 1 - clampedMix - 0.06).toFixed(3);
   const mixTo = Math.min(1, 1 - clampedMix + 0.06).toFixed(3);
@@ -9529,11 +9485,6 @@ function pourPieces(colors, portions, outletX, outletY, targetY) {
     <g class="pour-pieces" clip-path="url(#pour-clip)">${pieces}</g>
   `;
 }
-function bowlTitle(fraction, calibratedPercentValue, isEstimate) {
-  if (fraction == null) return "Bowl level unknown";
-  const percent2 = calibratedPercentValue != null ? calibratedPercentValue : fraction * 100;
-  return isEstimate ? `Bowl about ${Math.round(percent2)}% full` : `Bowl ${Math.round(percent2)}% full`;
-}
 function hopperGroupTitle(hoppers, food1, food2) {
   if (hoppers.length === 1) return `${hopperDisplayName(hoppers[0], null)}: ${hoppers[0].headline}`;
   return hoppers.map((view) => `${hopperDisplayName(view, foodForHopper(view.index, food1, food2))}: ${view.headline}`).join(", ");
@@ -9554,7 +9505,7 @@ var KibbleBowl = class extends i4 {
     super();
     this._wasFeeding = false;
     this._dropping = false;
-    this.fill = null;
+    this.portionsLeft = null;
     this.hopperLevel1 = null;
     this.hopperLevel2 = null;
     this.hopperRemaining1 = null;
@@ -9564,14 +9515,13 @@ var KibbleBowl = class extends i4 {
     this.food2 = null;
     this.feeding = false;
     this.portions = 1;
-    this.calibration = null;
     this.darkMode = false;
     this.bowlMix = 0;
     this.pourSource = null;
   }
   static {
     this.properties = {
-      fill: { type: Number },
+      portionsLeft: { type: Number },
       hopperLevel1: { type: String },
       hopperLevel2: { type: String },
       hopperRemaining1: { attribute: false },
@@ -9581,11 +9531,9 @@ var KibbleBowl = class extends i4 {
       food2: { type: String },
       feeding: { type: Boolean },
       portions: { type: Number },
-      calibration: { attribute: false },
       darkMode: { type: Boolean },
       bowlMix: { type: Number },
-      pourSource: { attribute: false },
-      fillSource: { type: String }
+      pourSource: { attribute: false }
     };
   }
   disconnectedCallback() {
@@ -9629,14 +9577,13 @@ var KibbleBowl = class extends i4 {
     const finish = this.darkMode ? FINISH.frosted : FINISH.ceramic;
     const hoppers = hopperViews(this.singleHopper, this.hopperLevel1, this.hopperLevel2, this.hopperRemaining1, this.hopperRemaining2);
     const compartments = this._compartments(hoppers);
-    const calibratedFillPercent = this.fill == null ? null : calibratedPercent(this.calibration, this.fill / 100);
-    const fraction = this.fill == null ? null : this.fill / 100;
+    const fraction = this.portionsLeft == null ? null : this.portionsLeft / BOWL_FULL_PORTIONS;
+    const caption = bowlCaption(this.portionsLeft);
     const source = effectivePourSource(this.pourSource, this.singleHopper);
     const pourColors = pourColorsFor(source);
     const outletY = CHUTE_BOTTOM - 2;
     const level = bowlLevelY(fraction ?? 0);
-    const isEstimate = this.fillSource === "estimate";
-    const artLabel = `${hopperGroupTitle(hoppers, this.food1, this.food2)}. ${bowlTitle(fraction, calibratedFillPercent, isEstimate)}`;
+    const artLabel = `${hopperGroupTitle(hoppers, this.food1, this.food2)}. ${caption}`;
     return b2`
       <svg class="art" viewBox="0 0 ${ART_VIEW_W} ${ART_VIEW_H}" role="img" aria-label=${artLabel} preserveAspectRatio="xMidYMid meet">
         <g class="hopper-scene">
@@ -9645,12 +9592,12 @@ var KibbleBowl = class extends i4 {
         </g>
         ${chuteArt(finish, this.feeding)}
         <g class="bowl-scene">
-          <title>${bowlTitle(fraction, calibratedFillPercent, isEstimate)}</title>
+          <title>${caption}</title>
           ${bowlArt(finish, fraction, this.bowlMix)}
         </g>
         ${this._dropping && !prefersReducedMotion() ? pourPieces(pourColors, this.portions, BOWL_CX, outletY, level) : A}
       </svg>
-      ${calibratedFillPercent != null ? b2`<div class="calibrated" role="status">${Math.round(calibratedFillPercent)}% full <span class="raw">\u00b7 raw ${Math.round(this.fill)}</span></div>` : A}
+      <div class="caption" role="status">${caption}</div>
       <div class="chips">${hoppers.map((view) => renderChip(view, foodForHopper(view.index, this.food1, this.food2), () => this._openHopperDetail()))}</div>
     `;
   }
@@ -9669,8 +9616,8 @@ var KibbleBowl = class extends i4 {
      * ratio and overflow:visible). Without it, a squeezed host (kibble-card.ts's >=960px
      * side-by-side tier, where this column's own height is capped to match the video) could
      * not actually shrink .art at all -- it just kept its natural ~256px height and visually
-     * overflowed straight through .calibrated/.chips below it and into whatever sits past this
-     * component entirely. flex-shrink is 1 by default; .calibrated/.chips are flex: none
+     * overflowed straight through .caption/.chips below it and into whatever sits past this
+     * component entirely. flex-shrink is 1 by default; .caption/.chips are flex: none
      * (below) and never give up their own space, so a genuine squeeze always comes out of .art
      * first -- preserveAspectRatio="xMidYMid meet" on the svg itself (render(), above) is what
      * then scales the actual artwork down to whatever smaller box results, instead of cropping
@@ -9682,18 +9629,13 @@ var KibbleBowl = class extends i4 {
       min-height: 0;
       overflow: visible;
     }
-    /* The calibrated readout: a real, meaningful number now that a curve exists, so unlike the
-     * raw score it earns primary-text weight -- the raw figure stays too, just secondary, since
-     * every existing threshold elsewhere is still keyed to it, never this one. */
-    .calibrated {
+    /* Pulled up into half the rhythm gap so it reads as the drawing's own label. */
+    .caption {
       flex: none;
-      font-size: 14px;
-      font-weight: 600;
+      margin-top: calc(var(--kibble-rhythm, 10px) / -2);
+      font-size: 12px;
+      line-height: 16px;
       text-align: center;
-      color: var(--primary-text-color);
-    }
-    .calibrated .raw {
-      font-weight: 400;
       color: var(--secondary-text-color);
     }
     .chips {
@@ -9814,12 +9756,22 @@ function settingsPopupHash(config) {
 function popupForHash(hash, config) {
   if (!config) return null;
   const detectionAreasHash = config.detection_areas_hash ?? "#detection-areas";
-  if (hash === detectionAreasHash) return "detection-areas";
-  const calibrateHash = config.calibrate_hash ?? "#calibrate";
-  if (hash === calibrateHash) return "calibrate";
-  return null;
+  return hash === detectionAreasHash ? "detection-areas" : null;
 }
 var BOWL_MIX_MAX_AGE_MS = 12 * 60 * 60 * 1e3;
+async function readBowlMixEvents(readPage, now = /* @__PURE__ */ new Date()) {
+  const cutoffSeconds = (now.getTime() - BOWL_MIX_MAX_AGE_MS) / 1e3;
+  const events = [];
+  let cursor = null;
+  for (; ; ) {
+    const page = await readPage(cursor);
+    events.push(...page.items);
+    const oldest = page.items[page.items.length - 1];
+    const found = page.items.some((event) => event.kind === "feed" && event.feed?.sides.some((side) => side.portions > 0));
+    if (found || !page.has_more || !oldest || oldest.start < cutoffSeconds) return events;
+    cursor = page.cursor;
+  }
+}
 function deriveBowlMix(events, singleHopper, now = /* @__PURE__ */ new Date()) {
   if (singleHopper) return 0;
   const cutoffSeconds = (now.getTime() - BOWL_MIX_MAX_AGE_MS) / 1e3;
@@ -11872,724 +11824,6 @@ var KibbleScheduleSummary = class extends i4 {
   }
 };
 customElements.define("kibble-schedule-summary", KibbleScheduleSummary);
-var CALIBRATION_BUSY_CODE = "calibration_busy";
-function portionWord(portions) {
-  return `${portions} portion${portions === 1 ? "" : "s"}`;
-}
-function formatScore(score) {
-  return String(Math.round(score * 100));
-}
-var KibbleCalibrationDialog = class extends i4 {
-  constructor() {
-    super();
-    this._closeButtonRef = e5();
-    this._keydownHandler = (event) => {
-      if (event.key === "Escape" && this.open) this._close();
-    };
-    this._loadCalibration = () => {
-      const callWS = this.hass?.callWS;
-      const entryId = this.entryId;
-      if (!callWS || !entryId) {
-        this._loadError = "Not connected.";
-        return;
-      }
-      this._loading = true;
-      this._loadError = null;
-      callWS({ type: "kibble/calibration", entry_id: entryId }).then(
-        (result) => {
-          this._calibration = result;
-          this._loading = false;
-        },
-        (err) => {
-          this._loadError = describeWsError(err);
-          this._loading = false;
-        }
-      );
-    };
-    this._confirmEmpty = () => {
-      if (this._hopper === null) return;
-      const hopper = this._hopper;
-      const note = this._note.trim();
-      this._runAction({ action: "begin", hopper, ...note ? { note } : {} }, this._confirmEmpty, () => {
-        this._runAction({ action: "point", hopper, portions: 0 }, this._confirmEmpty, (state2) => {
-          this._calibration = state2;
-          this._regression = null;
-          this._step = nextCalibrationStep(this._step, "empty-confirmed");
-        });
-      });
-    };
-    this._capturePoint = () => {
-      if (this._hopper === null) return;
-      const hopper = this._hopper;
-      const points = this._hopperData(hopper)?.points ?? [];
-      const portions = (points[points.length - 1]?.portions ?? 0) + 1;
-      this._runAction({ action: "point", hopper, portions }, this._capturePoint, (state2) => {
-        const newPoint = state2.hoppers[hopper]?.points.find((point) => point.portions === portions);
-        this._regression = newPoint ? detectScoreRegression(points, newPoint) : null;
-        this._calibration = state2;
-        this._step = nextCalibrationStep(this._step, "capture");
-      });
-    };
-    this._confirmMarkFull = () => {
-      if (this._hopper === null || this._markFullPortions === null) return;
-      const hopper = this._hopper;
-      const portions = this._markFullPortions;
-      this._runAction({ action: "full", hopper, portions }, this._confirmMarkFull, (state2) => {
-        this._calibration = state2;
-        this._step = this.singleHopper ? "done" : nextCalibrationStep(this._step, "full-marked");
-      });
-    };
-    this._acceptInherit = () => {
-      if (this._hopper === null) return;
-      const from = this._hopper;
-      const to = from === 0 ? 1 : 0;
-      this._runAction({ action: "inherit", hopper: to, from }, this._acceptInherit, (state2) => {
-        this._calibration = state2;
-        this._inheritedTo = to;
-        this._step = nextCalibrationStep(this._step, "inherit-resolved");
-      });
-    };
-    this._runClear = () => {
-      if (this._hopper === null) return;
-      const hopper = this._hopper;
-      this._runAction({ action: "clear", hopper }, this._runClear, (state2) => {
-        this._calibration = state2;
-      });
-    };
-    this._close = () => {
-      this.dispatchEvent(new CustomEvent("close-requested", { bubbles: true, composed: true }));
-    };
-    this.open = false;
-    this.singleHopper = false;
-    this.food1 = null;
-    this.food2 = null;
-    this.entryId = void 0;
-    this._resetWizard();
-  }
-  static {
-    this.properties = {
-      hass: { attribute: false },
-      entryId: { attribute: false },
-      open: { type: Boolean, reflect: true },
-      singleHopper: { type: Boolean },
-      food1: { type: String },
-      food2: { type: String },
-      _step: { state: true },
-      _hopper: { state: true },
-      _calibration: { state: true },
-      _loading: { state: true },
-      _loadError: { state: true },
-      _note: { state: true },
-      _busy: { state: true },
-      _error: { state: true },
-      _waitingForBowl: { state: true },
-      _regression: { state: true },
-      _markFullPortions: { state: true },
-      _clearConfirmArmed: { state: true },
-      _inheritedTo: { state: true }
-    };
-  }
-  connectedCallback() {
-    super.connectedCallback();
-    window.addEventListener("keydown", this._keydownHandler);
-  }
-  disconnectedCallback() {
-    super.disconnectedCallback();
-    window.removeEventListener("keydown", this._keydownHandler);
-    clearTimeout(this._clearConfirmTimer);
-  }
-  updated(changed) {
-    if (changed.has("open") && this.open) {
-      this._resetWizard();
-      this._closeButtonRef.value?.focus();
-      this._loadCalibration();
-    }
-  }
-  _resetWizard() {
-    this._step = "choose-hopper";
-    this._hopper = null;
-    this._calibration = null;
-    this._loading = false;
-    this._loadError = null;
-    this._note = "";
-    this._busy = false;
-    this._error = null;
-    this._waitingForBowl = false;
-    this._regression = null;
-    this._markFullPortions = null;
-    this._clearConfirmArmed = false;
-    this._inheritedTo = null;
-  }
-  _hopperData(index) {
-    if (index === null || !this._calibration) return null;
-    return this._calibration.hoppers[index];
-  }
-  /** Every mutating call shares this: busy/error bookkeeping, the daemon's one special-cased
-   * failure code, and telling the bowl display a finished/discarded curve may have changed. */
-  _runAction(action, retry, onSuccess) {
-    const callWS = this.hass?.callWS;
-    const entryId = this.entryId;
-    if (!callWS || !entryId) return;
-    this._busy = true;
-    this._error = null;
-    this._waitingForBowl = false;
-    callWS({ type: "kibble/calibration/action", entry_id: entryId, ...action }).then(
-      (result) => {
-        this._busy = false;
-        onSuccess(result);
-        this.dispatchEvent(new CustomEvent("calibration-changed", { bubbles: true, composed: true }));
-      },
-      (err) => {
-        this._busy = false;
-        if (err?.code === CALIBRATION_BUSY_CODE) {
-          this._waitingForBowl = true;
-          return;
-        }
-        this._error = { message: describeWsError(err), retry };
-      }
-    );
-  }
-  _selectHopper(index) {
-    this._hopper = index;
-    this._error = null;
-  }
-  _beginRequested() {
-    this._note = "";
-    this._step = nextCalibrationStep(this._step, "start");
-  }
-  _reviewFull() {
-    this._markFullPortions = null;
-    this._step = nextCalibrationStep(this._step, "review-full");
-  }
-  /** "Not now" resolves the offer with no daemon call at all -- declining isn't an action the
-   * curve needs to remember, it just means this session doesn't touch the other hopper. */
-  _declineInherit() {
-    this._inheritedTo = null;
-    this._step = nextCalibrationStep(this._step, "inherit-resolved");
-  }
-  /** Same tap-twice window `kibble-settings-dialog`'s cloud/stack toggles use -- clearing a
-   * finished curve is exactly as consequential as those, so it gets the same second-tap guard
-   * rather than firing on one accidental click. */
-  _clearRequested() {
-    if (this._clearConfirmArmed) {
-      clearTimeout(this._clearConfirmTimer);
-      this._clearConfirmArmed = false;
-      this._runClear();
-      return;
-    }
-    this._clearConfirmArmed = true;
-    this._clearConfirmTimer = setTimeout(() => {
-      this._clearConfirmArmed = false;
-    }, 3e3);
-  }
-  _restart() {
-    const other = this._hopper === 0 ? 1 : this._hopper === 1 ? 0 : null;
-    this._step = nextCalibrationStep(this._step, "restart");
-    this._hopper = other;
-    this._note = "";
-    this._markFullPortions = null;
-    this._regression = null;
-    this._inheritedTo = null;
-    this._clearConfirmArmed = false;
-  }
-  render() {
-    if (!this.open) return A;
-    return b2`
-      <div class="backdrop" @click=${this._close} role="dialog" aria-modal="true" aria-label="Calibrate bowl">
-        <div class="sheet" @click=${(event) => event.stopPropagation()}>
-          <header>
-            <span>Calibrate bowl</span>
-            <button type="button" class="icon-button" ${n5(this._closeButtonRef)} @click=${this._close} aria-label="Close">${mdiIcon("close")}</button>
-          </header>
-          <div class="body">
-            ${!this.hass?.callWS || !this.entryId ? b2`<p class="hint">Calibration isn't available right now.</p>` : this._renderStep()}
-          </div>
-        </div>
-      </div>
-    `;
-  }
-  _renderStep() {
-    switch (this._step) {
-      case "choose-hopper":
-        return this._renderChooseHopper();
-      case "confirm-empty":
-        return this._renderConfirmEmpty();
-      case "collecting":
-        return this._renderCollecting();
-      case "mark-full":
-        return this._renderMarkFull();
-      case "offer-inherit":
-        return this._renderOfferInherit();
-      case "done":
-        return this._renderDone();
-    }
-  }
-  /** "Hopper" (single mode -- there is only one physical side to calibrate) or "Hopper N"
-   * (dual). Every instructional string in the wizard names the physical side this way. */
-  _hopperLabel(index) {
-    return this.singleHopper ? "Hopper" : `Hopper ${index + 1}`;
-  }
-  /** The choose-hopper picker row's own label -- the one screen where naming the food (not
-   * just the side) actually helps pick the right one, e.g. "Hopper 1 \u00b7 Kibble". */
-  _hopperRowLabel(index) {
-    const base = this._hopperLabel(index);
-    if (this.singleHopper) return base;
-    const food = (index === 0 ? this.food1 : this.food2)?.trim();
-    return food ? `${base} \xB7 ${food}` : base;
-  }
-  _renderChooseHopper() {
-    if (this._loading) return b2`<p class="hint">Loading calibration\u2026</p>`;
-    if (this._loadError) {
-      return b2`
-        <div class="error">
-          <span>Couldn't load calibration. ${this._loadError}</span>
-          <button type="button" @click=${this._loadCalibration}>Try again</button>
-        </div>
-      `;
-    }
-    const indices = this.singleHopper ? [0] : [0, 1];
-    return b2`
-      <p class="hint">
-        ${this.singleHopper ? "Dispensing known portions into an empty bowl builds the curve your fill reading is interpreted against." : "Pick a hopper. Each side keeps its own curve, since the two hoppers can hold different food."}
-      </p>
-      <div class="hopper-rows">${indices.map((index) => this._renderHopperRow(index))}</div>
-      ${this._hopper !== null ? this._renderHopperActions(this._hopper) : A}
-    `;
-  }
-  _renderHopperRow(index) {
-    const status = calibrationStatus(this._hopperData(index));
-    return b2`
-      <button type="button" class="hopper-row ${this._hopper === index ? "selected" : ""}" @click=${() => this._selectHopper(index)}>
-        <span class="hopper-row-label">${this._hopperRowLabel(index)}</span>
-        <span class="hopper-row-status">${this._statusLine(status)}</span>
-        ${status.note ? b2`<span class="hopper-row-note">${status.note}</span>` : A}
-      </button>
-    `;
-  }
-  _statusLine(status) {
-    if (status.kind === "never") return "Never calibrated";
-    const when = status.measuredAt ? relativeTimeSentence(new Date(status.measuredAt * 1e3), /* @__PURE__ */ new Date()) : null;
-    const finished = status.finished ? "" : " (unfinished)";
-    if (status.kind === "inherited") {
-      return `Inherited from Hopper ${status.inheritedFromDisplay}${when ? ` \xB7 ${when}` : ""}${finished}`;
-    }
-    return `Measured${when ? ` ${when}` : ""}${finished}`;
-  }
-  _renderHopperActions(index) {
-    const status = calibrationStatus(this._hopperData(index));
-    const label = this._hopperLabel(index);
-    if (status.kind === "never") {
-      return b2`<button type="button" class="primary" @click=${() => this._beginRequested()}>Calibrate ${label}</button>`;
-    }
-    return b2`
-      <div class="hopper-actions">
-        <button type="button" class="danger ${this._clearConfirmArmed ? "confirming" : ""}" ?disabled=${this._busy} @click=${() => this._clearRequested()}>
-          ${this._clearConfirmArmed ? "Tap again to clear" : "Clear calibration"}
-        </button>
-        <button type="button" class="primary" @click=${() => this._beginRequested()}>Recalibrate ${label}</button>
-      </div>
-      ${this._renderError()}
-    `;
-  }
-  _renderConfirmEmpty() {
-    const index = this._hopper;
-    if (index === null) return A;
-    const label = this._hopperLabel(index);
-    const alreadyCalibrated = calibrationStatus(this._hopperData(index)).kind !== "never";
-    return b2`
-      <p class="hint">Make sure ${label}'s side of the bowl is completely empty, then start.</p>
-      ${alreadyCalibrated ? b2`<div class="warning">Starting discards ${label}'s existing calibration.</div>` : A}
-      <label class="field">
-        <span>What food is this? (optional)</span>
-        <input
-          type="text"
-          .value=${this._note}
-          placeholder="e.g. freeze-dried on this side"
-          @input=${(event) => {
-      this._note = event.target.value;
-    }}
-        />
-      </label>
-      ${this._waitingForBowl ? this._renderWaitingForBowl() : A}
-      ${this._renderError()}
-      <div class="actions">
-        <button type="button" class="primary" ?disabled=${this._busy} @click=${this._confirmEmpty}>${this._busy ? "Starting\u2026" : "Bowl is empty, start"}</button>
-      </div>
-    `;
-  }
-  _renderCollecting() {
-    const index = this._hopper;
-    if (index === null) return A;
-    const points = this._hopperData(index)?.points ?? [];
-    return b2`
-      <p class="hint">Dispense one portion into ${this._hopperLabel(index)}'s side yourself, then capture the reading.</p>
-      ${this._renderCurve(points)}
-      ${this._regression ? b2`<div class="warning">
-            This step's score (${formatScore(this._regression.newScore)}) is lower than the previous step's (${formatScore(this._regression.previousScore)}). A
-            curve that dips can't be interpolated. Recapture this step before continuing.
-          </div>` : A}
-      ${this._waitingForBowl ? this._renderWaitingForBowl() : A}
-      ${this._renderError()}
-      <div class="actions">
-        <button type="button" ?disabled=${this._busy || !canReviewFull(points)} @click=${() => this._reviewFull()}>This is full</button>
-        <button type="button" class="primary" ?disabled=${this._busy} @click=${this._capturePoint}>${this._busy ? "Capturing\u2026" : "Capture reading"}</button>
-      </div>
-    `;
-  }
-  _renderCurve(points) {
-    if (points.length === 0) return A;
-    return b2`
-      <ul class="curve">
-        ${points.map((point, i7) => {
-      const previous = i7 > 0 ? points[i7 - 1] : null;
-      const dropped = previous !== null && point.score < previous.score;
-      return b2`
-            <li class="curve-row ${dropped ? "dropped" : ""}">
-              <span>${portionWord(point.portions)}</span>
-              <span class="score">${formatScore(point.score)}</span>
-            </li>
-          `;
-    })}
-      </ul>
-    `;
-  }
-  _renderMarkFull() {
-    const index = this._hopper;
-    if (index === null) return A;
-    const points = (this._hopperData(index)?.points ?? []).filter((point) => point.portions > 0);
-    return b2`
-      <p class="hint">Which step looked full?</p>
-      <ul class="curve selectable">
-        ${points.map(
-      (point) => b2`
-            <li>
-              <button type="button" class="curve-choice ${this._markFullPortions === point.portions ? "selected" : ""}" @click=${() => this._markFullPortions = point.portions}>
-                <span>${portionWord(point.portions)}</span>
-                <span class="score">${formatScore(point.score)}</span>
-              </button>
-            </li>
-          `
-    )}
-      </ul>
-      ${this._renderError()}
-      <div class="actions">
-        <button type="button" class="primary" ?disabled=${this._busy || this._markFullPortions === null} @click=${this._confirmMarkFull}>
-          ${this._busy ? "Saving\u2026" : this._markFullPortions === null ? "Mark full" : `Mark full at ${portionWord(this._markFullPortions)}`}
-        </button>
-      </div>
-    `;
-  }
-  _renderOfferInherit() {
-    const from = this._hopper;
-    if (from === null) return A;
-    const to = from === 0 ? 1 : 0;
-    const otherHasData = calibrationStatus(this._hopperData(to)).kind !== "never";
-    return b2`
-      <p class="hint">${this._hopperLabel(from)} is calibrated.</p>
-      <p class="hint">
-        Copy this curve to ${this._hopperLabel(to)}? Only do this if it's the same food in both hoppers. This is a shortcut for
-        "same food," not a second measurement.${otherHasData ? b2` This replaces ${this._hopperLabel(to)}'s existing calibration.` : A}
-      </p>
-      ${this._renderError()}
-      <div class="actions">
-        <button type="button" ?disabled=${this._busy} @click=${() => this._declineInherit()}>Not now</button>
-        <button type="button" class="primary" ?disabled=${this._busy} @click=${this._acceptInherit}>${this._busy ? "Copying\u2026" : `Copy to ${this._hopperLabel(to)}`}</button>
-      </div>
-    `;
-  }
-  _renderDone() {
-    const index = this._hopper;
-    if (index === null) return A;
-    return b2`
-      <p class="hint">${this._hopperLabel(index)} is calibrated.${this._inheritedTo !== null ? b2` Copied to ${this._hopperLabel(this._inheritedTo)} too.` : A}</p>
-      <div class="actions">
-        ${this.singleHopper ? A : b2`<button type="button" @click=${() => this._restart()}>Calibrate the other hopper</button>`}
-        <button type="button" class="primary" @click=${this._close}>Done</button>
-      </div>
-    `;
-  }
-  _renderWaitingForBowl() {
-    const retry = this._step === "collecting" ? this._capturePoint : this._confirmEmpty;
-    return b2`
-      <div class="warning">
-        <span>No clear bowl reading right now. Something may be in the way, or the feeder hasn't reported one yet. Try again in a moment.</span>
-        <button
-          type="button"
-          @click=${() => {
-      this._waitingForBowl = false;
-      retry();
-    }}
-        >
-          Try again
-        </button>
-      </div>
-    `;
-  }
-  _renderError() {
-    const error = this._error;
-    if (!error) return A;
-    return b2`
-      <div class="error">
-        <span>${error.message}</span>
-        <button
-          type="button"
-          @click=${() => {
-      this._error = null;
-      error.retry();
-    }}
-        >
-          Try again
-        </button>
-      </div>
-    `;
-  }
-  static {
-    this.styles = i`
-    :host {
-      display: contents;
-    }
-    .backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.6);
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      z-index: 1000;
-      box-sizing: border-box;
-    }
-    @media (min-width: 480px) {
-      .backdrop {
-        align-items: center;
-        padding: 24px;
-      }
-    }
-    .sheet {
-      width: 100%;
-      max-width: 420px;
-      max-height: 92vh;
-      overflow-y: auto;
-      background: var(--ha-card-background, var(--card-background-color, #fff));
-      color: var(--primary-text-color);
-      border-radius: 16px 16px 0 0;
-      box-sizing: border-box;
-      display: flex;
-      flex-direction: column;
-    }
-    @media (min-width: 480px) {
-      .sheet {
-        border-radius: 16px;
-      }
-    }
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 16px;
-      border-bottom: 1px solid var(--divider-color);
-      font-size: 16px;
-      font-weight: 600;
-      position: sticky;
-      top: 0;
-      background: inherit;
-    }
-    .icon-button {
-      background: none;
-      border: none;
-      color: var(--primary-text-color);
-      cursor: pointer;
-      min-width: 44px;
-      min-height: 44px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 22px;
-    }
-    .body {
-      padding: 4px 16px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .hint {
-      margin: 0;
-      font-size: 13px;
-      color: var(--secondary-text-color);
-    }
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-size: 13px;
-      color: var(--secondary-text-color);
-    }
-    .field input {
-      min-height: 44px;
-      border-radius: 8px;
-      border: 1px solid var(--divider-color);
-      background: var(--card-background-color, transparent);
-      color: var(--primary-text-color);
-      font: inherit;
-      padding: 0 12px;
-      box-sizing: border-box;
-    }
-    .hopper-rows {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .hopper-row {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 2px;
-      width: 100%;
-      min-height: 48px;
-      padding: 10px 14px;
-      border-radius: 10px;
-      border: 2px solid var(--divider-color);
-      background: none;
-      color: var(--primary-text-color);
-      font: inherit;
-      text-align: left;
-      cursor: pointer;
-      box-sizing: border-box;
-    }
-    .hopper-row.selected {
-      border-color: var(--primary-color, #03a9f4);
-    }
-    .hopper-row-label {
-      font-weight: 600;
-    }
-    .hopper-row-status,
-    .hopper-row-note {
-      font-size: 12px;
-      color: var(--secondary-text-color);
-    }
-    .hopper-actions {
-      display: flex;
-      gap: 8px;
-      justify-content: flex-end;
-    }
-    .curve {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      max-height: 220px;
-      overflow-y: auto;
-    }
-    .curve-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 8px 10px;
-      border-radius: 8px;
-      background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
-      font-size: 13px;
-      font-variant-numeric: tabular-nums;
-    }
-    .curve-row.dropped {
-      background: color-mix(in srgb, var(--kibble-amber-dark, #de8a3a) 16%, transparent);
-      color: var(--kibble-amber-dark, #de8a3a);
-      font-weight: 600;
-    }
-    .curve .score {
-      font-weight: 600;
-    }
-    .curve.selectable {
-      gap: 6px;
-    }
-    .curve-choice {
-      display: flex;
-      justify-content: space-between;
-      width: 100%;
-      min-height: 44px;
-      padding: 8px 12px;
-      border-radius: 8px;
-      border: 2px solid var(--divider-color);
-      background: none;
-      color: var(--primary-text-color);
-      font: inherit;
-      font-variant-numeric: tabular-nums;
-      cursor: pointer;
-      box-sizing: border-box;
-    }
-    .curve-choice.selected {
-      border-color: var(--primary-color, #03a9f4);
-    }
-    .actions {
-      display: flex;
-      gap: 8px;
-      justify-content: flex-end;
-    }
-    button {
-      min-height: 44px;
-      border-radius: 8px;
-      border: none;
-      font: inherit;
-      font-weight: 600;
-      cursor: pointer;
-      padding: 0 16px;
-    }
-    .actions button:not(.primary):not(.danger) {
-      background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-      color: var(--primary-text-color);
-    }
-    .primary {
-      background: color-mix(in srgb, var(--primary-color, #03a9f4) 14%, transparent);
-      color: var(--primary-color, #03a9f4);
-    }
-    .danger {
-      background: none;
-      border: 2px solid var(--error-color, #db4437);
-      color: var(--error-color, #db4437);
-    }
-    .danger.confirming {
-      background: color-mix(in srgb, var(--error-color, #db4437) 12%, transparent);
-    }
-    button:disabled {
-      opacity: 0.5;
-      cursor: default;
-    }
-    button:focus-visible {
-      outline: 2px solid var(--primary-color, #03a9f4);
-      outline-offset: 2px;
-    }
-    .warning,
-    .error {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 12px;
-      border-radius: 8px;
-      font-size: 13px;
-    }
-    .warning {
-      background: color-mix(in srgb, var(--kibble-amber-dark, #de8a3a) 12%, transparent);
-      color: var(--kibble-amber-dark, #de8a3a);
-    }
-    .error {
-      background: color-mix(in srgb, var(--error-color, #db4437) 10%, transparent);
-      color: var(--error-color, #db4437);
-    }
-    .warning button,
-    .error button {
-      flex: 0 0 auto;
-      min-height: 32px;
-      border: 1px solid currentColor;
-      background: none;
-      color: inherit;
-      border-radius: 8px;
-      padding: 4px 10px;
-      font-size: 12px;
-    }
-  `;
-  }
-};
-customElements.define("kibble-calibration-dialog", KibbleCalibrationDialog);
 function clampUnit(value) {
   return Math.min(1, Math.max(0, value));
 }
@@ -13943,7 +13177,6 @@ var KibbleSettingsDialog = class extends i4 {
     this.singleHopper = false;
     this.food1 = null;
     this.food2 = null;
-    this._calibrationOpen = false;
     this._detectionAreasOpen = false;
   }
   static {
@@ -13955,7 +13188,6 @@ var KibbleSettingsDialog = class extends i4 {
       singleHopper: { type: Boolean },
       food1: { type: String },
       food2: { type: String },
-      _calibrationOpen: { state: true },
       _detectionAreasOpen: { state: true }
     };
   }
@@ -13976,7 +13208,6 @@ var KibbleSettingsDialog = class extends i4 {
         </header>
         <div class="body">
           ${e6.feedButtonHopper1 || e6.feedButtonHopper2 ? this._renderHopperSection() : A}
-          ${e6.bowlFill ? this._renderCalibrationSection() : A}
           ${e6.camera ? this._renderCameraSection() : A}
           ${e6.feedAmount ? this._renderMoreAmountSection() : A}
           ${this._renderToggles()}
@@ -13990,15 +13221,6 @@ var KibbleSettingsDialog = class extends i4 {
           </button>
         </div>
       </div>
-      <kibble-calibration-dialog
-        .hass=${this.hass}
-        .entryId=${this.entryId}
-        .singleHopper=${this.singleHopper}
-        .food1=${this.food1}
-        .food2=${this.food2}
-        ?open=${this._calibrationOpen}
-        @close-requested=${this._closeCalibration}
-      ></kibble-calibration-dialog>
       <kibble-detection-areas-dialog
         .hass=${this.hass}
         .cameraEntity=${e6.camera}
@@ -14064,20 +13286,6 @@ var KibbleSettingsDialog = class extends i4 {
     if (this.singleHopper) return "Hopper";
     const food = index === 1 ? this.food1 : this.food2;
     return food ?? `Hopper ${index}`;
-  }
-  /** Just the entry point -- picking a hopper, seeing its status, and every action beyond that
-   * (begin/capture/mark full/inherit/clear) is the wizard dialog's own job, not this panel's. */
-  _renderCalibrationSection() {
-    return b2`
-      <section>
-        <h3>Bowl calibration</h3>
-        <p class="hint">
-          Turns the bowl's raw fill reading into a real percentage by dispensing known portions
-          into an empty bowl.${this.singleHopper ? A : " Each hopper keeps its own curve."}
-        </p>
-        <button type="button" class="cloud-toggle" @click=${this._openCalibration}>Calibrate bowl</button>
-      </section>
-    `;
   }
   _renderStepper(entityId, attrs) {
     if (!attrs) return A;
@@ -14251,23 +13459,14 @@ var KibbleSettingsDialog = class extends i4 {
   _onKeydown(event) {
     if (event.key === "Escape") this._close();
   }
-  _openCalibration() {
-    this._calibrationOpen = true;
-  }
   _openDetectionAreas() {
     this._detectionAreasOpen = true;
   }
-  /** The editor is a nested overlay; keep its close event from closing Settings too. */
+  /** The editor is a nested overlay using the same `close-requested` name as this panel; stop
+   * it here so it does not bubble past and close Settings too. */
   _closeDetectionAreas(event) {
     event.stopPropagation();
     this._detectionAreasOpen = false;
-  }
-  /** Stops the calibration dialog's own `close-requested` here -- both dialogs use the same
-   * event name (the one contract every controlled overlay in this repo follows), and without
-   * this it would keep bubbling past this panel and close the whole settings dialog too. */
-  _closeCalibration(event) {
-    event.stopPropagation();
-    this._calibrationOpen = false;
   }
   _close() {
     this.dispatchEvent(new CustomEvent("close-requested", { bubbles: true, composed: true }));
@@ -15666,25 +14865,25 @@ function eventTitle(event) {
   if (!event.cat) return unnamedTitle(event, "feeder");
   return `${event.cat} ${catVerb(event)}`;
 }
-function portionWord2(n6) {
+function portionWord(n6) {
   return `${n6} portion${n6 === 1 ? "" : "s"}`;
 }
 function feedTitle(event) {
   const feed = event.feed;
   if (feed?.skipped) return "Skipped the scheduled feed";
   if (!feed || feed.portions == null) return "Fed";
-  if (feed.single || feed.sides.length === 0) return `Fed ${portionWord2(feed.portions)}`;
+  if (feed.single || feed.sides.length === 0) return `Fed ${portionWord(feed.portions)}`;
   if (feed.sides.length === 1) {
     const [side] = feed.sides;
     const clause = side.food ? `of ${side.food}` : `from hopper ${side.hopper}`;
-    return `Fed ${portionWord2(side.portions)} ${clause}`;
+    return `Fed ${portionWord(side.portions)} ${clause}`;
   }
   const [first, second] = feed.sides;
   if (first.food && second.food) {
     return `Fed ${first.portions} ${first.food} and ${second.portions} ${second.food}`;
   }
   if (first.portions === second.portions) {
-    return `Fed ${portionWord2(first.portions)} from each hopper`;
+    return `Fed ${portionWord(first.portions)} from each hopper`;
   }
   return `Fed ${first.portions} from hopper ${first.hopper} and ${second.portions} from hopper ${second.hopper}`;
 }
@@ -31772,9 +30971,6 @@ var KibbleCard = class extends i4 {
     this._timelineQuery = new WsQuery(() => this.requestUpdate());
     this._imageCache = new ImageUrlCache();
     this._catsQuery = new WsQuery(() => this.requestUpdate());
-    this._calibrationQuery = new WsQuery(() => this.requestUpdate());
-    this._calibrationGeneration = 0;
-    this._calibrationOpen = false;
     this._detectionAreasOpen = false;
     this._hopperSheetOpen = false;
     this._onBubbleAction = (event) => {
@@ -31788,8 +30984,6 @@ var KibbleCard = class extends i4 {
         this._onFeedActivate();
       } else if (action.kibble === "cancel") {
         this._onCancelActivate();
-      } else if (action.kibble === "calibrate") {
-        this._calibrationOpen = true;
       }
     };
     this._onHopper1PortionSelected = (event) => {
@@ -31853,14 +31047,7 @@ var KibbleCard = class extends i4 {
       this._settingsOpen = false;
     };
     this._onHashChange = () => {
-      const popup = popupForHash(window.location.hash, this._config);
-      if (popup === "calibrate") this._calibrationOpen = true;
-      if (popup === "detection-areas") this._detectionAreasOpen = true;
-    };
-    this._closeCalibration = (event) => {
-      event.stopPropagation();
-      this._calibrationOpen = false;
-      this._clearPopupHash();
+      if (popupForHash(window.location.hash, this._config) === "detection-areas") this._detectionAreasOpen = true;
     };
     this._closeDetectionAreas = (event) => {
       event.stopPropagation();
@@ -31873,10 +31060,6 @@ var KibbleCard = class extends i4 {
     this._closeHopperSheet = (event) => {
       event.stopPropagation();
       this._hopperSheetOpen = false;
-    };
-    this._onCalibrationChanged = () => {
-      this._calibrationGeneration += 1;
-      this.requestUpdate();
     };
     this._settingsOpen = false;
     this._bubble = false;
@@ -31893,7 +31076,6 @@ var KibbleCard = class extends i4 {
       hass: { attribute: false },
       _config: { state: true },
       _settingsOpen: { state: true },
-      _calibrationOpen: { state: true },
       _detectionAreasOpen: { state: true },
       _hopperSheetOpen: { state: true },
       _bubble: { state: true },
@@ -31961,13 +31143,6 @@ var KibbleCard = class extends i4 {
         () => callWS({ type: "kibble/cats", entry_id: entryId }).then((result) => result)
       );
     }
-    if (this.hass && this._entryId && callWS && this._entities.bowlFill) {
-      const entryId = this._entryId;
-      this._calibrationQuery.sync(
-        `${entryId}:${this._calibrationGeneration}`,
-        () => callWS({ type: "kibble/calibration", entry_id: entryId }).then((result) => result)
-      );
-    }
     if (this.hass && this._entities.feeding) {
       const feedingNow = this.hass.states[this._entities.feeding]?.state === "on";
       if (feedingNow !== this._wasFeedingForRequest) {
@@ -31986,7 +31161,11 @@ var KibbleCard = class extends i4 {
       const entryId = this._entryId;
       this._timelineQuery.sync(
         `${entryId}:${this._timelineGeneration}`,
-        () => callWS({ type: "kibble/timeline", entry_id: entryId, limit: 5 }).then((result) => result)
+        () => readBowlMixEvents(
+          (cursor) => callWS({ type: "kibble/timeline", entry_id: entryId, limit: 30, ...cursor ? { cursor } : {} }).then(
+            (result) => result
+          )
+        )
       );
     }
   }
@@ -32020,13 +31199,11 @@ var KibbleCard = class extends i4 {
     if (!this._config || !this.hass) return A;
     const e6 = this._entities;
     const feedingState = e6.feeding ? this.hass.states[e6.feeding]?.state : void 0;
-    const coreIds = [e6.feeding, e6.bowlFill, e6.schedule].filter((id) => Boolean(id));
+    const coreIds = [e6.feeding, e6.bowlPortions, e6.schedule].filter((id) => Boolean(id));
     const coreStates = coreIds.map((id) => this.hass.states[id]?.state);
     const status = deriveFeederStatus(coreStates, feedingState);
     const feeding = feedingState === "on";
-    const bowlFill = this._numberState(e6.bowlFill);
-    const fillSource = e6.bowlFill ? this.hass.states[e6.bowlFill]?.attributes?.source ?? null : null;
-    const calibrationHopper = displayCalibrationHopper(this._calibrationQuery.state.data);
+    const bowlPortions = this._numberState(e6.bowlPortions);
     const hopperLevel1 = parseHopperLevel(e6.hopperLevel1 && this.hass.states[e6.hopperLevel1]?.state);
     const hopperLevel2 = parseHopperLevel(e6.hopperLevel2 && this.hass.states[e6.hopperLevel2]?.state);
     const hopperRemaining1 = e6.hopperRemaining1 ? parseHopperRemaining(this.hass.states[e6.hopperRemaining1]) : null;
@@ -32046,7 +31223,7 @@ var KibbleCard = class extends i4 {
     const feedControlDisabled = status === "unreachable" || !feeding && this._feedRequest.phase === "requesting" || dualFeedIsEmpty;
     const feedControlPending = !feeding && this._feedRequest.phase === "requesting";
     const darkMode = this.hass.themes?.darkMode === true;
-    const bowlMix = deriveBowlMix(this._timelineQuery.state.data?.items ?? [], singleHopper);
+    const bowlMix = deriveBowlMix(this._timelineQuery.state.data ?? [], singleHopper);
     return b2`
       <ha-card>
         <div class="container">
@@ -32103,9 +31280,7 @@ var KibbleCard = class extends i4 {
             <div class="panel">
             <kibble-bowl
               class="bowl-art"
-              .fill=${bowlFill}
-              .fillSource=${fillSource}
-              .calibration=${calibrationHopper}
+              .portionsLeft=${bowlPortions}
               .hopperLevel1=${hopperLevel1}
               .hopperLevel2=${hopperLevel2}
               .hopperRemaining1=${hopperRemaining1}
@@ -32197,7 +31372,6 @@ var KibbleCard = class extends i4 {
         .food2=${food2}
         ?open=${this._settingsOpen}
         @close-requested=${this._closeSettings}
-        @calibration-changed=${this._onCalibrationChanged}
       ></kibble-settings-dialog>
       <kibble-hopper-sheet
         .hass=${this.hass}
@@ -32212,16 +31386,6 @@ var KibbleCard = class extends i4 {
         .food2=${food2}
         @close-requested=${this._closeHopperSheet}
       ></kibble-hopper-sheet>
-      <kibble-calibration-dialog
-        .hass=${this.hass}
-        .entryId=${this._entryId}
-        .singleHopper=${singleHopper}
-        .food1=${food1}
-        .food2=${food2}
-        ?open=${this._calibrationOpen}
-        @close-requested=${this._closeCalibration}
-        @calibration-changed=${this._onCalibrationChanged}
-      ></kibble-calibration-dialog>
       <kibble-detection-areas-dialog
         .hass=${this.hass}
         .cameraEntity=${e6.camera}
@@ -32746,7 +31910,7 @@ var KibbleCard = class extends i4 {
      * flex: 1 1 auto; min-height: 0 (unchanged from the base rule below) is what actually
      * absorbs the difference, since it is the one flexible child in that column -- and
      * kibble-bowl.ts's own .art{min-height:0} is what lets it genuinely shrink that far
-     * without kibble-bowl's non-shrinking .calibrated/.chips ever losing their own space.
+     * without kibble-bowl's non-shrinking .caption/.chips ever losing their own space.
      * 1100px, not 960px: below it the shrunk art drops under ~70px (measured ~22px at 960,
      * ~45px at 1024) -- legible chips are not enough on their own if the illustration above
      * them has shrunk to a speck, so single mode stays in the 560px row tier (where bowl-art
@@ -32796,9 +31960,8 @@ var KibbleCard = class extends i4 {
     /* >=1440px, dual-hopper only: identical layout to the single-hopper >=1100px tier above,
      * just a later threshold, for the same ~70px-minimum-art reason. Measured, not guessed: at
      * a true 16:9 video and 63% width, two stepper rows plus the hold button plus kibble-bowl's
-     * own non-shrinking hopper-status chips (and, once calibration exists, its
-     * calibrated-percent line) leave art around 183px at 960-1200px (comfortable) but the
-     * SAME numbers only apply while dual stays in the row tier below -- once forced into this
+     * own non-shrinking caption and hopper-status chips leave art around 183px at 960-1200px (comfortable)
+     * but the SAME numbers only apply while dual stays in the row tier below -- once forced into this
      * column tier, dual needs noticeably more width than single before art clears ~70px again
      * (measured ~78px right at 1440, well under 70 at 1280) since it is negotiating for space
      * against a taller controls block (two stepper rows, not one). Below this threshold dual
@@ -32861,7 +32024,7 @@ window.customCards.push({
 var RULES2 = {
   feeding: { domain: "binary_sensor", translationKeys: ["feeding"], idSuffixes: ["_feeding"] },
   eating: { domain: "binary_sensor", translationKeys: ["eating"], idSuffixes: ["_eating"] },
-  bowlFill: { domain: "sensor", translationKeys: ["bowl_fill", "bowl_fill_1"], idSuffixes: ["_bowl_fill", "_bowl_fill_1", "_bowl_fill_hopper_1"] },
+  bowlPortions: { domain: "sensor", translationKeys: ["bowl_portions"], idSuffixes: ["_food_in_bowl"] },
   hopperLevel1: { domain: "sensor", translationKeys: ["hopper_1_level"], idSuffixes: ["_hopper_1_level"] },
   hopperLevel2: { domain: "sensor", translationKeys: ["hopper_2_level"], idSuffixes: ["_hopper_2_level"] },
   hopperRemaining1: { domain: "sensor", translationKeys: ["hopper_1_remaining"], idSuffixes: ["_hopper_1_remaining"] },
@@ -33019,8 +32182,7 @@ var DEVICE = {
 var ENTITY_IDS = {
   camera: CAMERA_ENTITY_ID,
   feeding: "binary_sensor.plant_room_cat_feeder_feeding",
-  bowlFill1: "sensor.plant_room_cat_feeder_bowl_fill_1",
-  bowlFill2: "sensor.plant_room_cat_feeder_bowl_fill_2",
+  bowlPortions: "sensor.plant_room_cat_feeder_food_in_bowl",
   hopperLevel1: "sensor.plant_room_cat_feeder_hopper_1_level",
   hopperLevel2: "sensor.plant_room_cat_feeder_hopper_2_level",
   hopperRemaining1: "sensor.plant_room_cat_feeder_hopper_1_remaining",
@@ -33057,8 +32219,7 @@ function registryFor(includeWifi) {
   const registry = {
     [ENTITY_IDS.camera]: entry(ENTITY_IDS.camera, ""),
     [ENTITY_IDS.feeding]: entry(ENTITY_IDS.feeding, "feeding"),
-    [ENTITY_IDS.bowlFill1]: entry(ENTITY_IDS.bowlFill1, "bowl_fill_1"),
-    [ENTITY_IDS.bowlFill2]: entry(ENTITY_IDS.bowlFill2, "bowl_fill_2"),
+    [ENTITY_IDS.bowlPortions]: entry(ENTITY_IDS.bowlPortions, "bowl_portions"),
     [ENTITY_IDS.hopperLevel1]: entry(ENTITY_IDS.hopperLevel1, "hopper_1_level"),
     [ENTITY_IDS.hopperLevel2]: entry(ENTITY_IDS.hopperLevel2, "hopper_2_level"),
     [ENTITY_IDS.hopperRemaining1]: entry(ENTITY_IDS.hopperRemaining1, "hopper_1_remaining"),
@@ -33112,8 +32273,7 @@ function buildIdle() {
   const states = {
     [ENTITY_IDS.camera]: state(ENTITY_IDS.camera, "streaming", { entity_picture: "./camera-frame.svg" }),
     [ENTITY_IDS.feeding]: state(ENTITY_IDS.feeding, "off", {}, minutesAgo(126)),
-    [ENTITY_IDS.bowlFill1]: state(ENTITY_IDS.bowlFill1, "62", { unit_of_measurement: "%" }),
-    [ENTITY_IDS.bowlFill2]: state(ENTITY_IDS.bowlFill2, "65", { unit_of_measurement: "%" }),
+    [ENTITY_IDS.bowlPortions]: state(ENTITY_IDS.bowlPortions, "2.5", { unit_of_measurement: "portions" }),
     // Hopper 1: filled to the top a while back, its capacity measured. Hopper 2: a part refill
     // just now, still counted against PETKIT's own hopper size.
     [ENTITY_IDS.hopperLevel1]: state(ENTITY_IDS.hopperLevel1, "ok"),
@@ -33173,8 +32333,7 @@ function buildDispensing() {
   const states = {
     [ENTITY_IDS.camera]: state(ENTITY_IDS.camera, "streaming", { entity_picture: "./camera-frame.svg" }),
     [ENTITY_IDS.feeding]: state(ENTITY_IDS.feeding, "on", {}, minutesAgo(0)),
-    [ENTITY_IDS.bowlFill1]: state(ENTITY_IDS.bowlFill1, "40", { unit_of_measurement: "%" }),
-    [ENTITY_IDS.bowlFill2]: state(ENTITY_IDS.bowlFill2, "71", { unit_of_measurement: "%" }),
+    [ENTITY_IDS.bowlPortions]: state(ENTITY_IDS.bowlPortions, "6", { unit_of_measurement: "portions" }),
     // Hopper 1: nearly out. Hopper 2: just filled to the top.
     [ENTITY_IDS.hopperLevel1]: state(ENTITY_IDS.hopperLevel1, "low"),
     [ENTITY_IDS.hopperLevel2]: state(ENTITY_IDS.hopperLevel2, "ok"),
@@ -33233,8 +32392,7 @@ function buildUnreachable() {
   const states = {
     [ENTITY_IDS.camera]: state(ENTITY_IDS.camera, "unavailable", {}),
     [ENTITY_IDS.feeding]: state(ENTITY_IDS.feeding, "unavailable", {}),
-    [ENTITY_IDS.bowlFill1]: state(ENTITY_IDS.bowlFill1, "unavailable", {}),
-    [ENTITY_IDS.bowlFill2]: state(ENTITY_IDS.bowlFill2, "unavailable", {}),
+    [ENTITY_IDS.bowlPortions]: state(ENTITY_IDS.bowlPortions, "unavailable", {}),
     [ENTITY_IDS.hopperLevel1]: state(ENTITY_IDS.hopperLevel1, "unavailable", {}),
     [ENTITY_IDS.hopperLevel2]: state(ENTITY_IDS.hopperLevel2, "unavailable", {}),
     [ENTITY_IDS.hopperRemaining1]: state(ENTITY_IDS.hopperRemaining1, "unavailable", {}),
@@ -33651,33 +32809,8 @@ var STORAGE_FIXTURE = {
   oldest: secondsAgo(60 * 24 * 14),
   device_spool: { used_bytes: Math.round(2.1 * 1024 * 1024), cap_bytes: 8 * 1024 * 1024 }
 };
-var INITIAL_CALIBRATION = {
-  hoppers: [
-    null,
-    {
-      points: [
-        { portions: 0, score: 0.03 },
-        { portions: 1, score: 0.19 },
-        { portions: 2, score: 0.37 },
-        { portions: 3, score: 0.52 }
-      ],
-      full_portions: 3,
-      full_score: 0.52,
-      measured_at: secondsAgo(60 * 24 * 3),
-      source: "measured",
-      note: "Dry kibble, both hoppers"
-    }
-  ]
-};
 
 // dev/mock-hass.ts
-function cloneCalibration(state2) {
-  const cloneHopper = (hopper) => hopper ? { ...hopper, points: hopper.points.map((point) => ({ ...point })) } : null;
-  return { hoppers: [cloneHopper(state2.hoppers[0]), cloneHopper(state2.hoppers[1])] };
-}
-function mockBowlScore(portions) {
-  return Math.min(0.95, 0.03 + portions * 0.18);
-}
 var TRAINING_UPLOAD_OUTCOMES = ["added", "added", "duplicate", "no_cat", "added", "error", "added", "added"];
 function jsonResponse(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json" } });
@@ -33717,7 +32850,6 @@ function createMockHass(scenario, onChange, harnessFixture = "default") {
     [`${ENTRY_ID}-e1208-s8`]: "Kitty"
   };
   const storage = { ...STORAGE_FIXTURE };
-  const calibration = cloneCalibration(INITIAL_CALIBRATION);
   let trainingUploadCalls = 0;
   let avatarUploadCalls = 0;
   function findEvent(uid) {
@@ -34099,61 +33231,6 @@ function createMockHass(scenario, onChange, harnessFixture = "default") {
         notify();
         return { removed };
       }
-      if (type === "kibble/calibration") {
-        return cloneCalibration(calibration);
-      }
-      if (type === "kibble/calibration/action") {
-        const hopper = msg.hopper;
-        if (hopper !== 0 && hopper !== 1) throw { code: "agent_rejected", message: `Invalid hopper ${String(hopper)}` };
-        const action = msg.action;
-        if (action === "begin") {
-          calibration.hoppers[hopper] = {
-            points: [],
-            full_portions: null,
-            full_score: null,
-            measured_at: Math.floor(Date.now() / 1e3),
-            source: "measured",
-            note: msg.note ?? ""
-          };
-          notify();
-          return cloneCalibration(calibration);
-        }
-        const existing = calibration.hoppers[hopper];
-        if (action === "point") {
-          if (!existing) throw { code: "agent_rejected", message: "Calibration not started" };
-          const portions = msg.portions;
-          existing.points = [...existing.points.filter((point) => point.portions !== portions), { portions, score: mockBowlScore(portions) }].sort(
-            (a3, b3) => a3.portions - b3.portions
-          );
-          notify();
-          return cloneCalibration(calibration);
-        }
-        if (action === "full") {
-          if (!existing) throw { code: "agent_rejected", message: "Calibration not started" };
-          const portions = msg.portions;
-          const point = existing.points.find((p4) => p4.portions === portions);
-          if (!point) throw { code: "agent_rejected", message: `No point recorded at ${portions} portions` };
-          existing.full_portions = portions;
-          existing.full_score = point.score;
-          notify();
-          return cloneCalibration(calibration);
-        }
-        if (action === "inherit") {
-          const from = msg.from;
-          if (from !== 0 && from !== 1) throw { code: "agent_rejected", message: `Invalid source hopper ${String(from)}` };
-          const source = calibration.hoppers[from];
-          if (!source) throw { code: "agent_rejected", message: "Nothing to inherit from" };
-          calibration.hoppers[hopper] = { ...source, points: source.points.map((point) => ({ ...point })), source: { inherited_from: from }, measured_at: Math.floor(Date.now() / 1e3) };
-          notify();
-          return cloneCalibration(calibration);
-        }
-        if (action === "clear") {
-          calibration.hoppers[hopper] = null;
-          notify();
-          return cloneCalibration(calibration);
-        }
-        throw { code: "agent_rejected", message: `Unknown action: ${String(action)}` };
-      }
       throw { code: "unknown_command", message: `Unknown command: ${String(type)}` };
     },
     fetchWithAuth: async (input, init) => {
@@ -34267,6 +33344,12 @@ function applyHopperOverrides(hass, params) {
     const name = schedule;
     hass.states[resolved.schedule] = { ...scheduleState(SCHEDULE_FIXTURES[name]), entity_id: resolved.schedule };
   }
+}
+function applyBowlOverride(hass, params) {
+  const requested = params.get("bowl");
+  const id = resolveKibbleEntities2(hass.entities, DEVICE_ID).bowlPortions;
+  if (requested === null || !id || !hass.states[id]) return;
+  hass.states[id] = { ...hass.states[id], state: requested };
 }
 function applyFeederAlerts(hass, params) {
   const which = params.get("alert");
@@ -34385,6 +33468,7 @@ async function main() {
     element.hass = { ...hass };
   }, harnessFixture);
   applyHopperOverrides(hass, params);
+  applyBowlOverride(hass, params);
   applyFeederAlerts(hass, params);
   const slowMs = Number(params.get("slow") ?? "0");
   let pageFailuresLeft = Number(params.get("page_fail") ?? "0");
